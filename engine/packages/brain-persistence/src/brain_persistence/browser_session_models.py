@@ -15,7 +15,6 @@ from sqlalchemy import (
     Column,
     DateTime,
     ForeignKey,
-    ForeignKeyConstraint,
     Integer,
     LargeBinary,
     MetaData,
@@ -65,13 +64,8 @@ class BrowserLoginAttemptRow(Base):
 
 class BrowserSessionRow(Base):
     __tablename__ = "browser_session"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["active_knowledge_base_id", "active_tenant_id"],
-            ["knowledge_base.id", "knowledge_base.tenant_id"],
-            name="fk_browser_session_active_kb",
-        ),
-    )
+    # The `knowledge_base(id, tenant_id)` composite FK for the active selection exists only in
+    # migration 0018 (the ORM does not declare that unique target; same convention as F0012).
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
     cookie_digest: Mapped[bytes] = mapped_column(LargeBinary, nullable=False, unique=True)
