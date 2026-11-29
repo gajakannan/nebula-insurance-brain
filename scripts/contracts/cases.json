@@ -19256,6 +19256,608 @@
       ],
       "profile": "portable-json/v1",
       "note": "Synthetic F0012 branch witness (if/then complete report forbids unresolved and unclassified; false_accept)."
+    },
+    {
+      "id": "F0011-C1314",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "status": "failed",
+        "reason": "idp_timeout"
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (failed revocation needs a failure reason; then_accept).",
+      "pointer": "/properties/revocation"
+    },
+    {
+      "id": "F0011-C1315",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "status": "failed"
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (failed revocation needs a failure reason; then_reject).",
+      "pointer": "/properties/revocation"
+    },
+    {
+      "id": "F0011-C1316",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "status": "succeeded"
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (failed revocation needs a failure reason; false_accept).",
+      "pointer": "/properties/revocation"
+    },
+    {
+      "id": "F0011-C1317",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "status": "not_attempted",
+        "reason": "no_live_tokens"
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (not_attempted needs a not-attempted reason; then_accept).",
+      "pointer": "/properties/revocation"
+    },
+    {
+      "id": "F0011-C1318",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "status": "not_attempted"
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (not_attempted needs a not-attempted reason; then_reject).",
+      "pointer": "/properties/revocation"
+    },
+    {
+      "id": "F0011-C1319",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "status": "failed",
+        "reason": "idp_rejected"
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (not_attempted needs a not-attempted reason; false_accept).",
+      "pointer": "/properties/revocation"
+    },
+    {
+      "id": "F0011-C1320",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "status": "succeeded"
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (succeeded forbids a reason; then_accept).",
+      "pointer": "/properties/revocation"
+    },
+    {
+      "id": "F0011-C1321",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "status": "succeeded",
+        "reason": "no_live_tokens"
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (succeeded forbids a reason; then_reject).",
+      "pointer": "/properties/revocation"
+    },
+    {
+      "id": "F0011-C1322",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "status": "failed",
+        "reason": "idp_unreachable"
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (succeeded forbids a reason; false_accept).",
+      "pointer": "/properties/revocation"
+    },
+    {
+      "id": "F0011-C1323",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "status": "pending",
+        "url": "https://idp.test/end?client_id=brain"
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (pending end-session needs a URL and no reason; then_accept).",
+      "pointer": "/properties/end_session"
+    },
+    {
+      "id": "F0011-C1324",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "status": "pending"
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (pending end-session needs a URL and no reason; then_reject).",
+      "pointer": "/properties/end_session"
+    },
+    {
+      "id": "F0011-C1325",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "status": "failed",
+        "reason": "no_endpoint"
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (pending end-session needs a URL and no reason; false_accept).",
+      "pointer": "/properties/end_session"
+    },
+    {
+      "id": "F0011-C1326",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "status": "failed",
+        "reason": "no_endpoint"
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (failed end-session needs a reason and no URL; then_accept).",
+      "pointer": "/properties/end_session"
+    },
+    {
+      "id": "F0011-C1327",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "status": "failed"
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (failed end-session needs a reason and no URL; then_reject).",
+      "pointer": "/properties/end_session"
+    },
+    {
+      "id": "F0011-C1328",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "status": "pending",
+        "url": "https://idp.test/end?client_id=brain"
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (failed end-session needs a reason and no URL; false_accept).",
+      "pointer": "/properties/end_session"
+    },
+    {
+      "id": "F0011-C1329",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "logout-result/v1",
+        "signed_out": true,
+        "revocation": {
+          "status": "succeeded"
+        },
+        "end_session": {
+          "status": "pending",
+          "url": "https://idp.test/end?client_id=brain"
+        }
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (complete logout result)."
+    },
+    {
+      "id": "F0011-C1330",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "logout-result/v1",
+        "signed_out": false,
+        "revocation": {
+          "status": "succeeded"
+        },
+        "end_session": {
+          "status": "pending",
+          "url": "https://idp.test/end?client_id=brain"
+        }
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (signed_out must be true)."
+    },
+    {
+      "id": "F0011-C1331",
+      "kind": "instance",
+      "contract": "logout-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "logout-result/v1",
+        "signed_out": true,
+        "revocation": {
+          "status": "succeeded"
+        },
+        "end_session": {
+          "status": "pending",
+          "url": "https://idp.test/end?client_id=brain"
+        },
+        "token": "x"
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (no extra members)."
+    },
+    {
+      "id": "F0011-C1332",
+      "kind": "instance",
+      "contract": "browser-session-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "browser-session/v1",
+        "principal": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "display_name": "Alice",
+          "kind": "USER",
+          "issuer": "https://idp.test/application/o/brain/"
+        },
+        "session": {
+          "idle_expires_at": "2026-11-28T12:30:00+00:00",
+          "absolute_expires_at": "2026-11-28T20:00:00+00:00",
+          "idle_warning_seconds": 120,
+          "server_time": "2026-11-28T12:00:00+00:00"
+        },
+        "csrf_token": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "memberships": [
+          {
+            "tenant_id": "00000000-0000-4000-8000-000000000002",
+            "tenant_name": null,
+            "knowledge_base_id": "00000000-0000-4000-8000-000000000003",
+            "knowledge_base_name": "Claims",
+            "role": "Reviewer"
+          }
+        ],
+        "grant_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "active_knowledge_base": null,
+        "flags": {
+          "review-panel": true
+        }
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (session with an unnamed tenant and no active knowledge base)."
+    },
+    {
+      "id": "F0011-C1333",
+      "kind": "instance",
+      "contract": "browser-session-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "browser-session/v1",
+        "principal": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "display_name": "Alice",
+          "kind": "USER",
+          "issuer": "https://idp.test/application/o/brain/"
+        },
+        "session": {
+          "idle_expires_at": "2026-11-28T12:30:00+00:00",
+          "absolute_expires_at": "2026-11-28T20:00:00+00:00",
+          "idle_warning_seconds": 120,
+          "server_time": "2026-11-28T12:00:00+00:00"
+        },
+        "csrf_token": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "memberships": [
+          {
+            "tenant_id": "00000000-0000-4000-8000-000000000002",
+            "tenant_name": null,
+            "knowledge_base_id": "00000000-0000-4000-8000-000000000003",
+            "knowledge_base_name": "Claims",
+            "role": "Reviewer"
+          }
+        ],
+        "grant_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "active_knowledge_base": {
+          "tenant_id": "00000000-0000-4000-8000-000000000002",
+          "knowledge_base_id": "00000000-0000-4000-8000-000000000003"
+        },
+        "flags": {
+          "review-panel": true
+        }
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (session with an active knowledge base)."
+    },
+    {
+      "id": "F0011-C1334",
+      "kind": "instance",
+      "contract": "browser-session-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "browser-session/v1",
+        "principal": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "display_name": "Alice",
+          "kind": "USER",
+          "issuer": "https://idp.test/application/o/brain/"
+        },
+        "session": {
+          "idle_expires_at": "2026-11-28T12:30:00+00:00",
+          "absolute_expires_at": "2026-11-28T20:00:00+00:00",
+          "idle_warning_seconds": 120,
+          "server_time": "2026-11-28T12:00:00+00:00"
+        },
+        "csrf_token": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "memberships": [
+          {
+            "tenant_id": "00000000-0000-4000-8000-000000000002",
+            "tenant_name": null,
+            "knowledge_base_id": "00000000-0000-4000-8000-000000000003",
+            "knowledge_base_name": "Claims",
+            "role": "Reviewer"
+          }
+        ],
+        "grant_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "active_knowledge_base": null,
+        "flags": {
+          "review-panel": true
+        },
+        "refresh_token": "x"
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (no token member is admitted)."
+    },
+    {
+      "id": "F0011-C1335",
+      "kind": "instance",
+      "contract": "browser-session-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "browser-session/v1",
+        "principal": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "display_name": "Alice",
+          "kind": "USER",
+          "issuer": "https://idp.test/application/o/brain/"
+        },
+        "session": {
+          "idle_expires_at": "2026-11-28T12:30:00+00:00",
+          "absolute_expires_at": "2026-11-28T20:00:00+00:00",
+          "idle_warning_seconds": 120,
+          "server_time": "2026-11-28T12:00:00+00:00"
+        },
+        "csrf_token": "short",
+        "memberships": [
+          {
+            "tenant_id": "00000000-0000-4000-8000-000000000002",
+            "tenant_name": null,
+            "knowledge_base_id": "00000000-0000-4000-8000-000000000003",
+            "knowledge_base_name": "Claims",
+            "role": "Reviewer"
+          }
+        ],
+        "grant_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "active_knowledge_base": null,
+        "flags": {
+          "review-panel": true
+        }
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (csrf token shape)."
+    },
+    {
+      "id": "F0011-C1336",
+      "kind": "instance",
+      "contract": "browser-session-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "browser-session/v1",
+        "principal": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "display_name": "Alice",
+          "kind": "USER",
+          "issuer": "https://idp.test/application/o/brain/"
+        },
+        "session": {
+          "idle_expires_at": "2026-11-28T12:30:00+00:00",
+          "absolute_expires_at": "2026-11-28T20:00:00+00:00",
+          "idle_warning_seconds": 120,
+          "server_time": "2026-11-28T12:00:00+00:00"
+        },
+        "csrf_token": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "memberships": [
+          {
+            "tenant_id": "00000000-0000-4000-8000-000000000002",
+            "tenant_name": null,
+            "knowledge_base_id": "00000000-0000-4000-8000-000000000003",
+            "knowledge_base_name": "Claims",
+            "role": "Reviewer"
+          }
+        ],
+        "grant_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "active_knowledge_base": null,
+        "flags": {
+          "Bad_Key": true
+        }
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (flag key pattern)."
+    },
+    {
+      "id": "F0011-C1337",
+      "kind": "instance",
+      "contract": "active-knowledge-base-update-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "active-knowledge-base-update/v1",
+        "active_knowledge_base": null
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (clear the selection)."
+    },
+    {
+      "id": "F0011-C1338",
+      "kind": "instance",
+      "contract": "active-knowledge-base-update-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "active-knowledge-base-update/v1",
+        "active_knowledge_base": {
+          "tenant_id": "00000000-0000-4000-8000-000000000002",
+          "knowledge_base_id": "00000000-0000-4000-8000-000000000003"
+        }
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (select a membership)."
+    },
+    {
+      "id": "F0011-C1339",
+      "kind": "instance",
+      "contract": "active-knowledge-base-update-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "active-knowledge-base-update/v1",
+        "active_knowledge_base": {
+          "tenant_id": "x",
+          "knowledge_base_id": "y"
+        }
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (ids must be UUIDs)."
+    },
+    {
+      "id": "F0011-C1340",
+      "kind": "instance",
+      "contract": "active-knowledge-base-update-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "active-knowledge-base-update/v1"
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0004-AC2"
+      ],
+      "profile": "portable-json/v1",
+      "note": "Synthetic F0021 witness (selection is required)."
     }
   ]
 }

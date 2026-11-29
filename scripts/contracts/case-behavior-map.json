@@ -1289,6 +1289,101 @@
         ]
       },
       "note": ""
+    },
+    {
+      "contract_id": "https://nebula.local/schemas/logout-result-v1.schema.json",
+      "source": "planning-mds/schemas/logout-result-v1.schema.json",
+      "schema_pointer": "/properties/revocation/allOf/0",
+      "behavior": "if/then failed revocation needs a failure reason",
+      "witnesses": {
+        "then_accept": [
+          "F0011-C1314"
+        ],
+        "then_reject": [
+          "F0011-C1315"
+        ],
+        "false_accept": [
+          "F0011-C1316"
+        ]
+      },
+      "note": "",
+      "source_sha256": "78d37ff0da135bdc6d99818a37a2dcac907e4dcf76512bb2957e5763af19d492"
+    },
+    {
+      "contract_id": "https://nebula.local/schemas/logout-result-v1.schema.json",
+      "source": "planning-mds/schemas/logout-result-v1.schema.json",
+      "schema_pointer": "/properties/revocation/allOf/1",
+      "behavior": "if/then not_attempted needs a not-attempted reason",
+      "witnesses": {
+        "then_accept": [
+          "F0011-C1317"
+        ],
+        "then_reject": [
+          "F0011-C1318"
+        ],
+        "false_accept": [
+          "F0011-C1319"
+        ]
+      },
+      "note": "",
+      "source_sha256": "78d37ff0da135bdc6d99818a37a2dcac907e4dcf76512bb2957e5763af19d492"
+    },
+    {
+      "contract_id": "https://nebula.local/schemas/logout-result-v1.schema.json",
+      "source": "planning-mds/schemas/logout-result-v1.schema.json",
+      "schema_pointer": "/properties/revocation/allOf/2",
+      "behavior": "if/then succeeded forbids a reason",
+      "witnesses": {
+        "then_accept": [
+          "F0011-C1320"
+        ],
+        "then_reject": [
+          "F0011-C1321"
+        ],
+        "false_accept": [
+          "F0011-C1322"
+        ]
+      },
+      "note": "",
+      "source_sha256": "78d37ff0da135bdc6d99818a37a2dcac907e4dcf76512bb2957e5763af19d492"
+    },
+    {
+      "contract_id": "https://nebula.local/schemas/logout-result-v1.schema.json",
+      "source": "planning-mds/schemas/logout-result-v1.schema.json",
+      "schema_pointer": "/properties/end_session/allOf/0",
+      "behavior": "if/then pending end-session needs a URL and no reason",
+      "witnesses": {
+        "then_accept": [
+          "F0011-C1323"
+        ],
+        "then_reject": [
+          "F0011-C1324"
+        ],
+        "false_accept": [
+          "F0011-C1325"
+        ]
+      },
+      "note": "",
+      "source_sha256": "78d37ff0da135bdc6d99818a37a2dcac907e4dcf76512bb2957e5763af19d492"
+    },
+    {
+      "contract_id": "https://nebula.local/schemas/logout-result-v1.schema.json",
+      "source": "planning-mds/schemas/logout-result-v1.schema.json",
+      "schema_pointer": "/properties/end_session/allOf/1",
+      "behavior": "if/then failed end-session needs a reason and no URL",
+      "witnesses": {
+        "then_accept": [
+          "F0011-C1326"
+        ],
+        "then_reject": [
+          "F0011-C1327"
+        ],
+        "false_accept": [
+          "F0011-C1328"
+        ]
+      },
+      "note": "",
+      "source_sha256": "78d37ff0da135bdc6d99818a37a2dcac907e4dcf76512bb2957e5763af19d492"
     }
   ],
   "execution_status": "pass:363 cases across JSON Schema/Pydantic/AJV;79 exact branch witnesses; see feature run2026-11-22-885e8734 artifacts/test-results/conformance.json",
