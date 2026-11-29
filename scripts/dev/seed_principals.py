@@ -19,6 +19,7 @@ import urllib.error
 import urllib.request
 
 EXPECTED_USERNAMES = ("alice.tenant-a", "bob.tenant-b", "brain-service")
+DEV_CLIENT_SECRET = "brain-dev-client-secret"  # noqa: S105 — dev-only fixture (F0021: confidential client)
 DEV_TOKEN = "brain-dev-token"  # noqa: S105 — dev-only fixture value, never a real secret
 
 
@@ -26,7 +27,8 @@ def _get_token(base_url: str, username: str) -> str:
     """Exchange the seeded app-password token for an access token via ROPC,
     proving both the principal and its token exist and are usable."""
     body = (
-        f"grant_type=password&client_id=brain&username={username}&password={DEV_TOKEN}"
+        f"grant_type=password&client_id=brain&client_secret={DEV_CLIENT_SECRET}"
+        f"&username={username}&password={DEV_TOKEN}"
     ).encode("ascii")
     request = urllib.request.Request(
         f"{base_url}/application/o/token/",

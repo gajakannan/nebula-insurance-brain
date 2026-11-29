@@ -470,7 +470,7 @@ erDiagram
 
 ## F0021 browser sessions and throttle (Phase B design 2026-11-27, plan-review rework 2026-11-28; proposed ADR-0082)
 
-Migration 0018 (design: [migration-design.sql](../features/F0021-native-react-semantic-shell-and-oidc-session/migration-design.sql)) is expand-only.
+Migration 0018 (design: [migration-design.sql](../features/archive/F0021-native-react-semantic-shell-and-oidc-session/migration-design.sql)) is expand-only.
 
 **`browser_login_attempt`:** one row per sign-in started.
 
@@ -485,7 +485,7 @@ Migration 0018 (design: [migration-design.sql](../features/F0021-native-react-se
 - Holds the idle deadline (30 min), absolute deadline (8 h) and access-token expiry.
 - Tokens are an AES-256-GCM ciphertext under a key ID; ending a session sets it to NULL.
 - Holds the CSRF secret twice: a SHA-256 digest for constant-time checks, and an AES-256-GCM ciphertext under the same key ID so `GET /session` returns the same token on every read. The ciphertext is NULL once the session ends.
-- Holds the IdP end-session lifecycle: state digest, request time, outcome (`pending`, then `completed`, `failed` or `unconfirmed`, set once) and outcome time.
+- Holds the IdP end-session lifecycle: end-session token digest (the `__Host-nebula_logout` cookie value; column `end_session_state_digest`), request time, outcome (`pending`, then `completed`, `failed` or `unconfirmed`, set once) and outcome time.
 - An ended row's end reason decides the response: timeout and renewal-failure endings give `session_expired`; other endings give `unauthenticated`.
 - Also holds the renewal count, active tenant/knowledge base (composite FK to `knowledge_base(id, tenant_id)`) and the end reason.
 - CHECKs tie together:

@@ -1,0 +1,76 @@
+feature: F0021
+status: Phase B design (plan run 2026-11-27-6cda122a; rework run 2026-11-28-831962b8); source_sha256_at_design recorded at Phase B and re-checked at feature G0
+existing_bundle: brain-contracts/v1
+runtime_policy: The feature action copies each resource below into scripts/contracts/sources.yaml, merges
+  bff-api-design.yaml into planning-mds/api/brain-api.yaml (0.7.0), and regenerates the root snapshot, installed
+  bundle, generated Pydantic, AJV assets and OpenAPI snapshot with the shipped F0011 toolchain. `planned` marks a path
+  the feature run creates; it becomes `existing` in sources.yaml once that file exists.
+resources:
+- name: browser-session-v1
+  version: '1'
+  id: https://nebula.local/schemas/browser-session-v1.schema.json
+  source: planning-mds/schemas/browser-session-v1.schema.json
+  source_sha256_at_design: 4e57861f9f33b1567db48f93737285a1feae7861117fbdb0d093d64ed4157171
+  owner: session
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: brain_api.routes.session.get_session (output guard)
+    path: engine/apps/api/src/brain_api/routes/session.py
+    state: existing
+  - entry_point: experience shell session store (generated AJV validator)
+    path: experience/src/shell/session/contracts.ts
+    state: existing
+  compatibility_tests:
+  - path: engine/tests/security/test_bff_logout_session.py
+    state: existing
+  - path: experience/src/shell/__tests__/app.test.tsx
+    state: existing
+  version_selector: contract is the constant browser-session/v1; any other value is refused by the shell.
+  wire_profile: portable-json/v1
+  integration_notes: Generated Pydantic model is the response model; the shell validates every GET /session body with the generated AJV validator and treats a failure as the retryable error state (S0006 edge case), never as signed out.
+- name: active-knowledge-base-update-v1
+  version: '1'
+  id: https://nebula.local/schemas/active-knowledge-base-update-v1.schema.json
+  source: planning-mds/schemas/active-knowledge-base-update-v1.schema.json
+  source_sha256_at_design: df86fc026b6b2947c703e59f4b6eb3fe4e0aa1961feaf33122fa092d22306ae4
+  owner: session
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: brain_api.routes.session.set_active_knowledge_base (input guard)
+    path: engine/apps/api/src/brain_api/routes/session.py
+    state: existing
+  compatibility_tests:
+  - path: engine/tests/security/test_bff_logout_session.py
+    state: existing
+  version_selector: contract is the constant active-knowledge-base-update/v1.
+  wire_profile: portable-json/v1
+  integration_notes: Membership is re-read in the same request; a non-member pair returns 422 knowledge_base_not_available and leaves the session unchanged.
+- name: logout-result-v1
+  version: '1'
+  id: https://nebula.local/schemas/logout-result-v1.schema.json
+  source: planning-mds/schemas/logout-result-v1.schema.json
+  source_sha256_at_design: 783660fbd66c3c8bfd29f9ff8b4510117eb455b855b425927f4ddd07a64b88cb
+  owner: session
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: brain_api.routes.auth.sign_out (output guard)
+    path: engine/apps/api/src/brain_api/routes/auth.py
+    state: existing
+  - entry_point: experience shell sign-out action
+    path: experience/src/shell/session/signOut.ts
+    state: existing
+  compatibility_tests:
+  - path: engine/tests/security/test_bff_logout_session.py
+    state: existing
+  - path: experience/src/shell/__tests__/hygiene.test.ts
+    state: existing
+  version_selector: contract is the constant logout-result/v1.
+  wire_profile: portable-json/v1
+  integration_notes: The conditional schema forbids a reason on success and requires one on failed/not_attempted, so a failed revocation cannot be serialized as success. end_session is `pending` (with url) or `failed` (`no_endpoint`); the final end-session outcome is server-side (GET /auth/end-session/return), never in this body.
+openapi_changes:
+- source: planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/bff-api-design.yaml
+  target: planning-mds/api/brain-api.yaml
+  change: Add the Session tag, six BFF paths, the sessionCookie security scheme, the CsrfToken and ActivityHint
+    parameters and the AmbiguousCredentials, SessionUnauthenticated, CsrfRejected and RateLimited responses; add
+    sessionCookie as an alternative scheme on /reviews/*, /content/* and /facts/*. Bump info.version to 0.7.0.
+  state: merged (feature run 2026-11-28-47f4da29)

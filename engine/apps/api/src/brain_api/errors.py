@@ -36,6 +36,7 @@ class BrainError(Exception):
     status_code: int = status.HTTP_500_INTERNAL_SERVER_ERROR
     code: str = "internal_error"
     title: str = "Internal Server Error"
+    headers: dict[str, str] | None = None
 
     def __init__(self, detail: str | None = None) -> None:
         super().__init__(detail or self.title)
@@ -139,6 +140,69 @@ class ServiceUnavailableError(BrainError):
     title = "Service Unavailable"
 
 
+class BadRequestError(BrainError):
+    """A malformed request parameter (F0021 BFF routes). Sanitized: no echo of the value."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    code = "invalid_request"
+    title = "Invalid Request"
+
+
+class SessionExpiredError(BrainError):
+    """The browser session ended by timeout or failed renewal; recoverable by signing in again
+    without losing work (ADR-0082 D5 step 3). The internal reason is never disclosed."""
+
+    status_code = status.HTTP_401_UNAUTHORIZED
+    code = "session_expired"
+    title = "Session Expired"
+
+
+class CsrfRejectedError(BrainError):
+    """A cookie-authenticated state change that did not prove it came from the Nebula page.
+    The cause is recorded in the authentication event only."""
+
+    status_code = status.HTTP_403_FORBIDDEN
+    code = "csrf_rejected"
+    title = "Request Refused"
+
+
+class AmbiguousCredentialsError(BadRequestError):
+    """A session cookie together with an `Authorization` header (ADR-0082 D5 step 1)."""
+
+    code = "ambiguous_credentials"
+    title = "Ambiguous Credentials"
+
+
+class RateLimitedError(BrainError):
+    """Too many rejected credentials from one client in the window (ADR-0082 D9)."""
+
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    code = "rate_limited"
+    title = "Too Many Requests"
+
+    def __init__(self, retry_after_seconds: int) -> None:
+        super().__init__(None)
+        self.retry_after_seconds = retry_after_seconds
+        self.headers = {"Retry-After": str(retry_after_seconds)}
+
+
+class KnowledgeBaseNotAvailableError(BrainError):
+    """The requested active knowledge base is not a current membership; the stored value is
+    unchanged (F0021-S0006 AC4). It never says which part of the pair was wrong."""
+
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    code = "knowledge_base_not_available"
+    title = "Knowledge Base Not Available"
+
+
+class IdpUnavailableError(ServiceUnavailableError):
+    """The identity provider cannot be reached for sign-in (ADR-0082 D5); the shell shows
+    "sign-in unavailable". No upstream detail is returned."""
+
+    code = "idp_unavailable"
+    title = "Sign-in Unavailable"
+
+
 class ContentUnavailableError(ServiceUnavailableError):
     code = "CONTENT_UNAVAILABLE"
 
@@ -151,6 +215,7 @@ def _problem_response(
     detail: str | None,
     instance: str | None,
     trace_id: str | None = None,
+    headers: dict[str, str] | None = None,
 ) -> JSONResponse:
     problem = ProblemDetails(
         type="about:blank",
@@ -165,6 +230,7 @@ def _problem_response(
         status_code=status_code,
         content=problem.model_dump(mode="json"),
         media_type="application/problem+json",
+        headers=headers,
     )
 
 
@@ -221,6 +287,7 @@ def install_problem_details_handlers(app: FastAPI) -> None:
             code=exc.code,
             detail=exc.detail,
             instance=str(request.url.path),
+            headers=exc.headers,
         )
 
     @app.exception_handler(AuthorizationDenied)

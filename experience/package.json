@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "packageManager": "pnpm@12.21.0",
   "type": "module",
-  "description": "Proof-scope Nebula Review Panel (F0001-S0004). The full application shell is F0021.",
+  "description": "The Nebula native React shell (F0021): OIDC session through the same-origin BFF, route seam and the rehosted Review Panel.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -13,19 +13,36 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "contracts:check": "node scripts/contracts/check.mjs",
-    "contracts:test": "node --test scripts/contracts/runtime.test.mjs"
+    "contracts:test": "node --test scripts/contracts/runtime.test.mjs",
+    "e2e": "playwright test",
+    "budget": "node scripts/check-bundle-budget.mjs",
+    "preview": "vite preview --port 4173 --strictPort"
   },
   "dependencies": {
+    "@radix-ui/react-dialog": "^1.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-query": "^5.108.4",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "fflate": "0.8.3",
+    "i18next": "^27.2.10",
     "pdfjs-dist": "4.10.38",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "react-i18next": "^18.0.3",
+    "react-router": "^7.18.7",
+    "tailwind-merge": "^3.7.1",
+    "tailwindcss": "^4.3.5",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.17.0",
+    "@playwright/test": "1.65.1",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.5.2",
+    "@types/node": "^22.20.7",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",

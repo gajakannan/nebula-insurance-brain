@@ -64,6 +64,74 @@ node_bindings:
         - engine/packages/brain-security/src/brain_security/delegation.py
       infra:
         - scripts/dev/provision_delegation.py
+  - id: capability:browser-session-bff
+    paths:
+      backend:
+        - engine/apps/api/src/brain_api/bff.py
+        - engine/apps/api/src/brain_api/bff_pages.py
+        - engine/apps/api/src/brain_api/experience.py
+        - engine/apps/api/src/brain_api/renewal.py
+        - engine/apps/api/src/brain_api/routes/auth.py
+        - engine/apps/api/src/brain_api/routes/session.py
+        - engine/packages/brain-persistence/src/brain_persistence/browser_session_models.py
+        - engine/packages/brain-persistence/src/brain_persistence/browser_sessions.py
+        - engine/packages/brain-security/src/brain_security/bff/__init__.py
+        - engine/packages/brain-security/src/brain_security/bff/client_key.py
+        - engine/packages/brain-security/src/brain_security/bff/cookies.py
+        - engine/packages/brain-security/src/brain_security/bff/id_token.py
+        - engine/packages/brain-security/src/brain_security/bff/oidc_client.py
+        - engine/packages/brain-security/src/brain_security/bff/pkce.py
+        - engine/packages/brain-security/src/brain_security/bff/return_routes.py
+        - engine/packages/brain-security/src/brain_security/bff/token_crypto.py
+      config:
+        - config/experience-flags.yaml
+        - config/experience-routes.yaml
+        - docker/authentik/blueprints/nebula-brain-dev.yaml
+      frontend:
+        - experience/src/shell/api/apiClient.ts
+        - experience/src/shell/components/Header.tsx
+        - experience/src/shell/components/IdleDialog.tsx
+        - experience/src/shell/components/IdleWarning.tsx
+        - experience/src/shell/components/KnowledgeBaseSelector.tsx
+        - experience/src/shell/components/SessionExpiredDialog.tsx
+        - experience/src/shell/pages/Home.tsx
+        - experience/src/shell/pages/pages.tsx
+        - experience/src/shell/session/SessionController.tsx
+        - experience/src/shell/session/blockedQueue.ts
+        - experience/src/shell/session/channel.ts
+        - experience/src/shell/session/contracts.ts
+        - experience/src/shell/session/hygiene.ts
+        - experience/src/shell/session/reauth.ts
+        - experience/src/shell/session/sessionService.ts
+        - experience/src/shell/session/sessionStore.ts
+        - experience/src/shell/session/signOut.ts
+        - experience/src/shell/session/signedOutRecord.ts
+      tests:
+        - engine/apps/api/tests/test_bff_settings.py
+        - engine/packages/brain-security/tests/test_bff_oidc.py
+        - engine/packages/brain-security/tests/test_bff_routes_cookies_keys.py
+        - engine/packages/brain-security/tests/test_bff_token_crypto.py
+        - engine/tests/integration/test_browser_session_store.py
+        - engine/tests/security/test_bff_cookie_path.py
+        - engine/tests/security/test_bff_login_callback.py
+        - engine/tests/security/test_bff_logout_session.py
+        - engine/tests/security/test_bff_renewal.py
+        - experience/e2e/continuity.spec.ts
+        - experience/e2e/isolation.spec.ts
+        - experience/e2e/logout.spec.ts
+        - experience/e2e/refresh.spec.ts
+        - experience/e2e/transport.spec.ts
+        - experience/src/shell/__tests__/apiClient.test.ts
+        - experience/src/shell/__tests__/app.test.tsx
+        - experience/src/shell/__tests__/hygiene.test.ts
+        - experience/src/shell/__tests__/reauth.test.tsx
+      validation:
+        - docker-compose.e2e.yml
+        - docker/authentik/blueprints-e2e/nebula-brain-dev.yaml
+        - docker/e2e/engine.Dockerfile
+        - docker/e2e/idp-recorder.mjs
+        - scripts/e2e/run.sh
+        - scripts/e2e/seed.py
   - id: capability:budgeted-evidence-context
     paths:
       architecture:
@@ -71,6 +139,12 @@ node_bindings:
         - planning-mds/architecture/governed-evidence-retrieval-design.md
       examples:
         - planning-mds/examples/governed-evidence-retrieval.md
+  - id: capability:credential-rejection-throttle
+    paths:
+      backend:
+        - engine/packages/brain-persistence/src/brain_persistence/credential_throttle.py
+      tests:
+        - engine/tests/integration/test_credential_throttle_store.py
   - id: capability:credential-verification-and-principal-resolution
     paths:
       backend:
@@ -174,7 +248,7 @@ node_bindings:
       backend:
         - engine/packages/brain-review/src/**
       frontend:
-        - experience/src/review-panel/**
+        - experience/src/features/review-panel/**
       tests:
         - engine/apps/api/tests/test_reviews.py
         - engine/packages/brain-review/tests/**
@@ -508,6 +582,23 @@ node_bindings:
         - neuron/tests/integration/test_interpretation_rejections.py
         - neuron/tests/integration/test_live_reinterpretation_qualification.py
         - neuron/tests/integration/test_pipeline_selection.py
+  - id: capability:shell-route-seam
+    paths:
+      frontend:
+        - experience/src/features/review-panel/ReviewPanelRoute.tsx
+        - experience/src/main.tsx
+        - experience/src/shell/App.tsx
+        - experience/src/shell/components/Frame.tsx
+        - experience/src/shell/router.tsx
+        - experience/src/shell/routes/FlagGate.tsx
+        - experience/src/shell/routes/LazyRoute.tsx
+        - experience/src/shell/routes/registry.ts
+      tests:
+        - experience/e2e/a11y.spec.ts
+        - experience/src/shell/__tests__/frame.test.tsx
+      validation:
+        - experience/playwright.config.ts
+        - experience/scripts/check-bundle-budget.mjs
   - id: capability:spectral-retrieval-experiments
     paths:
       architecture:
@@ -788,6 +879,12 @@ node_bindings:
         - engine/migrations/versions/0017_f0012_ontology_releases.py
       tests:
         - engine/tests/integration/test_ontology_migration.py
+  - id: migration:f0021-browser-sessions
+    paths:
+      backend:
+        - engine/migrations/versions/0018_f0021_browser_sessions.py
+      tests:
+        - engine/tests/integration/test_browser_session_migration.py
   - id: schema:commercial-pc-example
     paths:
       architecture:

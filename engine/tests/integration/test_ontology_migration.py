@@ -36,6 +36,15 @@ ONTOLOGY = {
 }
 
 
+# Tables added by later migrations (F0021, 0018); this suite proves 0017 only.
+LATER_TABLES = {
+    "browser_login_attempt",
+    "browser_session",
+    "session_event",
+    "credential_rejection_window",
+}
+
+
 def checksums(url: str) -> dict[str, tuple[int, str]]:
     with psycopg.connect(url) as connection:
         tables = [
@@ -48,11 +57,13 @@ def checksums(url: str) -> dict[str, tuple[int, str]]:
         ]
         out = {}
         for table in tables:
-            if table in ONTOLOGY:
+            if table in ONTOLOGY or table in LATER_TABLES:
                 continue
             count, digest = connection.execute(
-                f"SELECT count(*), md5(coalesce(string_agg(row_to_json(t)::text, '|' "
-                f"ORDER BY row_to_json(t)::text), '')) FROM {table} t"
+                "SELECT count(*), md5(coalesce(string_agg("
+                "(to_jsonb(t) - 'display_name')::text, '|' "
+                "ORDER BY (to_jsonb(t) - 'display_name')::text), '')) "
+                f"FROM {table} t"
             ).fetchone()
             out[table] = (count, digest)
         return out

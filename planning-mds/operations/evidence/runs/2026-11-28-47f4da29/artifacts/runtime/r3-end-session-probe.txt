@@ -1,0 +1,7 @@
+1 first login: credentials-asked http://localhost:5173/api/auth/callback?code=7d54c716682e45d487011cf221f32582&state=s1
+2 second login without prompt (SSO session alive): no-credentials-asked
+3 end-session with registered post_logout_redirect_uri+state: -> final url: http://localhost:5173/api/auth/end-session/return | stub saw: [ '/api/auth/end-session/return' ]
+4 login after end-session: credentials-asked
+5 end-session with unregistered redirect: -> final url: http://localhost:5173/api/auth/end-session/return | stub saw: [ '/api/auth/end-session/return' ]
+6 login after (5): credentials-asked
+7 end-session without redirect: -> final url: http://localhost:5173/api/auth/end-session/return | stub saw: [ '/api/auth/end-session/return' ]

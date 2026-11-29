@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* Semantic theme tokens (WCAG 2.2 AA: every text/surface pair below is >= 4.5:1). */
+@theme {
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3f4f6;
+  --color-border: #9ca3af;
+  --color-text: #111827;
+  --color-text-muted: #374151;
+  --color-accent: #1d4ed8;
+  --color-accent-text: #ffffff;
+  --color-danger: #b91c1c;
+  --color-warning-surface: #fef3c7;
+  --color-warning-text: #78350f;
+  --color-focus: #1d4ed8;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}

@@ -18,6 +18,10 @@ ignore = ["B008"]
 [lint.per-file-ignores]
 # Raw SQL fixtures reproducing F0001-era rows read better unwrapped.
 "tests/integration/test_authx_migration.py" = ["E501"]
+"tests/integration/test_browser_session_migration.py" = ["E501"]
+# Reuses the BFF fixtures imported from the cookie-path module.
+"tests/security/test_bff_renewal.py" = ["F811"]
+"tests/security/test_bff_logout_session.py" = ["F811"]
 
 [lint.isort]
 known-first-party = ["brain_api", "brain_worker"]

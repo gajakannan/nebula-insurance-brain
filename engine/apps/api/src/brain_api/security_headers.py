@@ -48,3 +48,40 @@ def _add_missing(message: MutableMapping[str, Any]) -> None:
     present = {name.lower() for name, _ in headers}
     headers.extend((name, value) for name, value in _ENCODED if name not in present)
     message["headers"] = headers
+
+
+_SESSION_COOKIE_MARK = b"__Host-nebula_session="
+
+
+class CookieResponseMiddleware:
+    """Responses to a request that carries the session cookie are never stored or shared:
+    `Cache-Control: no-store` and `Vary: Cookie` (ADR-0082 D5; F0021-S0002). It covers
+    errors (401, 403, 429) too, and it adds no CORS header."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or not any(
+            name == b"cookie" and _SESSION_COOKIE_MARK in value for name, value in scope["headers"]
+        ):
+            await self.app(scope, receive, send)
+            return
+
+        async def send_marked(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = [
+                    (name, value)
+                    for name, value in message.get("headers", [])
+                    if name.lower() not in {b"cache-control", b"vary"}
+                ]
+                vary = [
+                    value for name, value in message.get("headers", []) if name.lower() == b"vary"
+                ]
+                joined = b", ".join([*vary, b"Cookie"]) if vary else b"Cookie"
+                headers.append((b"cache-control", b"no-store"))
+                headers.append((b"vary", joined))
+                message["headers"] = headers
+            await send(message)
+
+        await self.app(scope, receive, send_marked)

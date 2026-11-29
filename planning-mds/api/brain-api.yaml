@@ -9,8 +9,13 @@ info:
     checks with durable decision audit. Internal AuthX context is never a public request payload; role grants remain
     unchanged. F0002 runtime is approved in its archived feature evidence. F0004 proposes dual-version verified
     content reads and integrity/unavailable responses; those refinements received Phase B design approval on 2026-10-16;
-    implementation proof remains required.'
-  version: 0.6.0
+    implementation proof remains required. F0021 adds the same-origin browser session (ADR-0082): the sign-in,
+    sign-out and session routes and an HttpOnly session cookie (`sessionCookie`) as an alternative to the bearer
+    token on the existing routes. A request that carries both is refused (400 ambiguous_credentials); state-changing
+    cookie requests also need `X-CSRF-Token` and a same-origin Origin (403 csrf_rejected); an expired session is
+    401 session_expired; a client with too many rejected credentials gets 429 rate_limited. Route handlers, bodies
+    and the non-disclosing 404 are unchanged.'
+  version: 0.7.0
   contact:
     name: Nebula Insurance Brain
 servers:
@@ -18,6 +23,7 @@ servers:
   description: Local development (docker-compose)
 security:
 - bearerAuth: []
+- sessionCookie: []
 tags:
 - name: Health
   description: Liveness and build identity
@@ -27,6 +33,8 @@ tags:
   description: Review items and the native review round trip (F0001-S0004)
 - name: Facts
   description: FactSlots and bitemporal canonical fact versions (F0001-S0005)
+- name: Session
+  description: Same-origin browser session through the BFF (F0021, ADR-0082)
 paths:
   /health:
     get:
@@ -400,6 +408,170 @@ paths:
       x-authorization-contract: content_artifact:read plus all F0002 current resource restrictions; commit read-decision
         audit before releasing bytes.
       x-f0004-status: Phase B design approved 2026-10-16; runtime implementation and proof pending.
+  /auth/login:
+    get:
+      tags: [Session]
+      operationId: startSignIn
+      summary: Start an OIDC authorization-code + PKCE sign-in (S0001 AC1, S0004 AC2/AC6)
+      security: []
+      parameters:
+      - name: return_to
+        in: query
+        required: false
+        description: Relative shell route; validated against config/experience-routes.yaml (ADR-0082 D11). Invalid values become /.
+        schema: {type: string, maxLength: 512}
+      - name: mode
+        in: query
+        required: false
+        schema: {type: string, enum: [redirect, popup], default: redirect}
+      - name: reauth
+        in: query
+        required: false
+        description: Popup correlation reference (128 random bits, base64url). Required when mode=popup, refused otherwise.
+        schema: {type: string, pattern: '^[A-Za-z0-9_-]{22}$'}
+      - name: prompt
+        in: query
+        required: false
+        description: Only `login` is accepted; forwarded to the IdP (used after an explicit sign-out, ADR-0082 D7).
+        schema: {type: string, enum: [login]}
+      responses:
+        '302':
+          description: Redirect to the IdP authorization endpoint. Sets __Host-nebula_login (Max-Age=600). No token, verifier or nonce in any cookie or body.
+          headers:
+            Location: {schema: {type: string, format: uri}}
+            Set-Cookie: {schema: {type: string}}
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          description: IdP discovery unavailable (`idp_unavailable`); the shell shows "sign-in unavailable".
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/ProblemDetails'}
+  /auth/callback:
+    get:
+      tags: [Session]
+      operationId: completeSignIn
+      summary: OIDC redirect target (S0001 AC2/AC4/AC6/AC7, S0004 AC2/AC7)
+      security: []
+      parameters:
+      - {name: code, in: query, required: false, schema: {type: string, maxLength: 2048}}
+      - {name: state, in: query, required: false, schema: {type: string, maxLength: 128}}
+      - {name: error, in: query, required: false, schema: {type: string, maxLength: 128}}
+      responses:
+        '302':
+          description: >-
+            Redirect mode. Success → sanitized return route with the new __Host-nebula_session cookie and the
+            login cookie cleared. Any failure (state missing/unknown/expired/used, binding or nonce mismatch, IdP
+            error, code-exchange failure, non-human client, disabled principal) → /sign-in-failed with no session,
+            no session cookie, one authentication_event with the internal reason. A throttled client → /too-many-attempts.
+        '200':
+          description: >-
+            Popup mode success: minimal HTML (CSP default-src 'none'; script-src 'nonce-…') that posts
+            {type: "nebula.reauth", ref} on BroadcastChannel("nebula-session") and to window.opener with the exact
+            public origin, then closes. Popup-mode failure renders the failure page and posts nothing.
+          content:
+            text/html: {schema: {type: string}}
+  /auth/logout:
+    post:
+      tags: [Session]
+      operationId: signOut
+      summary: End the session, revoke upstream, start the IdP end-session, clear the cookie (S0005 AC1–AC4, AC7)
+      description: >-
+        For a live session all D5 checks apply. For an already-ended session the origin checks apply and
+        X-CSRF-Token is validated when present but not required (ADR-0082 D7); revocation is `not_attempted`
+        and the IdP end-session still starts.
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '200':
+          description: >-
+            Session ended and cookie cleared in every case; the body reports the revocation outcome and the
+            end-session start (`pending` with the URL, or `failed`/`no_endpoint`) truthfully.
+          headers:
+            Set-Cookie: {schema: {type: string}, description: Expired __Host-nebula_session with the same attributes}
+            Set-Cookie-Logout: {schema: {type: string}, description: 'When end_session is pending: __Host-nebula_logout=<token>; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=180 (ADR-0082 D7). Absent when end_session is failed.'}
+          content:
+            application/json:
+              schema: {$ref: '../schemas/logout-result-v1.schema.json'}
+        '400':
+          $ref: '#/components/responses/AmbiguousCredentials'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+  /auth/end-session/return:
+    get:
+      tags: [Session]
+      operationId: completeEndSession
+      summary: Target of the IdP's invalidation-flow redirect; records the end-session outcome once, bound by the __Host-nebula_logout cookie (S0005 AC7, ADR-0082 D7)
+      security: []
+      parameters:
+      - {name: __Host-nebula_logout, in: cookie, required: false, schema: {type: string, maxLength: 128}}
+      responses:
+        '302':
+          description: >-
+            Known pending token: within 2 minutes of the logout → `completed`; later → `unconfirmed`. Records one
+            session_event, clears the cookie and redirects to /signed-out?end_session=<outcome>. Missing, unknown or
+            used cookie → /signed-out with no outcome and nothing recorded.
+          headers:
+            Location: {schema: {type: string}}
+  /session:
+    get:
+      tags: [Session]
+      operationId: getSession
+      summary: Current session, identity, memberships, CSRF token and flags (S0006 AC1/AC6, S0007 AC4)
+      description: >-
+        csrf_token is the per-session secret decrypted from the session row; it is identical on every read of the
+        same live session (any worker, tab or reload) and changes only with a new session (ADR-0082 D5).
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/ActivityHint'
+      responses:
+        '200':
+          description: The session snapshot. Never contains an access, refresh or ID token.
+          content:
+            application/json:
+              schema: {$ref: '../schemas/browser-session-v1.schema.json'}
+        '400':
+          $ref: '#/components/responses/AmbiguousCredentials'
+        '401':
+          $ref: '#/components/responses/SessionUnauthenticated'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /session/active-knowledge-base:
+    put:
+      tags: [Session]
+      operationId: setActiveKnowledgeBase
+      summary: Change the active knowledge base; narrows shell requests only (S0006 AC4/AC5)
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '../schemas/active-knowledge-base-update-v1.schema.json'}
+      responses:
+        '200':
+          description: Updated session snapshot.
+          content:
+            application/json:
+              schema: {$ref: '../schemas/browser-session-v1.schema.json'}
+        '400':
+          $ref: '#/components/responses/AmbiguousCredentials'
+        '401':
+          $ref: '#/components/responses/SessionUnauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '422':
+          description: '`knowledge_base_not_available`: the pair is not a current membership; the active value is unchanged.'
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/ProblemDetails'}
 components:
   securitySchemes:
     bearerAuth:
@@ -407,7 +579,24 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: authentik OIDC access token; issuer and audience verified before any storage read
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-nebula_session
+      description: Opaque 256-bit session identifier set by the BFF (Secure, HttpOnly, SameSite=Lax, Path=/, no Domain). Unsafe methods also require X-CSRF-Token and a same-origin Origin/Referer.
   parameters:
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      description: The csrf_token from GET /session (browser-session-v1).
+      schema: {type: string, pattern: '^[A-Za-z0-9_-]{43}$'}
+    ActivityHint:
+      name: X-Nebula-Activity
+      in: header
+      required: false
+      description: '`background` marks a status check that must not extend the idle deadline (PM assumption A5).'
+      schema: {type: string, enum: [background]}
     ArtifactId:
       name: artifactId
       in: path
@@ -460,6 +649,33 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
+    BadRequest:
+      description: Validation failure
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ProblemDetails'}
+    AmbiguousCredentials:
+      description: '`ambiguous_credentials`: both a session cookie and an Authorization header were sent; nothing ran.'
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ProblemDetails'}
+    SessionUnauthenticated:
+      description: '`session_expired` when the session is past, or was ended by, its idle or absolute deadline or a failed renewal (by whichever request, for as long as the row exists; recoverable by re-authentication). `unauthenticated` for no or unknown session and for sessions ended by logout, replacement or a principal change, mismatch or disablement. The internal reason is recorded only in authentication_event.'
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ProblemDetails'}
+    CsrfRejected:
+      description: '`csrf_rejected`: cross-site fetch metadata, foreign or missing Origin/Referer, or a missing or mismatched CSRF token. The session is kept; no handler or write ran.'
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ProblemDetails'}
+    RateLimited:
+      description: '`rate_limited`: more than BRAIN_THROTTLE_LIMIT (default 20) rejected credentials from this client in the current clock-aligned window (BRAIN_THROTTLE_WINDOW_SECONDS, default 60). After the window''s single rate_limited event, a throttled request writes nothing.'
+      headers:
+        Retry-After: {schema: {type: integer, minimum: 1, maximum: 3600}}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ProblemDetails'}
   schemas:
     ProblemDetails:
       type: object

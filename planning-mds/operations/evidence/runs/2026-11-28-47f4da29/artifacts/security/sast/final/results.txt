@@ -1,0 +1,61 @@
+                   
+                   
+┌─────────────────┐
+│ 4 Code Findings │
+└─────────────────┘
+                                                                
+    source/engine/packages/brain-security/tests/test_bff_oidc.py
+   ❯❯❱ python.jwt.security.jwt-hardcode.jwt-python-hardcoded-secret
+          ❰❰ Blocking ❱❱
+          Hardcoded JWT secret or private key is used. This is a Insufficiently Protected Credentials     
+          weakness: https://cwe.mitre.org/data/definitions/522.html Consider using an appropriate security
+          mechanism to protect the credentials (e.g. keeping secrets in environment variables)            
+          Details: https://sg.run/l2E9                                                                    
+                                                                                                          
+          262┆ hs = jwt.encode(
+          263┆     {
+          264┆         "iss": ISSUER,
+          265┆         "sub": "a",
+          266┆         "aud": "brain",
+          267┆         "exp": int(time.time()) + 60,
+          268┆         "iat": 1,
+          269┆         "nonce": "N-1",
+          270┆     },
+          271┆     "x" * 32,
+             [hid 2 additional lines, adjust with --max-lines-per-finding] 
+                                                        
+    source/engine/tests/security/test_bff_cookie_path.py
+   ❯❯❱ python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text
+          ❰❰ Blocking ❱❱
+          sqlalchemy.text passes the constructed SQL statement to the database mostly unchanged. This means  
+          that the usual SQL injection protections are not applied and this function is vulnerable to SQL    
+          injection if user input can reach here. Use normal SQLAlchemy operators (such as `or_()`, `and_()`,
+          etc.) to construct SQL.                                                                            
+          Details: https://sg.run/yP1O                                                                       
+                                                                                                             
+          383┆ text(
+          384┆     f"UPDATE browser_session SET created_at = created_at - interval '{interval}', "
+          385┆     f"last_activity_at = last_activity_at - interval '{interval}', "
+          386┆     f"idle_expires_at = idle_expires_at - interval '{interval}', "
+          387┆     f"absolute_expires_at = absolute_expires_at - interval '{interval}' WHERE id = :i"
+          388┆ ),
+   
+   ❯❯❱ python.jwt.security.jwt-hardcode.jwt-python-hardcoded-secret
+          ❰❰ Blocking ❱❱
+          Hardcoded JWT secret or private key is used. This is a Insufficiently Protected Credentials     
+          weakness: https://cwe.mitre.org/data/definitions/522.html Consider using an appropriate security
+          mechanism to protect the credentials (e.g. keeping secrets in environment variables)            
+          Details: https://sg.run/l2E9                                                                    
+                                                                                                          
+          593┆ unknown_kid = jwt.encode({"sub": "x"}, "k" * 32, algorithm="HS256", headers={"kid":
+               "nope"})                                                                           
+                                         
+    source/scripts/dev/seed_principals.py
+    ❯❱ python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
+          ❰❰ Blocking ❱❱
+          Detected a dynamic value being used with urllib. urllib supports 'file://' schemes, so a dynamic    
+          value controlled by a malicious actor may allow them to read arbitrary files. Audit uses of urllib  
+          calls to ensure user data cannot control the URLs, or consider using the 'requests' library instead.
+          Details: https://sg.run/dKZZ                                                                        
+                                                                                                              
+           39┆ with urllib.request.urlopen(request, timeout=10) as response:  # noqa: S310

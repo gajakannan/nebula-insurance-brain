@@ -1,0 +1,125 @@
+{
+  "action": "feature",
+  "contract_version": "2026-07-11",
+  "project_context": {
+    "action": "feature",
+    "manifest_hash": "dedbcb948fd89e3e2dce365347f322db03bcd479b5d5823095e2ef2773c3e089",
+    "product_root": "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain",
+    "scope": {
+      "plan_scope": "feature",
+      "target": "F0021"
+    }
+  },
+  "run_id": "2026-11-28-47f4da29",
+  "schema_version": 1,
+  "stages": {
+    "G0": {
+      "attestations": [],
+      "completed_operations": [
+        "validate-g0"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    },
+    "G1": {
+      "attestations": [],
+      "completed_operations": [
+        "validate-g1"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    },
+    "G6": {
+      "attestations": [],
+      "completed_operations": [
+        "validate-g6",
+        "validate-trackers-g6"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    },
+    "G8": {
+      "attestations": [
+        {
+          "acknowledged_preconditions": [],
+          "actor": "Claude (Sonnet 5.5)",
+          "checkpoint_id": "archive-move",
+          "evidence": [
+            {
+              "path": "pm-closeout.md",
+              "sha256": "3b5e40adee5619b24aaf0c47dfc6b30f76f56a97f8b95145c25a84c0bd804450"
+            },
+            {
+              "path": "signoff-ledger.md",
+              "sha256": "d7b7362ac46ae445f35ca280d1018e6e3e371126e4fc12f8f4b804924b837365"
+            },
+            {
+              "path": "kg-reconciliation.md",
+              "sha256": "c7dd823741856d99d16a43334b9a8efd2961833e2e2826fbf0345e9b8ecc7115"
+            }
+          ],
+          "note": "archive move verified, trackers synced",
+          "role": "product-manager",
+          "timestamp": "2026-11-28T20:04:08-05:00"
+        },
+        {
+          "acknowledged_preconditions": [],
+          "actor": "Claude (Sonnet 5.5)",
+          "checkpoint_id": "archive-move",
+          "evidence": [
+            {
+              "path": "pm-closeout.md",
+              "sha256": "e19c417ec545b8e29682a02ad05212b775130e9ab8236f02cc09b76bc22536ec"
+            },
+            {
+              "path": "signoff-ledger.md",
+              "sha256": "d7b7362ac46ae445f35ca280d1018e6e3e371126e4fc12f8f4b804924b837365"
+            },
+            {
+              "path": "kg-reconciliation.md",
+              "sha256": "c7dd823741856d99d16a43334b9a8efd2961833e2e2826fbf0345e9b8ecc7115"
+            }
+          ],
+          "note": "re-attested after recommendation identifiers aligned with the code review report",
+          "role": "product-manager",
+          "supersedes": {
+            "evidence": [
+              {
+                "path": "pm-closeout.md",
+                "sha256": "3b5e40adee5619b24aaf0c47dfc6b30f76f56a97f8b95145c25a84c0bd804450"
+              },
+              {
+                "path": "signoff-ledger.md",
+                "sha256": "d7b7362ac46ae445f35ca280d1018e6e3e371126e4fc12f8f4b804924b837365"
+              },
+              {
+                "path": "kg-reconciliation.md",
+                "sha256": "c7dd823741856d99d16a43334b9a8efd2961833e2e2826fbf0345e9b8ecc7115"
+              }
+            ],
+            "timestamp": "2026-11-28T20:04:08-05:00"
+          },
+          "timestamp": "2026-11-28T20:05:02-05:00"
+        }
+      ],
+      "completed_operations": [
+        "checkpoint:archive-move",
+        "kg-compile-closeout",
+        "patch-prior-manifest",
+        "write:latest-run.json",
+        "kg-write-coverage",
+        "kg-check-drift-closeout",
+        "capture-run-telemetry",
+        "validate-closeout",
+        "validate-trackers-closeout",
+        "kg-validate-closeout"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    }
+  }
+}

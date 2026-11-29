@@ -206,7 +206,8 @@ async def pg_session_factory() -> async_sessionmaker[AsyncSession]:
                 "document_version, source_document, resource_access, delegation, membership, "
                 "entity_knowledge_base, entity_identity, external_identity, principal_authority, "
                 "principal, knowledge_base, workspace, tenant, authentication_event, "
-                "policy_release_pointer, policy_release CASCADE"
+                "policy_release_pointer, policy_release, browser_login_attempt, "
+                "credential_rejection_window, session_event, browser_session CASCADE"
             )
         )
         await session.commit()

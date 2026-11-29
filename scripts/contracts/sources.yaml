@@ -643,6 +643,73 @@ resources:
   integration_notes: status complete forbids unresolved items, unclassified changes and an unresolved
     inference result (schema allOf). Tenant/KB come from the authorized scope, never from the
     wire.
+- name: browser-session-v1
+  version: '1'
+  id: https://nebula.local/schemas/browser-session-v1.schema.json
+  source: planning-mds/schemas/browser-session-v1.schema.json
+  source_sha256_at_design: c81c5722c55bcb30b62b993eb6c0a42ad668fefb36a471b97c74dd6ff09ce0ca
+  owner: session
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: brain_api.routes.session.get_session (output guard)
+    path: engine/apps/api/src/brain_api/routes/session.py
+    state: existing
+  - entry_point: experience shell session store (generated AJV validator)
+    path: experience/src/shell/session/contracts.ts
+    state: existing
+  compatibility_tests:
+  - path: engine/tests/security/test_bff_logout_session.py
+    state: existing
+  - path: experience/src/shell/__tests__/app.test.tsx
+    state: existing
+  version_selector: contract is the constant browser-session/v1; any other value is refused by the shell.
+  wire_profile: portable-json/v1
+  integration_notes: Generated Pydantic model is the response model; the shell validates every GET /session
+    body with the generated AJV validator and treats a failure as the retryable error state (S0006 edge
+    case), never as signed out.
+- name: active-knowledge-base-update-v1
+  version: '1'
+  id: https://nebula.local/schemas/active-knowledge-base-update-v1.schema.json
+  source: planning-mds/schemas/active-knowledge-base-update-v1.schema.json
+  source_sha256_at_design: df86fc026b6b2947c703e59f4b6eb3fe4e0aa1961feaf33122fa092d22306ae4
+  owner: session
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: brain_api.routes.session.set_active_knowledge_base (input guard)
+    path: engine/apps/api/src/brain_api/routes/session.py
+    state: existing
+  compatibility_tests:
+  - path: engine/tests/security/test_bff_logout_session.py
+    state: existing
+  version_selector: contract is the constant active-knowledge-base-update/v1.
+  wire_profile: portable-json/v1
+  integration_notes: Membership is re-read in the same request; a non-member pair returns 422 knowledge_base_not_available
+    and leaves the session unchanged.
+- name: logout-result-v1
+  version: '1'
+  id: https://nebula.local/schemas/logout-result-v1.schema.json
+  source: planning-mds/schemas/logout-result-v1.schema.json
+  source_sha256_at_design: 78d37ff0da135bdc6d99818a37a2dcac907e4dcf76512bb2957e5763af19d492
+  owner: session
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: brain_api.routes.auth.sign_out (output guard)
+    path: engine/apps/api/src/brain_api/routes/auth.py
+    state: existing
+  - entry_point: experience shell sign-out action
+    path: experience/src/shell/session/signOut.ts
+    state: existing
+  compatibility_tests:
+  - path: engine/tests/security/test_bff_logout_session.py
+    state: existing
+  - path: experience/src/shell/__tests__/hygiene.test.ts
+    state: existing
+  version_selector: contract is the constant logout-result/v1.
+  wire_profile: portable-json/v1
+  integration_notes: The conditional schema forbids a reason on success and requires one on failed/not_attempted,
+    so a failed revocation cannot be serialized as success. end_session is `pending` (with url) or `failed`
+    (`no_endpoint`); the final end-session outcome is server-side (GET /auth/end-session/return), never
+    in this body.
 retained_boundaries:
 - name: authx-kernel
   reason: Internal F0002 server-derived identity/policy carrier, not public validation

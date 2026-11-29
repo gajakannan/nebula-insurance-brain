@@ -1,6 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "./App";
+import "./index.css";
+import { initI18n } from "./i18n";
+import { App, stripTokenParam } from "./shell/App";
+
+stripTokenParam();
+initI18n();
 
 const container = document.getElementById("root");
 if (!container) {
