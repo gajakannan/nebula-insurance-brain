@@ -129,11 +129,8 @@ jobs:
       - name: engine/ — pytest, all packages (>=80% coverage each, checked per-package below)
         working-directory: engine
         run: uv run pytest -q
-      - name: engine/ — pytest brain_api coverage gate (>=80%)
-        working-directory: engine
-        run: >
-          uv run pytest apps/api/tests --cov=brain_api --cov-report=term-missing
-          --cov-report=xml:coverage/coverage.xml --cov-fail-under=80
+      # brain_api's coverage gate runs in runtime-stack (F0021): the BFF routes, the cookie
+      # request path and renewal are only exercised against PostgreSQL.
       - name: engine/ — pytest brain_content coverage gate (>=80%)
         working-directory: engine
         run: uv run pytest packages/brain-content/tests --cov=brain_content --cov-fail-under=80
@@ -363,14 +360,22 @@ jobs:
       # at all. They truncate the AuthX registries, so they run after the
       # seeded-principal check that reads them. The migration test uses its own
       # throwaway databases.
-      - name: Prove F0002 AuthX security and expand/reconcile/constrain migration
-        timeout-minutes: 5
+      # F0021 (ADR-0082): the BFF suites (sign-in, cookie path, renewal, logout, session
+      # endpoint), the browser-session store and migration 0018 run here too, and this
+      # step carries the brain_api coverage gate (>=80%) because those routes need PostgreSQL.
+      - name: Prove F0002 AuthX security, F0021 BFF sessions and migrations (>=80% brain_api coverage)
+        timeout-minutes: 10
         working-directory: engine
         env:
           BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
         run: >
           .venv/bin/python -m pytest
-          tests/security tests/integration/test_authx_migration.py -q
+          apps/api/tests tests/security tests/integration/test_authx_migration.py
+          tests/integration/test_browser_session_store.py
+          tests/integration/test_credential_throttle_store.py
+          tests/integration/test_browser_session_migration.py
+          --cov=brain_api --cov-report=term-missing
+          --cov-report=xml:coverage/coverage.xml --cov-fail-under=80 -q
       - name: Capture stack diagnostics on failure
         if: failure()
         run: |
