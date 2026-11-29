@@ -254,6 +254,8 @@ async def test_downgrade_refused_after_install(onto_world: Any) -> None:
     w = onto_world
     await w.install(fx.foundation())
     before = w.table_counts()
+    # Head is now 0018 (F0021); step back to 0017 so the refusal under test is 0017's own.
+    command.downgrade(fx.configuration(), "0017")
     with pytest.raises(RuntimeError, match="0017 downgrade refused"):
         command.downgrade(fx.configuration(), "0016")
     assert w.table_counts() == before

@@ -1,0 +1,14 @@
+id: migration:f0021-browser-sessions
+label: F0021 browser login attempts, server-side sessions, append-only session events and rejection windows (revision 0018)
+path: engine/migrations/versions/0018_f0021_browser_sessions.py
+notes: Adds browser_login_attempt (single-use PKCE state, digests plus an encrypted verifier), browser_session (opaque cookie
+  digest, encrypted token bundle and CSRF secret, deadlines, end reason, end-session outcome, active knowledge base),
+  session_event (append-only, reusing brain_append_only) and credential_rejection_window (mutable per-client counters),
+  plus nullable display_name on tenant and knowledge_base (expand only). Downgrade refuses while any browser_session or
+  session_event row exists. Implemented in feature run 2026-11-28-47f4da29.
+related_nodes:
+- capability:browser-session-bff
+- capability:credential-rejection-throttle
+- entity:browser-session
+- entity:session-event
+- adr:0082

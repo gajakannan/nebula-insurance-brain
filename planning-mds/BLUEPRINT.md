@@ -294,16 +294,16 @@ The runtime epic inventory is the master blueprint section 95 roadmap (original 
 - [F0018 — Canonical commit service + action authorization and policy-version audit](features/F0018-canonical-commit-service-and-action-authorization/README.md) - Planned
 - [F0019 — Basic endorsement supersession](features/F0019-basic-endorsement-supersession/README.md) - Planned
 - [F0020 — Minimal graph/temporal query API](features/F0020-minimal-graph-and-temporal-query-api/README.md) - Planned
-- [F0021 — Native React semantic shell + OIDC/session contract and safe re-auth behavior](features/F0021-native-react-semantic-shell-and-oidc-session/README.md) - Planned (Phase A and B approved 2026-11-27, plan run `2026-11-27-6cda122a`; Phase A and B rework approved 2026-11-28, rework run `2026-11-28-831962b8`; nine stories, 55 ACs; ADR-0082 Proposed)
-  - [F0021-S0001](features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0001-sign-in-through-the-bff-with-an-opaque-session.md) - Not Started
-  - [F0021-S0002](features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0002-protect-cookie-authenticated-calls-with-csrf-and-origin-checks.md) - Not Started
-  - [F0021-S0003](features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0003-renew-once-and-bound-session-lifetime.md) - Not Started
-  - [F0021-S0004](features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0004-re-authenticate-without-losing-work-or-replaying-mutations.md) - Not Started
-  - [F0021-S0005](features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0005-log-out-with-upstream-revocation-and-cache-hygiene.md) - Not Started
-  - [F0021-S0006](features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0006-show-identity-and-knowledge-base-context-in-the-shell.md) - Not Started
-  - [F0021-S0007](features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0007-provide-the-route-seam-and-rehost-the-review-panel.md) - Not Started
-  - [F0021-S0008](features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0008-throttle-rejected-credentials.md) - Not Started
-  - [F0021-S0009](features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0009-prove-session-transport-and-mutation-continuity.md) - Not Started
+- [F0021 — Native React semantic shell + OIDC/session contract and safe re-auth behavior](features/archive/F0021-native-react-semantic-shell-and-oidc-session/README.md) - Done (feature run `2026-11-28-47f4da29`, G0–G8 closed 2026-11-28; archived; ADR-0051 and ADR-0082 remain Proposed)
+  - [F0021-S0001](features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0001-sign-in-through-the-bff-with-an-opaque-session.md) - Done
+  - [F0021-S0002](features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0002-protect-cookie-authenticated-calls-with-csrf-and-origin-checks.md) - Done
+  - [F0021-S0003](features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0003-renew-once-and-bound-session-lifetime.md) - Done
+  - [F0021-S0004](features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0004-re-authenticate-without-losing-work-or-replaying-mutations.md) - Done
+  - [F0021-S0005](features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0005-log-out-with-upstream-revocation-and-cache-hygiene.md) - Done
+  - [F0021-S0006](features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0006-show-identity-and-knowledge-base-context-in-the-shell.md) - Done
+  - [F0021-S0007](features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0007-provide-the-route-seam-and-rehost-the-review-panel.md) - Done
+  - [F0021-S0008](features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0008-throttle-rejected-credentials.md) - Done
+  - [F0021-S0009](features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0009-prove-session-transport-and-mutation-continuity.md) - Done
 - [F0022 — Document 360 + native evidence review panel + parent/classification and reviewer authority](features/F0022-document-360-and-native-evidence-review/README.md) - Planned
 - [F0023 — Minimal Entity 360](features/F0023-minimal-entity-360/README.md) - Planned
 - [F0065 — Grounded GL guideline assessment](features/F0065-grounded-gl-guideline-assessment/README.md) - Planned (Phase A and B approved 2026-10-29, plan run `2026-10-28-5f9c6d6f`; plan-review `2026-10-30-ff4c758d` H1–H3 need targeted rework before implementation)
@@ -633,7 +633,7 @@ Feature run `2026-11-24-08701e37` implemented the design, with operator G4 appro
 
 Plan run `2026-11-25-120320e9`; Phase A approved by operator token `approve-phase-a` (seven stories, 46 ACs; G1 decisions D1–D8). The [assembly plan](features/archive/F0012-foundation-ontology/feature-assembly-plan.md) and proposed [ADR-0081](architecture/decisions/ADR-0081-foundation-ontology-authoring-and-release-runtime.md) define: YAML modules under `ontology/` validated by `ontology-module-authoring/v1` (`parents:` only; inference `subClassOf`/`subPropertyOf`/`inverseOf`; validation-only domain/range/disjoint/cardinality with execution context; other constructs refused); `urn:nebula:ont:` IRIs with reuse/collision refusal and change records; a deterministic compiler producing content-addressed releases (`ontrel:sha256-…`) with exact locks, projection mapping and RDF/JSON-LD export; migration 0017 with eight append-only, tenant/KB-owned release tables; a release-backed predicate registry (`fnd` namespace, 15 foundation predicates) and ETERNAL/EVENT activation over the ADR-0078 D10 shapes without DDL; an impact report and reviewed, audited activation/rollback under a new `ontology_release` resource and `OntologySteward` role. The foundation module carries the section 22 classes and the ADR-0070 party/account/ownership/role vocabulary; Policy/Submission/Program stay with F0013. Canonical-admission constraints are declared for F0017/F0018. No HTTP route, screen, parse or model call. ADR-0045/0070/0081 remain Proposed. The operator approved Phase B with `approve-phase-b` on 2026-11-25. As built (feature run `2026-11-26-54387a08`, archived 2026-11-26; no plan-review ran, and the operator chose G0 reconciliation): foundation@1 is committed under `ontology/releases/foundation/1` (`ontrel:sha256-3602b71f…`). The `ontology_release` authorization resource is the KB's ontology scope with a required trusted `resource_access` row, and migration 0017 widens `ck_resource_access_type`. `fact-version-read-v1` `valid_start` is nullable for ETERNAL versions. RDF exports domain/range as `nebula:validationDomain`/`validationRange`. Reports require the steward's `review` grant.
 
-### 4.20 F0021 native React shell and BFF session (Phase B approved 2026-11-27)
+### 4.20 F0021 native React shell and BFF session (implemented and archived 2026-11-28)
 
 Plan run `2026-11-27-6cda122a`. Phase A was approved on 2026-11-27 with nine stories and 55 ACs. G1 decisions:
 
@@ -642,7 +642,7 @@ Plan run `2026-11-27-6cda122a`. Phase A was approved on 2026-11-27 with nine sto
 - D3: re-authentication in a popup, with explicit re-confirmation of blocked actions;
 - D4: 20 rejected credentials per client per 60 seconds, then 429.
 
-The [assembly plan](features/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md) and proposed [ADR-0082](architecture/decisions/ADR-0082-bff-session-runtime-and-shell-foundation.md) fix the runtime choices that ADR-0051 leaves to F0021:
+The [assembly plan](features/archive/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md) and proposed [ADR-0082](architecture/decisions/ADR-0082-bff-session-runtime-and-shell-foundation.md) fix the runtime choices that ADR-0051 leaves to F0021:
 
 - **BFF placement and origin:** the BFF runs inside the engine API process. One public origin serves the shell at `/` and the engine under a stripped `/api` mount; contract paths stay at the root.
 - **Identity client:** the authentik `brain` client becomes confidential, keeping the same issuer, audience and principals.

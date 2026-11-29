@@ -39,7 +39,6 @@ Per §19 of the feature-evidence package contract. Retired features are registry
 | F0018 | Canonical commit service + action authorization and policy-version audit | Planned | v0.1B | `F0018-canonical-commit-service-and-action-authorization/` |
 | F0019 | Basic endorsement supersession | Planned | v0.1B | `F0019-basic-endorsement-supersession/` |
 | F0020 | Minimal graph/temporal query API | Planned | v0.1B | `F0020-minimal-graph-and-temporal-query-api/` |
-| F0021 | Native React semantic shell + OIDC/session contract and safe re-auth behavior | Planned | v0.1B | `F0021-native-react-semantic-shell-and-oidc-session/` |
 | F0022 | Document 360 + native evidence review panel + parent/classification and reviewer authority | Planned | v0.1B | `F0022-document-360-and-native-evidence-review/` |
 | F0023 | Minimal Entity 360 | Planned | v0.1B | `F0023-minimal-entity-360/` |
 | F0024 | GL vertical slice | Planned | v0.1B | `F0024-gl-vertical-slice/` |
@@ -94,6 +93,7 @@ Per §19 of the feature-evidence package contract. Retired features are registry
 <!-- generated:begin registry:archived -->
 | Feature ID | Name | Archived Date | Evidence Reentry Date | Folder |
 |------------|------|---------------|-----------------------|--------|
+| F0021 | Native React semantic shell + OIDC/session contract and safe re-auth behavior | 2026-11-28 |  | `archive/F0021-native-react-semantic-shell-and-oidc-session/` |
 | F0012 | Foundation ontology | 2026-11-26 |  | `archive/F0012-foundation-ontology/` |
 | F0009 | Provenance + human-correction lineage | 2026-11-25 |  | `archive/F0009-provenance-and-human-correction-lineage/` |
 | F0011 | JSON Schema contract system | 2026-11-23 |  | `archive/F0011-json-schema-contract-system/` |

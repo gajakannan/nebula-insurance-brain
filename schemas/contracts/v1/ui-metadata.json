@@ -1,4 +1,10 @@
 {
+  "https://nebula.local/schemas/active-knowledge-base-update-v1.schema.json": {
+    "": {
+      "description": "PUT /session/active-knowledge-base request (ADR-0082 D10, F0021-S0006 AC4). The pair must be a current membership of the session principal; null clears the selection. The value only narrows what the shell requests and never authorizes.",
+      "title": "Active knowledge-base update v1"
+    }
+  },
   "https://nebula.local/schemas/assertion-admission-result-v1.schema.json": {
     "": {
       "description": "F0006 server-computed protected result. F0016 must durably persist outcomes before marking a run complete. This internal result is not an HTTP endpoint or general log payload. No field grants permission.",
@@ -9,6 +15,21 @@
     "": {
       "description": "F0006 design contract, Phase B approved by operator 2026-11-01. Untrusted source claim; structural schema validation does not establish admission, authorization or canonical eligibility.",
       "title": "AssertionCandidateV2"
+    }
+  },
+  "https://nebula.local/schemas/browser-session-v1.schema.json": {
+    "": {
+      "description": "GET /session response for the same-origin BFF (ADR-0082 D10, F0021-S0006). Carries the CSRF token for state-changing calls; never carries an access, refresh or ID token.",
+      "title": "Browser session v1"
+    },
+    "/properties/csrf_token": {
+      "description": "256-bit synchronizer token, base64url without padding; the same value on every read of the same session (decrypted from the session row), new for each new session; held in page memory only."
+    },
+    "/properties/grant_revision": {
+      "description": "Opaque digest of the principal's current memberships; changes on any grant, revocation or revision change."
+    },
+    "/properties/principal/properties/display_name": {
+      "description": "ID-token name, then preferred_username, else null; never the subject."
     }
   },
   "https://nebula.local/schemas/canonical-commit-request.schema.json": {
@@ -195,6 +216,15 @@
   "https://nebula.local/schemas/learning-candidate-reservation-v1.schema.json": {
     "": {
       "title": "Reserved future learning identity v1"
+    }
+  },
+  "https://nebula.local/schemas/logout-result-v1.schema.json": {
+    "": {
+      "description": "POST /auth/logout response (ADR-0082 D7, F0021-S0005). Reports the upstream revocation outcome truthfully; a failed revocation is never reported as success. end_session reports how the IdP end-session started: `pending` with the URL (client_id only; no id_token_hint, state or post_logout_redirect_uri, which authentik 2026.2 does not implement) and the __Host-nebula_logout cookie set on the same response, or `failed` when no end-session endpoint is available. The final outcome (completed, failed or unconfirmed) is recorded server-side by GET /auth/end-session/return (bound by that cookie) or the 2-minute sweep and shown on the signed-out page.",
+      "title": "Logout result v1"
+    },
+    "/properties/signed_out": {
+      "description": "The server session is ended and its tokens discarded in every case."
     }
   },
   "https://nebula.local/schemas/ontology-impact-report-v1.schema.json": {

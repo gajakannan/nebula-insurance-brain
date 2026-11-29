@@ -934,9 +934,9 @@ features:
         context and evidence requirements; OPEN prompts exclude ontology under F0066.
       - The commercial P&C example shows module composition and separate GL/property consumer completeness.
         It does not introduce ontology into OPEN prompts or commit additional LOB runtime delivery.
-  - status: planned
+  - status: archived-done
     id: feature:F0021
-    path: planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session
+    path: planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session
     affects:
       - capability:browser-session-bff
       - capability:credential-rejection-throttle
@@ -955,6 +955,10 @@ features:
       - adr:0072
       - adr:0082
     notes:
+      - 'Closeout 2026-11-28 (PM G8, feature run 2026-11-28-47f4da29): archived. 55 of 55 ACs proven in
+        the engine, the shell and a real-browser suite (Chromium and Firefox, authentik 2026.2.0). Operator
+        decisions: end-session Option A (custom invalidation flow, cookie-bound return; S0005 AC7 wording);
+        Playwright 1.65.1. ADR-0051 and ADR-0082 stay Proposed. Deferred lows: CR-F0021-L1..L5, SEC-F0021-L1..L5.'
       - 'Phase A approved 2026-11-27 (nine stories, 55 ACs). Phase B drafted 2026-11-27: ADR-0082 (Proposed)
         refines ADR-0051; assembly plan, bff-api-design.yaml, migration-design.sql (0018), contract-inventory.yaml
         and three design schemas. Phase B approved 2026-11-27 with exact operator token approve-phase-b,
@@ -1965,7 +1969,7 @@ stories:
       - schema:ontology-release-manifest-v1
   - id: story:F0021-S0001
     feature: feature:F0021
-    path: planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0001-sign-in-through-the-bff-with-an-opaque-session.md
+    path: planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0001-sign-in-through-the-bff-with-an-opaque-session.md
     affects:
       - capability:browser-session-bff
       - capability:credential-verification-and-principal-resolution
@@ -1976,7 +1980,7 @@ stories:
       - adr:0082
   - id: story:F0021-S0002
     feature: feature:F0021
-    path: planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0002-protect-cookie-authenticated-calls-with-csrf-and-origin-checks.md
+    path: planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0002-protect-cookie-authenticated-calls-with-csrf-and-origin-checks.md
     affects:
       - capability:browser-session-bff
       - capability:credential-verification-and-principal-resolution
@@ -1987,7 +1991,7 @@ stories:
       - schema:problem-details
   - id: story:F0021-S0003
     feature: feature:F0021
-    path: planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0003-renew-once-and-bound-session-lifetime.md
+    path: planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0003-renew-once-and-bound-session-lifetime.md
     affects:
       - capability:browser-session-bff
       - entity:browser-session
@@ -1997,7 +2001,7 @@ stories:
       - adr:0082
   - id: story:F0021-S0004
     feature: feature:F0021
-    path: planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0004-re-authenticate-without-losing-work-or-replaying-mutations.md
+    path: planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0004-re-authenticate-without-losing-work-or-replaying-mutations.md
     affects:
       - capability:browser-session-bff
       - capability:evidence-review-round-trip
@@ -2008,7 +2012,7 @@ stories:
       - schema:browser-session-v1
   - id: story:F0021-S0005
     feature: feature:F0021
-    path: planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0005-log-out-with-upstream-revocation-and-cache-hygiene.md
+    path: planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0005-log-out-with-upstream-revocation-and-cache-hygiene.md
     affects:
       - capability:browser-session-bff
       - entity:session-event
@@ -2019,7 +2023,7 @@ stories:
       - schema:logout-result-v1
   - id: story:F0021-S0006
     feature: feature:F0021
-    path: planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0006-show-identity-and-knowledge-base-context-in-the-shell.md
+    path: planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0006-show-identity-and-knowledge-base-context-in-the-shell.md
     affects:
       - capability:browser-session-bff
       - entity:principal
@@ -2031,7 +2035,7 @@ stories:
       - schema:browser-session-v1
   - id: story:F0021-S0007
     feature: feature:F0021
-    path: planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0007-provide-the-route-seam-and-rehost-the-review-panel.md
+    path: planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0007-provide-the-route-seam-and-rehost-the-review-panel.md
     affects:
       - capability:evidence-review-round-trip
       - capability:shell-route-seam
@@ -2043,7 +2047,7 @@ stories:
       - schema:browser-session-v1
   - id: story:F0021-S0008
     feature: feature:F0021
-    path: planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0008-throttle-rejected-credentials.md
+    path: planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0008-throttle-rejected-credentials.md
     affects:
       - capability:credential-rejection-throttle
       - capability:credential-verification-and-principal-resolution
@@ -2054,7 +2058,7 @@ stories:
       - schema:problem-details
   - id: story:F0021-S0009
     feature: feature:F0021
-    path: planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0009-prove-session-transport-and-mutation-continuity.md
+    path: planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0009-prove-session-transport-and-mutation-continuity.md
     affects:
       - capability:browser-session-bff
       - capability:evidence-review-round-trip

@@ -28,6 +28,13 @@ SHIPPED = {
     ("/facts/{factSlotId}/commits", "POST"),
     ("/reviews/{reviewItemId}", "GET"),
     ("/reviews/batches/{reviewBatchId}/decisions", "POST"),
+    # F0021 (ADR-0082) added the same-origin browser session; F0009 added nothing.
+    ("/auth/login", "GET"),
+    ("/auth/callback", "GET"),
+    ("/auth/logout", "POST"),
+    ("/auth/end-session/return", "GET"),
+    ("/session", "GET"),
+    ("/session/active-knowledge-base", "PUT"),
 }
 
 

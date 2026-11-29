@@ -99,6 +99,19 @@ class AuthenticationReason(StrEnum):
     INVALID_CLAIMS = "invalid_claims"
     UNSUPPORTED_TOKEN_TYPE = "unsupported_token_type"
     DISABLED_PRINCIPAL = "disabled_principal"
+    # Browser-session reasons (F0021, ADR-0082 D5). Recorded only; the response stays generic.
+    SESSION_UNKNOWN = "session_unknown"
+    SESSION_EXPIRED = "session_expired"
+    RENEWAL_FAILED = "renewal_failed"
+    PRINCIPAL_MISMATCH = "principal_mismatch"
+    STATE_INVALID = "state_invalid"
+    BINDING_MISMATCH = "binding_mismatch"
+    NONCE_MISMATCH = "nonce_mismatch"
+    IDP_ERROR = "idp_error"
+    CODE_EXCHANGE_FAILED = "code_exchange_failed"
+    CSRF_REJECTED = "csrf_rejected"
+    AMBIGUOUS_CREDENTIALS = "ambiguous_credentials"
+    RATE_LIMITED = "rate_limited"
 
 
 WILDCARD: Literal["*"] = "*"
@@ -602,6 +615,11 @@ class AuthenticationEvent:
     reason_code: AuthenticationReason
     route_template: str
     trace_id: str
+    # Browser-session context (F0021, ADR-0082 D5/D9). All optional and non-secret: the
+    # session's own ID, the CSRF/origin refusal cause, and the throttled client key.
+    session_id: UUID | None = None
+    cause: str | None = None
+    client_key: str | None = None
 
     def __post_init__(self) -> None:
         _require_aware(self.occurred_at, "occurred_at")
@@ -610,7 +628,7 @@ class AuthenticationEvent:
             raise ValueError("route_template and trace_id are required")
 
     def to_json(self) -> dict[str, object]:
-        return {
+        body: dict[str, object] = {
             "schema_version": SCHEMA_VERSION,
             "event_id": str(self.event_id),
             "occurred_at": self.occurred_at.isoformat(),
@@ -620,6 +638,13 @@ class AuthenticationEvent:
             "route_template": self.route_template,
             "trace_id": self.trace_id,
         }
+        if self.session_id is not None:
+            body["session_id"] = str(self.session_id)
+        if self.cause is not None:
+            body["cause"] = self.cause
+        if self.client_key is not None:
+            body["client_key"] = self.client_key
+        return body
 
 
 def is_active(principal: Principal) -> bool:

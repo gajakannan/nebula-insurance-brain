@@ -1,6 +1,6 @@
 id: capability:shell-route-seam
 label: Shell route, flag and lazy-load seam
-notes: 'Proposed in F0021 Phase B (ADR-0082 D12, ADR-0072 carry-in). One registry of {path, flag key, lazy module}; flags come from server configuration through the session endpoint; flagged-off or unknown routes render not-found without fetching their chunk; each lazy route builds to its own chunk under a 180 kB gzip entry budget. F0022, F0023 and F0067 register routes here and inherit the shell stack.'
+notes: 'Implemented in F0021 feature run 2026-11-28-47f4da29 (ADR-0082 D12, ADR-0072 carry-in). One registry of {path, flag key, lazy module}; flags come from server configuration through the session endpoint; flagged-off or unknown routes render not-found without fetching their chunk; each lazy route builds to its own chunk under a 180 kB gzip entry budget. F0022, F0023 and F0067 register routes here and inherit the shell stack.'
 source_docs:
 - F0021/F0021-S0007-provide-the-route-seam-and-rehost-the-review-panel.md
 - F0021/feature-assembly-plan.md

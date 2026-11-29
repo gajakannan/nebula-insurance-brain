@@ -19,6 +19,7 @@ import pytest
 from brain_domain.authx import (
     ActionCeiling,
     AuthenticationEvent,
+    AuthenticationReason,
     AuthorizationContext,
     AuthorizationDecision,
     Delegation,
@@ -333,6 +334,28 @@ def test_produced_carriers_validate_against_the_schema() -> None:
     assert_valid("TenancyIdentity", identity.to_json())
     event = AuthenticationEvent(uuid4(), NOW, "expired", "/content/{artifact_id}", "t")
     assert_valid("AuthenticationEvent", event.to_json())
+
+
+def test_browser_session_authentication_events_match_the_schema() -> None:
+    """F0021 (ADR-0082 D5/D9): every new reason, and the optional session, cause and client
+    key members, validate; an unknown member or cause is still refused."""
+    for reason in AuthenticationReason:
+        event = AuthenticationEvent(uuid4(), NOW, reason, "/reviews/{id}", "t")
+        assert_valid("AuthenticationEvent", event.to_json())
+    full = AuthenticationEvent(
+        uuid4(),
+        NOW,
+        "csrf_rejected",
+        "/reviews/{id}",
+        "t",
+        session_id=uuid4(),
+        cause="origin_mismatch",
+        client_key="203.0.113.7",
+    )
+    assert_valid("AuthenticationEvent", full.to_json())
+    for bad in ({"cause": "because"}, {"token": "x"}, {"client_key": ""}):
+        with pytest.raises(AssertionError):
+            assert_valid("AuthenticationEvent", {**full.to_json(), **bad})
 
 
 def test_domain_refuses_semantically_invalid_carriers() -> None:

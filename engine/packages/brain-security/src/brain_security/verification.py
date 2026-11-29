@@ -145,6 +145,17 @@ class OidcJwksVerifier:
     def profile(self) -> IssuerProfile:
         return self._profile
 
+    def knows_signing_key(self, bearer_token: str) -> bool:
+        """Whether verification can finish from cached signing keys alone. A throttled client's
+        unknown-`kid` token must not trigger the JWKS refetch (F0021-S0008 AC2)."""
+        try:
+            key_id = jwt.get_unverified_header(bearer_token).get("kid")
+        except jwt.PyJWTError:
+            return True  # malformed: rejected before any key lookup, so no fetch either
+        cache = self._jwk_client.jwk_set_cache
+        cached = cache.get() if cache is not None else None
+        return cached is not None and any(key.key_id == key_id for key in cached.keys)
+
     async def verify(self, bearer_token: str) -> VerifiedCredential:
         if not bearer_token or bearer_token.count(".") != 2:
             raise CredentialError("malformed", "not a compact JWS")

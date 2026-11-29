@@ -35,7 +35,7 @@ def _actual_routes(app):
 
 
 def test_installed_openapi_matches_every_actual_route_including_file_path():
-    app = create_app()
+    app = create_app(enable_bff=True)  # the spec declares the F0021 session routes
     snapshot = app.openapi()
     assert snapshot is app.openapi()
     assert snapshot["openapi"] == "3.1.0"

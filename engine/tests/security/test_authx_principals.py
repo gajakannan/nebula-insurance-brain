@@ -172,7 +172,12 @@ async def test_invalid_credentials_never_touch_protected_storage(
     assert response.status_code == 401
     assert response.json()["code"] == "unauthenticated" and reason not in response.text
     assert log.touching(*PROTECTED) == []  # no principal/membership/resource lookup
-    assert all(s.startswith("insert into authentication_event") for s in log.statements)
+    # Only the audit insert and the F0021 rejection counter (no principal or resource table).
+    assert all(
+        s.startswith("insert into authentication_event") or "credential_rejection_window" in s
+        for s in log.statements
+    )
+    assert any(s.startswith("insert into authentication_event") for s in log.statements)
     assert client.content_store.file_reads == []
     async with client.session_factory() as session:
         row = (

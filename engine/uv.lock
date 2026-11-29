@@ -615,6 +615,7 @@ source = { editable = "packages/brain-security" }
 dependencies = [
     { name = "brain-domain" },
     { name = "casbin" },
+    { name = "httpx2" },
     { name = "pyjwt", extra = ["crypto"] },
     { name = "pyyaml" },
 ]
@@ -630,6 +631,7 @@ test = [
 requires-dist = [
     { name = "brain-domain", editable = "packages/brain-domain" },
     { name = "casbin", specifier = ">=1.40" },
+    { name = "httpx2", specifier = ">=2.12" },
     { name = "pyjwt", extras = ["crypto"], specifier = ">=2.9" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
     { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.24" },

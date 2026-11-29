@@ -874,7 +874,19 @@
             "not_yet_valid",
             "invalid_claims",
             "unsupported_token_type",
-            "disabled_principal"
+            "disabled_principal",
+            "session_unknown",
+            "session_expired",
+            "renewal_failed",
+            "principal_mismatch",
+            "state_invalid",
+            "binding_mismatch",
+            "nonce_mismatch",
+            "idp_error",
+            "code_exchange_failed",
+            "csrf_rejected",
+            "ambiguous_credentials",
+            "rate_limited"
           ]
         },
         "route_template": {
@@ -884,6 +896,24 @@
         "trace_id": {
           "type": "string",
           "minLength": 1
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "cause": {
+          "enum": [
+            "cross_site",
+            "origin_mismatch",
+            "origin_missing",
+            "token_missing",
+            "token_mismatch"
+          ]
+        },
+        "client_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
         }
       }
     }

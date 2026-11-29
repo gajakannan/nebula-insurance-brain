@@ -577,14 +577,15 @@ capabilities:
       - planning-mds/features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/feature-assembly-plan.md
   - id: capability:browser-session-bff
     label: Same-origin BFF browser session
-    notes: Proposed in F0021 Phase B (ADR-0082, refining ADR-0051). The engine API signs users in with
-      authorization code + PKCE against the confidential authentik brain client, holds tokens server-side
-      (encrypted), issues an opaque __Host-nebula_session cookie, enforces CSRF and origin checks on unsafe
-      cookie requests, renews once per burst under a row lock, enforces 30-minute idle and 8-hour absolute
-      limits, revokes upstream on logout with a truthful outcome, records the IdP end-session outcome
-      (completed, failed or unconfirmed) through a BFF return route, maps timeout-ended sessions to session_expired,
-      keeps one encrypted CSRF secret per session, and serves the session endpoint with memberships, grant
-      revision, active knowledge base and flags. The bearer path is unchanged.
+    notes: Implemented in F0021 feature run 2026-11-28-47f4da29 (ADR-0082, refining ADR-0051; both still
+      Proposed). The engine API signs users in with authorization code + PKCE against the confidential
+      authentik brain client, holds tokens server-side (encrypted), issues an opaque __Host-nebula_session
+      cookie, enforces CSRF and origin checks on unsafe cookie requests, renews once per burst under a
+      row lock, enforces 30-minute idle and 8-hour absolute limits, revokes upstream on logout with a
+      truthful outcome, records the IdP end-session outcome (completed, failed or unconfirmed) through
+      a BFF return route, maps timeout-ended sessions to session_expired, keeps one encrypted CSRF secret
+      per session, and serves the session endpoint with memberships, grant revision, active knowledge
+      base and flags. The bearer path is unchanged.
     rationale:
       - adr: adr:0082
         section: Decision
@@ -598,16 +599,17 @@ capabilities:
       - entity:browser-session
       - entity:principal
       - entity:session-event
+      - migration:f0021-browser-sessions
       - schema:active-knowledge-base-update-v1
       - schema:browser-session-v1
       - schema:logout-result-v1
     source_docs:
       - planning-mds/architecture/decisions/ADR-0051-browser-session-and-revocation-contract.md
       - planning-mds/architecture/decisions/ADR-0082-bff-session-runtime-and-shell-foundation.md
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/PRD.md
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/bff-api-design.yaml
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/migration-design.sql
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/PRD.md
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/bff-api-design.yaml
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/migration-design.sql
   - id: capability:budgeted-evidence-context
     label: Budgeted evidence context and answer linkage
     notes: Planning direction only. Exact final-payload tokenizer/model budget, precision-preserving locator
@@ -632,12 +634,13 @@ capabilities:
       - planning-mds/features/F0036-evidence-aware-retrieval-and-grounded-generation/README.md
   - id: capability:credential-rejection-throttle
     label: Rejected-credential throttle
-    notes: 'Proposed in F0021 Phase B (ADR-0082 D9, operator decision D4). Per-client clock-aligned windows
-      (default 20 per 60 s, configurable): each rejection reads the counter first and upserts atomically
-      only at or below the limit; the first 20 rejected credentials are answered and recorded as today,
-      the 21st writes one rate_limited authentication_event, later ones get 429 with Retry-After and write
-      nothing (plan-review rework 2026-11-28). Applies to bearer rejections, unknown or ended session
-      cookies and sign-in callback failures; client key from the peer or a configured trusted proxy.'
+    notes: 'Implemented in F0021 feature run 2026-11-28-47f4da29 (ADR-0082 D9, operator decision D4).
+      Also counts csrf_rejected and ambiguous_credentials. Per-client clock-aligned windows (default 20
+      per 60 s, configurable): each rejection reads the counter first and upserts atomically only at or
+      below the limit; the first 20 rejected credentials are answered and recorded as today, the 21st
+      writes one rate_limited authentication_event, later ones get 429 with Retry-After and write nothing
+      (plan-review rework 2026-11-28). Applies to bearer rejections, unknown or ended session cookies
+      and sign-in callback failures; client key from the peer or a configured trusted proxy.'
     rationale:
       - adr: adr:0082
         section: Decision
@@ -648,8 +651,8 @@ capabilities:
       - capability:credential-verification-and-principal-resolution
     source_docs:
       - planning-mds/architecture/decisions/ADR-0082-bff-session-runtime-and-shell-foundation.md
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0008-throttle-rejected-credentials.md
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0008-throttle-rejected-credentials.md
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
   - id: capability:credential-verification-and-principal-resolution
     label: Credential verification and principal resolution
     notes: OIDC token verification (issuer, audience, signature, expiry) before any storage read; verified
@@ -1146,11 +1149,11 @@ capabilities:
       - planning-mds/features/archive/F0001-repository-and-engineering-foundation/PRD.md
   - id: capability:shell-route-seam
     label: Shell route, flag and lazy-load seam
-    notes: Proposed in F0021 Phase B (ADR-0082 D12, ADR-0072 carry-in). One registry of {path, flag key,
-      lazy module}; flags come from server configuration through the session endpoint; flagged-off or
-      unknown routes render not-found without fetching their chunk; each lazy route builds to its own
-      chunk under a 180 kB gzip entry budget. F0022, F0023 and F0067 register routes here and inherit
-      the shell stack.
+    notes: Implemented in F0021 feature run 2026-11-28-47f4da29 (ADR-0082 D12, ADR-0072 carry-in). One
+      registry of {path, flag key, lazy module}; flags come from server configuration through the session
+      endpoint; flagged-off or unknown routes render not-found without fetching their chunk; each lazy
+      route builds to its own chunk under a 180 kB gzip entry budget. F0022, F0023 and F0067 register
+      routes here and inherit the shell stack.
     rationale:
       - adr: adr:0082
         section: Decision
@@ -1163,8 +1166,8 @@ capabilities:
     source_docs:
       - planning-mds/architecture/decisions/ADR-0072-observatory-is-a-read-only-projection.md
       - planning-mds/architecture/decisions/ADR-0082-bff-session-runtime-and-shell-foundation.md
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0007-provide-the-route-seam-and-rehost-the-review-panel.md
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0007-provide-the-route-seam-and-rehost-the-review-panel.md
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
   - id: capability:spectral-retrieval-experiments
     label: Conditional spectral graph retrieval experiments
     notes: Future conditional v0.4+ experiment only. Versioned sparse adjacency/eigenpairs, spectral/heat
@@ -1591,8 +1594,8 @@ entities:
     label: Browser session
     notes: 'Proposed F0021 server-side session (migration 0018, ADR-0082 D3): opaque cookie digest, principal,
       idle and absolute deadlines, encrypted token bundle, CSRF digest and encrypted CSRF secret, IdP
-      end-session state and outcome, active tenant/knowledge base and end reason. Login attempts (browser_login_attempt)
-      are single-use companions. Never read by authorization.'
+      end-session token digest (cookie-bound return) and outcome, active tenant/knowledge base and end
+      reason. Login attempts (browser_login_attempt) are single-use companions. Never read by authorization.'
     related_entities:
       - entity:knowledge-base
       - entity:principal
@@ -1602,8 +1605,8 @@ entities:
       - capability:browser-session-bff
     source_docs:
       - planning-mds/architecture/data-model.md
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/migration-design.sql
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/migration-design.sql
   - id: entity:canonical-fact-change
     label: Canonical fact change
     notes: Existing append-only reason/from_version_id/to_version_id/created_at from the shipped temporal
@@ -2160,8 +2163,8 @@ entities:
       - capability:browser-session-bff
     source_docs:
       - planning-mds/architecture/data-model.md
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/migration-design.sql
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/migration-design.sql
   - id: entity:tenant
     label: Tenant
     notes: Proposed F0002 design; implementation pending. Structural tenancy root; no fabricated KB owner
@@ -2427,6 +2430,22 @@ migrations:
       - entity:ontology-module-version
       - entity:ontology-release
       - entity:ontology-release-module
+  - id: migration:f0021-browser-sessions
+    label: F0021 browser login attempts, server-side sessions, append-only session events and rejection
+      windows (revision 0018)
+    path: engine/migrations/versions/0018_f0021_browser_sessions.py
+    notes: Adds browser_login_attempt (single-use PKCE state, digests plus an encrypted verifier), browser_session
+      (opaque cookie digest, encrypted token bundle and CSRF secret, deadlines, end reason, end-session
+      outcome, active knowledge base), session_event (append-only, reusing brain_append_only) and credential_rejection_window
+      (mutable per-client counters), plus nullable display_name on tenant and knowledge_base (expand only).
+      Downgrade refuses while any browser_session or session_event row exists. Implemented in feature
+      run 2026-11-28-47f4da29.
+    related_nodes:
+      - adr:0082
+      - capability:browser-session-bff
+      - capability:credential-rejection-throttle
+      - entity:browser-session
+      - entity:session-event
 policy_rules:
   - id: policy_rule:content-artifact-ingest
     label: content_artifact:ingest
@@ -2599,8 +2618,8 @@ schemas:
       - adr:0082
       - capability:browser-session-bff
     source_docs:
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/contract-inventory.yaml
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/contract-inventory.yaml
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
   - id: schema:assertion-admission-result-v1
     label: Assertion Admission Result V1
     path: planning-mds/schemas/assertion-admission-result-v1.schema.json
@@ -2645,8 +2664,8 @@ schemas:
       - adr:0082
       - capability:browser-session-bff
     source_docs:
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/contract-inventory.yaml
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/contract-inventory.yaml
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
   - id: schema:canonical-commit-request
     label: CanonicalCommitRequest
     path: planning-mds/schemas/canonical-commit-request.schema.json
@@ -2834,8 +2853,8 @@ schemas:
       - adr:0082
       - capability:browser-session-bff
     source_docs:
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/contract-inventory.yaml
-      - planning-mds/features/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/contract-inventory.yaml
+      - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
   - id: schema:ontology-impact-report-v1
     label: Ontology release impact report
     path: planning-mds/schemas/ontology-impact-report-v1.schema.json
