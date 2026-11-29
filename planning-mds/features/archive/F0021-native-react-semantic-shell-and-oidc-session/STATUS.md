@@ -4,8 +4,8 @@
 **Last Updated:** 2026-11-28
 **Plan Run:** `2026-11-27-6cda122a` (A+B, new)
 **Phase A:** Approved 2026-11-27 (`approve-phase-a`); rework approved 2026-11-28 (`approve-phase-a`, run `2026-11-28-831962b8`: PM-01 layouts, S0005 AC7 end-session outcomes, S0008 read-only throttle, S0009 per-browser proof, R1/R2 wording)
-**Phase B:** Approved 2026-11-27 (`approve-phase-b`, confirming R1 and R2); design in [assembly plan](feature-assembly-plan.md) and proposed [ADR-0082](../../../architecture/decisions/ADR-0082-bff-session-runtime-and-shell-foundation.md); rework approved 2026-11-28 (`approve-phase-b`, run `2026-11-28-831962b8`: ARCH-01/02/03, BUILD-01/02)
-**Implementation:** Done — built and verified in feature run `2026-11-28-47f4da29`; 55 of 55 ACs proven (engine, shell and a real-browser suite in Chromium and Firefox). Nothing is committed yet. ADR-0051 and ADR-0082 stay Proposed (operator decision).
+**Phase B:** Approved 2026-11-27 (`approve-phase-b`, confirming R1 and R2); design in [assembly plan](feature-assembly-plan.md) and accepted [ADR-0082](../../../architecture/decisions/ADR-0082-bff-session-runtime-and-shell-foundation.md); rework approved 2026-11-28 (`approve-phase-b`, run `2026-11-28-831962b8`: ARCH-01/02/03, BUILD-01/02)
+**Implementation:** Done — built and verified in feature run `2026-11-28-47f4da29`; 55 of 55 ACs proven (engine, shell and a real-browser suite in Chromium and Firefox). Merged as #72 (`acde3cf`). ADR-0051 and ADR-0082 were accepted on 2026-11-29 (decision run `2026-11-29-9c1e5b7a`).
 
 ## Story Checklist
 

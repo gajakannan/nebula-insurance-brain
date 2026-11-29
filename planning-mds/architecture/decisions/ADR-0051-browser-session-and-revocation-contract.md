@@ -2,13 +2,14 @@
 
 ## Status
 
-- [x] Proposed
-- [ ] Accepted
+- [ ] Proposed
+- [x] Accepted
 - [ ] Superseded
 - [ ] Rejected
 
 **Date:** 2026-09-05 (record created from the master blueprint baseline)
-**Decision recorded:** 2026-11-08 by the operator (blueprint requirement-ownership amendment). Features plan against the decision below. The status stays Proposed until the carryover tests below pass.
+**Accepted:** 2026-11-29 by the operator, on the proof map in [`adr-acceptance-proposal.md`](../../operations/evidence/runs/2026-11-29-9c1e5b7a/adr-acceptance-proposal.md), after F0021 feature run `2026-11-28-47f4da29` merged to `main` as `acde3cf` (#72).
+**Decision recorded:** 2026-11-08 by the operator (blueprint requirement-ownership amendment). Features plan against the decision below. The carryover tests passed in F0021 feature run `2026-11-28-47f4da29` (S0009); the operator accepted the ADR on 2026-11-29.
 **Owner:** Architect + Security Reviewer
 **Proving feature:** F0021
 **Formal acceptance:** master blueprint section 121.2 items 8 (session transport) and 9 (mutation continuity) pass against the real issuance, storage, renewal and logout flow, including an upstream revocation failure.

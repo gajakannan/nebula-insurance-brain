@@ -3078,9 +3078,9 @@ Every automation type starts disabled until its agreement with human decisions i
 > Each ADR below is also maintained as an individual record under `decisions/` (ADR-0001 to ADR-0037 as the Accepted baseline; ADR-0038 to ADR-0053 from sections 116 and 122 as Proposed; ADR-0054 to ADR-0058 authored after the baseline). The individual records are the working copies; this section is the baseline text as of 2026-09-05, with later status changes noted inline rather than rewritten.
 >
 > **Current status register (reconciled 2026-11-21; the individual records are authoritative):**
-> - **Accepted:** ADR-0001–0033, 0035–0037, 0040, 0041, 0044, 0054, 0055, 0057, 0058 (as amended), 0059, 0063 (as direction), 0074, 0077, 0078.
+> - **Accepted:** ADR-0001–0033, 0035–0037, 0040, 0041, 0044, 0054, 0055, 0057, 0058 (as amended), 0059, 0063 (as direction), 0074, 0077, 0078, 0051, 0082 (accepted 2026-11-29 after F0021).
 > - **Accepted, bounded to the scope that proved them:** ADR-0049 and ADR-0050 (F0001-S0006); ADR-0061 and ADR-0062 (F0002).
-> - **Proposed:** ADR-0038, 0039, 0042, 0043, 0045–0048, 0051–0053, 0056, 0064–0073, 0075, 0076, 0079.
+> - **Proposed:** ADR-0038, 0039, 0042, 0043, 0045–0048, 0052–0053, 0056, 0064–0073, 0075, 0076, 0079.
 > - **Superseded:** ADR-0034, by ADR-0057.
 > - **Rejected:** ADR-0060 (2026-11-08).
 >
@@ -5644,7 +5644,7 @@ The .NET integration suite, browser session flow, actual IdP, PostgreSQL deploym
 | --- | --- | --- |
 | ADR-0049 — Shared Identity and Verified Principal Boundary | Accepted (F0001-S0006/S0007, 2026-09-10; scoped — see the ADR's Scope note) | authentik default; verified `(iss, sub)` maps to stable internal principal for all Brain/companion storage access |
 | ADR-0050 — Native Policy Evaluation and Resource Scope | Accepted (F0001-S0006/S0007, 2026-09-10; scoped — see the ADR's Scope note) | Casbin adapter plus typed scopes and parent/classification constraints; policy parity across runtimes |
-| ADR-0051 — Browser Session and Revocation Contract | Proposed; decision recorded 2026-11-08 (BFF chosen), proof in F0021 | Prefer same-origin BFF with server-held tokens; resolve SPA/cookie design drift before implementation |
+| ADR-0051 — Browser Session and Revocation Contract | Accepted 2026-11-29 (BFF chosen 2026-11-08; proof passed in F0021 run `2026-11-28-47f4da29`) | Prefer same-origin BFF with server-held tokens; resolve SPA/cookie design drift before implementation |
 | ADR-0052 — Delegated Agents and Review Authority | Proposed; decision recorded 2026-11-08, review proof in F0022, delegation proof in F0047 | Bounded acting-user/service grants; reviewer identity verification; all canonical writes through authorized commits |
 | ADR-0053 — Permission-Safe Retrieval and Historical Access | Proposed; decision recorded 2026-11-08, v0.1 proof in F0026 | Current grants across all projections/derivatives; historical business queries cannot reinstate access |
 

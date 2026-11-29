@@ -2,14 +2,15 @@
 
 ## Status
 
-- [x] Proposed
-- [ ] Accepted
+- [ ] Proposed
+- [x] Accepted
 - [ ] Superseded
 - [ ] Rejected
 
 **Date:** 2026-11-27
+**Accepted:** 2026-11-29 by the operator, on the proof map in [`adr-acceptance-proposal.md`](../../operations/evidence/runs/2026-11-29-9c1e5b7a/adr-acceptance-proposal.md), after F0021 feature run `2026-11-28-47f4da29` merged to `main` as `acde3cf` (#72). ADR-0051 is accepted in the same decision.
 **Deciders:** Architect (F0021 plan run `2026-11-27-6cda122a`); operator decisions D1–D4 at G1 and Phase A approval `approve-phase-a` (2026-11-27)
-**Refines:** [ADR-0051](ADR-0051-browser-session-and-revocation-contract.md) (Proposed; decision recorded 2026-11-08). ADR-0051 D1–D6 are unchanged; this record fixes the runtime choices ADR-0051 leaves to F0021. Uses [ADR-0049](ADR-0049-shared-identity-and-verified-principal-boundary.md) for verification and principal resolution and [ADR-0072](ADR-0072-observatory-is-a-read-only-projection.md) for the route seam F0067 inherits.
+**Refines:** [ADR-0051](ADR-0051-browser-session-and-revocation-contract.md) (Accepted 2026-11-29; decision recorded 2026-11-08). ADR-0051 D1–D6 are unchanged; this record fixes the runtime choices ADR-0051 leaves to F0021. Uses [ADR-0049](ADR-0049-shared-identity-and-verified-principal-boundary.md) for verification and principal resolution and [ADR-0072](ADR-0072-observatory-is-a-read-only-projection.md) for the route seam F0067 inherits.
 **Plan approval:** Phase B approved 2026-11-27 by operator token `approve-phase-b` (approves the plan, not formal ADR acceptance).
 **Plan-review rework:** run `2026-11-28-831962b8` resolves plan review `2026-11-27-d1148686` (ARCH-01 in D3/D5, ARCH-02 in D5/D6, ARCH-03 in D7, BUILD-01 in D4, BUILD-02 in D9); approved 2026-11-28 by operator token `approve-phase-b` (plan approval, not ADR acceptance).
 **Feature:** [F0021](../../features/archive/F0021-native-react-semantic-shell-and-oidc-session/README.md); [assembly plan](../../features/archive/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md).
@@ -134,7 +135,7 @@ The server accepts `return_to` only when it is a relative path matching an allow
 - Dev tooling that obtains ROPC tokens must send the client secret.
 - `tenant` and `knowledge_base` gain nullable display names; dev seed data sets them.
 - F0022, F0023 and F0067 add routes through the registry and inherit D12 without touching session code.
-- Formal acceptance of ADR-0051 and of this record waits for S0009.
+- ADR-0051 and this record were accepted on 2026-11-29 after S0009 passed.
 
 ## Alternatives Considered
 
@@ -152,7 +153,7 @@ The server accepts `return_to` only when it is a relative path matching an allow
 
 ## Acceptance (separate from Phase B approval)
 
-Proposed until F0021-S0009 passes in Chromium and Firefox against authentik, PostgreSQL, the engine and the built shell: no token in browser-visible state, one refresh grant per burst, rotated-token revocation, forced revocation failure reported, end-session `completed`/`failed`/`unconfirmed` outcomes recorded, principal-change isolation, malicious return routes, and mutation continuity with re-confirmation (master blueprint section 121.2 items 8 and 9). ADR-0051 is accepted in the same step.
+Accepted 2026-11-29, after F0021-S0009 passed in Chromium and Firefox against authentik, PostgreSQL, the engine and the built shell: no token in browser-visible state, one refresh grant per burst, rotated-token revocation, forced revocation failure reported, end-session `completed`/`failed`/`unconfirmed` outcomes recorded, principal-change isolation, malicious return routes, and mutation continuity with re-confirmation (master blueprint section 121.2 items 8 and 9). ADR-0051 was accepted in the same step.
 
 ## References
 
