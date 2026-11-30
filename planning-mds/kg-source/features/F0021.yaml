@@ -15,7 +15,7 @@ affects:
 phase: v0.1B
 roadmap_section: Completed
 roadmap_order: 12
-rationale: 'Completed 2026-11-28 in feature run 2026-11-28-47f4da29: BFF session, CSRF/origin, renewal, logout and end-session, throttle, React shell with route seam and rehosted review panel, real-browser proof in two browsers; migration 0018; all nine stories Done; ADR-0051/0082 Proposed. Earlier: Now (2026-11-20 roadmap review): takes the Now slot freed by F0008, as the 2026-11-10 review promised; its only
+rationale: 'Completed 2026-11-28 in feature run 2026-11-28-47f4da29: BFF session, CSRF/origin, renewal, logout and end-session, throttle, React shell with route seam and rehosted review panel, real-browser proof in two browsers; migration 0018; all nine stories Done; ADR-0051/0082 Accepted 2026-11-29. Earlier: Now (2026-11-20 roadmap review): takes the Now slot freed by F0008, as the 2026-11-10 review promised; its only
   dependency, F0002, is done and the ADR-0051 session-transport decision is recorded. An independent UI lane, de-risking F0022
   (native review round trip, a section 115.4 pre-build proof) and F0023. The native React semantic shell with the OIDC session
   contract and safe re-auth behavior is the first user-facing surface (section 3, 120.5).'
@@ -30,7 +30,7 @@ governed_by:
 - adr:0072
 - adr:0082
 notes:
-- 'Closeout 2026-11-28 (PM G8, feature run 2026-11-28-47f4da29): archived. 55 of 55 ACs proven in the engine, the shell and a real-browser suite (Chromium and Firefox, authentik 2026.2.0). Operator decisions: end-session Option A (custom invalidation flow, cookie-bound return; S0005 AC7 wording); Playwright 1.65.1. ADR-0051 and ADR-0082 stay Proposed. Deferred lows: CR-F0021-L1..L5, SEC-F0021-L1..L5.'
+- 'Closeout 2026-11-28 (PM G8, feature run 2026-11-28-47f4da29): archived. 55 of 55 ACs proven in the engine, the shell and a real-browser suite (Chromium and Firefox, authentik 2026.2.0). Operator decisions: end-session Option A (custom invalidation flow, cookie-bound return; S0005 AC7 wording); Playwright 1.65.1. ADR-0051 and ADR-0082 were accepted 2026-11-29 (decision run 2026-11-29-9c1e5b7a). Deferred lows: CR-F0021-L1..L5, SEC-F0021-L1..L5.'
 - Provide the route, feature-flag and lazy-load seam that F0067 uses; app-wide state, caching and styling choices are made here, not in F0067.
 - Requirement-ownership amendment 2026-11-08 - ADR-0051 decision recorded 2026-11-08 - same-origin BFF
   with an opaque HttpOnly session cookie, server-held tokens and renewal, CSRF and origin checks, and
@@ -143,4 +143,4 @@ story_mappings:
   - adr:0082
   - adr:0051
 archived_date: '2026-11-28'
-completion_state: All nine stories Done; 55/55 ACs observed; engine 2123 tests, shell 60 tests and 28/28 real-browser specs (Chromium and Firefox, authentik 2026.2.0) pass; ADR-0051/0082 Proposed.
+completion_state: All nine stories Done; 55/55 ACs observed; engine 2123 tests, shell 60 tests and 28/28 real-browser specs (Chromium and Firefox, authentik 2026.2.0) pass; ADR-0051/0082 Accepted 2026-11-29.

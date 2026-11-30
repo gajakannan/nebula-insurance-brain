@@ -468,7 +468,7 @@ erDiagram
     ASSERTION ||--o{ REVIEW_SUBMISSION_ATTEMPT : original_claim
 ```
 
-## F0021 browser sessions and throttle (Phase B design 2026-11-27, plan-review rework 2026-11-28; proposed ADR-0082)
+## F0021 browser sessions and throttle (Phase B design 2026-11-27, plan-review rework 2026-11-28; ADR-0082, accepted 2026-11-29)
 
 Migration 0018 (design: [migration-design.sql](../features/archive/F0021-native-react-semantic-shell-and-oidc-session/migration-design.sql)) is expand-only.
 
