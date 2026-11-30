@@ -279,16 +279,16 @@ The runtime epic inventory is the master blueprint section 95 roadmap (original 
   - [F0012-S0005](features/archive/F0012-foundation-ontology/F0012-S0005-register-predicates-and-activate-temporal-kinds.md) — Done
   - [F0012-S0006](features/archive/F0012-foundation-ontology/F0012-S0006-gate-activation-with-impact-report.md) — Done
   - [F0012-S0007](features/archive/F0012-foundation-ontology/F0012-S0007-prove-reproducible-release-delivery.md) — Done
+- [F0010 — Change/retraction semantics](features/archive/F0010-change-and-retraction-semantics/README.md) - Done / Archived 2026-11-30 (planned in plan run `2026-11-29-010bdb00`; implemented in feature run `2026-11-30-119eb5ab`; migration 0019; ADR-0083 Proposed)
+  - [F0010-S0001 — Define governed change reasons](features/archive/F0010-change-and-retraction-semantics/F0010-S0001-define-governed-change-reasons.md) — Done
+  - [F0010-S0002 — Separate endorsement supersession from erroneous-extraction correction](features/archive/F0010-change-and-retraction-semantics/F0010-S0002-separate-endorsement-supersession-from-correction.md) — Done
+  - [F0010-S0003 — Retract wrongly extracted values without rewriting history](features/archive/F0010-change-and-retraction-semantics/F0010-S0003-retract-wrongly-extracted-values.md) — Done
+  - [F0010-S0004 — Keep source withdrawal, retraction, revocation and deletion distinct](features/archive/F0010-change-and-retraction-semantics/F0010-S0004-keep-lifecycle-events-distinct.md) — Done
+  - [F0010-S0005 — Read change history under current authority](features/archive/F0010-change-and-retraction-semantics/F0010-S0005-read-change-history-under-current-authority.md) — Done
+  - [F0010-S0006 — Prove compatible change-semantics delivery](features/archive/F0010-change-and-retraction-semantics/F0010-S0006-prove-compatible-change-semantics-delivery.md) — Done
 
-**v0.1A (remaining — Now: F0010, F0013, F0014; Next: F0017, F0015, F0016)**
+**v0.1A (remaining — Now: F0013, F0014; Next: F0017, F0015, F0016)**
 
-- [F0010 — Change/retraction semantics](features/F0010-change-and-retraction-semantics/README.md) - Planned
-  - [F0010-S0001 — Define governed change reasons](features/F0010-change-and-retraction-semantics/F0010-S0001-define-governed-change-reasons.md) — Draft
-  - [F0010-S0002 — Separate endorsement supersession from erroneous-extraction correction](features/F0010-change-and-retraction-semantics/F0010-S0002-separate-endorsement-supersession-from-correction.md) — Draft
-  - [F0010-S0003 — Retract wrongly extracted values without rewriting history](features/F0010-change-and-retraction-semantics/F0010-S0003-retract-wrongly-extracted-values.md) — Draft
-  - [F0010-S0004 — Keep source withdrawal, retraction, revocation and deletion distinct](features/F0010-change-and-retraction-semantics/F0010-S0004-keep-lifecycle-events-distinct.md) — Draft
-  - [F0010-S0005 — Read change history under current authority](features/F0010-change-and-retraction-semantics/F0010-S0005-read-change-history-under-current-authority.md) — Draft
-  - [F0010-S0006 — Prove compatible change-semantics delivery](features/F0010-change-and-retraction-semantics/F0010-S0006-prove-compatible-change-semantics-delivery.md) — Draft
 - [F0013 — Insurance Core GL ontology](features/F0013-insurance-core-gl-ontology/README.md) - Planned
 - [F0014 — Document Profile model](features/F0014-document-profile-model/README.md) - Planned
 - [F0015 — Extraction Profile compiler](features/F0015-extraction-profile-compiler/README.md) - Planned
@@ -706,7 +706,7 @@ Current position (2026-11-20): F0001 to F0008 are done and archived; ADR-0078 wa
    - **F0021** completed 2026-11-28 in feature run `2026-11-28-47f4da29` (migration 0018); ADR-0051 and ADR-0082 accepted 2026-11-29 (#73). F0022 and F0023 can build on its route seam.
 
    Now (2026-11-29 roadmap review, after F0021): three lanes, all dependency-ready, each running `plan` → `plan-review` → `feature`.
-   - **F0010** (change/retraction semantics) heads the temporal/commit path F0010 → F0018 → F0019/F0020.
+   - **F0010** (change/retraction semantics) completed 2026-11-30 in feature run `2026-11-30-119eb5ab` (migration 0019; ADR-0083 Proposed); the temporal/commit path continues F0018 → F0019/F0020.
    - **F0013** (Insurance Core GL ontology) heads the ontology/extraction path F0013 → F0015/F0017 → F0016.
    - **F0014** (Document Profile model) is independent of F0013; together they unblock F0015.
 

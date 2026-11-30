@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/change-history-result-v1.schema.json",
+  "title": "Authorized change history result v1 (ADR-0083 D5)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "root",
+    "completeness",
+    "changes"
+  ],
+  "properties": {
+    "contract": {
+      "const": "change-history-result/v1"
+    },
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "fact_slot",
+            "fact_version"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "recorded_as_of": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "completeness": {
+      "enum": [
+        "COMPLETE",
+        "INCOMPLETE"
+      ]
+    },
+    "incomplete_reasons": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "LEGACY_REASON_UNSPECIFIED",
+          "TRAVERSAL_LIMIT",
+          "CYCLE_DETECTED",
+          "MISSING_REFERENCE"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "change_id",
+          "reason",
+          "to_version_id",
+          "recorded_at"
+        ],
+        "properties": {
+          "change_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "enum": [
+              "superseded",
+              "corrected",
+              "retracted",
+              "expired",
+              "invalidated",
+              "merged",
+              "split",
+              "unspecified"
+            ]
+          },
+          "from_version_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor_kind": {
+            "type": "string"
+          },
+          "review_decision_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "retracted_evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "completeness": {
+            "const": "COMPLETE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "incomplete_reasons": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

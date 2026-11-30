@@ -1479,6 +1479,480 @@
         "title": "CanonicalCommitResponse",
         "type": "object"
       },
+      "ContractChangeHistoryResultV1": {
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "completeness": {
+                  "const": "COMPLETE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "incomplete_reasons": {
+                  "maxItems": 0
+                }
+              }
+            }
+          }
+        ],
+        "properties": {
+          "changes": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "actor_kind": {
+                  "type": "string"
+                },
+                "change_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "evidence_refs": {
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "uniqueItems": true
+                },
+                "from_version_id": {
+                  "anyOf": [
+                    {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "enum": [
+                    "superseded",
+                    "corrected",
+                    "retracted",
+                    "expired",
+                    "invalidated",
+                    "merged",
+                    "split",
+                    "unspecified"
+                  ]
+                },
+                "recorded_at": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "retracted_evidence_refs": {
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "uniqueItems": true
+                },
+                "review_decision_id": {
+                  "anyOf": [
+                    {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "to_version_id": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "change_id",
+                "reason",
+                "to_version_id",
+                "recorded_at"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "completeness": {
+            "enum": [
+              "COMPLETE",
+              "INCOMPLETE"
+            ]
+          },
+          "contract": {
+            "const": "change-history-result/v1"
+          },
+          "incomplete_reasons": {
+            "items": {
+              "enum": [
+                "LEGACY_REASON_UNSPECIFIED",
+                "TRAVERSAL_LIMIT",
+                "CYCLE_DETECTED",
+                "MISSING_REFERENCE"
+              ]
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "recorded_as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "root": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "fact_slot",
+                  "fact_version"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "id"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "contract",
+          "root",
+          "completeness",
+          "changes"
+        ],
+        "title": "Authorized change history result v1 (ADR-0083 D5)",
+        "type": "object"
+      },
+      "ContractChangeReasonPolicyV1": {
+        "$defs": {
+          "evaluation_case": {
+            "additionalProperties": false,
+            "properties": {
+              "answer_changed": {
+                "description": "Server-derived: the proposal's normalized typed answer (value, state and searched scope) differs from every overlapping current version under the existing _same_answer semantics.",
+                "type": "boolean"
+              },
+              "caller_supplied": {
+                "type": "boolean"
+              },
+              "decision_action": {
+                "enum": [
+                  null,
+                  "ACCEPT",
+                  "CORRECT",
+                  "REJECT",
+                  "BLOCKED"
+                ]
+              },
+              "end_revision": {
+                "type": "boolean"
+              },
+              "expected": {
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "outcome": {
+                          "const": "REFUSE"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "code"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "outcome": {
+                          "const": "ALLOW"
+                        }
+                      }
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "code"
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "change_reason_reserved",
+                      "change_reason_not_available",
+                      "change_reason_required",
+                      "change_reason_decision_mismatch",
+                      "correction_content_mismatch",
+                      "review_decision_required",
+                      "review_decision_invalid",
+                      "retraction_state_invalid",
+                      "retraction_range_mismatch",
+                      "retraction_predecessor_not_present",
+                      "retraction_legacy_slot",
+                      "state_supersession_refused",
+                      "succession_start_unanchored",
+                      "eternal_conflict"
+                    ]
+                  },
+                  "outcome": {
+                    "enum": [
+                      "ALLOW",
+                      "REFUSE"
+                    ]
+                  }
+                },
+                "required": [
+                  "outcome"
+                ],
+                "type": "object"
+              },
+              "id": {
+                "type": "string"
+              },
+              "identity_v1": {
+                "type": "boolean"
+              },
+              "predecessor_state": {
+                "enum": [
+                  "PRESENT",
+                  "EXPLICIT_NEGATIVE",
+                  "NOT_STATED",
+                  "NOT_FOUND",
+                  "NOT_PROCESSED"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  "superseded",
+                  "corrected",
+                  "retracted",
+                  "expired",
+                  "invalidated",
+                  "merged",
+                  "split",
+                  null
+                ]
+              },
+              "reviewed_answer_matches": {
+                "description": "Server-derived when the decision action is CORRECT: the normalized proposal equals the normalized corrected value of the resolved corrected assertion (value, state and searched scope). Null when no CORRECT decision applies.",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "same_range": {
+                "type": "boolean"
+              },
+              "successor_state": {
+                "enum": [
+                  "PRESENT",
+                  "EXPLICIT_NEGATIVE",
+                  "NOT_STATED",
+                  "NOT_FOUND"
+                ]
+              },
+              "temporal_kind": {
+                "enum": [
+                  "STATE",
+                  "EVENT",
+                  "ETERNAL"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "reason",
+              "caller_supplied",
+              "temporal_kind",
+              "predecessor_state",
+              "successor_state",
+              "same_range",
+              "decision_action",
+              "expected",
+              "answer_changed",
+              "reviewed_answer_matches"
+            ],
+            "type": "object"
+          },
+          "rule": {
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "RESERVED"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "owner_feature"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "SERVER_ONLY",
+                        "RESERVED"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "successor_states": {
+                      "maxItems": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "owner_feature": {
+                "enum": [
+                  "F0027",
+                  "F0056"
+                ]
+              },
+              "predecessor_state": {
+                "enum": [
+                  "PRESENT",
+                  "ANY"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  "superseded",
+                  "corrected",
+                  "retracted",
+                  "expired",
+                  "invalidated",
+                  "merged",
+                  "split"
+                ]
+              },
+              "required_decision_action": {
+                "enum": [
+                  null,
+                  "CORRECT",
+                  "REJECT"
+                ]
+              },
+              "requires_reviewed_answer_match": {
+                "type": "boolean"
+              },
+              "same_range_required_for_missing": {
+                "type": "boolean"
+              },
+              "status": {
+                "enum": [
+                  "ACTIVE",
+                  "SERVER_ONLY",
+                  "RESERVED"
+                ]
+              },
+              "successor_states": {
+                "items": {
+                  "$ref": "#/components/schemas/ContractChangeReasonPolicyV1/$defs/state"
+                },
+                "type": "array",
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "reason",
+              "status",
+              "required_decision_action",
+              "predecessor_state",
+              "successor_states"
+            ],
+            "type": "object"
+          },
+          "state": {
+            "enum": [
+              "PRESENT",
+              "EXPLICIT_NEGATIVE",
+              "NOT_STATED",
+              "NOT_FOUND"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "description": "Data form of the reason eligibility table plus the closed refusal-code set, and the evaluation-case shape used by shared Python/TypeScript fixtures. The policy function stays internal; this contract lets the table, the codes and the cases be validated and conformance-tested.",
+        "properties": {
+          "contract": {
+            "const": "change-reason-policy/v1"
+          },
+          "refusal_codes": {
+            "items": {
+              "enum": [
+                "change_reason_reserved",
+                "change_reason_not_available",
+                "change_reason_required",
+                "change_reason_decision_mismatch",
+                "correction_content_mismatch",
+                "review_decision_required",
+                "review_decision_invalid",
+                "retraction_state_invalid",
+                "retraction_range_mismatch",
+                "retraction_predecessor_not_present",
+                "retraction_legacy_slot",
+                "state_supersession_refused",
+                "succession_start_unanchored",
+                "eternal_conflict"
+              ]
+            },
+            "maxItems": 14,
+            "minItems": 14,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/ContractChangeReasonPolicyV1/$defs/rule"
+            },
+            "maxItems": 7,
+            "minItems": 7,
+            "type": "array"
+          }
+        },
+        "required": [
+          "contract",
+          "rules",
+          "refusal_codes"
+        ],
+        "title": "Change reason policy v1 (ADR-0083 D1-D3)",
+        "type": "object"
+      },
       "ContractContentArtifactManifest": {
         "$defs": {
           "sha256": {
@@ -5343,6 +5817,322 @@
         ],
         "title": "Reserved future learning identity v1",
         "type": "object"
+      },
+      "ContractLifecycleEventV1": {
+        "description": "Four distinct events (ADR-0043 rule 2). The per-type effects constants make substitution one for another a schema violation. Definition only: F0018 records withdrawal, revocation and deletion; F0010 commits only CANONICAL_RETRACTED.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "affected_version_ids": {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              "contract": {
+                "const": "lifecycle-event/v1"
+              },
+              "document_version_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "effects": {
+                "additionalProperties": false,
+                "properties": {
+                  "canonical_versions": {
+                    "const": "NONE_CHANGED"
+                  },
+                  "derived_results": {
+                    "const": "IDENTIFIED_NOT_INVALIDATED"
+                  },
+                  "evidence_content": {
+                    "const": "KEPT_MARKED_WITHDRAWN"
+                  }
+                },
+                "required": [
+                  "evidence_content",
+                  "canonical_versions",
+                  "derived_results"
+                ],
+                "type": "object"
+              },
+              "event_type": {
+                "const": "SOURCE_WITHDRAWN"
+              },
+              "initiator_kind": {
+                "enum": [
+                  "REVIEWER_DECISION",
+                  "SERVICE_PRINCIPAL",
+                  "OPERATOR",
+                  "SECURITY_ADMINISTRATOR"
+                ]
+              },
+              "knowledge_base_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "occurred_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "tenant_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "contract",
+              "event_type",
+              "tenant_id",
+              "knowledge_base_id",
+              "occurred_at",
+              "initiator_kind",
+              "effects",
+              "document_version_id",
+              "affected_version_ids"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "affected_derived_ids": {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              "change_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "contract": {
+                "const": "lifecycle-event/v1"
+              },
+              "effects": {
+                "additionalProperties": false,
+                "properties": {
+                  "canonical_versions": {
+                    "const": "NAMED_VERSION_CLOSED_RECORDED_TIME_ONLY"
+                  },
+                  "derived_results": {
+                    "const": "IDENTIFIED_NOT_INVALIDATED"
+                  },
+                  "evidence_content": {
+                    "const": "KEPT"
+                  }
+                },
+                "required": [
+                  "evidence_content",
+                  "canonical_versions",
+                  "derived_results"
+                ],
+                "type": "object"
+              },
+              "event_type": {
+                "const": "CANONICAL_RETRACTED"
+              },
+              "initiator_kind": {
+                "enum": [
+                  "REVIEWER_DECISION",
+                  "SERVICE_PRINCIPAL",
+                  "OPERATOR",
+                  "SECURITY_ADMINISTRATOR"
+                ]
+              },
+              "knowledge_base_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "occurred_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "retracted_version_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "review_decision_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "successor_version_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "tenant_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "contract",
+              "event_type",
+              "tenant_id",
+              "knowledge_base_id",
+              "occurred_at",
+              "initiator_kind",
+              "effects",
+              "retracted_version_id",
+              "successor_version_id",
+              "change_id",
+              "review_decision_id"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "contract": {
+                "const": "lifecycle-event/v1"
+              },
+              "effects": {
+                "additionalProperties": false,
+                "properties": {
+                  "canonical_versions": {
+                    "const": "NONE_CHANGED"
+                  },
+                  "evidence_content": {
+                    "const": "KEPT"
+                  },
+                  "reads": {
+                    "const": "CURRENT_GRANTS_DENY"
+                  }
+                },
+                "required": [
+                  "evidence_content",
+                  "canonical_versions",
+                  "reads"
+                ],
+                "type": "object"
+              },
+              "event_type": {
+                "const": "ACCESS_REVOKED"
+              },
+              "grant_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "initiator_kind": {
+                "enum": [
+                  "REVIEWER_DECISION",
+                  "SERVICE_PRINCIPAL",
+                  "OPERATOR",
+                  "SECURITY_ADMINISTRATOR"
+                ]
+              },
+              "knowledge_base_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "occurred_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "principal_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "tenant_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "contract",
+              "event_type",
+              "tenant_id",
+              "knowledge_base_id",
+              "occurred_at",
+              "initiator_kind",
+              "effects",
+              "principal_id",
+              "grant_id"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "contract": {
+                "const": "lifecycle-event/v1"
+              },
+              "deletion_record_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "effects": {
+                "additionalProperties": false,
+                "properties": {
+                  "canonical_versions": {
+                    "const": "PER_DEPENDENCY_INVENTORY"
+                  },
+                  "evidence_content": {
+                    "const": "REMOVED_OR_TOMBSTONED"
+                  },
+                  "retraction_substitute": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "evidence_content",
+                  "canonical_versions",
+                  "retraction_substitute"
+                ],
+                "type": "object"
+              },
+              "event_type": {
+                "const": "AUTHORIZED_DELETION"
+              },
+              "initiator_kind": {
+                "enum": [
+                  "REVIEWER_DECISION",
+                  "SERVICE_PRINCIPAL",
+                  "OPERATOR",
+                  "SECURITY_ADMINISTRATOR"
+                ]
+              },
+              "knowledge_base_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "occurred_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "tenant_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "tombstone_ids": {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "contract",
+              "event_type",
+              "tenant_id",
+              "knowledge_base_id",
+              "occurred_at",
+              "initiator_kind",
+              "effects",
+              "deletion_record_id",
+              "tombstone_ids"
+            ],
+            "type": "object"
+          }
+        ],
+        "title": "Lifecycle event vocabulary v1 (ADR-0083 D7)"
       },
       "ContractLogoutResultV1": {
         "additionalProperties": false,
@@ -9803,6 +10593,8 @@
     "ContractBrowserSessionV1": "https://nebula.local/schemas/browser-session-v1.schema.json",
     "ContractCanonicalCommitRequest": "https://nebula.local/schemas/canonical-commit-request.schema.json",
     "ContractCanonicalCommitResponse": "https://nebula.local/schemas/canonical-commit-response.schema.json",
+    "ContractChangeHistoryResultV1": "https://nebula.local/schemas/change-history-result-v1.schema.json",
+    "ContractChangeReasonPolicyV1": "https://nebula.local/schemas/change-reason-policy-v1.schema.json",
     "ContractContentArtifactManifest": "https://nebula.local/schemas/content-artifact-manifest.schema.json",
     "ContractContentArtifactManifestRead": "https://nebula.local/schemas/content-artifact-manifest-read.schema.json",
     "ContractContentArtifactManifestV2": "https://nebula.local/schemas/content-artifact-manifest-v2.schema.json",
@@ -9818,6 +10610,7 @@
     "ContractInterpretationResult": "https://nebula.local/schemas/interpretation-result.schema.json",
     "ContractInterpretationResultV2": "https://nebula.local/schemas/interpretation-result-v2.schema.json",
     "ContractLearningCandidateReservationV1": "https://nebula.local/schemas/learning-candidate-reservation-v1.schema.json",
+    "ContractLifecycleEventV1": "https://nebula.local/schemas/lifecycle-event-v1.schema.json",
     "ContractLogoutResultV1": "https://nebula.local/schemas/logout-result-v1.schema.json",
     "ContractOntologyImpactReportV1": "https://nebula.local/schemas/ontology-impact-report-v1.schema.json",
     "ContractOntologyModuleAuthoringV1": "https://nebula.local/schemas/ontology-module-authoring-v1.schema.json",

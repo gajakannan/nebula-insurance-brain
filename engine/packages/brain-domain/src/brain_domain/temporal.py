@@ -76,6 +76,19 @@ class TemporalReason(StrEnum):
     # or a SINGLE ETERNAL slot already holds another value.
     KIND_SHAPE_MISMATCH = "kind_shape_mismatch"
     ETERNAL_CONFLICT = "eternal_conflict"
+    # F0010 (ADR-0083 D1-D3, change-reason-policy/v1): reason, review-decision and
+    # retraction refusals. Wire forms equal `brain_temporal.change_policy.RefusalCode`.
+    CHANGE_REASON_RESERVED = "change_reason_reserved"
+    CHANGE_REASON_NOT_AVAILABLE = "change_reason_not_available"
+    CHANGE_REASON_REQUIRED = "change_reason_required"
+    CHANGE_REASON_DECISION_MISMATCH = "change_reason_decision_mismatch"
+    CORRECTION_CONTENT_MISMATCH = "correction_content_mismatch"
+    REVIEW_DECISION_REQUIRED = "review_decision_required"
+    REVIEW_DECISION_INVALID = "review_decision_invalid"
+    RETRACTION_STATE_INVALID = "retraction_state_invalid"
+    RETRACTION_RANGE_MISMATCH = "retraction_range_mismatch"
+    RETRACTION_PREDECESSOR_NOT_PRESENT = "retraction_predecessor_not_present"
+    RETRACTION_LEGACY_SLOT = "retraction_legacy_slot"
 
 
 class TemporalRejected(Exception):

@@ -469,7 +469,9 @@ async def test_s0003_ac2_correction_splits_again_and_links_every_closed_version(
         money("5000000"),
         start=bound("2026-06-03T05:00:00Z"),
         received="2026-06-20T14:00:00Z",
-        change_reason="corrected",
+        # F0010 amendment (ADR-0083 D1): `corrected` now needs a reviewed decision; this
+        # F0008 fixture is a retroactive succession, so its reason is `superseded`.
+        change_reason="superseded",
     )
     third = await w.commit_at(slot, correction, "2026-06-21T15:00:00Z")
     current = [
@@ -492,7 +494,7 @@ async def test_s0003_ac2_correction_splits_again_and_links_every_closed_version(
     links = {(str(f), str(t), reason) for reason, f, t in w.changes(slot) if f is not None}
     for version_id in closed:
         assert any(f == version_id for f, _, _ in links), version_id
-    assert (str(second.fact_version_ids[-1]), new_id, "corrected") in links
+    assert (str(second.fact_version_ids[-1]), new_id, "superseded") in links
 
 
 async def test_s0003_ac4_non_overlapping_intervals_are_not_touched(world):
@@ -654,9 +656,23 @@ async def test_s0005_ac5_present_is_not_replaced_by_a_non_value_state(world, suc
         else {}
     )
     response = await w.commit_v1(
-        slot, state(successor, **extra), start=bound("2026-06-01T05:00:00Z")
+        slot,
+        state(successor, **extra),
+        start=bound("2026-06-01T05:00:00Z"),
+        change_reason="superseded",
     )
     refused(response, TemporalReason.STATE_SUPERSESSION_REFUSED)
+    assert w.versions(slot) == before
+    # F0010 amendment (ADR-0083 D1): with no reason at all, a PRESENT value ending in
+    # a missing state must name a reason, so the refusal is `change_reason_required`
+    # for the two states retraction can reach; the other states keep the D8 refusal.
+    bare = await w.commit_v1(slot, state(successor, **extra), start=bound("2026-06-01T05:00:00Z"))
+    refused(
+        bare,
+        TemporalReason.CHANGE_REASON_REQUIRED
+        if successor in ("NOT_FOUND", "NOT_STATED")
+        else TemporalReason.STATE_SUPERSESSION_REFUSED,
+    )
     assert w.versions(slot) == before
 
 

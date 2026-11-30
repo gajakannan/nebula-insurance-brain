@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Protocol
@@ -8,7 +8,14 @@ from uuid import UUID, uuid4
 
 from brain_contracts.schema_runtime import ContractRef, validate_contract
 from brain_domain.assertions import SourceAccessProof
-from brain_domain.facts import ChangeReason, CommitProposal, CommitResult, FactVersion
+from brain_domain.fact_answers import FactAnswerRejected
+from brain_domain.facts import (
+    ChangeReason,
+    CommitProposal,
+    CommitResult,
+    FactVersion,
+    ReviewDecisionFacts,
+)
 from brain_domain.temporal import (
     UNANCHORED_BASES,
     Bound,
@@ -36,6 +43,7 @@ from brain_temporal.bounds import (
     period_end,
     zone_info,
 )
+from brain_temporal.change_policy import Allow, PolicyInput, evaluate
 from brain_temporal.ranges import TimeRange, split_remainder
 
 
@@ -94,6 +102,19 @@ class FactCommitRepository(Protocol):
         source_access: SourceAccessProof | None,
     ) -> None:
         """Refuse ineligible or unauthorized attributable sources before effects."""
+        ...
+
+    async def resolve_review_decision(
+        self,
+        decision_id: UUID,
+        *,
+        slot_id: UUID,
+        authorized_scope: tuple[UUID, UUID],
+    ) -> ReviewDecisionFacts | None:
+        """F0010 (ADR-0083 D2 steps 1-3): the decision's action and corrected value, or
+        None when it does not resolve inside the commit's unit of work, tenant and
+        knowledge base, has no recorded reviewer, is stale, or does not target this
+        slot through its recorded assertion or version linkage."""
         ...
 
     async def lock_slot(self, slot_id: UUID) -> tuple[UUID, UUID] | None:
@@ -360,6 +381,85 @@ class CanonicalCommitService:
             ),
         )
 
+    # --- F0010 change policy (ADR-0083) ------------------------------------
+
+    async def _decision_inputs(
+        self,
+        proposal: CommitProposal,
+        value: Mapping[str, Any],
+        scope: tuple[UUID, UUID],
+    ) -> tuple[str | None, bool, bool | None]:
+        """ADR-0083 D2: `(decision_action, decision_valid, reviewed_answer_matches)`.
+        The caller never supplies the reviewed value; the server derives it."""
+        if proposal.review_decision_id is None:
+            return None, True, None
+        facts = await self._repository.resolve_review_decision(
+            proposal.review_decision_id, slot_id=proposal.slot_id, authorized_scope=scope
+        )
+        if facts is None:
+            return None, False, None
+        matches: bool | None = None
+        if proposal.change_reason is ChangeReason.CORRECTED:
+            matches = False
+            if facts.action == "CORRECT":
+                reviewed = await self._reviewed_answer(proposal, facts, scope)
+                if reviewed is None:
+                    return facts.action, False, None
+                matches = _same_answer(value, reviewed)
+        return facts.action, True, matches
+
+    async def _reviewed_answer(
+        self, proposal: CommitProposal, facts: ReviewDecisionFacts, scope: tuple[UUID, UUID]
+    ) -> Mapping[str, Any] | None:
+        """The corrected assertion's immutable value, normalized by the same answer
+        policy that canonicalizes the proposal. None: unresolvable or valueless."""
+        if facts.corrected_value is None:
+            return None
+        if self._answer_policy is None:
+            return facts.corrected_value
+        try:
+            return (
+                await self._answer_policy.canonical_value(
+                    proposal.slot_id, facts.corrected_value, authorized_scope=scope
+                )
+                or facts.corrected_value
+            )
+        except FactAnswerRejected:
+            return None
+
+    def _check_policy(
+        self,
+        proposal: CommitProposal,
+        *,
+        kind: TemporalKind,
+        identity_v1: bool,
+        predecessor_state: str | None,
+        successor_state: str | None,
+        same_range: bool,
+        end_revision: bool,
+        answer_changed: bool,
+        decision: tuple[str | None, bool, bool | None],
+    ) -> None:
+        action, valid, matches = decision
+        verdict = evaluate(
+            PolicyInput(
+                reason=proposal.change_reason,
+                caller_supplied=proposal.change_reason is not None,
+                temporal_kind=kind,
+                identity_v1=identity_v1,
+                predecessor_state=predecessor_state,
+                successor_state=successor_state,
+                same_range=same_range,
+                end_revision=end_revision,
+                answer_changed=answer_changed,
+                decision_action=action,
+                decision_valid=valid,
+                reviewed_answer_matches=matches,
+            )
+        )
+        if not isinstance(verdict, Allow):
+            raise TemporalRejected(TemporalReason(verdict.code.value))
+
     # --- legacy pilot path ------------------------------------------------
 
     async def _commit_legacy(
@@ -378,6 +478,19 @@ class CanonicalCommitService:
         new_valid = TimeRange(proposal.valid_from, proposal.valid_to)
         value = await self._canonical_value(proposal, scope)
         current = await self._current(proposal)
+        # F0010: reason availability and the retraction refusal apply to legacy
+        # pilot slots too; they keep the pilot shape otherwise (ADR-0083 D3).
+        self._check_policy(
+            proposal,
+            kind=TemporalKind.STATE,
+            identity_v1=False,
+            predecessor_state=None,
+            successor_state=_state(value),
+            same_range=False,
+            end_revision=False,
+            answer_changed=True,
+            decision=(None, True, None),
+        )
         await self._repository.require_commit_sources(
             evidence_refs=proposal.evidence_refs,
             review_decision_id=proposal.review_decision_id,
@@ -469,6 +582,17 @@ class CanonicalCommitService:
                 scope=scope,
                 authorization_decision_id=authorization_decision_id,
                 source_access=source_access,
+                disclosure_check=disclosure_check,
+            )
+        if proposal.change_reason is ChangeReason.RETRACTED:
+            return await self._commit_retraction(
+                proposal,
+                value,
+                kind,
+                scope=scope,
+                authorization_decision_id=authorization_decision_id,
+                source_access=source_access,
+                disclosure_check=disclosure_check,
             )
         # Step 3: parse and validate bounds (S0001, S0002 AC1, S0005 AC1).
         temporal = parse_commit_temporal(proposal.temporal)
@@ -509,12 +633,30 @@ class CanonicalCommitService:
             closes_existing=bool(overlapping),
             source_access=source_access,
         )
+        if pending is not None and pending.code is TemporalReason.KIND_SHAPE_MISMATCH:
+            raise pending
+        # F0010 (ADR-0083 D3a): reason, review decision, then state and range, before
+        # the remaining placement derivation errors and guards.
+        end_revision = (
+            placement is not None
+            and len(overlapping) == 1
+            and self._is_end_revision(value, placement, attestation, overlapping[0])
+        )
+        await self._policy_gate(
+            proposal,
+            value,
+            kind,
+            scope,
+            overlapping,
+            new_valid=new_valid,
+            end_revision=end_revision,
+        )
         if pending is not None:
             raise pending
         assert placement is not None and new_valid is not None
 
         # Step 9: guards (D8). A refusal writes no row.
-        end_revision = self._guard(value, placement, attestation, overlapping)
+        self._guard(value, placement, attestation, overlapping)
 
         # SEC-F8-NEW-01: a remainder repeats its predecessor's attestation dates, and
         # the response returns them. The caller must be able to read the documents
@@ -624,6 +766,178 @@ class CanonicalCommitService:
             temporals=temporals,
         )
 
+    async def _policy_gate(
+        self,
+        proposal: CommitProposal,
+        value: Mapping[str, Any],
+        kind: TemporalKind,
+        scope: tuple[UUID, UUID],
+        overlapping: Sequence[FactVersion],
+        *,
+        new_valid: TimeRange | None,
+        end_revision: bool,
+    ) -> None:
+        """Run `change_policy.evaluate` once per overlapping predecessor, or once with no
+        predecessor. Refuses before any effect (ADR-0083 D3a)."""
+        if proposal.change_reason in (ChangeReason.CORRECTED, ChangeReason.RETRACTED):
+            decision = await self._decision_inputs(proposal, value, scope)
+        else:
+            decision = (None, True, None)
+        changed = any(not _same_answer(value, v.value) for v in overlapping)
+        for predecessor in overlapping or (None,):
+            self._check_policy(
+                proposal,
+                kind=kind,
+                identity_v1=True,
+                predecessor_state=_state(predecessor.value) if predecessor else None,
+                successor_state=_state(value),
+                same_range=(
+                    predecessor is not None
+                    and new_valid is not None
+                    and _range(predecessor) == new_valid
+                ),
+                end_revision=end_revision,
+                answer_changed=changed,
+                decision=decision,
+            )
+
+    async def _commit_retraction(
+        self,
+        proposal: CommitProposal,
+        value: Mapping[str, Any],
+        kind: TemporalKind,
+        *,
+        scope: tuple[UUID, UUID],
+        authorization_decision_id: UUID | None,
+        source_access: SourceAccessProof | None,
+        disclosure_check: DisclosureCheck | None,
+    ) -> CommitResult:
+        """ADR-0083 D3: a reviewed retraction closes exactly the named current version in
+        recorded time and inserts a same-range successor holding a missing state. The
+        server copies the predecessor's valid bounds, start basis and attestation; the
+        caller supplies the state and searched scope. No positive evidence is written,
+        so no placement or attestation derivation applies."""
+        assert proposal.temporal is not None
+        declared = parse_commit_temporal(proposal.temporal)
+        current = await self._current(proposal)
+        start = declared.valid_from
+        end = declared.valid_to
+        proposed = (
+            TimeRange(start.instant, end.instant if end is not None else None)
+            if start is not None
+            else None
+        )
+        overlapping = [v for v in current if proposed is None or _range(v).overlaps(proposed)]
+        predecessor = next(
+            (v for v in overlapping if v.temporal is not None and v.temporal.valid_from == start),
+            overlapping[0] if overlapping else None,
+        )
+        before = predecessor.temporal if predecessor is not None else None
+        same_range = (
+            before is not None
+            and before.valid_from == start
+            and before.valid_to_state is declared.valid_to_state
+            and (before.valid_to_state is EndState.UNKNOWN or before.valid_to == end)
+            and (
+                proposal.expected_current_version_id is None
+                or proposal.expected_current_version_id == (predecessor.id if predecessor else None)
+            )
+        )
+        decision = await self._decision_inputs(proposal, value, scope)
+        self._check_policy(
+            proposal,
+            kind=kind,
+            identity_v1=True,
+            predecessor_state=_state(predecessor.value) if predecessor else None,
+            successor_state=_state(value),
+            same_range=same_range,
+            end_revision=False,
+            answer_changed=predecessor is not None and not _same_answer(value, predecessor.value),
+            decision=decision,
+        )
+        assert predecessor is not None
+        if proposal.evidence_refs or declared.ending_evidence_refs:
+            # A retraction asserts nothing positive: it carries no evidence (D3, D4).
+            raise TemporalRejected(TemporalReason.RETRACTION_STATE_INVALID)
+        if disclosure_check is not None and returns_attestation(predecessor.temporal):
+            await disclosure_check((predecessor,))
+        return await self._write_retraction(
+            proposal,
+            value,
+            scope=scope,
+            authorization_decision_id=authorization_decision_id,
+            predecessor=predecessor,
+        )
+
+    async def _write_retraction(
+        self,
+        proposal: CommitProposal,
+        value: Mapping[str, Any],
+        *,
+        scope: tuple[UUID, UUID],
+        authorization_decision_id: UUID | None,
+        predecessor: FactVersion,
+    ) -> CommitResult:
+        before = predecessor.temporal
+        if before is None:  # pragma: no cover - the range check refuses a legacy predecessor
+            raise TemporalRejected(TemporalReason.RETRACTION_RANGE_MISMATCH)
+        new_temporal = VersionTemporal(
+            kind=before.kind,
+            valid_from=before.valid_from,
+            valid_from_basis=before.valid_from_basis,
+            valid_to_state=before.valid_to_state,
+            valid_to=before.valid_to,
+            attested_from=before.attested_from,
+            attested_through=before.attested_through,
+            attested_to=before.attested_to,
+            validity_unknown_from=before.validity_unknown_from,
+            split_of_version_id=None,
+        )
+        validate_contract(
+            ContractRef("fact-temporal-v1", "1", "/$defs/version_temporal"),
+            new_temporal.to_json(),
+            profile="native-compat/v1",
+        )
+        now = self._clock()
+        commit_id = uuid4()
+        await self._repository.register_commit(
+            commit_id=commit_id,
+            tenant_id=scope[0],
+            knowledge_base_id=scope[1],
+            authorization_decision_id=authorization_decision_id,
+            at=now,
+        )
+        await self._repository.close_recorded(predecessor.id, now)
+        new_version_id = uuid4()
+        await self._repository.insert_version(
+            version_id=new_version_id,
+            slot_id=proposal.slot_id,
+            tenant_id=scope[0],
+            knowledge_base_id=scope[1],
+            value=dict(value),
+            valid=_range(predecessor),
+            recorded=TimeRange(now, None),
+            change_reason=ChangeReason.RETRACTED,
+            evidence_refs=(),
+            review_decision_id=proposal.review_decision_id,
+            commit_id=commit_id,
+            source_received_at=proposal.source_received_at,
+            artifact_created_at=proposal.artifact_created_at,
+            assertion_created_at=proposal.assertion_created_at,
+            canonical_accepted_at=now,
+            temporal=new_temporal,
+        )
+        return await self._finish(
+            proposal=proposal,
+            scope=scope,
+            commit_id=commit_id,
+            new_version_id=new_version_id,
+            superseded=[predecessor.id],
+            version_ids=[new_version_id],
+            now=now,
+            temporals={new_version_id: new_temporal},
+        )
+
     async def _kind(self, proposal: CommitProposal, scope: tuple[UUID, UUID]) -> TemporalKind:
         resolver = getattr(self._answer_policy, "temporal_kind", None)
         if resolver is None:
@@ -639,10 +953,12 @@ class CanonicalCommitService:
         scope: tuple[UUID, UUID],
         authorization_decision_id: UUID | None,
         source_access: SourceAccessProof | None,
+        disclosure_check: DisclosureCheck | None = None,
     ) -> CommitResult:
-        """F0012 (ADR-0081 D7): valid time `(,)` with NULL bound columns. A current
-        version with another value is refused (`eternal_conflict`); correcting an
-        ETERNAL value is F0010 scope. The same value replaces the current version
+        """F0012 (ADR-0081 D7): valid time `(,)` with NULL bound columns. A changed answer
+        without a reviewed `corrected`/`retracted` reason is refused (`eternal_conflict`);
+        a reviewed one passes `change_policy` and replaces the current version whole
+        in recorded time (ADR-0083 D3a). The same value replaces the current version
         whole, like an end revision, with no remainder."""
         raw = proposal.temporal
         assert raw is not None
@@ -657,10 +973,11 @@ class CanonicalCommitService:
                 expected = parse_expected_attestation(raw.get("expected_attestation"))
             except TemporalRejected as refused:
                 pending = refused
+        retracting = proposal.change_reason is ChangeReason.RETRACTED
         refs = ordered_refs(proposal.evidence_refs)
         dates = await self._repository.evidence_document_dates(refs, authorized_scope=scope)
         attestation = derive_attestation((dates.get(r) for r in proposal.evidence_refs), ())
-        if pending is None and expected is not None:
+        if pending is None and expected is not None and not retracting:
             try:
                 check_expected(
                     TemporalProposal(None, None, EndState.OPEN, None, None, (), expected),
@@ -669,17 +986,40 @@ class CanonicalCommitService:
             except TemporalRejected as refused:
                 pending = refused
         current = await self._current(proposal)
-        await self._repository.require_commit_sources(
-            evidence_refs=refs,
-            review_decision_id=proposal.review_decision_id,
-            authorized_scope=scope,
-            closes_existing=bool(current),
-            source_access=source_access,
+        # A retraction asserts nothing positive and cites no source (ADR-0083 D3a).
+        if not (retracting and not refs):
+            await self._repository.require_commit_sources(
+                evidence_refs=refs,
+                review_decision_id=proposal.review_decision_id,
+                authorized_scope=scope,
+                closes_existing=bool(current),
+                source_access=source_access,
+            )
+        if pending is not None and pending.code is TemporalReason.KIND_SHAPE_MISMATCH:
+            raise pending
+        await self._policy_gate(
+            proposal,
+            value,
+            TemporalKind.ETERNAL,
+            scope,
+            current,
+            new_valid=TimeRange(None, None),
+            end_revision=False,
         )
         if pending is not None:
             raise pending
-        if any(not _same_answer(value, existing.value) for existing in current):
-            raise TemporalRejected(TemporalReason.ETERNAL_CONFLICT)
+        if retracting:
+            if len(current) != 1 or current[0].temporal is None or refs:
+                raise TemporalRejected(TemporalReason.RETRACTION_RANGE_MISMATCH)
+            if disclosure_check is not None and returns_attestation(current[0].temporal):
+                await disclosure_check((current[0],))
+            return await self._write_retraction(
+                proposal,
+                value,
+                scope=scope,
+                authorization_decision_id=authorization_decision_id,
+                predecessor=current[0],
+            )
         new_temporal = VersionTemporal(
             kind=TemporalKind.ETERNAL,
             valid_from=None,
@@ -766,7 +1106,8 @@ class CanonicalCommitService:
         attestation: Attestation,
         overlapping: list[FactVersion],
     ) -> bool:
-        """Apply the D8 guards and return whether the proposal is an end revision."""
+        """Apply the remaining D8 placement guard and return whether the proposal is an
+        end revision. The information-state guard moved to `change_policy` (ADR-0083)."""
         if not overlapping:
             return False
         end_revision = len(overlapping) == 1 and self._is_end_revision(
@@ -774,13 +1115,6 @@ class CanonicalCommitService:
         )
         if not end_revision and placement.basis in UNANCHORED_BASES:
             raise TemporalRejected(TemporalReason.SUCCESSION_START_UNANCHORED)
-        successor_state = _state(value)
-        for predecessor in overlapping:
-            if _state(predecessor.value) == "PRESENT" and successor_state not in {
-                "PRESENT",
-                "EXPLICIT_NEGATIVE",
-            }:
-                raise TemporalRejected(TemporalReason.STATE_SUPERSESSION_REFUSED)
         return end_revision
 
     @staticmethod

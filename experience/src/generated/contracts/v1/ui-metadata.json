@@ -50,6 +50,23 @@
       "description": "Absent for a legacy remainder on an identity-v1 slot."
     }
   },
+  "https://nebula.local/schemas/change-history-result-v1.schema.json": {
+    "": {
+      "title": "Authorized change history result v1 (ADR-0083 D5)"
+    }
+  },
+  "https://nebula.local/schemas/change-reason-policy-v1.schema.json": {
+    "": {
+      "description": "Data form of the reason eligibility table plus the closed refusal-code set, and the evaluation-case shape used by shared Python/TypeScript fixtures. The policy function stays internal; this contract lets the table, the codes and the cases be validated and conformance-tested.",
+      "title": "Change reason policy v1 (ADR-0083 D1-D3)"
+    },
+    "/$defs/evaluation_case/properties/answer_changed": {
+      "description": "Server-derived: the proposal's normalized typed answer (value, state and searched scope) differs from every overlapping current version under the existing _same_answer semantics."
+    },
+    "/$defs/evaluation_case/properties/reviewed_answer_matches": {
+      "description": "Server-derived when the decision action is CORRECT: the normalized proposal equals the normalized corrected value of the resolved corrected assertion (value, state and searched scope). Null when no CORRECT decision applies."
+    }
+  },
   "https://nebula.local/schemas/content-artifact-manifest-read.schema.json": {
     "": {
       "title": "ContentArtifactManifestRead"
@@ -216,6 +233,12 @@
   "https://nebula.local/schemas/learning-candidate-reservation-v1.schema.json": {
     "": {
       "title": "Reserved future learning identity v1"
+    }
+  },
+  "https://nebula.local/schemas/lifecycle-event-v1.schema.json": {
+    "": {
+      "description": "Four distinct events (ADR-0043 rule 2). The per-type effects constants make substitution one for another a schema violation. Definition only: F0018 records withdrawal, revocation and deletion; F0010 commits only CANONICAL_RETRACTED.",
+      "title": "Lifecycle event vocabulary v1 (ADR-0083 D7)"
     }
   },
   "https://nebula.local/schemas/logout-result-v1.schema.json": {

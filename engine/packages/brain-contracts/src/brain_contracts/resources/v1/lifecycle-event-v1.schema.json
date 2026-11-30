@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/lifecycle-event-v1.schema.json",
+  "title": "Lifecycle event vocabulary v1 (ADR-0083 D7)",
+  "description": "Four distinct events (ADR-0043 rule 2). The per-type effects constants make substitution one for another a schema violation. Definition only: F0018 records withdrawal, revocation and deletion; F0010 commits only CANONICAL_RETRACTED.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "event_type",
+        "tenant_id",
+        "knowledge_base_id",
+        "occurred_at",
+        "initiator_kind",
+        "effects",
+        "document_version_id",
+        "affected_version_ids"
+      ],
+      "properties": {
+        "contract": {
+          "const": "lifecycle-event/v1"
+        },
+        "event_type": {
+          "const": "SOURCE_WITHDRAWN"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "knowledge_base_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "initiator_kind": {
+          "enum": [
+            "REVIEWER_DECISION",
+            "SERVICE_PRINCIPAL",
+            "OPERATOR",
+            "SECURITY_ADMINISTRATOR"
+          ]
+        },
+        "effects": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evidence_content",
+            "canonical_versions",
+            "derived_results"
+          ],
+          "properties": {
+            "evidence_content": {
+              "const": "KEPT_MARKED_WITHDRAWN"
+            },
+            "canonical_versions": {
+              "const": "NONE_CHANGED"
+            },
+            "derived_results": {
+              "const": "IDENTIFIED_NOT_INVALIDATED"
+            }
+          }
+        },
+        "document_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "affected_version_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "event_type",
+        "tenant_id",
+        "knowledge_base_id",
+        "occurred_at",
+        "initiator_kind",
+        "effects",
+        "retracted_version_id",
+        "successor_version_id",
+        "change_id",
+        "review_decision_id"
+      ],
+      "properties": {
+        "contract": {
+          "const": "lifecycle-event/v1"
+        },
+        "event_type": {
+          "const": "CANONICAL_RETRACTED"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "knowledge_base_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "initiator_kind": {
+          "enum": [
+            "REVIEWER_DECISION",
+            "SERVICE_PRINCIPAL",
+            "OPERATOR",
+            "SECURITY_ADMINISTRATOR"
+          ]
+        },
+        "effects": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evidence_content",
+            "canonical_versions",
+            "derived_results"
+          ],
+          "properties": {
+            "evidence_content": {
+              "const": "KEPT"
+            },
+            "canonical_versions": {
+              "const": "NAMED_VERSION_CLOSED_RECORDED_TIME_ONLY"
+            },
+            "derived_results": {
+              "const": "IDENTIFIED_NOT_INVALIDATED"
+            }
+          }
+        },
+        "retracted_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "successor_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "change_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "review_decision_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "affected_derived_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "event_type",
+        "tenant_id",
+        "knowledge_base_id",
+        "occurred_at",
+        "initiator_kind",
+        "effects",
+        "principal_id",
+        "grant_id"
+      ],
+      "properties": {
+        "contract": {
+          "const": "lifecycle-event/v1"
+        },
+        "event_type": {
+          "const": "ACCESS_REVOKED"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "knowledge_base_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "initiator_kind": {
+          "enum": [
+            "REVIEWER_DECISION",
+            "SERVICE_PRINCIPAL",
+            "OPERATOR",
+            "SECURITY_ADMINISTRATOR"
+          ]
+        },
+        "effects": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evidence_content",
+            "canonical_versions",
+            "reads"
+          ],
+          "properties": {
+            "evidence_content": {
+              "const": "KEPT"
+            },
+            "canonical_versions": {
+              "const": "NONE_CHANGED"
+            },
+            "reads": {
+              "const": "CURRENT_GRANTS_DENY"
+            }
+          }
+        },
+        "principal_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "grant_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "event_type",
+        "tenant_id",
+        "knowledge_base_id",
+        "occurred_at",
+        "initiator_kind",
+        "effects",
+        "deletion_record_id",
+        "tombstone_ids"
+      ],
+      "properties": {
+        "contract": {
+          "const": "lifecycle-event/v1"
+        },
+        "event_type": {
+          "const": "AUTHORIZED_DELETION"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "knowledge_base_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "initiator_kind": {
+          "enum": [
+            "REVIEWER_DECISION",
+            "SERVICE_PRINCIPAL",
+            "OPERATOR",
+            "SECURITY_ADMINISTRATOR"
+          ]
+        },
+        "effects": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evidence_content",
+            "canonical_versions",
+            "retraction_substitute"
+          ],
+          "properties": {
+            "evidence_content": {
+              "const": "REMOVED_OR_TOMBSTONED"
+            },
+            "canonical_versions": {
+              "const": "PER_DEPENDENCY_INVENTORY"
+            },
+            "retraction_substitute": {
+              "const": false
+            }
+          }
+        },
+        "deletion_record_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "tombstone_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  ]
+}

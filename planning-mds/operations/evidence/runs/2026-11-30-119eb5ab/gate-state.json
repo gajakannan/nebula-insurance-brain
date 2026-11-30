@@ -1,0 +1,172 @@
+{
+  "action": "feature",
+  "contract_version": "2026-07-11",
+  "project_context": {
+    "action": "feature",
+    "manifest_hash": "dedbcb948fd89e3e2dce365347f322db03bcd479b5d5823095e2ef2773c3e089",
+    "product_root": "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain",
+    "scope": {
+      "plan_scope": "feature",
+      "target": "F0010"
+    }
+  },
+  "run_id": "2026-11-30-119eb5ab",
+  "schema_version": 1,
+  "stages": {
+    "G0": {
+      "attestations": [],
+      "completed_operations": [
+        "validate-g0"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    },
+    "G1": {
+      "attestations": [],
+      "completed_operations": [
+        "validate-g1"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    },
+    "G2": {
+      "attestations": [],
+      "completed_operations": [
+        "validate-g2"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    },
+    "G3": {
+      "attestations": [],
+      "completed_operations": [
+        "validate-g3"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    },
+    "G4": {
+      "attestations": [],
+      "completed_operations": [
+        "validate-g4"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    },
+    "G5": {
+      "attestations": [],
+      "completed_operations": [
+        "validate-g5"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    },
+    "G6": {
+      "attestations": [],
+      "completed_operations": [
+        "validate-g6",
+        "validate-trackers-g6"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    },
+    "G7": {
+      "attestations": [],
+      "completed_operations": [
+        "kg-compile",
+        "kg-symbols-decisions",
+        "kg-check-drift"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    },
+    "G8": {
+      "attestations": [
+        {
+          "acknowledged_preconditions": [],
+          "actor": "Claude (Sonnet 5.5)",
+          "checkpoint_id": "archive-move",
+          "evidence": [
+            {
+              "path": "pm-closeout.md",
+              "sha256": "4faafef09d4a5a5075c92080fbdd37fe32733b6594026f6b82de83ac17f1a0d5"
+            },
+            {
+              "path": "signoff-ledger.md",
+              "sha256": "e57466b8e7aa1f96f9ec82ee325fda3766ea589f12088d5c32aeeb4527dc5a70"
+            },
+            {
+              "path": "kg-reconciliation.md",
+              "sha256": "2b82c8253cccb8b406789dce6d726d31c50bcbff3ccfc30ef0a866a698538356"
+            }
+          ],
+          "note": "Archive move verified",
+          "role": "product-manager",
+          "timestamp": "2026-11-30T01:34:21-05:00"
+        },
+        {
+          "acknowledged_preconditions": [],
+          "actor": "Claude (Sonnet 5.5)",
+          "checkpoint_id": "archive-move",
+          "evidence": [
+            {
+              "path": "pm-closeout.md",
+              "sha256": "4faafef09d4a5a5075c92080fbdd37fe32733b6594026f6b82de83ac17f1a0d5"
+            },
+            {
+              "path": "signoff-ledger.md",
+              "sha256": "e57466b8e7aa1f96f9ec82ee325fda3766ea589f12088d5c32aeeb4527dc5a70"
+            },
+            {
+              "path": "kg-reconciliation.md",
+              "sha256": "8a5ac728f93723c70b84d1057ebb11ee71b3131aaebb4a723eb1008ef728cd7d"
+            }
+          ],
+          "note": "Re-attested after closeout validator fixes (headings, acceptance lines, G8 row)",
+          "role": "product-manager",
+          "supersedes": {
+            "evidence": [
+              {
+                "path": "pm-closeout.md",
+                "sha256": "4faafef09d4a5a5075c92080fbdd37fe32733b6594026f6b82de83ac17f1a0d5"
+              },
+              {
+                "path": "signoff-ledger.md",
+                "sha256": "e57466b8e7aa1f96f9ec82ee325fda3766ea589f12088d5c32aeeb4527dc5a70"
+              },
+              {
+                "path": "kg-reconciliation.md",
+                "sha256": "2b82c8253cccb8b406789dce6d726d31c50bcbff3ccfc30ef0a866a698538356"
+              }
+            ],
+            "timestamp": "2026-11-30T01:34:21-05:00"
+          },
+          "timestamp": "2026-11-30T01:46:51-05:00"
+        }
+      ],
+      "completed_operations": [
+        "checkpoint:archive-move",
+        "kg-compile-closeout",
+        "patch-prior-manifest",
+        "write:latest-run.json",
+        "kg-write-coverage",
+        "kg-check-drift-closeout",
+        "capture-run-telemetry",
+        "validate-closeout",
+        "validate-trackers-closeout",
+        "kg-validate-closeout"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    }
+  }
+}
