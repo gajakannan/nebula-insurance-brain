@@ -12,7 +12,9 @@ from brain_domain.lifecycle import LifecycleEventRejected, LifecycleEventType, v
 ROOT = Path(__file__).resolve().parents[4]
 CASES = json.loads(
     (
-        ROOT / "planning-mds/features/archive/F0010-change-and-retraction-semantics/contract-examples.json"
+        ROOT
+        / "planning-mds/features/archive/F0010-change-and-retraction-semantics"
+        / "contract-examples.json"
     ).read_text()
 )["lifecycle_cases"]
 VALID = [c for c in CASES if c["valid"]]

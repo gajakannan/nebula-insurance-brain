@@ -21,7 +21,9 @@ from brain_temporal.change_policy import (
 ROOT = Path(__file__).resolve().parents[4]
 FIXTURES = json.loads(
     (
-        ROOT / "planning-mds/features/archive/F0010-change-and-retraction-semantics/contract-examples.json"
+        ROOT
+        / "planning-mds/features/archive/F0010-change-and-retraction-semantics"
+        / "contract-examples.json"
     ).read_text()
 )
 CASES = FIXTURES["evaluation_cases"]
