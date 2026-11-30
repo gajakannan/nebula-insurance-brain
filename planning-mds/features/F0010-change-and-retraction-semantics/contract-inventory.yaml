@@ -1,0 +1,56 @@
+feature: F0010
+status: Phase B design 2026-11-29 (plan run 2026-11-29-010bdb00)
+existing_bundle: brain-contracts/v1
+runtime_policy: The feature action copies each resource below into scripts/contracts/sources.yaml and regenerates the root snapshot, installed bundle, generated Pydantic, AJV assets and OpenAPI snapshot with the shipped F0011 toolchain. A planned state marks a path the feature run creates.
+resources:
+- name: lifecycle-event-v1
+  version: '1'
+  id: https://nebula.local/schemas/lifecycle-event-v1.schema.json
+  source: planning-mds/schemas/lifecycle-event-v1.schema.json
+  source_sha256_at_design: 73d7b3bbebcca5d21dd012ba089b0e2fc937dbaa5a6c45d4df844d56e468da94
+  owner: temporal
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: brain_domain.lifecycle.validate_event
+    path: engine/packages/brain-domain/src/brain_domain/lifecycle.py
+    state: planned
+  compatibility_tests:
+  - path: engine/packages/brain-domain/tests/test_lifecycle.py
+    state: planned
+  version_selector: contract is the constant lifecycle-event/v1; event_type selects the variant.
+  wire_profile: portable-json/v1
+  integration_notes: Definition only in F0010. F0018 is the future recording consumer and is not inventoried until it exists.
+- name: change-history-result-v1
+  version: '1'
+  id: https://nebula.local/schemas/change-history-result-v1.schema.json
+  source: planning-mds/schemas/change-history-result-v1.schema.json
+  source_sha256_at_design: c09cfb02efa9c7f0d5fa744f92ff18c5149f40f81a3306c7c182955e0bc5c5fa
+  owner: provenance
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: brain_provenance.change_history.ChangeHistoryReader.read (output guard before audit commit)
+    path: engine/packages/brain-provenance/src/brain_provenance/change_history.py
+    state: planned
+  compatibility_tests:
+  - path: engine/packages/brain-provenance/tests/test_change_history.py
+    state: planned
+  - path: engine/tests/integration/test_f0010_change_history.py
+    state: planned
+  version_selector: contract is the constant change-history-result/v1.
+  wire_profile: portable-json/v1
+  integration_notes: Internal reader; F0020/F0022/F0023 are future consumers and are not inventoried until they exist.
+- name: canonical-commit-request
+  version: existing
+  source: engine/packages/brain-contracts/src/brain_contracts/resources/v1/canonical-commit-request.schema.json
+  owner: temporal
+  disposition: unchanged
+  consumer_entry_points:
+  - entry_point: brain_temporal.commit.TemporalCommitService.commit
+    path: engine/packages/brain-temporal/src/brain_temporal/commit.py
+    state: existing
+  compatibility_tests:
+  - path: engine/packages/brain-temporal/tests/test_change_policy.py
+    state: planned
+  version_selector: unchanged
+  wire_profile: portable-json/v1
+  integration_notes: The reason enum is unchanged; the three-way enum agreement test is added. New refusal codes are problem codes, not schema changes.

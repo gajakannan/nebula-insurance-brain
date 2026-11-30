@@ -1,9 +1,9 @@
 version: 0
 summary:
-  canonical_nodes: 270
-  features_mapped: 19
-  stories_mapped: 82
-  features_excluded: 50
+  canonical_nodes: 276
+  features_mapped: 20
+  stories_mapped: 88
+  features_excluded: 49
   features_uncovered: 0
   code_bindings: 70
   symbol_count: 6816
@@ -21,6 +21,7 @@ coverage:
   - feature:F0007
   - feature:F0008
   - feature:F0009
+  - feature:F0010
   - feature:F0011
   - feature:F0012
   - feature:F0013
@@ -32,11 +33,6 @@ coverage:
   - feature:F0064
   - feature:F0065
   excluded_features:
-  - id: feature:F0010
-    path: planning-mds/features/F0010-change-and-retraction-semantics
-    reason: Planned feature reserved from master blueprint section 95; no PRD, stories,
-      or implementation to bind yet. The plan action removes this exclusion at Phase
-      B.
   - id: feature:F0014
     path: planning-mds/features/F0014-document-profile-model
     reason: Planned feature reserved from master blueprint section 95; no PRD, stories,
@@ -334,6 +330,12 @@ coverage:
   - story:F0009-S0004
   - story:F0009-S0005
   - story:F0009-S0006
+  - story:F0010-S0001
+  - story:F0010-S0002
+  - story:F0010-S0003
+  - story:F0010-S0004
+  - story:F0010-S0005
+  - story:F0010-S0006
   - story:F0011-S0001
   - story:F0011-S0002
   - story:F0011-S0003
@@ -380,7 +382,7 @@ freshness:
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       source_count: 8
       last_modified: '2026-11-30'
-      source_hash: a22ed280bc45c45d
+      source_hash: e95af3957810239f
     entity:assertion:
       source_paths:
       - planning-mds/architecture/master-blueprint.md
@@ -402,8 +404,8 @@ freshness:
       - planning-mds/features/archive/F0006-assertion-plane-origin-and-interpretation-basis/feature-assembly-plan.md
       - planning-mds/features/archive/F0006-assertion-plane-origin-and-interpretation-basis/worked-examples.md
       source_count: 3
-      last_modified: '2026-11-29'
-      source_hash: 34c5b84ec226e983
+      last_modified: '2026-11-30'
+      source_hash: 7366f4b63ad5605d
       hotspot_rank: 17
       hotspot_score: 0.03
       primary_owner: gajapathi.kannan@live.com
@@ -415,8 +417,8 @@ freshness:
       - planning-mds/features/archive/F0006-assertion-plane-origin-and-interpretation-basis/feature-assembly-plan.md
       - planning-mds/features/archive/F0006-assertion-plane-origin-and-interpretation-basis/worked-examples.md
       source_count: 3
-      last_modified: '2026-11-29'
-      source_hash: 34c5b84ec226e983
+      last_modified: '2026-11-30'
+      source_hash: 7366f4b63ad5605d
       hotspot_rank: 18
       hotspot_score: 0.03
       primary_owner: gajapathi.kannan@live.com
@@ -428,8 +430,8 @@ freshness:
       - planning-mds/features/archive/F0006-assertion-plane-origin-and-interpretation-basis/feature-assembly-plan.md
       - planning-mds/features/archive/F0006-assertion-plane-origin-and-interpretation-basis/worked-examples.md
       source_count: 3
-      last_modified: '2026-11-29'
-      source_hash: 34c5b84ec226e983
+      last_modified: '2026-11-30'
+      source_hash: 7366f4b63ad5605d
       hotspot_rank: 19
       hotspot_score: 0.03
       primary_owner: gajapathi.kannan@live.com
@@ -500,8 +502,8 @@ freshness:
       - planning-mds/features/archive/F0004-content-artifact-model/feature-assembly-plan.md
       - planning-mds/features/archive/F0004-content-artifact-model/persistence-design.sql
       source_count: 3
-      last_modified: '2026-11-27'
-      source_hash: f737d8132d85e25f
+      last_modified: '2026-11-30'
+      source_hash: 022a01e08ad11467
       hotspot_rank: 52
       hotspot_score: 0.0
       primary_owner: gajapathi.kannan@live.com
@@ -513,8 +515,8 @@ freshness:
       - planning-mds/features/archive/F0004-content-artifact-model/feature-assembly-plan.md
       - planning-mds/features/archive/F0004-content-artifact-model/persistence-design.sql
       source_count: 3
-      last_modified: '2026-11-27'
-      source_hash: f737d8132d85e25f
+      last_modified: '2026-11-30'
+      source_hash: 022a01e08ad11467
       hotspot_rank: 53
       hotspot_score: 0.0
       primary_owner: gajapathi.kannan@live.com
@@ -526,8 +528,8 @@ freshness:
       - planning-mds/features/archive/F0004-content-artifact-model/feature-assembly-plan.md
       - planning-mds/features/archive/F0004-content-artifact-model/persistence-design.sql
       source_count: 3
-      last_modified: '2026-11-27'
-      source_hash: f737d8132d85e25f
+      last_modified: '2026-11-30'
+      source_hash: 022a01e08ad11467
       hotspot_rank: 54
       hotspot_score: 0.0
       primary_owner: gajapathi.kannan@live.com
@@ -538,16 +540,16 @@ freshness:
       - planning-mds/domain/glossary.md
       - planning-mds/features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/feature-assembly-plan.md
       source_count: 2
-      last_modified: '2026-11-27'
-      source_hash: 1d4b3ae17e714739
+      last_modified: '2026-11-30'
+      source_hash: edef949c4d79635f
     entity:document-date-candidate:
       source_paths:
       - planning-mds/domain/glossary.md
       - planning-mds/features/archive/F0004-content-artifact-model/feature-assembly-plan.md
       - planning-mds/features/archive/F0004-content-artifact-model/persistence-design.sql
       source_count: 3
-      last_modified: '2026-11-27'
-      source_hash: f737d8132d85e25f
+      last_modified: '2026-11-30'
+      source_hash: 022a01e08ad11467
       hotspot_rank: 55
       hotspot_score: 0.0
       primary_owner: gajapathi.kannan@live.com
@@ -559,8 +561,8 @@ freshness:
       - planning-mds/features/archive/F0004-content-artifact-model/feature-assembly-plan.md
       - planning-mds/features/archive/F0004-content-artifact-model/persistence-design.sql
       source_count: 3
-      last_modified: '2026-11-27'
-      source_hash: f737d8132d85e25f
+      last_modified: '2026-11-30'
+      source_hash: 022a01e08ad11467
       hotspot_rank: 56
       hotspot_score: 0.0
       primary_owner: gajapathi.kannan@live.com
@@ -601,8 +603,8 @@ freshness:
       - planning-mds/features/F0017-deterministic-entity-resolution/README.md
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       source_count: 4
-      last_modified: '2026-11-27'
-      source_hash: 94f6cca4fa31f2fa
+      last_modified: '2026-11-30'
+      source_hash: dbf182f37382e0bf
     entity:insurance-party-role-assignment:
       source_paths:
       - planning-mds/architecture/commercial-pc-example-handoff.md
@@ -612,14 +614,14 @@ freshness:
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       source_count: 5
       last_modified: '2026-11-30'
-      source_hash: 7118b6a901409b61
+      source_hash: 8115f0f9c4a8ee70
     entity:knowledge-base:
       source_paths:
       - planning-mds/domain/glossary.md
       - planning-mds/features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/feature-assembly-plan.md
       source_count: 2
-      last_modified: '2026-11-27'
-      source_hash: 1d4b3ae17e714739
+      last_modified: '2026-11-30'
+      source_hash: edef949c4d79635f
     entity:learning-candidate-reservation:
       source_paths:
       - planning-mds/architecture/data-model.md
@@ -632,8 +634,8 @@ freshness:
       - planning-mds/domain/glossary.md
       - planning-mds/features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/feature-assembly-plan.md
       source_count: 2
-      last_modified: '2026-11-27'
-      source_hash: 1d4b3ae17e714739
+      last_modified: '2026-11-30'
+      source_hash: edef949c4d79635f
     entity:ontology-module-version:
       source_paths:
       - planning-mds/architecture/data-model.md
@@ -644,7 +646,7 @@ freshness:
       - planning-mds/features/archive/F0012-foundation-ontology/migration-design.sql
       source_count: 6
       last_modified: '2026-11-30'
-      source_hash: 554529bf3fcee087
+      source_hash: d88f9d08235d9ecb
     entity:ontology-release:
       source_paths:
       - planning-mds/architecture/data-model.md
@@ -686,8 +688,8 @@ freshness:
       - planning-mds/features/F0023-minimal-entity-360/README.md
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       source_count: 4
-      last_modified: '2026-11-27'
-      source_hash: 3cc67af774006fde
+      last_modified: '2026-11-30'
+      source_hash: 3e5af456816b0740
     entity:policy-term:
       source_paths:
       - planning-mds/architecture/commercial-pc-example-handoff.md
@@ -695,7 +697,7 @@ freshness:
       - planning-mds/features/F0013-insurance-core-gl-ontology/README.md
       source_count: 3
       last_modified: '2026-11-30'
-      source_hash: 0987f2c47a3d405e
+      source_hash: 8d480d58def8d779
     entity:principal:
       source_paths:
       - planning-mds/architecture/master-blueprint.md
@@ -709,8 +711,8 @@ freshness:
       - planning-mds/domain/glossary.md
       - planning-mds/features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/feature-assembly-plan.md
       source_count: 2
-      last_modified: '2026-11-27'
-      source_hash: 1d4b3ae17e714739
+      last_modified: '2026-11-30'
+      source_hash: edef949c4d79635f
     entity:review-decision:
       source_paths:
       - planning-mds/architecture/master-blueprint.md
@@ -752,29 +754,29 @@ freshness:
       - planning-mds/domain/glossary.md
       - planning-mds/features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/feature-assembly-plan.md
       source_count: 2
-      last_modified: '2026-11-27'
-      source_hash: 1d4b3ae17e714739
+      last_modified: '2026-11-30'
+      source_hash: edef949c4d79635f
     entity:tenant-entity-identity:
       source_paths:
       - planning-mds/domain/glossary.md
       - planning-mds/features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/feature-assembly-plan.md
       source_count: 2
-      last_modified: '2026-11-27'
-      source_hash: 1d4b3ae17e714739
+      last_modified: '2026-11-30'
+      source_hash: edef949c4d79635f
     entity:workspace:
       source_paths:
       - planning-mds/domain/glossary.md
       - planning-mds/features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/feature-assembly-plan.md
       source_count: 2
-      last_modified: '2026-11-27'
-      source_hash: 1d4b3ae17e714739
+      last_modified: '2026-11-30'
+      source_hash: edef949c4d79635f
     glossary_term:bridge-evidence:
       source_paths:
       - planning-mds/architecture/governed-evidence-retrieval-design.md
       - planning-mds/domain/glossary.md
       source_count: 2
-      last_modified: '2026-11-27'
-      source_hash: 98125ee38cac7a79
+      last_modified: '2026-11-30'
+      source_hash: 3e5160a4b40ece23
     glossary_term:constraint-execution-context:
       source_paths:
       - planning-mds/architecture/ontology-planning-handoff.md
@@ -784,21 +786,21 @@ freshness:
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       source_count: 5
       last_modified: '2026-11-30'
-      source_hash: d2df2c05a5390616
+      source_hash: 63de97a3da9d6ed2
     glossary_term:evidence-block:
       source_paths:
       - planning-mds/architecture/governed-evidence-retrieval-design.md
       - planning-mds/domain/glossary.md
       source_count: 2
-      last_modified: '2026-11-27'
-      source_hash: 98125ee38cac7a79
+      last_modified: '2026-11-30'
+      source_hash: 3e5160a4b40ece23
     glossary_term:evidence-context:
       source_paths:
       - planning-mds/architecture/governed-evidence-retrieval-design.md
       - planning-mds/domain/glossary.md
       source_count: 2
-      last_modified: '2026-11-27'
-      source_hash: 98125ee38cac7a79
+      last_modified: '2026-11-30'
+      source_hash: 3e5160a4b40ece23
     glossary_term:insurance-product-composition:
       source_paths:
       - planning-mds/architecture/commercial-pc-example-handoff.md
@@ -807,7 +809,7 @@ freshness:
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       source_count: 4
       last_modified: '2026-11-30'
-      source_hash: 73c4a1b2d86183c2
+      source_hash: dc41f088c6e6dd93
     glossary_term:ontology-projection-mapping:
       source_paths:
       - planning-mds/architecture/data-model.md
@@ -818,36 +820,36 @@ freshness:
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       source_count: 6
       last_modified: '2026-11-30'
-      source_hash: f8955decacbbcb86
+      source_hash: 2b62d42d859cc736
     glossary_term:projection-compatibility:
       source_paths:
       - planning-mds/architecture/governed-evidence-retrieval-design.md
       - planning-mds/domain/glossary.md
       source_count: 2
-      last_modified: '2026-11-27'
-      source_hash: 98125ee38cac7a79
+      last_modified: '2026-11-30'
+      source_hash: 3e5160a4b40ece23
     glossary_term:retrieval-execution-basis:
       source_paths:
       - planning-mds/architecture/governed-evidence-retrieval-design.md
       - planning-mds/domain/glossary.md
       source_count: 2
-      last_modified: '2026-11-27'
-      source_hash: 98125ee38cac7a79
+      last_modified: '2026-11-30'
+      source_hash: 3e5160a4b40ece23
     glossary_term:retrieval-mode:
       source_paths:
       - planning-mds/architecture/governed-evidence-retrieval-design.md
       - planning-mds/domain/glossary.md
       source_count: 2
-      last_modified: '2026-11-27'
-      source_hash: 98125ee38cac7a79
+      last_modified: '2026-11-30'
+      source_hash: 3e5160a4b40ece23
     glossary_term:stable-term-iri:
       source_paths:
       - planning-mds/architecture/ontology-planning-handoff.md
       - planning-mds/domain/glossary.md
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       source_count: 3
-      last_modified: '2026-11-27'
-      source_hash: 0b431a741677bc7e
+      last_modified: '2026-11-30'
+      source_hash: 4d55821be1de6374
     workflow:canonical-commit:
       source_paths:
       - planning-mds/architecture/master-blueprint.md
@@ -970,6 +972,20 @@ freshness:
       primary_owner: gajapathi.kannan@live.com
       primary_owner_pct: 100
       bus_factor_flag: true
+    capability:change-history-reader:
+      source_paths:
+      - planning-mds/features/F0010-change-and-retraction-semantics/PRD.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md
+      source_count: 2
+      last_modified: '2026-11-30'
+      source_hash: 7e4d0d00210c59d8
+    capability:change-reason-governance:
+      source_paths:
+      - planning-mds/features/F0010-change-and-retraction-semantics/PRD.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md
+      source_count: 2
+      last_modified: '2026-11-30'
+      source_hash: 7e4d0d00210c59d8
     capability:credential-rejection-throttle:
       source_paths:
       - planning-mds/architecture/decisions/ADR-0082-bff-session-runtime-and-shell-foundation.md
@@ -1121,6 +1137,13 @@ freshness:
       primary_owner: gajapathi.kannan@live.com
       primary_owner_pct: 100
       bus_factor_flag: true
+    capability:lifecycle-event-vocabulary:
+      source_paths:
+      - planning-mds/features/F0010-change-and-retraction-semantics/PRD.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md
+      source_count: 2
+      last_modified: '2026-11-30'
+      source_hash: 7e4d0d00210c59d8
     capability:local-dependency-stack:
       source_paths:
       - planning-mds/features/archive/F0001-repository-and-engineering-foundation/F0001-S0002-local-runtime-containers-and-dependency-matrix.md
@@ -1389,8 +1412,8 @@ freshness:
       - planning-mds/features/archive/F0007-factslot-model/feature-assembly-plan.md
       - planning-mds/features/archive/F0007-factslot-model/worked-examples.md
       source_count: 3
-      last_modified: '2026-11-27'
-      source_hash: 118e8ec46619372b
+      last_modified: '2026-11-30'
+      source_hash: 0e86ff65a238de46
       hotspot_rank: 24
       hotspot_score: 0.02
       primary_owner: gajapathi.kannan@live.com
@@ -2127,8 +2150,8 @@ freshness:
       source_paths:
       - planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md
       source_count: 1
-      last_modified: '2026-11-20'
-      source_hash: e8709c7ebbf83041
+      last_modified: '2026-11-30'
+      source_hash: 719d7bb6109f5264
     adr:0079:
       source_paths:
       - planning-mds/architecture/decisions/ADR-0079-offline-schema-bundle-and-cross-language-conformance.md
@@ -2153,6 +2176,12 @@ freshness:
       source_count: 1
       last_modified: '2026-11-30'
       source_hash: 01dda8cf908fe591
+    adr:0083:
+      source_paths:
+      - planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md
+      source_count: 1
+      last_modified: '2026-11-30'
+      source_hash: 266d305174df0a57
     schema:active-knowledge-base-update-v1:
       source_paths:
       - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/contract-inventory.yaml
@@ -2199,6 +2228,14 @@ freshness:
       source_count: 1
       last_modified: '2026-11-20'
       source_hash: 3bbae4a56af92df2
+    schema:change-history-result-v1:
+      source_paths:
+      - planning-mds/features/F0010-change-and-retraction-semantics/contract-inventory.yaml
+      - planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md
+      - planning-mds/schemas/change-history-result-v1.schema.json
+      source_count: 3
+      last_modified: '2026-11-30'
+      source_hash: d548462f5ede6ec9
     schema:commercial-pc-example:
       source_paths:
       - planning-mds/architecture/commercial-pc-example-handoff.md
@@ -2330,6 +2367,14 @@ freshness:
       source_count: 3
       last_modified: '2026-11-25'
       source_hash: 4fb3c2e70b87c570
+    schema:lifecycle-event-v1:
+      source_paths:
+      - planning-mds/features/F0010-change-and-retraction-semantics/contract-inventory.yaml
+      - planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md
+      - planning-mds/schemas/lifecycle-event-v1.schema.json
+      source_count: 3
+      last_modified: '2026-11-30'
+      source_hash: bfca0fcc0bc68678
     schema:logout-result-v1:
       source_paths:
       - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/contract-inventory.yaml
@@ -2614,6 +2659,26 @@ freshness:
       source_count: 17
       last_modified: '2026-11-25'
       source_hash: 0d015ec6cdff2718
+    feature:F0010:
+      source_paths:
+      - planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0001-define-governed-change-reasons.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0002-separate-endorsement-supersession-from-correction.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0003-retract-wrongly-extracted-values.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0004-keep-lifecycle-events-distinct.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0005-read-change-history-under-current-authority.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0006-prove-compatible-change-semantics-delivery.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/GETTING-STARTED.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/PRD.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/README.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/STATUS.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/acceptance-criteria-checklist.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/contract-inventory.yaml
+      - planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/personas.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/worked-examples.md
+      source_count: 15
+      last_modified: '2026-11-30'
+      source_hash: a39f66c4f71bff30
     feature:F0011:
       source_paths:
       - planning-mds/features/archive/F0011-json-schema-contract-system/F0011-S0001-resolve-versioned-offline-contracts.md
@@ -3046,6 +3111,42 @@ freshness:
       source_count: 1
       last_modified: '2026-11-25'
       source_hash: 722ff4cabe8e7474
+    story:F0010-S0001:
+      source_paths:
+      - planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0001-define-governed-change-reasons.md
+      source_count: 1
+      last_modified: '2026-11-30'
+      source_hash: 314d4c00219e791d
+    story:F0010-S0002:
+      source_paths:
+      - planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0002-separate-endorsement-supersession-from-correction.md
+      source_count: 1
+      last_modified: '2026-11-30'
+      source_hash: da7415960151a6b7
+    story:F0010-S0003:
+      source_paths:
+      - planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0003-retract-wrongly-extracted-values.md
+      source_count: 1
+      last_modified: '2026-11-30'
+      source_hash: 72b9c20325e7a41e
+    story:F0010-S0004:
+      source_paths:
+      - planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0004-keep-lifecycle-events-distinct.md
+      source_count: 1
+      last_modified: '2026-11-30'
+      source_hash: 76383d297c383000
+    story:F0010-S0005:
+      source_paths:
+      - planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0005-read-change-history-under-current-authority.md
+      source_count: 1
+      last_modified: '2026-11-30'
+      source_hash: 660318a718387262
+    story:F0010-S0006:
+      source_paths:
+      - planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0006-prove-compatible-change-semantics-delivery.md
+      source_count: 1
+      last_modified: '2026-11-30'
+      source_hash: 8866d112c61eba13
     story:F0011-S0001:
       source_paths:
       - planning-mds/features/archive/F0011-json-schema-contract-system/F0011-S0001-resolve-versioned-offline-contracts.md
@@ -4060,8 +4161,8 @@ freshness:
       - engine/apps/api/tests/test_facts_temporal_helpers.py
       - engine/tests/integration/test_temporal_reads.py
       source_count: 7
-      last_modified: '2026-11-27'
-      source_hash: 60e0161fc086f774
+      last_modified: '2026-11-30'
+      source_hash: ca24b5fb7be7de87
     capability:typed-fact-answer:
       source_paths:
       - planning-mds/architecture/decisions/ADR-0077-factslot-identity-and-typed-answer-carriers.md

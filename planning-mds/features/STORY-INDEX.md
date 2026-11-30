@@ -2,7 +2,7 @@
 
 Auto-generated index of all user stories across feature folders.
 
-**Total Stories:** 82
+**Total Stories:** 88
 
 ---
 
@@ -119,6 +119,19 @@ Auto-generated index of all user stories across feature folders.
 
 ---
 
+## F0010 — Change/retraction semantics
+
+| Story ID | Title | Priority | Phase | Persona |
+|----------|-------|----------|-------|---------|
+| [F0010-S0001](./F0010-change-and-retraction-semantics/F0010-S0001-define-governed-change-reasons.md) | Define governed change reasons | Critical | MVP — v0.1A | persistence engineer (Ingrid) |
+| [F0010-S0002](./F0010-change-and-retraction-semantics/F0010-S0002-separate-endorsement-supersession-from-correction.md) | Separate endorsement supersession from erroneous-extraction correction | Critical | MVP — v0.1A | GL underwriter (Priya) |
+| [F0010-S0003](./F0010-change-and-retraction-semantics/F0010-S0003-retract-wrongly-extracted-values.md) | Retract wrongly extracted values without rewriting history | Critical | MVP — v0.1A | business reviewer (Rosa) |
+| [F0010-S0004](./F0010-change-and-retraction-semantics/F0010-S0004-keep-lifecycle-events-distinct.md) | Keep source withdrawal, retraction, revocation and deletion distinct | Critical | MVP — v0.1A | security administrator (Noor) |
+| [F0010-S0005](./F0010-change-and-retraction-semantics/F0010-S0005-read-change-history-under-current-authority.md) | Read change history under current authority | Critical | MVP — v0.1A | persistence engineer (Ingrid) |
+| [F0010-S0006](./F0010-change-and-retraction-semantics/F0010-S0006-prove-compatible-change-semantics-delivery.md) | Prove compatible change-semantics delivery | Critical | MVP — v0.1A | persistence engineer (Ingrid) |
+
+---
+
 ## F0011 — JSON Schema contract system
 
 | Story ID | Title | Priority | Phase | Persona |
@@ -192,7 +205,7 @@ Auto-generated index of all user stories across feature folders.
 |-------|-------|
 | Infrastructure | 11 |
 | MVP | 30 |
-| MVP — v0.1A | 22 |
+| MVP — v0.1A | 28 |
 | MVP — v0.1B | 9 |
 | v0.1A | 4 |
 | v0.1B | 6 |
@@ -203,7 +216,7 @@ Auto-generated index of all user stories across feature folders.
 
 | Priority | Count |
 |----------|-------|
-| Critical | 48 |
+| Critical | 54 |
 | High | 30 |
 | Medium | 4 |
 

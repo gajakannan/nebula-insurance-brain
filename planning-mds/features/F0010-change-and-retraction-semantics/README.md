@@ -3,6 +3,7 @@
 **Status:** Planned
 **Phase:** v0.1A
 **Roadmap:** Now (2026-11-29 roadmap review)
+**Plan Run:** `2026-11-29-010bdb00` (Phase A and Phase B approved 2026-11-29)
 
 ## Overview
 
@@ -27,11 +28,27 @@ F0007 and F0008 shipped [ADR-0077](../../architecture/decisions/ADR-0077-factslo
 
 ## Documents
 
-The PRD, STATUS, GETTING-STARTED, and story files are authored by the `plan` action (Phase A and Phase B). Until then this folder is a reserved identifier; the feature shard is `planning-mds/kg-source/features/F0010.yaml`.
+| Document | Purpose |
+|---|---|
+| [PRD](PRD.md) | Phase A requirements and assumptions A1–A5 |
+| [Personas](personas.md) | Existing persona jobs |
+| [Acceptance checklist](acceptance-criteria-checklist.md) | 39 ACs and required proof |
+| [STATUS](STATUS.md) | Planning status and role matrix |
+| [Assembly plan](feature-assembly-plan.md) | Phase B design, AC-to-proof map |
+| [Contract inventory](contract-inventory.yaml) | F0011 schema consumers |
+| [Worked examples](worked-examples.md) | Synthetic EX-CHG-001–004 |
+| [ADR-0083](../../architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md) | Proposed design; amends ADR-0078 D8 |
+| [GETTING-STARTED](GETTING-STARTED.md) | Planning resume and carry-ins |
 
 ## Stories
 
 | ID | Title | Status |
 |----|-------|--------|
+| [F0010-S0001](F0010-S0001-define-governed-change-reasons.md) | Define governed change reasons | Draft |
+| [F0010-S0002](F0010-S0002-separate-endorsement-supersession-from-correction.md) | Separate endorsement supersession from erroneous-extraction correction | Draft |
+| [F0010-S0003](F0010-S0003-retract-wrongly-extracted-values.md) | Retract wrongly extracted values without rewriting history | Draft |
+| [F0010-S0004](F0010-S0004-keep-lifecycle-events-distinct.md) | Keep source withdrawal, retraction, revocation and deletion distinct | Draft |
+| [F0010-S0005](F0010-S0005-read-change-history-under-current-authority.md) | Read change history under current authority | Draft |
+| [F0010-S0006](F0010-S0006-prove-compatible-change-semantics-delivery.md) | Prove compatible change-semantics delivery | Draft |
 
-**Total Stories:** 0
+**Total Stories:** 6
