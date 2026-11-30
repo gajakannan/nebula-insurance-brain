@@ -23,8 +23,8 @@ F0009 already traverses `canonical_fact_change` for lineage. F0010 gives the rea
 - [ ] **AC2:** A retraction row exposes the retracted value's version identity but no value content unless the caller can read that version's evidence under current grants.
 - [ ] **AC3:** Historical rows with a null or legacy reason are returned as `unspecified` with a completeness note, not relabelled and not omitted.
 - [ ] **AC4:** Every evidence and review reference in the result is authorized under current grants. If any required reference is inaccessible the whole read returns the same non-disclosing not found as an unknown slot (consistent with F0009-S0004).
-- [ ] **AC5:** A read at a recorded time before a retraction does not list the retraction row. A read at or after it does. Neither read changes any row.
-- [ ] **AC6:** The reader performs zero writes, parses and model calls, and adds no HTTP route. Existing HTTP envelopes are unchanged; F0020 owns exposure.
+- [ ] **AC5:** A read at a recorded time before a retraction does not list the retraction row. A read at or after it does. Neither read changes any canonical, domain or learning row.
+- [ ] **AC6:** The reader performs zero canonical, domain and learning writes, zero parses and zero model calls, and adds no HTTP route. Authorized reads and denials keep their existing AuthX audit effects (one durable decision record per authorized resource, committed with the read); that audit is mandatory and is excluded from the zero-write counters, which name the tables they cover (fact slot, version, change, commit, outbox, assertion, review, learning reservation). An audit-write failure refuses the read without disclosure. Existing HTTP envelopes are unchanged; F0020 owns exposure.
 
 ## Edge Cases & Error Scenarios
 

@@ -9,8 +9,8 @@
 
 **Date:** 2026-11-29
 **Owner:** Architect
-**Plan run:** 2026-11-29-010bdb00
-**Requirements:** F0010 Phase A approved with operator token `approve-phase-a`, 2026-11-29, including assumptions A1–A5. Phase B approved 2026-11-29 by operator token `approve-phase-b`. Plan approval does not formally accept this ADR; the proofs below and explicit operator acceptance are required.
+**Plan run:** 2026-11-29-010bdb00; rework 2026-11-29-e0dafb48 (plan-review 2026-11-29-af9f9bb4 H-PM1/H-PM2/H-AR1/H-AR2, BC-01)
+**Requirements:** F0010 Phase A approved with operator token `approve-phase-a`, 2026-11-29, including assumptions A1–A5. Phase B approved 2026-11-29 by operator token `approve-phase-b`; the rework (D1 selection rule, D2, D3a ETERNAL, D4a source closure, D5 audit, D8 policy contract) was approved 2026-11-29 in run 2026-11-29-e0dafb48 (operator tokens `approve-phase-a`, `approve-phase-b`). Plan approval does not formally accept this ADR; the proofs below and explicit operator acceptance are required.
 **Amends:** [ADR-0078](ADR-0078-bitemporal-version-contract-and-close-only-immutability.md) D8 (information-state guard), by the rule in D3. ADR-0078's decision text is not edited in place; it carries a pointer to this record.
 **Refines:** [ADR-0009](ADR-0009-explicit-change-semantics.md) (vocabulary kept), [ADR-0043](ADR-0043-retention-and-revocation-lifecycle.md) rule 2 (four events; stays Proposed until F0026).
 
@@ -41,6 +41,10 @@ The seven stored values stay. One pure policy function, `brain_temporal.change_p
 | `invalidated` | Reserved for a fact ended because an input it was derived from was retracted. | Vocabulary only; refused (owner F0056). |
 | `merged` | Reserved for an entity-resolution merge. | Vocabulary only; refused (owner F0027). |
 
+**Selection rule (plan-review H-PM2).** For a reviewed change the review decision action selects the reason, so one reviewed outcome has one reason: `REJECT` selects `retracted` (the value should never have been asserted; no replacement assertion exists) and `CORRECT` selects `corrected` (the decision produced a corrected assertion that the successor answers). `corrected` to `NOT_STATED`/`NOT_FOUND` stays permitted (PRD A1) when the `CORRECT` decision's corrected assertion states that missing answer. A mismatch is refused `change_reason_decision_mismatch`. `superseded` needs no decision.
+
+The table, the closed refusal-code set and the evaluation-case shape are the F0011 contract `change-reason-policy/v1` (D8).
+
 Adding, renaming or removing a value needs a superseding ADR. A contract test requires the domain enum, `canonical-commit-request.schema.json` and the migration CHECK (D6) to agree.
 
 ### D2. Review decision for `corrected` and `retracted`
@@ -48,7 +52,7 @@ Adding, renaming or removing a value needs a superseding ADR. A contract test re
 The proposal's existing `review_decision_id` must resolve, inside the commit's unit of work and tenant/KB, to a decision that:
 
 1. has a verified reviewer identity recorded under existing reviewer authority (ADR-0044, ADR-0052);
-2. has action `CORRECT` or `REJECT` (never `ACCEPT` or `BLOCKED`);
+2. has action `REJECT` for `retracted` or `CORRECT` for `corrected` (never `ACCEPT` or `BLOCKED`; a wrong action is `change_reason_decision_mismatch`); for `corrected`, the corrected assertion created by the decision states the successor's information state (otherwise `review_decision_invalid`);
 3. targets the slot being changed through its recorded assertion or version linkage.
 
 Otherwise: `review_decision_required` (absent) or `review_decision_invalid` (present but failing 1–3). The service never creates the decision; review-to-commit orchestration is F0018. The review decision does not confer commit authority; the caller still needs `fact_slot:commit`.
@@ -69,13 +73,27 @@ The unchanged valid range means the exclusion constraint sees the new row at the
 
 **Alternatives rejected.** Closing with no successor breaks the D5 insert and makes reads return a false `NOT_PROCESSED`. `EXPLICIT_NEGATIVE` fabricates a source statement. Relaxing the guard for all reasons lets a silent later document erase a known value.
 
+### D3a. Temporal kinds, ETERNAL included (plan-review BC-01)
+
+`change_policy.evaluate` runs in `TemporalCommitService.commit` after slot lock and current-version load and **before** dispatch to `_commit_v1` or `_commit_eternal`, so no kind bypasses it. Refusal precedence is fixed: kind-shape mismatch (`KIND_SHAPE_MISMATCH`), then reason and decision (`change_reason_*`, `review_decision_*`), then state and range (`retraction_*`, `state_supersession_refused`), then placement guards.
+
+For a current `PRESENT` ETERNAL version (ADR-0081 D7, valid `(,)`, NULL bound columns) a reviewed `corrected` or `retracted` commit that passes the policy replaces it whole in recorded time: the predecessor's recorded interval closes and the successor is inserted with the same `(,)` valid range, kind `ETERNAL`, NULL bounds and the new state, so `ck_cfv_v1_kind_shape` and the exclusion constraint hold. Rule R is trivially satisfied because the range is fixed. A changed answer without a reviewed `corrected`/`retracted` reason keeps `eternal_conflict`. STATE and EVENT versions follow D3 unchanged; an EVENT retraction copies its single bounded period. Per-member MULTI slots remain independent.
+
 ### D4. Reads after a retraction
 
 Reads follow ADR-0078 D9 unchanged. At recorded time before the retraction the original value is returned; at or after it the retracted state is returned for the same valid time. The retraction successor has no positive evidence; its change row carries `retracted`, links predecessor to successor, and the review decision is on the successor version. The withdrawn evidence identities are those of the predecessor and are returned by the history reader (D5), never copied.
 
+### D4a. Source closure for copied attestation (plan-review H-AR2)
+
+A retraction successor (and any later remainder of it) discloses copied attestation dates while holding no positive evidence. Every read that can disclose those dates must authorize the source documents behind them, in the same unit of work, as an addition to the ADR-0078 D4/SEC-F7-02 rule:
+
+- Closure: for a version whose temporal block returns attestation and whose own evidence set is empty, add the evidence and ending evidence of the version reached through `split_of_version_id` and through the `canonical_fact_change` row with reason `retracted` or `corrected` (the from-version), repeating up to depth 8 and cycle-safe. Exceeding the depth or a cycle refuses the whole read non-disclosingly.
+- Integration points: the ordinary fact GET dependency discovery in `routes/facts.py`, the validity-unknown read, and the commit response `source_access` for the retraction commit. A repository port `attestation_source_keys(version_id)` supplies the closure so the three call sites share it.
+- Failure: any unreadable source gives the existing non-disclosing 404 and discloses no date, even when the slot grant remains. Predecessor evidence is never copied into the successor, so it is never represented as positive support.
+
 ### D5. Change-history reader
 
-`brain_provenance.change_history.ChangeHistoryReader.read` is an internal, unrouted reader built on the F0009 source-closure and `prepare_reads` hook. It returns the `change-history-result/v1` contract: ordered change rows with reason (or `unspecified` for legacy null), endpoints, recorded time, review and evidence references, and explicit completeness. Every referenced evidence source and the retracted version's evidence need current READ; any inaccessible reference refuses the whole read with the non-disclosing not found. A recorded-time bound lists only changes recorded at or before it. Exposure over HTTP is F0020.
+`brain_provenance.change_history.ChangeHistoryReader.read` is an internal, unrouted reader built on the F0009 source-closure and `prepare_reads` hook. It returns the `change-history-result/v1` contract: ordered change rows with reason (or `unspecified` for legacy null), endpoints, recorded time, review and evidence references, and explicit completeness. Every referenced evidence source and the retracted version's evidence need current READ; any inaccessible reference refuses the whole read with the non-disclosing not found. A recorded-time bound lists only changes recorded at or before it. The read performs zero canonical, domain and learning writes. Its authorization uses the existing AuthX audit, which commits one durable decision record per authorized resource with the read; that audit is mandatory and excluded from the zero-write counters, which cover fact slot, version, change, commit, outbox, assertion, review and learning-reservation tables. An audit-write failure refuses the read without disclosure. Exposure over HTTP is F0020.
 
 ### D6. Storage and migration
 
@@ -96,6 +114,10 @@ Reads follow ADR-0078 D9 unchanged. At recorded time before the retraction the o
 
 F0010 delivers the vocabulary, schema, validator and the CANONICAL_RETRACTED commit only. F0018 records the other three; F0026 proves deletion and restore.
 
+### D8. Policy contract
+
+`change-reason-policy/v1` (`planning-mds/schemas/change-reason-policy-v1.schema.json`) carries the seven-row eligibility table (status, required decision action, predecessor and successor states), the closed set of 13 refusal codes and the `evaluation_case` shape. The feature action runs the shared fixture cases (see the feature's `contract-examples.json`) through the Python policy and the cross-language harness. The evaluation function itself stays internal; refusal codes are RFC 7807 problem codes as for the existing temporal refusals.
+
 ## Consequences
 
 - F0018 routes refusals and review decisions into the commit and records the other three events; its source-authority policy composes with D1.
@@ -107,13 +129,14 @@ F0010 delivers the vocabulary, schema, validator and the CANONICAL_RETRACTED com
 
 On PostgreSQL 18 in the F0010 feature action:
 
-1. Reason × predecessor-state × successor-state × review-decision matrix: exact accept/refuse and code for every combination.
+1. Reason × temporal kind (STATE, EVENT, ETERNAL) × predecessor-state × successor-state × review-decision-action matrix: exact accept/refuse and code for every combination, driven by the `change-reason-policy/v1` fixtures.
 2. EX-CHG-001–004 reproduction, including reads at four coordinates around a retraction.
 3. Retraction race against a supersession of the same slot (eight or more writers, coordinate grid), atomic rollback injection, replay.
 4. Migration 0019 round trip with preflight refusal and snapshot identity; downgrade leaves rows intact.
 5. Lifecycle-event conformance, negative substitution fixtures and zero-row definition-only checks.
-6. Change-history authorization negatives (revoked source, cross-tenant) and zero-write counters.
-7. Three-way reason enum agreement and shared cross-language contract results with zero mismatches.
+6. Change-history authorization negatives (revoked source, cross-tenant), zero canonical/domain/learning write counters with the AuthX audit row asserted present, and an audit-failure refusal case.
+7. Source closure: after a retraction with the original source revoked and the slot grant retained, GET, validity-unknown and commit response all return the non-disclosing 404; depth-limit and cycle cases refuse; ETERNAL retraction and correction preserve `(,)`.
+8. Three-way reason enum agreement and shared cross-language contract results with zero mismatches.
 
 ## References
 

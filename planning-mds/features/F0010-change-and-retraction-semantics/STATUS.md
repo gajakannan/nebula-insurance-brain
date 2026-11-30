@@ -1,10 +1,10 @@
 # F0010 — Change/retraction semantics — Status
 
-**Overall Status:** Planned (Phase A and Phase B approved 2026-11-29; plan-review next)
+**Overall Status:** Planned (plan-review `2026-11-29-af9f9bb4` CONDITIONALLY READY; rework run `2026-11-29-e0dafb48` approved 2026-11-29; fresh plan-review next)
 **Last Updated:** 2026-11-29
 **Plan Run:** `2026-11-29-010bdb00`
-**Phase A:** Approved 2026-11-29 — operator token `approve-phase-a`
-**Phase B:** Approved 2026-11-29 — exact operator token `approve-phase-b` (assembly plan, proposed ADR-0083, contract inventory); G5 journal/manifest records post-approval validation/publication
+**Phase A:** Approved 2026-11-29 (`2026-11-29-010bdb00`, token `approve-phase-a`); rework (H-PM2, BC-01 scope, S0001 AC7, S0003 AC9–AC10, S0005 AC5–AC6) re-approved in `2026-11-29-e0dafb48` (token `approve-phase-a`)
+**Phase B:** Approved 2026-11-29 (`2026-11-29-010bdb00`) — exact operator token `approve-phase-b` (assembly plan, proposed ADR-0083, contract inventory); G5 journal/manifest records post-approval validation/publication. Rework run `2026-11-29-e0dafb48` Phase B approved 2026-11-29 (`approve-phase-b`): ADR-0083 D3a/D4a/D8, change-reason-policy-v1
 
 ## Story Checklist
 
@@ -41,6 +41,6 @@ F0018 owns review-to-commit orchestration, tombstones and RLS; F0020 owns new hi
 
 - [x] Story index regenerated after story files were added.
 - [x] Story and tracker validators pass before G3.
-- [ ] Architect removes the KG `coverage_excluded` and binds sources at G4.
+- [x] Architect removed the KG `coverage_excluded` and bound sources at G4 (run `2026-11-29-010bdb00`).
 - [x] Explicit G3 token recorded (`approve-phase-a`).
 - [x] Explicit G5 operator approval tokens recorded.

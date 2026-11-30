@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/change-reason-policy-v1.schema.json",
+  "title": "Change reason policy v1 (ADR-0083 D1-D3)",
+  "description": "Data form of the reason eligibility table plus the closed refusal-code set, and the evaluation-case shape used by shared Python/TypeScript fixtures. The policy function stays internal; this contract lets the table, the codes and the cases be validated and conformance-tested.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "rules",
+    "refusal_codes"
+  ],
+  "properties": {
+    "contract": {
+      "const": "change-reason-policy/v1"
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "refusal_codes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "change_reason_reserved",
+          "change_reason_not_available",
+          "change_reason_required",
+          "change_reason_decision_mismatch",
+          "review_decision_required",
+          "review_decision_invalid",
+          "retraction_state_invalid",
+          "retraction_range_mismatch",
+          "retraction_predecessor_not_present",
+          "retraction_legacy_slot",
+          "state_supersession_refused",
+          "succession_start_unanchored",
+          "eternal_conflict"
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 13,
+      "maxItems": 13
+    }
+  },
+  "$defs": {
+    "state": {
+      "enum": [
+        "PRESENT",
+        "EXPLICIT_NEGATIVE",
+        "NOT_STATED",
+        "NOT_FOUND"
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason",
+        "status",
+        "required_decision_action",
+        "predecessor_state",
+        "successor_states"
+      ],
+      "properties": {
+        "reason": {
+          "enum": [
+            "superseded",
+            "corrected",
+            "retracted",
+            "expired",
+            "invalidated",
+            "merged",
+            "split"
+          ]
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "SERVER_ONLY",
+            "RESERVED"
+          ]
+        },
+        "owner_feature": {
+          "enum": [
+            "F0027",
+            "F0056"
+          ]
+        },
+        "required_decision_action": {
+          "enum": [
+            null,
+            "CORRECT",
+            "REJECT"
+          ]
+        },
+        "predecessor_state": {
+          "enum": [
+            "PRESENT",
+            "ANY"
+          ]
+        },
+        "successor_states": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/state"
+          },
+          "uniqueItems": true
+        },
+        "same_range_required_for_missing": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "RESERVED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "owner_feature"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "SERVER_ONLY",
+                  "RESERVED"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "successor_states": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "evaluation_case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "reason",
+        "caller_supplied",
+        "temporal_kind",
+        "predecessor_state",
+        "successor_state",
+        "same_range",
+        "decision_action",
+        "expected"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "superseded",
+            "corrected",
+            "retracted",
+            "expired",
+            "invalidated",
+            "merged",
+            "split",
+            null
+          ]
+        },
+        "caller_supplied": {
+          "type": "boolean"
+        },
+        "temporal_kind": {
+          "enum": [
+            "STATE",
+            "EVENT",
+            "ETERNAL"
+          ]
+        },
+        "identity_v1": {
+          "type": "boolean"
+        },
+        "predecessor_state": {
+          "enum": [
+            "PRESENT",
+            "EXPLICIT_NEGATIVE",
+            "NOT_STATED",
+            "NOT_FOUND",
+            "NOT_PROCESSED"
+          ]
+        },
+        "successor_state": {
+          "enum": [
+            "PRESENT",
+            "EXPLICIT_NEGATIVE",
+            "NOT_STATED",
+            "NOT_FOUND"
+          ]
+        },
+        "same_range": {
+          "type": "boolean"
+        },
+        "end_revision": {
+          "type": "boolean"
+        },
+        "decision_action": {
+          "enum": [
+            null,
+            "ACCEPT",
+            "CORRECT",
+            "REJECT",
+            "BLOCKED"
+          ]
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outcome"
+          ],
+          "properties": {
+            "outcome": {
+              "enum": [
+                "ALLOW",
+                "REFUSE"
+              ]
+            },
+            "code": {
+              "enum": [
+                "change_reason_reserved",
+                "change_reason_not_available",
+                "change_reason_required",
+                "change_reason_decision_mismatch",
+                "review_decision_required",
+                "review_decision_invalid",
+                "retraction_state_invalid",
+                "retraction_range_mismatch",
+                "retraction_predecessor_not_present",
+                "retraction_legacy_slot",
+                "state_supersession_refused",
+                "succession_start_unanchored",
+                "eternal_conflict"
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "outcome": {
+                    "const": "REFUSE"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "code"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "outcome": {
+                    "const": "ALLOW"
+                  }
+                }
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

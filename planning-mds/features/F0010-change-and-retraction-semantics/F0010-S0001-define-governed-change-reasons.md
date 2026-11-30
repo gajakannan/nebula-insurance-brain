@@ -19,12 +19,13 @@ Master blueprint §16 and ADR-0009 name seven reasons. F0008 stores them (`super
 
 ## Acceptance Criteria
 
-- [ ] **AC1:** Every one of the seven stored reasons has one written definition, one worked example and one boundary case in the glossary and examples register, and the definitions are mutually exclusive: for each ordered pair of reasons a documented rule says which situation selects which.
+- [ ] **AC1:** Every one of the seven stored reasons, including the reserved `expired`, `invalidated` and `merged`, has one written definition, one worked example and one boundary case in the glossary and examples register, and the definitions are mutually exclusive: for each ordered pair of reasons a documented rule says which situation selects which.
 - [ ] **AC2:** `split` is assigned only by the commit service when it writes a remainder. A proposal that supplies `split` is refused with a stable reason code and writes no row, audit entry or outbox event.
 - [ ] **AC3:** In v0.1 a caller-supplied `superseded`, `corrected` or `retracted` is accepted when its eligibility rule (S0002, S0003) holds. A caller-supplied `expired`, `invalidated` or `merged` is refused with a stable reason code naming the owning future feature (F0056 invalidation, F0027 resolution merges) and writes nothing. The values stay in the vocabulary.
 - [ ] **AC4:** A proposal that closes a current version and omits the reason keeps the shipped default `superseded`, but only when the proposal is a succession. A proposal that would end a version without a successor, or that targets a `PRESENT`-to-missing change (S0003), must name its reason explicitly; omission is refused.
 - [ ] **AC5:** Adding, renaming or removing a reason value requires a superseding ADR. A contract test fails if the persisted enum, the commit request schema and the domain enum disagree.
 - [ ] **AC6:** Each refusal is audited through the existing durable decision with `operation_outcome = failed` and returns its stable reason code. Refusals write no fact, change, commit, audit-of-success or outbox row.
+- [ ] **AC7:** Reason selection is determined by the review decision action, so `corrected` and `retracted` can never label the same reviewed outcome. A `retracted` commit requires a `REJECT` decision (the reviewer rejected the value and no replacement assertion exists); a `corrected` commit requires a `CORRECT` decision (the decision produced a corrected assertion that the successor answers). A decision whose action does not match the reason is refused with `change_reason_decision_mismatch` and writes nothing. `corrected` from `PRESENT` to `NOT_STATED`/`NOT_FOUND` stays permitted (PRD A1) when the `CORRECT` decision's corrected assertion states that missing answer.
 
 ## Edge Cases & Error Scenarios
 

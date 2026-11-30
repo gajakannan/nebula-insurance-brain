@@ -32,11 +32,12 @@ F0007 and F0008 shipped [ADR-0077](../../architecture/decisions/ADR-0077-factslo
 |---|---|
 | [PRD](PRD.md) | Phase A requirements and assumptions A1–A5 |
 | [Personas](personas.md) | Existing persona jobs |
-| [Acceptance checklist](acceptance-criteria-checklist.md) | 39 ACs and required proof |
+| [Acceptance checklist](acceptance-criteria-checklist.md) | 42 ACs and required proof |
 | [STATUS](STATUS.md) | Planning status and role matrix |
 | [Assembly plan](feature-assembly-plan.md) | Phase B design, AC-to-proof map |
 | [Contract inventory](contract-inventory.yaml) | F0011 schema consumers |
-| [Worked examples](worked-examples.md) | Synthetic EX-CHG-001–004 |
+| [Worked examples](worked-examples.md) | Synthetic EX-CHG-001–007 |
+| [Contract examples](contract-examples.json) | change-reason-policy/v1 positive document and 18 evaluation cases |
 | [ADR-0083](../../architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md) | Proposed design; amends ADR-0078 D8 |
 | [GETTING-STARTED](GETTING-STARTED.md) | Planning resume and carry-ins |
 
