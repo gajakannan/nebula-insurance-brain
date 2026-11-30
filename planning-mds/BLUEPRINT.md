@@ -280,7 +280,7 @@ The runtime epic inventory is the master blueprint section 95 roadmap (original 
   - [F0012-S0006](features/archive/F0012-foundation-ontology/F0012-S0006-gate-activation-with-impact-report.md) — Done
   - [F0012-S0007](features/archive/F0012-foundation-ontology/F0012-S0007-prove-reproducible-release-delivery.md) — Done
 
-**v0.1A (remaining — Next: F0010, F0013–F0017)**
+**v0.1A (remaining — Now: F0010, F0013, F0014; Next: F0017, F0015, F0016)**
 
 - [F0010 — Change/retraction semantics](features/F0010-change-and-retraction-semantics/README.md) - Planned
 - [F0013 — Insurance Core GL ontology](features/F0013-insurance-core-gl-ontology/README.md) - Planned
@@ -696,9 +696,15 @@ Current position (2026-11-20): F0001 to F0008 are done and archived; ADR-0078 wa
    - **F0011** (JSON Schema contract system) completed 2026-11-23 in feature run `2026-11-22-885e8734` (no migration added).
    - **F0009** (provenance + human-correction lineage) completed 2026-11-25 in feature run `2026-11-24-08701e37` (migration 0016); F0010 → F0018 continue the temporal/commit path.
    - **F0012** (foundation ontology) completed 2026-11-26 in feature run `2026-11-26-54387a08` (migration 0017); F0013 composes its GL modules on foundation@1.
-   - **F0021** (React shell + OIDC/session) takes the Now slot freed by F0008, as the 2026-11-10 review promised.
 
-   Next is reordered by dependency readiness: F0010, F0013, F0014, F0017, F0015, F0016. Each lane runs `plan-review` before its feature action.
+   - **F0021** completed 2026-11-28 in feature run `2026-11-28-47f4da29` (migration 0018); ADR-0051 and ADR-0082 accepted 2026-11-29 (#73). F0022 and F0023 can build on its route seam.
+
+   Now (2026-11-29 roadmap review, after F0021): three lanes, all dependency-ready, each running `plan` → `plan-review` → `feature`.
+   - **F0010** (change/retraction semantics) heads the temporal/commit path F0010 → F0018 → F0019/F0020.
+   - **F0013** (Insurance Core GL ontology) heads the ontology/extraction path F0013 → F0015/F0017 → F0016.
+   - **F0014** (Document Profile model) is independent of F0013; together they unblock F0015.
+
+   Next, by dependency readiness: F0017, F0015, F0016.
 2. Carry ADR-0070 (account, party and role model, Proposed) into F0012/F0013 Phase B. The operator aligns the data contracts and CRM separately, following the [cross-repository plan](architecture/account-model-cross-repo-plan.md).
 3. F0012 is done (2026-11-26); F0013 plans against the shipped foundation release, as described in the [ontology planning handoff](architecture/ontology-planning-handoff.md) and the [commercial P&C handoff](architecture/commercial-pc-example-handoff.md).
 4. Once per clone: `git config core.hooksPath .githooks`, and `pip install -e '.[test,semantic-rdf]'` so the `semantic_rdf` gate runs instead of skipping.
