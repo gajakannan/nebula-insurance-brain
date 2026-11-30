@@ -283,6 +283,12 @@ The runtime epic inventory is the master blueprint section 95 roadmap (original 
 **v0.1A (remaining — Now: F0010, F0013, F0014; Next: F0017, F0015, F0016)**
 
 - [F0010 — Change/retraction semantics](features/F0010-change-and-retraction-semantics/README.md) - Planned
+  - [F0010-S0001 — Define governed change reasons](features/F0010-change-and-retraction-semantics/F0010-S0001-define-governed-change-reasons.md) — Draft
+  - [F0010-S0002 — Separate endorsement supersession from erroneous-extraction correction](features/F0010-change-and-retraction-semantics/F0010-S0002-separate-endorsement-supersession-from-correction.md) — Draft
+  - [F0010-S0003 — Retract wrongly extracted values without rewriting history](features/F0010-change-and-retraction-semantics/F0010-S0003-retract-wrongly-extracted-values.md) — Draft
+  - [F0010-S0004 — Keep source withdrawal, retraction, revocation and deletion distinct](features/F0010-change-and-retraction-semantics/F0010-S0004-keep-lifecycle-events-distinct.md) — Draft
+  - [F0010-S0005 — Read change history under current authority](features/F0010-change-and-retraction-semantics/F0010-S0005-read-change-history-under-current-authority.md) — Draft
+  - [F0010-S0006 — Prove compatible change-semantics delivery](features/F0010-change-and-retraction-semantics/F0010-S0006-prove-compatible-change-semantics-delivery.md) — Draft
 - [F0013 — Insurance Core GL ontology](features/F0013-insurance-core-gl-ontology/README.md) - Planned
 - [F0014 — Document Profile model](features/F0014-document-profile-model/README.md) - Planned
 - [F0015 — Extraction Profile compiler](features/F0015-extraction-profile-compiler/README.md) - Planned

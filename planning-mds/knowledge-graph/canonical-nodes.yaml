@@ -465,6 +465,12 @@ adrs:
       - capability:browser-session-bff
       - capability:credential-rejection-throttle
       - capability:shell-route-seam
+  - id: adr:0083
+    label: Reason-aware change semantics and lifecycle event vocabulary
+    path: planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md
+    notes: 'Proposed F0010 design (plan run 2026-11-29-010bdb00): governed change-reason table, reason-aware
+      amendment of the ADR-0078 D8 guard for reviewed retraction, four-event lifecycle vocabulary, change-history
+      reader, migration 0019. Runtime proofs and separate formal acceptance remain pending.'
 api_contracts:
   - id: api:brain-api
     label: Nebula Insurance Brain API
@@ -633,6 +639,40 @@ capabilities:
       - planning-mds/architecture/decisions/ADR-0076-governed-graph-assisted-evidence-retrieval.md
       - planning-mds/architecture/governed-evidence-retrieval-design.md
       - planning-mds/features/F0036-evidence-aware-retrieval-and-grounded-generation/README.md
+  - id: capability:change-history-reader
+    label: Authorized change-history reader
+    notes: Planned in F0010 (Phase B design 2026-11-29, plan run 2026-11-29-010bdb00); not implemented.
+    rationale:
+      - adr: adr:0083
+        section: Decision
+        summary: Internal reader returning change reasons under current authority with explicit completeness.
+    related_nodes:
+      - adr:0083
+      - capability:authorization-enforcement
+      - capability:provenance-lineage
+      - entity:canonical-fact-change
+      - schema:change-history-result-v1
+    source_docs:
+      - planning-mds/features/F0010-change-and-retraction-semantics/PRD.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md
+  - id: capability:change-reason-governance
+    label: Governed change reasons and reviewed retraction
+    notes: Planned in F0010 (Phase B design 2026-11-29, plan run 2026-11-29-010bdb00); not implemented.
+    rationale:
+      - adr: adr:0083
+        section: Decision
+        summary: Governed reason table, reason-aware information-state guard and reviewed retraction at
+          the temporal commit boundary.
+    related_nodes:
+      - adr:0009
+      - adr:0078
+      - adr:0083
+      - capability:bitemporal-canonical-commit
+      - entity:canonical-fact-change
+      - entity:canonical-fact-version
+    source_docs:
+      - planning-mds/features/F0010-change-and-retraction-semantics/PRD.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md
   - id: capability:credential-rejection-throttle
     label: Rejected-credential throttle
     notes: 'Implemented in F0021 feature run 2026-11-28-47f4da29 (ADR-0082 D9, operator decision D4).
@@ -874,6 +914,21 @@ capabilities:
     source_docs:
       - planning-mds/features/archive/F0009-provenance-and-human-correction-lineage/PRD.md
       - planning-mds/features/archive/F0009-provenance-and-human-correction-lineage/feature-assembly-plan.md
+  - id: capability:lifecycle-event-vocabulary
+    label: Four-event lifecycle vocabulary
+    notes: Planned in F0010 (Phase B design 2026-11-29, plan run 2026-11-29-010bdb00); not implemented.
+    rationale:
+      - adr: adr:0083
+        section: Decision
+        summary: Distinct source withdrawal, canonical retraction, access revocation and authorized deletion
+          definitions and schema.
+    related_nodes:
+      - adr:0043
+      - adr:0083
+      - schema:lifecycle-event-v1
+    source_docs:
+      - planning-mds/features/F0010-change-and-retraction-semantics/PRD.md
+      - planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md
   - id: capability:local-dependency-stack
     label: Local dependency stack
     notes: 'Docker Compose stack: PostgreSQL 18 with pgvector, AGE, btree_gist; local filesystem content-artifact
@@ -2679,6 +2734,14 @@ schemas:
     related_nodes:
       - capability:bitemporal-canonical-commit
       - endpoint:fact-commit
+  - id: schema:change-history-result-v1
+    label: Authorized change history result
+    path: planning-mds/schemas/change-history-result-v1.schema.json
+    related_nodes:
+      - adr:0083
+    source_docs:
+      - planning-mds/features/F0010-change-and-retraction-semantics/contract-inventory.yaml
+      - planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md
   - id: schema:commercial-pc-example
     label: Commercial P&C teaching records
     path: planning-mds/schemas/commercial-pc-example.schema.json
@@ -2847,6 +2910,15 @@ schemas:
     source_docs:
       - planning-mds/features/archive/F0009-provenance-and-human-correction-lineage/contract-inventory.yaml
       - planning-mds/features/archive/F0009-provenance-and-human-correction-lineage/feature-assembly-plan.md
+  - id: schema:lifecycle-event-v1
+    label: Four-event lifecycle vocabulary
+    path: planning-mds/schemas/lifecycle-event-v1.schema.json
+    related_nodes:
+      - adr:0043
+      - adr:0083
+    source_docs:
+      - planning-mds/features/F0010-change-and-retraction-semantics/contract-inventory.yaml
+      - planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md
   - id: schema:logout-result-v1
     label: Logout result with revocation outcome
     path: planning-mds/schemas/logout-result-v1.schema.json

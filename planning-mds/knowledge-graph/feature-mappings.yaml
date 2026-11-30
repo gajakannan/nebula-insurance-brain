@@ -4,10 +4,6 @@ coverage_note: Feature mappings are compiled from planning-mds/kg-source/feature
   explicit coverage exclusions until implementation exists.
 coverage:
   excluded_features:
-    - id: feature:F0010
-      path: planning-mds/features/F0010-change-and-retraction-semantics
-      reason: Planned feature reserved from master blueprint section 95; no PRD, stories, or implementation
-        to bind yet. The plan action removes this exclusion at Phase B.
     - id: feature:F0014
       path: planning-mds/features/F0014-document-profile-model
       reason: Planned feature reserved from master blueprint section 95; no PRD, stories, or implementation
@@ -700,6 +696,49 @@ features:
       - schema:provenance-result-v1
       - schema:review-decision
       - schema:review-submission-attempt-v1
+  - status: planned
+    id: feature:F0010
+    path: planning-mds/features/F0010-change-and-retraction-semantics
+    affects:
+      - capability:authorization-enforcement
+      - capability:bitemporal-canonical-commit
+      - capability:change-history-reader
+      - capability:change-reason-governance
+      - capability:lifecycle-event-vocabulary
+      - capability:provenance-lineage
+      - entity:canonical-fact-change
+      - entity:canonical-fact-version
+    depends_on:
+      - feature:F0008
+      - feature:F0009
+      - feature:F0011
+    governed_by:
+      - adr:0009
+      - adr:0043
+      - adr:0044
+      - adr:0053
+      - adr:0077
+      - adr:0078
+      - adr:0079
+      - adr:0080
+      - adr:0083
+    notes:
+      - 'Phase A approved 2026-11-29 with exact operator token approve-phase-a (plan run 2026-11-29-010bdb00),
+        assumptions A1-A5 accepted without amendment; Phase B approved 2026-11-29 with exact operator
+        token approve-phase-b. Phase B design: proposed ADR-0083 (reason-aware amendment of the ADR-0078
+        D8 guard, four-event vocabulary, change-history reader), migration 0019 CHECK only, no new route/role/table.
+        No implementation or feature evidence index.'
+      - 'Requirement-ownership amendment 2026-11-08 - Carry ADR-0043 rule 2: source withdrawal, canonical
+        retraction, access revocation and authorized deletion are four distinct event types with distinct
+        effects. F0018 records them; F0026 proves deletion and restore.'
+    uses_api_contract:
+      - api:brain-api
+    uses_schema:
+      - schema:change-history-result-v1
+      - schema:fact-answer-v1
+      - schema:fact-temporal-v1
+      - schema:fact-version-read-v1
+      - schema:lifecycle-event-v1
   - status: archived-done
     id: feature:F0011
     path: planning-mds/features/archive/F0011-json-schema-contract-system
@@ -1789,6 +1828,91 @@ stories:
       - schema:provenance-query-v1
       - schema:provenance-result-v1
       - schema:review-submission-attempt-v1
+  - id: story:F0010-S0001
+    feature: feature:F0010
+    path: planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0001-define-governed-change-reasons.md
+    affects:
+      - capability:change-reason-governance
+    governed_by:
+      - adr:0009
+      - adr:0078
+      - adr:0083
+    uses_api_contract: []
+    uses_schema:
+      - schema:fact-answer-v1
+  - id: story:F0010-S0002
+    feature: feature:F0010
+    path: planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0002-separate-endorsement-supersession-from-correction.md
+    affects:
+      - capability:bitemporal-canonical-commit
+      - capability:change-reason-governance
+      - entity:canonical-fact-change
+    governed_by:
+      - adr:0009
+      - adr:0044
+      - adr:0078
+      - adr:0083
+    uses_api_contract: []
+    uses_schema:
+      - schema:fact-temporal-v1
+  - id: story:F0010-S0003
+    feature: feature:F0010
+    path: planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0003-retract-wrongly-extracted-values.md
+    affects:
+      - capability:bitemporal-canonical-commit
+      - capability:change-reason-governance
+      - entity:canonical-fact-change
+      - entity:canonical-fact-version
+    governed_by:
+      - adr:0044
+      - adr:0077
+      - adr:0078
+      - adr:0083
+    uses_api_contract: []
+    uses_schema:
+      - schema:fact-answer-v1
+      - schema:fact-temporal-v1
+  - id: story:F0010-S0004
+    feature: feature:F0010
+    path: planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0004-keep-lifecycle-events-distinct.md
+    affects:
+      - capability:lifecycle-event-vocabulary
+    governed_by:
+      - adr:0043
+      - adr:0053
+      - adr:0083
+    uses_api_contract: []
+    uses_schema:
+      - schema:lifecycle-event-v1
+  - id: story:F0010-S0005
+    feature: feature:F0010
+    path: planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0005-read-change-history-under-current-authority.md
+    affects:
+      - capability:authorization-enforcement
+      - capability:change-history-reader
+      - capability:provenance-lineage
+    governed_by:
+      - adr:0053
+      - adr:0080
+      - adr:0083
+    uses_api_contract: []
+    uses_schema:
+      - schema:change-history-result-v1
+      - schema:fact-version-read-v1
+  - id: story:F0010-S0006
+    feature: feature:F0010
+    path: planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0006-prove-compatible-change-semantics-delivery.md
+    affects:
+      - capability:change-history-reader
+      - capability:change-reason-governance
+      - capability:lifecycle-event-vocabulary
+    governed_by:
+      - adr:0079
+      - adr:0083
+    uses_api_contract: []
+    uses_schema:
+      - schema:change-history-result-v1
+      - schema:lifecycle-event-v1
   - id: story:F0011-S0001
     feature: feature:F0011
     path: planning-mds/features/archive/F0011-json-schema-contract-system/F0011-S0001-resolve-versioned-offline-contracts.md
