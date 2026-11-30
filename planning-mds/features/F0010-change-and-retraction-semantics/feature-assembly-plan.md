@@ -1,6 +1,6 @@
 # Feature Assembly Plan — F0010: Change/retraction semantics
 
-**Status:** Phase B approved 2026-11-29 (`approve-phase-b`, run `2026-11-29-010bdb00`); rework run `2026-11-29-e0dafb48` (plan-review `2026-11-29-af9f9bb4`) approved 2026-11-29 (`approve-phase-b`); not implemented.
+**Status:** Phase B approved 2026-11-29 (`approve-phase-b`, run `2026-11-29-010bdb00`); rework run `2026-11-29-e0dafb48` (plan-review `2026-11-29-af9f9bb4`) approved 2026-11-29 (`approve-phase-b`); second rework run `2026-11-29-ca0d0b42` (plan-review `2026-11-29-ef72e359`) approved 2026-11-29 (`approve-phase-b`); not implemented.
 **Governing decision:** proposed [ADR-0083](../../architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md) (amends ADR-0078 D8; refines ADR-0009 and ADR-0043 rule 2).
 
 ## Overview
@@ -46,7 +46,7 @@ Paths are proposed; verify at G0.
 
 ## Step 1 — Policy and vocabulary (S0001, S0002 AC3–AC6)
 
-`evaluate` inputs: reason (explicit or defaulted), supplied-by-caller flag, predecessor and successor information state, `same_range`, `is_end_revision`, identity-v1 flag, resolved review-decision facts. Refusal codes (HTTP 422 problem `code`, audited as `operation_outcome = failed`, no rows written):
+`evaluate` inputs: reason (explicit or defaulted), supplied-by-caller flag, temporal kind, `answer_changed`, `reviewed_answer_matches`, predecessor and successor information state, `same_range`, `is_end_revision`, identity-v1 flag, resolved review-decision facts. Refusal codes (HTTP 422 problem `code`, audited as `operation_outcome = failed`, no rows written):
 
 | Code | Condition |
 |---|---|
@@ -54,6 +54,7 @@ Paths are proposed; verify at G0.
 | `change_reason_not_available` | Caller supplied `expired`/`invalidated`/`merged`; body names owner F0056/F0027 |
 | `change_reason_required` | `PRESENT` to `NOT_STATED`/`NOT_FOUND` with no explicit reason |
 | `change_reason_decision_mismatch` | `retracted` without a `REJECT` decision, or `corrected` without a `CORRECT` decision |
+| `correction_content_mismatch` | `corrected` whose normalized proposal (value, state, searched scope) differs from the decision's corrected assertion value |
 | `review_decision_required` / `review_decision_invalid` | `corrected`/`retracted` without a valid ADR-0083 D2 decision |
 | `retraction_state_invalid` | `retracted` with a successor other than `NOT_STATED`/`NOT_FOUND` |
 | `retraction_range_mismatch` | Successor range differs from the predecessor's |
@@ -62,13 +63,13 @@ Paths are proposed; verify at G0.
 | `state_supersession_refused` | Existing code, `superseded` PRESENT to NOT_* |
 | `eternal_conflict` | Existing code; ETERNAL changed answer without a reviewed `corrected`/`retracted` |
 
-The table, the closed 13-code set and the evaluation-case shape are the F0011 contract `change-reason-policy/v1`; the 18 fixture cases in `contract-examples.json` run through the Python policy and the cross-language harness. Precedence (ADR-0083 D3a): kind shape, then reason/decision, then state/range, then placement guards.
+The table, the closed 14-code set and the evaluation-case shape (including server-derived `answer_changed` and `reviewed_answer_matches`) are the F0011 contract `change-reason-policy/v1`; the 22 fixture cases in `contract-examples.json` run through the Python policy and the cross-language harness. Precedence (ADR-0083 D3a): kind shape, then reason/decision, then state/range, then placement guards.
 
 Reconciliation: S0001 AC4's "end a version without a successor" is realized as the `PRESENT`-to-missing transition, because no commit path ends a version without a replacement row (ADR-0078 D5). End revisions follow S0002 AC6: reason optional, default `superseded` as shipped, explicit `retracted` refused.
 
 ## Step 2 — Commit integration (S0002, S0003)
 
-Inside the existing unit of work and slot lock, and before dispatch to `_commit_v1`/`_commit_eternal`, run the policy for every temporal kind. For an ETERNAL predecessor a passing reviewed `corrected`/`retracted` closes the predecessor in recorded time and inserts the successor with valid `(,)`, NULL bounds and the new state (D3a). Then, for STATE/EVENT: resolve and validate the review decision (tenant/KB, reviewer authority, action `CORRECT`/`REJECT`, slot linkage); run `evaluate`; for a retraction build the successor from the predecessor (valid bounds, start basis, attestation) plus the caller's state/scope value; close the predecessor's recorded interval; insert the successor with `review_decision_id` and empty positive evidence; insert one change row with reason `retracted`; write commit, audit and outbox exactly once. Idempotency and `stale_version`/`temporal_conflict` behavior are unchanged. No HTTP envelope changes.
+Inside the existing unit of work and slot lock, and before dispatch to `_commit_v1`/`_commit_eternal`, run the policy for every temporal kind. For an ETERNAL predecessor a passing reviewed `corrected`/`retracted` closes the predecessor in recorded time and inserts the successor with valid `(,)`, NULL bounds and the new state (D3a). Before the policy, resolve the decision (ADR-0083 D2 steps 1–4): load the corrected assertion's `corrected_value`, normalize it with `_canonical_value`, and derive `answer_changed` (against current versions) and `reviewed_answer_matches` with `_same_answer`; the repository decision port returns the corrected value, not just an id. Then, for STATE/EVENT: resolve and validate the review decision (tenant/KB, reviewer authority, action `CORRECT`/`REJECT`, slot linkage); run `evaluate`; for a retraction build the successor from the predecessor (valid bounds, start basis, attestation) plus the caller's state/scope value; close the predecessor's recorded interval; insert the successor with `review_decision_id` and empty positive evidence; insert one change row with reason `retracted`; write commit, audit and outbox exactly once. Idempotency and `stale_version`/`temporal_conflict` behavior are unchanged. No HTTP envelope changes.
 
 ## Step 3 — Lifecycle vocabulary (S0004)
 
@@ -96,7 +97,7 @@ Migration `0019_f0010_change_reason_check`: preflight counts rows with a reason 
 | F0010-S0001 AC4 | Step 1 | Succession default vs explicit-reason-required cases |
 | F0010-S0001 AC5 | Step 1 | Three-way enum agreement test + superseding-ADR rule doc |
 | F0010-S0001 AC6 | Step 2 | Refusal audit through F0002 durable decision; zero success rows |
-| F0010-S0001 AC7 | Step 1 | Decision-action selection fixtures C03–C06 (`change-reason-policy/v1`); EX-CHG-005 |
+| F0010-S0001 AC7 | Step 1 | Decision-action fixtures C03–C06 and content-binding fixtures C19, C20, C22 (`change-reason-policy/v1`); EX-CHG-005 |
 | F0010-S0002 AC1 | Step 2 | EX-CHG-001 reads at recorded/valid coordinates |
 | F0010-S0002 AC2 | Step 2 | EX-CHG-002 change-row query vs EX-CHG-001 |
 | F0010-S0002 AC3 | Step 1 | Start-anchoring guard retained (`succession_start_unanchored` negative) |
@@ -112,7 +113,7 @@ Migration `0019_f0010_change_reason_check`: preflight counts rows with a reason 
 | F0010-S0003 AC6 | Step 2 | Full reason × state × successor matrix + ADR-0078 D8 amendment pointer |
 | F0010-S0003 AC7 | Step 2 | Named-version-only retraction; affected ids recorded |
 | F0010-S0003 AC8 | Step 2 | Atomic single commit/change/audit/outbox; replay; rollback injection; race |
-| F0010-S0003 AC9 | Step 2 | ETERNAL fixtures C15–C17 on PostgreSQL: `(,)` preserved, recorded-time only, precedence per kind |
+| F0010-S0003 AC9 | Step 2 | ETERNAL fixtures C15–C17, C21, C22 on PostgreSQL: `(,)` preserved, recorded-time only, precedence per kind |
 | F0010-S0003 AC10 | Step 2 | Revoked-source GET/validity-unknown/commit-response negatives with slot grant retained; depth/cycle refusals |
 | F0010-S0004 AC1 | Step 3 | Effects matrix review + schema fixtures |
 | F0010-S0004 AC2 | Step 3 | Retraction is the only version-changing event; zero-row checks for other three |
@@ -147,7 +148,7 @@ Migration `0019_f0010_change_reason_check`: preflight counts rows with a reason 
 
 ## Integration Checkpoints and Completion Criteria
 
-1. Step 1 unit matrix and the 18 policy fixtures green, including refusal codes. 2. Step 2 PostgreSQL EX-CHG-001–003. 3. Step 3 conformance. 4. Step 4 authorization negatives. 5. Step 5 migration round trip, regression, ≥80% changed-code coverage, ADR-0083 proofs 1–7.
+1. Step 1 unit matrix and the 22 policy fixtures green, including refusal codes. 2. Step 2 PostgreSQL EX-CHG-001–003. 3. Step 3 conformance. 4. Step 4 authorization negatives. 5. Step 5 migration round trip, regression, ≥80% changed-code coverage, ADR-0083 proofs 1–7.
 
 ## Risks and Blockers
 
@@ -156,6 +157,7 @@ Migration `0019_f0010_change_reason_check`: preflight counts rows with a reason 
 - **Scope of retraction successor value:** the caller supplies the F0007 scope searched; F0018 must supply it. Missing scope is refused by the existing F0007 validator.
 - **ADR-0083 and ADR-0043 stay Proposed** until operator acceptance and F0026 respectively.
 - **Migration number** may need rebasing at G0.
+- **Decision port:** the F0009 review-decision repository must expose `corrected_value`; verify the port at G0 (`ReviewDecisionRow.corrected_value` exists).
 - **Source closure depth:** depth 8 and the three integration points are design choices (ADR-0083 D4a); verify the `evidence_artifact_keys` signature at G0.
 - **ETERNAL MULTI members:** confirm per-member independence at G0 with `_commit_eternal`.
 

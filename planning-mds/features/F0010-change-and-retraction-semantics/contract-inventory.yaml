@@ -1,5 +1,5 @@
 feature: F0010
-status: Phase B design 2026-11-29 (plan run 2026-11-29-010bdb00; rework 2026-11-29-e0dafb48)
+status: Phase B design 2026-11-29 (plan run 2026-11-29-010bdb00; reworks 2026-11-29-e0dafb48, 2026-11-29-ca0d0b42)
 existing_bundle: brain-contracts/v1
 runtime_policy: The feature action copies each resource below into scripts/contracts/sources.yaml and regenerates the root snapshot, installed bundle, generated Pydantic, AJV assets and OpenAPI snapshot with the shipped F0011 toolchain. A planned state marks a path the feature run creates.
 resources:
@@ -43,7 +43,7 @@ resources:
   version: '1'
   id: https://nebula.local/schemas/change-reason-policy-v1.schema.json
   source: planning-mds/schemas/change-reason-policy-v1.schema.json
-  source_sha256_at_design: 85c4d549a0cf2df92487b7a7285e6fb24ec219e38cf1525783ea32cb7b6945c4
+  source_sha256_at_design: e8f42dbd2012dca1b4e04b29afeb9cff9a13a904f96dc156b933ae3be60c7a81
   owner: temporal
   disposition: adopt
   consumer_entry_points:
@@ -57,7 +57,7 @@ resources:
     state: planned
   version_selector: contract is the constant change-reason-policy/v1; evaluation cases use the evaluation_case definition.
   wire_profile: portable-json/v1
-  integration_notes: Positive and negative fixtures are in the feature's contract-examples.json (18 evaluation cases, 1 positive policy document). The policy function stays internal; the contract validates the table, the 13 refusal codes and the shared cases.
+  integration_notes: Positive and negative fixtures are in the feature's contract-examples.json (22 evaluation cases, 1 positive policy document). The policy function stays internal; the contract validates the table, the 14 refusal codes and the shared cases.
 - name: canonical-commit-request
   version: existing
   source: engine/packages/brain-contracts/src/brain_contracts/resources/v1/canonical-commit-request.schema.json

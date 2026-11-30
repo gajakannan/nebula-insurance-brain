@@ -37,7 +37,7 @@ F0007 and F0008 shipped [ADR-0077](../../architecture/decisions/ADR-0077-factslo
 | [Assembly plan](feature-assembly-plan.md) | Phase B design, AC-to-proof map |
 | [Contract inventory](contract-inventory.yaml) | F0011 schema consumers |
 | [Worked examples](worked-examples.md) | Synthetic EX-CHG-001–007 |
-| [Contract examples](contract-examples.json) | change-reason-policy/v1 positive document and 18 evaluation cases |
+| [Contract examples](contract-examples.json) | change-reason-policy/v1 positive document and 22 evaluation cases |
 | [ADR-0083](../../architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md) | Proposed design; amends ADR-0078 D8 |
 | [GETTING-STARTED](GETTING-STARTED.md) | Planning resume and carry-ins |
 

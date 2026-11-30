@@ -23,7 +23,8 @@
           "NOT_STATED",
           "NOT_FOUND"
         ],
-        "same_range_required_for_missing": true
+        "same_range_required_for_missing": true,
+        "requires_reviewed_answer_match": true
       },
       {
         "reason": "retracted",
@@ -73,6 +74,7 @@
       "change_reason_not_available",
       "change_reason_required",
       "change_reason_decision_mismatch",
+      "correction_content_mismatch",
       "review_decision_required",
       "review_decision_invalid",
       "retraction_state_invalid",
@@ -98,7 +100,9 @@
       "decision_action": null,
       "expected": {
         "outcome": "ALLOW"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
     },
     {
       "id": "C02-superseded-present-missing",
@@ -114,7 +118,9 @@
       "expected": {
         "outcome": "REFUSE",
         "code": "state_supersession_refused"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
     },
     {
       "id": "C03-corrected-to-missing",
@@ -129,7 +135,9 @@
       "decision_action": "CORRECT",
       "expected": {
         "outcome": "ALLOW"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": true
     },
     {
       "id": "C04-corrected-with-reject",
@@ -145,7 +153,9 @@
       "expected": {
         "outcome": "REFUSE",
         "code": "change_reason_decision_mismatch"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
     },
     {
       "id": "C05-retracted-ok",
@@ -160,7 +170,9 @@
       "decision_action": "REJECT",
       "expected": {
         "outcome": "ALLOW"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
     },
     {
       "id": "C06-retracted-with-correct",
@@ -176,7 +188,9 @@
       "expected": {
         "outcome": "REFUSE",
         "code": "change_reason_decision_mismatch"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": true
     },
     {
       "id": "C07-retracted-explicit-negative",
@@ -192,7 +206,9 @@
       "expected": {
         "outcome": "REFUSE",
         "code": "retraction_state_invalid"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
     },
     {
       "id": "C08-retracted-short-range",
@@ -208,7 +224,9 @@
       "expected": {
         "outcome": "REFUSE",
         "code": "retraction_range_mismatch"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
     },
     {
       "id": "C09-retracted-no-decision",
@@ -224,7 +242,9 @@
       "expected": {
         "outcome": "REFUSE",
         "code": "review_decision_required"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
     },
     {
       "id": "C10-retracted-predecessor-missing",
@@ -240,7 +260,9 @@
       "expected": {
         "outcome": "REFUSE",
         "code": "retraction_predecessor_not_present"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
     },
     {
       "id": "C11-split-supplied",
@@ -256,7 +278,9 @@
       "expected": {
         "outcome": "REFUSE",
         "code": "change_reason_reserved"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
     },
     {
       "id": "C12-expired-supplied",
@@ -272,7 +296,9 @@
       "expected": {
         "outcome": "REFUSE",
         "code": "change_reason_not_available"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
     },
     {
       "id": "C13-merged-supplied",
@@ -288,7 +314,9 @@
       "expected": {
         "outcome": "REFUSE",
         "code": "change_reason_not_available"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
     },
     {
       "id": "C14-missing-no-reason",
@@ -304,7 +332,9 @@
       "expected": {
         "outcome": "REFUSE",
         "code": "change_reason_required"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": true
     },
     {
       "id": "C15-eternal-retracted",
@@ -319,7 +349,9 @@
       "decision_action": "REJECT",
       "expected": {
         "outcome": "ALLOW"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
     },
     {
       "id": "C16-eternal-corrected-present",
@@ -334,7 +366,9 @@
       "decision_action": "CORRECT",
       "expected": {
         "outcome": "ALLOW"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": true
     },
     {
       "id": "C17-eternal-superseded-changed",
@@ -350,7 +384,9 @@
       "expected": {
         "outcome": "REFUSE",
         "code": "eternal_conflict"
-      }
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
     },
     {
       "id": "C18-legacy-slot-retraction",
@@ -366,6 +402,79 @@
       "expected": {
         "outcome": "REFUSE",
         "code": "retraction_legacy_slot"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
+    },
+    {
+      "id": "C19-corrected-different-value",
+      "reason": "corrected",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "PRESENT",
+      "same_range": false,
+      "end_revision": false,
+      "decision_action": "CORRECT",
+      "answer_changed": true,
+      "reviewed_answer_matches": false,
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "correction_content_mismatch"
+      }
+    },
+    {
+      "id": "C20-corrected-different-scope",
+      "reason": "corrected",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "NOT_FOUND",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": "CORRECT",
+      "answer_changed": true,
+      "reviewed_answer_matches": false,
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "correction_content_mismatch"
+      }
+    },
+    {
+      "id": "C21-eternal-superseded-unchanged",
+      "reason": "superseded",
+      "caller_supplied": true,
+      "temporal_kind": "ETERNAL",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "PRESENT",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": null,
+      "answer_changed": false,
+      "reviewed_answer_matches": null,
+      "expected": {
+        "outcome": "ALLOW"
+      }
+    },
+    {
+      "id": "C22-eternal-corrected-different-value",
+      "reason": "corrected",
+      "caller_supplied": true,
+      "temporal_kind": "ETERNAL",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "PRESENT",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": "CORRECT",
+      "answer_changed": true,
+      "reviewed_answer_matches": false,
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "correction_content_mismatch"
       }
     }
   ]

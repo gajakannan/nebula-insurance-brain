@@ -1,10 +1,10 @@
 # F0010 — Change/retraction semantics — Status
 
-**Overall Status:** Planned (plan-review `2026-11-29-af9f9bb4` CONDITIONALLY READY; rework run `2026-11-29-e0dafb48` approved 2026-11-29; fresh plan-review next)
+**Overall Status:** Planned (plan-review `2026-11-29-af9f9bb4` CONDITIONALLY READY; rework run `2026-11-29-e0dafb48` approved; second plan-review `2026-11-29-ef72e359` CONDITIONALLY READY (3 High) repaired in run `2026-11-29-ca0d0b42`, approved 2026-11-29; fresh plan-review next)
 **Last Updated:** 2026-11-29
 **Plan Run:** `2026-11-29-010bdb00`
 **Phase A:** Approved 2026-11-29 (`2026-11-29-010bdb00`, token `approve-phase-a`); rework (H-PM2, BC-01 scope, S0001 AC7, S0003 AC9–AC10, S0005 AC5–AC6) re-approved in `2026-11-29-e0dafb48` (token `approve-phase-a`)
-**Phase B:** Approved 2026-11-29 (`2026-11-29-010bdb00`) — exact operator token `approve-phase-b` (assembly plan, proposed ADR-0083, contract inventory); G5 journal/manifest records post-approval validation/publication. Rework run `2026-11-29-e0dafb48` Phase B approved 2026-11-29 (`approve-phase-b`): ADR-0083 D3a/D4a/D8, change-reason-policy-v1
+**Phase B:** Approved 2026-11-29 (`2026-11-29-010bdb00`) — exact operator token `approve-phase-b` (assembly plan, proposed ADR-0083, contract inventory); G5 journal/manifest records post-approval validation/publication. Rework run `2026-11-29-e0dafb48` Phase B approved 2026-11-29 (`approve-phase-b`): ADR-0083 D3a/D4a/D8, change-reason-policy-v1. Second rework run `2026-11-29-ca0d0b42` Phase B approved 2026-11-29 (`approve-phase-b`): ADR-0083 D2 content binding, `answer_changed`, 14 refusal codes, 22 policy cases; supersedes `2026-11-29-e0dafb48` (H-PM3)
 
 ## Story Checklist
 

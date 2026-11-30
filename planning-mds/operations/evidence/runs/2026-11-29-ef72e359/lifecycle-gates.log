@@ -1,0 +1,108 @@
+
+### PR2
+Command: python3 agents/scripts/check-plan-approvals.py --product-root /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain --plan-scope feature --target F0010
+Stage: PR2
+Exit Code: 0
+Result: PASS
+Output References: -
+Skipped Gates: -
+
+### PR2
+Command: python3 agents/product-manager/scripts/validate-stories.py /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/features/F0010-change-and-retraction-semantics
+Stage: PR2
+Exit Code: 0
+Result: PASS
+Output References: -
+Skipped Gates: -
+
+### PR2
+Command: python3 agents/product-manager/scripts/validate-trackers.py
+Stage: PR2
+Exit Code: 0
+Result: PASS
+Output References: -
+Skipped Gates: -
+
+### PR2
+Command: python3 /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/scripts/kg/validate.py
+Stage: PR2
+Exit Code: 0
+Result: PASS
+Output References: -
+Skipped Gates: -
+
+### PR2
+Command: python3 /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/scripts/kg/validate.py --check-drift
+Stage: PR2
+Exit Code: 0
+Result: PASS
+Output References: -
+Skipped Gates: -
+
+### PR2
+Command: python3 agents/scripts/validate_templates.py
+Stage: PR2
+Exit Code: 0
+Result: PASS
+Output References: -
+Skipped Gates: -
+
+### PR2
+Command: /usr/bin/python3 /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/scripts/validation/validate_plan_readiness.py --product-root /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain --plan-scope feature --target F0010
+Stage: PR2
+Exit Code: 0
+Result: PASS
+Output References: /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/operations/evidence/runs/2026-11-29-ef72e359/artifacts/project-checks/PR2-plan-readiness-6823aadfa8284829bf3c26accb108381.stdout.json, /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/operations/evidence/runs/2026-11-29-ef72e359/artifacts/project-checks/PR2-plan-readiness-6823aadfa8284829bf3c26accb108381.stderr.txt, /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/operations/evidence/runs/2026-11-29-ef72e359/artifacts/project-checks/PR2-plan-readiness-6823aadfa8284829bf3c26accb108381.result.json
+Skipped Gates: -
+
+## PR2 per-command result artifacts
+
+The gate driver records core exit codes but exposes no raw stdout/stderr references for those six operations. These result extracts preserve the corresponding actual telemetry and a reviewer summary; they are not fabricated validator output or repeated executions.
+
+### pr2-check-plan-approvals
+Command: python3 agents/scripts/check-plan-approvals.py --product-root /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain --plan-scope feature --target F0010
+Stage: PR2
+Exit Code: 0
+Result: PASS — Current planning approval cardinality, rework-state and supersession history passed. This check does not verify the H-PM3 current evidence hash.
+Output References: artifacts/validation/pr2-check-plan-approvals.result.json; artifacts/PR2-driver.txt
+Skipped Gates: -
+
+### pr2-validate-stories
+Command: python3 agents/product-manager/scripts/validate-stories.py /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/features/F0010-change-and-retraction-semantics
+Stage: PR2
+Exit Code: 0
+Result: PASS — Story validator passed for F0010; all six raw stories/42 ACs were independently inspected.
+Output References: artifacts/validation/pr2-validate-stories.result.json; artifacts/PR2-driver.txt
+Skipped Gates: -
+
+### pr2-validate-trackers
+Command: python3 agents/product-manager/scripts/validate-trackers.py
+Stage: PR2
+Exit Code: 0
+Result: PASS — Framework tracker validation passed.
+Output References: artifacts/validation/pr2-validate-trackers.result.json; artifacts/PR2-driver.txt
+Skipped Gates: -
+
+### pr2-kg-validate
+Command: python3 /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/scripts/kg/validate.py
+Stage: PR2
+Exit Code: 0
+Result: PASS — Read-only KG validation passed; no graph/coverage generation.
+Output References: artifacts/validation/pr2-kg-validate.result.json; artifacts/PR2-driver.txt
+Skipped Gates: -
+
+### pr2-kg-check-drift
+Command: python3 /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/scripts/kg/validate.py --check-drift
+Stage: PR2
+Exit Code: 0
+Result: PASS — Read-only KG drift validation passed; raw evidence remains authoritative.
+Output References: artifacts/validation/pr2-kg-check-drift.result.json; artifacts/PR2-driver.txt
+Skipped Gates: -
+
+### pr2-validate-templates
+Command: python3 agents/scripts/validate_templates.py
+Stage: PR2
+Exit Code: 0
+Result: PASS — Framework template validation passed.
+Output References: artifacts/validation/pr2-validate-templates.result.json; artifacts/PR2-driver.txt
+Skipped Gates: -

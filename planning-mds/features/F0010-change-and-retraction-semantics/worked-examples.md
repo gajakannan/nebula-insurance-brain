@@ -35,6 +35,7 @@ Reads: recorded before the retraction returns `$2,000,000`; recorded after, same
 A reviewer examines a limit extracted as `$2,000,000` and decides the correct answer for the slot is "not stated" in that document package, producing a corrected assertion with that missing answer (`CORRECT` decision). Commit: `change_reason = corrected`, successor `NOT_STATED`, same valid range. Allowed under PRD A1.
 A different reviewer instead `REJECT`s the value as belonging to another policy; no replacement assertion exists. Commit: `retracted`, successor `NOT_FOUND`.
 **Selection rule:** the decision action decides. `corrected` with a `REJECT` decision, or `retracted` with a `CORRECT` decision, is refused `change_reason_decision_mismatch`. Fixtures C03–C06 in `contract-examples.json`.
+**Content binding:** the `CORRECT` decision's corrected assertion says `$1,000,000`. A commit labelled `corrected` with that decision but a `$5,000,000` successor (same `PRESENT` state), or a `NOT_FOUND` successor with a different searched scope than the corrected assertion states, is refused `correction_content_mismatch` and writes nothing (fixtures C19, C20, C22). The server derives the reviewed value from the stored decision; the caller never supplies it.
 
 ## EX-CHG-006 — Reserved reasons and their boundary cases
 
@@ -45,5 +46,6 @@ In v0.1 a caller supplying any of these is refused `change_reason_not_available`
 
 ## EX-CHG-007 — Retracting an ETERNAL fact
 
-An ETERNAL predicate (valid `(,)`, for example a policy's line of business) was extracted wrongly as `GL` and a reviewer rejects it. Commit: `retracted`, successor `NOT_FOUND`, valid time still `(,)`, recorded-time only; reads before the retraction return `GL`. Without a reviewed reason the same changed answer is still `eternal_conflict` (fixtures C15–C17).
+An ETERNAL predicate (valid `(,)`, for example a policy's line of business) was extracted wrongly as `GL` and a reviewer rejects it. Commit: `retracted`, successor `NOT_FOUND`, valid time still `(,)`, recorded-time only; reads before the retraction return `GL`. Without a reviewed reason the same changed answer is still `eternal_conflict` (fixtures C15–C17, C21).
+**Unchanged versus changed:** re-asserting the same `GL` answer under a non-reviewed `superseded` replaces the version whole as shipped (C21); changing it to `Property` is `eternal_conflict` (C17). The server derives `answer_changed` with the existing `_same_answer` normalization.
 **Source closure:** if the document that attested the original value is later revoked while the slot grant remains, the ordinary GET, the validity-unknown read and the commit response return the non-disclosing 404 rather than any copied attestation date (S0003 AC10).
