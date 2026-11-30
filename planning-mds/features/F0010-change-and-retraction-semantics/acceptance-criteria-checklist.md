@@ -1,6 +1,6 @@
 # F0010 acceptance criteria checklist
 
-39 independently reviewable ACs. None has runtime proof yet; the feature action supplies observed evidence.
+42 independently reviewable ACs. None has runtime proof yet; the feature action supplies observed evidence.
 
 | Story / AC | Required observed proof | Status |
 |---|---|---|
@@ -10,6 +10,7 @@
 | [F0010-S0001 AC4](F0010-S0001-define-governed-change-reasons.md#acceptance-criteria) | Table-driven reason × situation matrix over PostgreSQL, refusal fixtures with zero-row assertions, three-way enum agreement test, glossary and example validation. | [ ] Not started |
 | [F0010-S0001 AC5](F0010-S0001-define-governed-change-reasons.md#acceptance-criteria) | Table-driven reason × situation matrix over PostgreSQL, refusal fixtures with zero-row assertions, three-way enum agreement test, glossary and example validation. | [ ] Not started |
 | [F0010-S0001 AC6](F0010-S0001-define-governed-change-reasons.md#acceptance-criteria) | Table-driven reason × situation matrix over PostgreSQL, refusal fixtures with zero-row assertions, three-way enum agreement test, glossary and example validation. | [ ] Not started |
+| [F0010-S0001 AC7](F0010-S0001-define-governed-change-reasons.md#acceptance-criteria) | Table-driven reason × situation matrix over PostgreSQL, refusal fixtures with zero-row assertions, three-way enum agreement test, glossary and example validation. | [ ] Not started |
 | [F0010-S0002 AC1](F0010-S0002-separate-endorsement-supersession-from-correction.md#acceptance-criteria) | EX-GL-001 endorsement versus erroneous-extraction fixtures on PostgreSQL, fresh-session change-row queries, bitemporal reads before and after commit, concurrent-writer race. | [ ] Not started |
 | [F0010-S0002 AC2](F0010-S0002-separate-endorsement-supersession-from-correction.md#acceptance-criteria) | EX-GL-001 endorsement versus erroneous-extraction fixtures on PostgreSQL, fresh-session change-row queries, bitemporal reads before and after commit, concurrent-writer race. | [ ] Not started |
 | [F0010-S0002 AC3](F0010-S0002-separate-endorsement-supersession-from-correction.md#acceptance-criteria) | EX-GL-001 endorsement versus erroneous-extraction fixtures on PostgreSQL, fresh-session change-row queries, bitemporal reads before and after commit, concurrent-writer race. | [ ] Not started |
@@ -25,6 +26,8 @@
 | [F0010-S0003 AC6](F0010-S0003-retract-wrongly-extracted-values.md#acceptance-criteria) | PostgreSQL reason × state matrix, bitemporal reads at four coordinates (before/after recorded time, inside/after valid range), guard negatives, atomic rollback injection, concurrent race, replay. | [ ] Not started |
 | [F0010-S0003 AC7](F0010-S0003-retract-wrongly-extracted-values.md#acceptance-criteria) | PostgreSQL reason × state matrix, bitemporal reads at four coordinates (before/after recorded time, inside/after valid range), guard negatives, atomic rollback injection, concurrent race, replay. | [ ] Not started |
 | [F0010-S0003 AC8](F0010-S0003-retract-wrongly-extracted-values.md#acceptance-criteria) | PostgreSQL reason × state matrix, bitemporal reads at four coordinates (before/after recorded time, inside/after valid range), guard negatives, atomic rollback injection, concurrent race, replay. | [ ] Not started |
+| [F0010-S0003 AC9](F0010-S0003-retract-wrongly-extracted-values.md#acceptance-criteria) | PostgreSQL reason × state matrix, bitemporal reads at four coordinates (before/after recorded time, inside/after valid range), guard negatives, atomic rollback injection, concurrent race, replay. | [ ] Not started |
+| [F0010-S0003 AC10](F0010-S0003-retract-wrongly-extracted-values.md#acceptance-criteria) | PostgreSQL reason × state matrix, bitemporal reads at four coordinates (before/after recorded time, inside/after valid range), guard negatives, atomic rollback injection, concurrent race, replay. | [ ] Not started |
 | [F0010-S0004 AC1](F0010-S0004-keep-lifecycle-events-distinct.md#acceptance-criteria) | Matrix review, schema conformance fixtures, negative substitution tests, zero-row assertions for definition-only events, and a F0018/F0026 handoff table. | [ ] Not started |
 | [F0010-S0004 AC2](F0010-S0004-keep-lifecycle-events-distinct.md#acceptance-criteria) | Matrix review, schema conformance fixtures, negative substitution tests, zero-row assertions for definition-only events, and a F0018/F0026 handoff table. | [ ] Not started |
 | [F0010-S0004 AC3](F0010-S0004-keep-lifecycle-events-distinct.md#acceptance-criteria) | Matrix review, schema conformance fixtures, negative substitution tests, zero-row assertions for definition-only events, and a F0018/F0026 handoff table. | [ ] Not started |

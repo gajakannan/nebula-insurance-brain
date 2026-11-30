@@ -501,11 +501,11 @@ The v0.1C "chat with this policy" surface: a conversation rooted on one entitled
 
 ### Change Reason
 
-**Definition:** The recorded cause of ending a canonical fact version: `superseded` (a later legitimate source changed a true fact), `corrected` (the value was wrong; a reviewed replacement exists), `retracted` (the value should never have been asserted; no replacement), `split` (server-written remainder), and the reserved `expired`, `invalidated`, `merged`. Boundary: the same values committed as `superseded` or `corrected` are different history. [EX-CHG-001/002](../features/F0010-change-and-retraction-semantics/worked-examples.md), F0010-S0001/S0002; proposed [ADR-0083](../architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md).
+**Definition:** The recorded cause of ending a canonical fact version: `superseded` (a later legitimate source changed a true fact), `corrected` (the value was wrong; a reviewed replacement exists), `retracted` (the value should never have been asserted; no replacement), `split` (server-written remainder), and the reserved `expired`, `invalidated`, `merged`. Boundary: the same values committed as `superseded` or `corrected` are different history. Selection: a `REJECT` review decision gives `retracted`, a `CORRECT` decision gives `corrected`. [EX-CHG-001/002/005/006](../features/F0010-change-and-retraction-semantics/worked-examples.md), F0010-S0001/S0002; [policy schema](../schemas/change-reason-policy-v1.schema.json); proposed [ADR-0083](../architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md).
 
 ### Canonical Retraction
 
-**Definition:** A reviewed, recorded-time-only replacement of a current `PRESENT` version, over its exact valid range, by `NOT_STATED` or `NOT_FOUND`. The original stays readable at earlier recorded times; no `EXPLICIT_NEGATIVE` is fabricated. [EX-CHG-003](../features/F0010-change-and-retraction-semantics/worked-examples.md), F0010-S0003.
+**Definition:** A reviewed, recorded-time-only replacement of a current `PRESENT` version, over its exact valid range, by `NOT_STATED` or `NOT_FOUND`. The original stays readable at earlier recorded times; no `EXPLICIT_NEGATIVE` is fabricated. Applies to STATE, EVENT and ETERNAL versions. [EX-CHG-003/007](../features/F0010-change-and-retraction-semantics/worked-examples.md), F0010-S0003.
 
 ### Lifecycle Event
 

@@ -30,9 +30,13 @@ notes:
   and authorized deletion are four distinct event types with distinct effects. F0018 records them; F0026 proves deletion and
   restore.'
 - 'Phase A approved 2026-11-29 with exact operator token approve-phase-a (plan run 2026-11-29-010bdb00), assumptions A1-A5
-  accepted without amendment; Phase B approved 2026-11-29 with exact operator token approve-phase-b. Phase B design: proposed ADR-0083 (reason-aware amendment of the ADR-0078 D8 guard, four-event
-  vocabulary, change-history reader), migration 0019 CHECK only, no new route/role/table. No implementation or feature evidence
-  index.'
+  accepted without amendment; Phase B approved 2026-11-29 with exact operator token approve-phase-b. Phase B design: proposed
+  ADR-0083 (reason-aware amendment of the ADR-0078 D8 guard, four-event vocabulary, change-history reader), migration 0019
+  CHECK only, no new route/role/table. No implementation or feature evidence index.'
+- 'Plan-review 2026-11-29-af9f9bb4 (CONDITIONALLY READY, 5 High) rework run 2026-11-29-e0dafb48: S0001 AC7 decision-action
+  reason selection; S0003 AC9 ETERNAL and AC10 attestation source closure; S0005 audit wording; change-reason-policy-v1 schema
+  and fixtures; ADR-0083 D3a/D4a/D8. Phase A rework approved 2026-11-29 with exact operator token approve-phase-a; Phase B
+  rework approved 2026-11-29 with exact operator token approve-phase-b.'
 affects:
 - capability:change-reason-governance
 - capability:lifecycle-event-vocabulary
@@ -47,6 +51,7 @@ uses_api_contract:
 uses_schema:
 - schema:lifecycle-event-v1
 - schema:change-history-result-v1
+- schema:change-reason-policy-v1
 - schema:fact-answer-v1
 - schema:fact-temporal-v1
 - schema:fact-version-read-v1
@@ -61,6 +66,7 @@ story_mappings:
   - adr:0078
   uses_schema:
   - schema:fact-answer-v1
+  - schema:change-reason-policy-v1
   uses_api_contract: []
 - id: story:F0010-S0002
   path: planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0002-separate-endorsement-supersession-from-correction.md
@@ -129,4 +135,5 @@ story_mappings:
   uses_schema:
   - schema:lifecycle-event-v1
   - schema:change-history-result-v1
+  - schema:change-reason-policy-v1
   uses_api_contract: []

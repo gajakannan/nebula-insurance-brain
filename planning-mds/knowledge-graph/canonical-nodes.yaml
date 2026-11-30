@@ -670,6 +670,7 @@ capabilities:
       - capability:bitemporal-canonical-commit
       - entity:canonical-fact-change
       - entity:canonical-fact-version
+      - schema:change-reason-policy-v1
     source_docs:
       - planning-mds/features/F0010-change-and-retraction-semantics/PRD.md
       - planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md
@@ -2737,6 +2738,14 @@ schemas:
   - id: schema:change-history-result-v1
     label: Authorized change history result
     path: planning-mds/schemas/change-history-result-v1.schema.json
+    related_nodes:
+      - adr:0083
+    source_docs:
+      - planning-mds/features/F0010-change-and-retraction-semantics/contract-inventory.yaml
+      - planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md
+  - id: schema:change-reason-policy-v1
+    label: Change reason eligibility table and refusal codes
+    path: planning-mds/schemas/change-reason-policy-v1.schema.json
     related_nodes:
       - adr:0083
     source_docs:

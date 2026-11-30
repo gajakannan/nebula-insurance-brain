@@ -1,0 +1,660 @@
+{
+  "target": {
+    "status": "planned",
+    "id": "feature:F0010",
+    "path": "planning-mds/features/F0010-change-and-retraction-semantics",
+    "affects": [
+      "capability:authorization-enforcement",
+      "capability:bitemporal-canonical-commit",
+      "capability:change-history-reader",
+      "capability:change-reason-governance",
+      "capability:lifecycle-event-vocabulary",
+      "capability:provenance-lineage",
+      "entity:canonical-fact-change",
+      "entity:canonical-fact-version"
+    ],
+    "depends_on": [
+      "feature:F0008",
+      "feature:F0009",
+      "feature:F0011"
+    ],
+    "governed_by": [
+      "adr:0009",
+      "adr:0043",
+      "adr:0044",
+      "adr:0053",
+      "adr:0077",
+      "adr:0078",
+      "adr:0079",
+      "adr:0080",
+      "adr:0083"
+    ],
+    "notes": [
+      "Phase A approved 2026-11-29 with exact operator token approve-phase-a (plan run 2026-11-29-010bdb00), assumptions A1-A5 accepted without amendment; Phase B approved 2026-11-29 with exact operator token approve-phase-b. Phase B design: proposed ADR-0083 (reason-aware amendment of the ADR-0078 D8 guard, four-event vocabulary, change-history reader), migration 0019 CHECK only, no new route/role/table. No implementation or feature evidence index.",
+      "Requirement-ownership amendment 2026-11-08 - Carry ADR-0043 rule 2: source withdrawal, canonical retraction, access revocation and authorized deletion are four distinct event types with distinct effects. F0018 records them; F0026 proves deletion and restore."
+    ],
+    "uses_api_contract": [
+      "api:brain-api"
+    ],
+    "uses_schema": [
+      "schema:change-history-result-v1",
+      "schema:fact-answer-v1",
+      "schema:fact-temporal-v1",
+      "schema:fact-version-read-v1",
+      "schema:lifecycle-event-v1"
+    ],
+    "_kind": "feature"
+  },
+  "source_precedence": [
+    "target feature folder and feature-assembly-plan.md for feature-local implementation intent",
+    "planning-mds/architecture/decisions/** for architectural decisions",
+    "planning-mds/api/*.yaml and planning-mds/schemas/*.json for interface and payload contracts",
+    "planning-mds/architecture/data-model.md and planning-mds/domain/glossary.md for domain definitions",
+    "planning-mds/knowledge-graph/*.yaml for compressed retrieval and routing"
+  ],
+  "affects": [
+    {
+      "id": "capability:authorization-enforcement",
+      "label": "Authorization enforcement",
+      "notes": "F0002 replaced the F0001 snapshot authorizer with the pure conjunctive evaluator (brain_security/evaluation.py) over complete current grant slices and server-hydrated resource envelopes (parent, classification, source, evidence dependencies, delegation ceiling); the unchanged Casbin pilot policy evaluates role/resource/action; denials never disclose existence.",
+      "related_nodes": [
+        "adr:0050",
+        "adr:0062",
+        "entity:audit-event",
+        "policy_rule:content-artifact-read",
+        "policy_rule:fact-slot-commit",
+        "policy_rule:fact-slot-read",
+        "policy_rule:review-task-annotate",
+        "policy_rule:review-task-read"
+      ],
+      "source_docs": [
+        "planning-mds/features/archive/F0001-repository-and-engineering-foundation/F0001-S0006-proof-access-boundaries-extension-build-and-restore.md",
+        "planning-mds/features/archive/F0001-repository-and-engineering-foundation/PRD.md",
+        "planning-mds/features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/feature-assembly-plan.md"
+      ],
+      "_kind": "capability",
+      "code_paths": {
+        "backend": [
+          "engine/packages/brain-domain/src/brain_domain/authx.py",
+          "engine/packages/brain-security/src/brain_security/casbin_adapter.py",
+          "engine/packages/brain-security/src/brain_security/evaluation.py"
+        ],
+        "infra": [
+          "planning-mds/security/policies/**"
+        ]
+      }
+    },
+    {
+      "id": "capability:bitemporal-canonical-commit",
+      "label": "Bitemporal canonical commit",
+      "notes": "Section 109.2 commit algorithm over FactSlots with two-range GiST exclusion, split intervals, explicit change reasons, and facts plus audit plus outbox in one transaction (ADR-0007, ADR-0008, ADR-0009). F0008 (ADR-0078, Accepted 2026-11-19; plan run 2026-11-16-208a1193; implemented by migrations 0014-0015) adds the fact-temporal/v1 contract for identity-v1 slots: per-bound precision and zone, OPEN/BOUNDED/UNKNOWN ends with attestation bounds, start-basis and state guards, close-only immutability triggers, remainder lineage and the fact-answer envelope backstop. As built (feature run 2026-11-17-1a4ae2f0): the commit service branches on the slot identity version; v1 path parses and validates bounds, derives attestation from F0004 selections, applies D8 guards (end revision is not succession) and writes lineage remainders; the legacy path keeps the pilot shape with predecessor timestamps and review linkage on remainders; migration 0014.",
+      "related_nodes": [
+        "adr:0078",
+        "capability:temporal-fact-resolution",
+        "endpoint:fact-commit",
+        "endpoint:fact-get",
+        "entity:canonical-fact-version",
+        "entity:fact-slot",
+        "entity:outbox-event",
+        "schema:canonical-commit-request",
+        "schema:canonical-commit-response",
+        "schema:fact-temporal-v1",
+        "workflow:canonical-commit"
+      ],
+      "source_docs": [
+        "planning-mds/features/archive/F0001-repository-and-engineering-foundation/F0001-S0005-proof-bitemporal-commit.md",
+        "planning-mds/features/archive/F0001-repository-and-engineering-foundation/PRD.md",
+        "planning-mds/features/archive/F0008-bitemporal-canonical-facts/feature-assembly-plan.md"
+      ],
+      "_kind": "capability",
+      "code_paths": {
+        "backend": [
+          "engine/migrations/versions/0003_fact_slots_and_commits.py",
+          "engine/packages/brain-domain/src/brain_domain/temporal.py",
+          "engine/packages/brain-temporal/src/**",
+          "engine/packages/brain-temporal/src/brain_temporal/attestation.py",
+          "engine/packages/brain-temporal/src/brain_temporal/bounds.py",
+          "engine/packages/brain-temporal/src/brain_temporal/commit.py"
+        ],
+        "tests": [
+          "engine/apps/api/tests/test_facts.py",
+          "engine/packages/brain-temporal/tests/**",
+          "engine/packages/brain-temporal/tests/test_bounds.py",
+          "engine/packages/brain-temporal/tests/test_contract_examples.py",
+          "engine/packages/brain-temporal/tests/test_temporal_service.py",
+          "engine/tests/fixtures/temporal/harness.py",
+          "engine/tests/integration/test_temporal_concurrency.py",
+          "engine/tests/integration/test_temporal_v1_commit.py"
+        ]
+      }
+    },
+    {
+      "id": "capability:change-history-reader",
+      "label": "Authorized change-history reader",
+      "notes": "Planned in F0010 (Phase B design 2026-11-29, plan run 2026-11-29-010bdb00); not implemented.",
+      "rationale": [
+        {
+          "adr": "adr:0083",
+          "section": "Decision",
+          "summary": "Internal reader returning change reasons under current authority with explicit completeness."
+        }
+      ],
+      "related_nodes": [
+        "adr:0083",
+        "capability:authorization-enforcement",
+        "capability:provenance-lineage",
+        "entity:canonical-fact-change",
+        "schema:change-history-result-v1"
+      ],
+      "source_docs": [
+        "planning-mds/features/F0010-change-and-retraction-semantics/PRD.md",
+        "planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md"
+      ],
+      "_kind": "capability"
+    },
+    {
+      "id": "capability:change-reason-governance",
+      "label": "Governed change reasons and reviewed retraction",
+      "notes": "Planned in F0010 (Phase B design 2026-11-29, plan run 2026-11-29-010bdb00); not implemented.",
+      "rationale": [
+        {
+          "adr": "adr:0083",
+          "section": "Decision",
+          "summary": "Governed reason table, reason-aware information-state guard and reviewed retraction at the temporal commit boundary."
+        }
+      ],
+      "related_nodes": [
+        "adr:0009",
+        "adr:0078",
+        "adr:0083",
+        "capability:bitemporal-canonical-commit",
+        "entity:canonical-fact-change",
+        "entity:canonical-fact-version"
+      ],
+      "source_docs": [
+        "planning-mds/features/F0010-change-and-retraction-semantics/PRD.md",
+        "planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md"
+      ],
+      "_kind": "capability"
+    },
+    {
+      "id": "capability:lifecycle-event-vocabulary",
+      "label": "Four-event lifecycle vocabulary",
+      "notes": "Planned in F0010 (Phase B design 2026-11-29, plan run 2026-11-29-010bdb00); not implemented.",
+      "rationale": [
+        {
+          "adr": "adr:0083",
+          "section": "Decision",
+          "summary": "Distinct source withdrawal, canonical retraction, access revocation and authorized deletion definitions and schema."
+        }
+      ],
+      "related_nodes": [
+        "adr:0043",
+        "adr:0083",
+        "schema:lifecycle-event-v1"
+      ],
+      "source_docs": [
+        "planning-mds/features/F0010-change-and-retraction-semantics/PRD.md",
+        "planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md"
+      ],
+      "_kind": "capability"
+    },
+    {
+      "id": "capability:provenance-lineage",
+      "label": "Bounded authorized provenance lineage",
+      "notes": "Implemented in F0009 feature run 2026-11-24-08701e37 (G4 operator approval 2026-11-25); as-built code bound at G7. ADR-0080 runtime proofs met; ADR stays Proposed pending separate operator acceptance.",
+      "rationale": [
+        {
+          "adr": "adr:0080",
+          "section": "Decision",
+          "summary": "Keep exact on-demand lineage and immutable correction hooks under current source authority without canonical or learning scope expansion."
+        }
+      ],
+      "related_nodes": [
+        "adr:0080",
+        "capability:authorization-enforcement",
+        "entity:assertion",
+        "entity:canonical-fact-change",
+        "entity:canonical-fact-version",
+        "entity:review-decision",
+        "schema:provenance-query-v1",
+        "schema:provenance-result-v1"
+      ],
+      "source_docs": [
+        "planning-mds/features/archive/F0009-provenance-and-human-correction-lineage/PRD.md",
+        "planning-mds/features/archive/F0009-provenance-and-human-correction-lineage/feature-assembly-plan.md"
+      ],
+      "_kind": "capability",
+      "code_paths": {
+        "architecture": [
+          "planning-mds/architecture/decisions/ADR-0080-bounded-provenance-and-correction-reservations.md",
+          "planning-mds/features/archive/F0009-provenance-and-human-correction-lineage/feature-assembly-plan.md"
+        ],
+        "backend": [
+          "engine/packages/brain-domain/src/brain_domain/provenance.py",
+          "engine/packages/brain-persistence/src/brain_persistence/lineage_contracts.py",
+          "engine/packages/brain-persistence/src/brain_persistence/provenance.py",
+          "engine/packages/brain-provenance/**"
+        ],
+        "schemas": [
+          "planning-mds/schemas/provenance-query-v1.schema.json",
+          "planning-mds/schemas/provenance-result-v1.schema.json"
+        ],
+        "tests": [
+          "engine/packages/brain-domain/tests/test_provenance.py",
+          "engine/packages/brain-security/tests/test_provenance_prepared_read.py",
+          "engine/tests/fixtures/f0009_provenance.py",
+          "engine/tests/integration/test_f0009_provenance.py",
+          "engine/tests/integration/test_f0009_temporal_lineage.py"
+        ]
+      }
+    },
+    {
+      "id": "entity:canonical-fact-change",
+      "label": "Canonical fact change",
+      "notes": "Existing append-only reason/from_version_id/to_version_id/created_at from the shipped temporal kernel; F0009 consumes exact rows and invents no reason vocabulary.",
+      "rationale": [
+        {
+          "adr": "adr:0080",
+          "section": "Decision",
+          "summary": "Preserve typed source, review and temporal lineage; reserved identities never imply candidate processing."
+        }
+      ],
+      "related_entities": [
+        "entity:canonical-fact-version"
+      ],
+      "related_nodes": [
+        "adr:0080"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/data-model.md",
+        "planning-mds/features/archive/F0009-provenance-and-human-correction-lineage/feature-assembly-plan.md"
+      ],
+      "_kind": "entity"
+    },
+    {
+      "id": "entity:canonical-fact-version",
+      "label": "Canonical fact version",
+      "notes": "Accepted value for a fact slot with valid and recorded ranges, change reason, evidence references, commit id, and the four separately stored timestamps; overlap prevented by a two-range GiST exclusion. F0008 (ADR-0078, Accepted 2026-11-19) adds nullable fact-temporal/v1 columns (granularity/zone per bound, start basis, end state, attestation dates, validity_unknown_from, split_of_version_id) and close-only immutability triggers; RELATIONSHIP slot versions live here (no separate relationship-version table). As built by migration 0014 (feature run 2026-11-17-1a4ae2f0); ending evidence refs are stored in the evidence JSONB as ending_refs.",
+      "related_entities": [
+        "entity:fact-slot",
+        "entity:outbox-event"
+      ],
+      "related_nodes": [
+        "adr:0078",
+        "capability:bitemporal-canonical-commit",
+        "capability:temporal-fact-resolution",
+        "schema:canonical-commit-response",
+        "schema:fact-temporal-v1"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/master-blueprint.md",
+        "planning-mds/features/archive/F0001-repository-and-engineering-foundation/F0001-S0005-proof-bitemporal-commit.md",
+        "planning-mds/features/archive/F0008-bitemporal-canonical-facts/feature-assembly-plan.md"
+      ],
+      "_kind": "entity",
+      "code_paths": {
+        "backend": [
+          "engine/packages/brain-persistence/src/brain_persistence/models.py"
+        ],
+        "tests": [
+          "engine/tests/integration/test_temporal_immutability.py"
+        ]
+      }
+    }
+  ],
+  "governed_by": [
+    {
+      "id": "adr:0009",
+      "label": "Explicit Change Semantics",
+      "path": "planning-mds/architecture/decisions/ADR-0009-explicit-change-semantics.md",
+      "_kind": "adr"
+    },
+    {
+      "id": "adr:0043",
+      "label": "Retention and Revocation Lifecycle",
+      "path": "planning-mds/architecture/decisions/ADR-0043-retention-and-revocation-lifecycle.md",
+      "_kind": "adr"
+    },
+    {
+      "id": "adr:0044",
+      "label": "Review Surface and Approval Contract",
+      "path": "planning-mds/architecture/decisions/ADR-0044-review-surface-and-approval-contract.md",
+      "_kind": "adr"
+    },
+    {
+      "id": "adr:0053",
+      "label": "Permission-Safe Retrieval and Historical Access",
+      "path": "planning-mds/architecture/decisions/ADR-0053-permission-safe-retrieval-and-historical-access.md",
+      "_kind": "adr"
+    },
+    {
+      "id": "adr:0077",
+      "label": "FactSlot Identity and Typed Answer Carriers (Accepted 2026-11-10)",
+      "path": "planning-mds/architecture/decisions/ADR-0077-factslot-identity-and-typed-answer-carriers.md",
+      "related_nodes": [
+        "adr:0006",
+        "adr:0039",
+        "adr:0066",
+        "capability:factslot-identity-resolution",
+        "capability:typed-fact-answer",
+        "entity:fact-slot",
+        "entity:fact-slot-qualifier"
+      ],
+      "_kind": "adr"
+    },
+    {
+      "id": "adr:0078",
+      "label": "Bitemporal Version Contract and Close-Only Immutability",
+      "path": "planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md",
+      "related_nodes": [
+        "adr:0007",
+        "adr:0008",
+        "adr:0039",
+        "adr:0064",
+        "adr:0077",
+        "capability:bitemporal-canonical-commit",
+        "capability:temporal-fact-resolution",
+        "entity:canonical-fact-version",
+        "schema:fact-temporal-v1"
+      ],
+      "_kind": "adr"
+    },
+    {
+      "id": "adr:0079",
+      "label": "Offline Schema Bundle and Cross-Language Conformance",
+      "path": "planning-mds/architecture/decisions/ADR-0079-offline-schema-bundle-and-cross-language-conformance.md",
+      "related_nodes": [
+        "capability:cross-language-contract-validation",
+        "capability:offline-contract-bundle"
+      ],
+      "_kind": "adr"
+    },
+    {
+      "id": "adr:0080",
+      "label": "Bounded provenance and correction reservations",
+      "path": "planning-mds/architecture/decisions/ADR-0080-bounded-provenance-and-correction-reservations.md",
+      "notes": "Proposed F0009 design; Phase A and Phase B approved 2026-11-24 in plan run 2026-11-24-bfdbbf04. Runtime proofs and separate formal ADR acceptance remain pending.",
+      "_kind": "adr"
+    },
+    {
+      "id": "adr:0083",
+      "label": "Reason-aware change semantics and lifecycle event vocabulary",
+      "path": "planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md",
+      "notes": "Proposed F0010 design (plan run 2026-11-29-010bdb00): governed change-reason table, reason-aware amendment of the ADR-0078 D8 guard for reviewed retraction, four-event lifecycle vocabulary, change-history reader, migration 0019. Runtime proofs and separate formal acceptance remain pending.",
+      "_kind": "adr"
+    }
+  ],
+  "uses_schema": [
+    {
+      "id": "schema:change-history-result-v1",
+      "label": "Authorized change history result",
+      "path": "planning-mds/schemas/change-history-result-v1.schema.json",
+      "related_nodes": [
+        "adr:0083"
+      ],
+      "source_docs": [
+        "planning-mds/features/F0010-change-and-retraction-semantics/contract-inventory.yaml",
+        "planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md"
+      ],
+      "_kind": "schema"
+    },
+    {
+      "id": "schema:fact-answer-v1",
+      "label": "Fact Answer V1",
+      "path": "planning-mds/schemas/fact-answer-v1.schema.json",
+      "notes": "F0007 answer envelope stored in canonical_fact_version.value for identity-v1 slots; Phase B approved by operator 2026-11-09; runtime implementation not claimed.",
+      "rationale": [
+        {
+          "adr": "adr:0077",
+          "section": "Decision",
+          "summary": "Proposed F0007 design: normalized KB-owned slot identity, member child slots, fact-answer/v1 carrier with scoped absence, qualified money and scoped identifiers; proof gates evidenced in feature run 2026-11-09-b94cfa12, formal acceptance pending."
+        }
+      ],
+      "related_nodes": [
+        "adr:0077",
+        "capability:typed-fact-answer",
+        "entity:canonical-fact-version"
+      ],
+      "_kind": "schema"
+    },
+    {
+      "id": "schema:fact-temporal-v1",
+      "label": "Fact Temporal V1",
+      "path": "planning-mds/schemas/fact-temporal-v1.schema.json",
+      "notes": "F0008 design contract for the valid-time commit block, the stored version temporal block and the validity-unknown read (ADR-0078, Accepted 2026-11-19); implemented by F0008 (feature runs through 2026-11-19-8cfcd0ff).",
+      "rationale": [
+        {
+          "adr": "adr:0078",
+          "section": "Decision",
+          "summary": "Proposed F0008 design: per-bound granularity and IANA zone, OPEN/BOUNDED/UNKNOWN ends with attestation from F0004 date selections, start basis guards, close-only immutability and validity-unknown reads."
+        }
+      ],
+      "related_nodes": [
+        "adr:0078",
+        "capability:bitemporal-canonical-commit",
+        "capability:temporal-fact-resolution",
+        "entity:canonical-fact-version",
+        "schema:canonical-commit-request"
+      ],
+      "_kind": "schema"
+    },
+    {
+      "id": "schema:fact-version-read-v1",
+      "path": "planning-mds/schemas/fact-version-read-v1.schema.json",
+      "related_nodes": [
+        "adr:0013",
+        "adr:0079"
+      ],
+      "_kind": "schema"
+    },
+    {
+      "id": "schema:lifecycle-event-v1",
+      "label": "Four-event lifecycle vocabulary",
+      "path": "planning-mds/schemas/lifecycle-event-v1.schema.json",
+      "related_nodes": [
+        "adr:0043",
+        "adr:0083"
+      ],
+      "source_docs": [
+        "planning-mds/features/F0010-change-and-retraction-semantics/contract-inventory.yaml",
+        "planning-mds/features/F0010-change-and-retraction-semantics/feature-assembly-plan.md"
+      ],
+      "_kind": "schema"
+    }
+  ],
+  "uses_api_contract": [
+    {
+      "id": "api:brain-api",
+      "label": "Nebula Insurance Brain API",
+      "path": "planning-mds/api/brain-api.yaml",
+      "related_nodes": [
+        "endpoint:content-artifact-file-get",
+        "endpoint:content-artifact-get",
+        "endpoint:fact-commit",
+        "endpoint:fact-get",
+        "endpoint:health",
+        "endpoint:review-decisions-submit",
+        "endpoint:review-item-get"
+      ],
+      "_kind": "api_contract"
+    }
+  ],
+  "depends_on": [
+    {
+      "status": "archived-done",
+      "id": "feature:F0008",
+      "path": "planning-mds/features/archive/F0008-bitemporal-canonical-facts",
+      "affects": [
+        "capability:bitemporal-canonical-commit",
+        "capability:temporal-fact-resolution",
+        "endpoint:fact-commit",
+        "endpoint:fact-get",
+        "entity:canonical-fact-version",
+        "migration:f0008-bitemporal-contract"
+      ],
+      "depends_on": [
+        "feature:F0003",
+        "feature:F0007"
+      ],
+      "governed_by": [
+        "adr:0007",
+        "adr:0008",
+        "adr:0039",
+        "adr:0064",
+        "adr:0077",
+        "adr:0078"
+      ],
+      "notes": [
+        "ADR-0078 accepted by the operator 2026-11-19 (decision run 2026-11-19-12422004); ADR-0064 and ADR-0039 stay Proposed.",
+        "As-built code/test bindings reconciled by Architect at G7 in planning-mds/operations/evidence/runs/2026-11-17-1a4ae2f0/kg-reconciliation.md; archive path/status and generated trackers are PM G8 ownership.",
+        "Cedar Bridge EX-PC-006/014 (planning-mds/architecture/commercial-pc-example-handoff.md) exercise ADR-0064 kinds, attestation bounds, an unknown start and an UNKNOWN end; teaching fixtures for the PRD, not acceptance evidence.",
+        "Closeout 2026-11-18 (PM G8): archived; SEC-F8-02 (superuser app connection) and refusal reason persistence deferred to F0018; ADR-0078 proof gates met, acceptance pending operator.",
+        "Phase B approved 2026-11-17 (Proposed ADR-0078): fact-temporal/v1 columns on canonical_fact_version, an UNKNOWN end closing the exclusion range at the end of the attested_to period, close-only immutability triggers, remainder lineage, an envelope backstop and an additive migration 0014; RELATIONSHIP slot versions share the table. Runtime not claimed.",
+        "Phase B operator decisions 2026-11-16: reads before an attestation floor are validity-unknown (EX-PC-014-B); information states are exposed by the internal reader, the GET is additive and a no-version coordinate stays 404 (F0020 owns HTTP states).",
+        "Plan run 2026-11-16-208a1193 G1 decisions: store the start basis (template field or human date = grade A; grade C cannot close); a PRESENT value closes only to PRESENT or EXPLICIT_NEGATIVE; an unknown start with undated evidence is refused (START_UNATTESTED); the caller supplies an IANA zone per bound.",
+        "Remediation closeout 2026-11-19 (run 2026-11-18-bce4909b): prior completion 2026-11-17-1a4ae2f0 superseded; F0018 handoffs recorded on F0018; ADR-0078 still Proposed.",
+        "Requirement-ownership amendment 2026-11-08 - The ADR-0039 information state is versioned bitemporally like a value; a later NOT_STATED or EXPLICIT_NEGATIVE supersedes NOT_PROCESSED without erasing it.",
+        "Second remediation closeout 2026-11-19 (run 2026-11-19-8cfcd0ff): review 2026-11-19-b21ec2de SEC-F8-NEW-01 fixed; prior run 2026-11-18-bce4909b superseded."
+      ],
+      "uses_api_contract": [
+        "api:brain-api"
+      ],
+      "uses_schema": [
+        "schema:canonical-commit-request",
+        "schema:canonical-commit-response",
+        "schema:fact-answer-v1",
+        "schema:fact-temporal-v1",
+        "schema:problem-details"
+      ],
+      "_kind": "feature"
+    },
+    {
+      "status": "archived-done",
+      "id": "feature:F0009",
+      "path": "planning-mds/features/archive/F0009-provenance-and-human-correction-lineage",
+      "affects": [
+        "capability:authorization-enforcement",
+        "capability:evidence-review-round-trip",
+        "capability:learning-candidate-reservation",
+        "capability:provenance-lineage",
+        "capability:review-submission-attribution",
+        "entity:assertion",
+        "entity:canonical-fact-change",
+        "entity:canonical-fact-version",
+        "entity:learning-candidate-reservation",
+        "entity:review-decision",
+        "entity:review-submission-attempt",
+        "migration:f0009-provenance-hooks"
+      ],
+      "depends_on": [
+        "feature:F0002",
+        "feature:F0004",
+        "feature:F0006",
+        "feature:F0007",
+        "feature:F0008",
+        "feature:F0011"
+      ],
+      "governed_by": [
+        "adr:0010",
+        "adr:0037",
+        "adr:0044",
+        "adr:0058",
+        "adr:0062",
+        "adr:0075",
+        "adr:0077",
+        "adr:0078",
+        "adr:0079",
+        "adr:0080"
+      ],
+      "notes": [
+        "Closeout 2026-11-25 (PM G8, feature run 2026-11-24-08701e37): archived. G2 design corrections recorded (nullable fact_change.from_version_id; attempt authorization bound by audit_event.decision_id; uq_review_decision_owner; review-decision bundled). Follow-ups: framework check-secrets --no-git; KG symbol cache key.",
+        "Phase A exact operator token approve-phase-a recorded and attested at G3 in run 2026-11-24-bfdbbf04. Phase B design/ADR-0080 Proposed; Phase B approved 2026-11-24 with exact operator token approve-phase-b after G4 and seven ordered G5 pre-approval checks. G5 journal/manifest records post-approval refresh/publication. No implementation or feature evidence index.",
+        "Phase B rework run 2026-11-24-c32acf46 resolves plan-review 2026-11-24-2af6f972 PR-H1 (refused attempts never replay; get-or-create on item/event/outcome) and PR-H2 (closed per-kind provenance edge table in provenance-result/v1); approved 2026-11-24 with approve-phase-b.",
+        "Read sources before protected materialization using the opt-in metadata-first read hook; whole-result refusal for any denied required source. Refused batch attribution preserves existing 422 and review authority. Runtime/generated contract files are not changed by plan.",
+        "Requirement-ownership amendment 2026-11-08 - Carry the master blueprint 88 LearningCandidate hook: human corrections persist a reserved LearningCandidate reference for the Golden Corpus. No learning behaviour ships in v0.1 (F0041 owns it).",
+        "Technical bindings add shipped F0002/F0004/F0007/F0011 to the original direct F0006/F0008 dependencies; no future feature becomes a prerequisite."
+      ],
+      "uses_api_contract": [
+        "api:brain-api"
+      ],
+      "uses_schema": [
+        "schema:assertion-record-v2",
+        "schema:fact-answer-v1",
+        "schema:fact-temporal-v1",
+        "schema:fact-version-read-v1",
+        "schema:learning-candidate-reservation-v1",
+        "schema:provenance-query-v1",
+        "schema:provenance-result-v1",
+        "schema:review-decision",
+        "schema:review-submission-attempt-v1"
+      ],
+      "_kind": "feature"
+    },
+    {
+      "status": "archived-done",
+      "id": "feature:F0011",
+      "path": "planning-mds/features/archive/F0011-json-schema-contract-system",
+      "affects": [
+        "capability:bitemporal-canonical-commit",
+        "capability:cross-language-contract-validation",
+        "capability:offline-contract-bundle",
+        "capability:typed-fact-answer",
+        "capability:versioned-assertion-semantics",
+        "capability:versioned-content-contracts",
+        "endpoint:fact-commit",
+        "endpoint:fact-get"
+      ],
+      "depends_on": [
+        "feature:F0001",
+        "feature:F0006"
+      ],
+      "governed_by": [
+        "adr:0013",
+        "adr:0039",
+        "adr:0077",
+        "adr:0078",
+        "adr:0079"
+      ],
+      "notes": [
+        "ADR-0039 stays Proposed pending both schema fixture proof and later incomplete-package display; ADR-0079 stays Proposed pending its runtime proofs and explicit acceptance.",
+        "ADR-0079 selects one authored planning schema source -> generated root snapshot -> installed common bundle, source-gated generated Pydantic, headless AJV and shared OpenAPI. No new route, grant, DDL, deployable or extraction activation.",
+        "Dependency evidence references for F0001/F0004/F0006/F0007/F0008 are in the run artifact trace; downstream consumer audits remain pending in their own runs. Runtime bindings/proofs are feature-action work.",
+        "Existing FactVersion OpenAPI nested ranges were stale relative to shipped flat DTO fields; fact-version-read-v1 corrects documentation only. Internal review-decision is not the HTTP submission schema.",
+        "Feature run 2026-11-22-885e8734 closed 2026-11-23 (G0-G8). The G4 Low fixes were 500-handler traceId logging, direct facts.py mismatch tests and Neuron SoupSieve 2.9.2 to 4.1.3. Earlier planning notes below are kept for history.",
+        "Phase A approved by operator reply approve at G3; Phase B approved with exact token approve-phase-b on 2026-11-20 in plan run 2026-11-20-ccb1bd39, after G4 and seven ordered G5 pre-approval exit checks. G5 post-approval regeneration/publication is authoritative in the journal/manifest. Six Not Started stories, 41 ACs; no runtime implementation. Baseline plan-review 2026-11-21-b4cd07e4 is READY; Phase B revision 2026-11-21-e4098d22 approved by operator token approve-phase-b on 2026-11-22 after green G5 exit checks; journal/manifest records final post-approval regeneration, validation and publication. Unchanged 41 ACs.",
+        "Portable-json/v1 has declared numeric/format/resource limits; existing readers select native-compat/v1 before parsing and retain acceptance/reason semantics. Never fallback after validation failure.",
+        "Review revision 2026-11-21-e4098d22 adds per-resource integration mappings and read-only integration/dev stored-version sweep proof before response-guard rollout; PR-L3 audit discrepancy is a named Security Reviewer follow-up due at feature G3, not a runtime fix or accepted risk."
+      ],
+      "uses_api_contract": [
+        "api:brain-api"
+      ],
+      "uses_schema": [
+        "schema:assertion-admission-result-v1",
+        "schema:assertion-record-v2",
+        "schema:canonical-commit-request",
+        "schema:canonical-commit-response",
+        "schema:content-artifact-manifest",
+        "schema:content-artifact-manifest-read",
+        "schema:content-artifact-manifest-v2",
+        "schema:content-records-v2",
+        "schema:document-date-record",
+        "schema:fact-answer-v1",
+        "schema:fact-slot-key-v1",
+        "schema:fact-slot-resolution-result-v1",
+        "schema:fact-temporal-v1",
+        "schema:fact-version-read-v1",
+        "schema:information-state-v1",
+        "schema:interpretation-output-manifest",
+        "schema:interpretation-result",
+        "schema:interpretation-result-v2",
+        "schema:problem-details",
+        "schema:qualified-money-v1",
+        "schema:schema-bundle-manifest-v1",
+        "schema:schema-conformance-cases-v1",
+        "schema:scoped-identifier-v1"
+      ],
+      "_kind": "feature"
+    }
+  ]
+}
