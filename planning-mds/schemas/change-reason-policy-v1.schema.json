@@ -30,6 +30,7 @@
           "change_reason_not_available",
           "change_reason_required",
           "change_reason_decision_mismatch",
+          "correction_content_mismatch",
           "review_decision_required",
           "review_decision_invalid",
           "retraction_state_invalid",
@@ -42,8 +43,8 @@
         ]
       },
       "uniqueItems": true,
-      "minItems": 13,
-      "maxItems": 13
+      "minItems": 14,
+      "maxItems": 14
     }
   },
   "$defs": {
@@ -112,6 +113,9 @@
         },
         "same_range_required_for_missing": {
           "type": "boolean"
+        },
+        "requires_reviewed_answer_match": {
+          "type": "boolean"
         }
       },
       "allOf": [
@@ -162,7 +166,9 @@
         "successor_state",
         "same_range",
         "decision_action",
-        "expected"
+        "expected",
+        "answer_changed",
+        "reviewed_answer_matches"
       ],
       "properties": {
         "id": {
@@ -244,6 +250,7 @@
                 "change_reason_not_available",
                 "change_reason_required",
                 "change_reason_decision_mismatch",
+                "correction_content_mismatch",
                 "review_decision_required",
                 "review_decision_invalid",
                 "retraction_state_invalid",
@@ -288,6 +295,17 @@
               }
             }
           ]
+        },
+        "answer_changed": {
+          "type": "boolean",
+          "description": "Server-derived: the proposal's normalized typed answer (value, state and searched scope) differs from every overlapping current version under the existing _same_answer semantics."
+        },
+        "reviewed_answer_matches": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Server-derived when the decision action is CORRECT: the normalized proposal equals the normalized corrected value of the resolved corrected assertion (value, state and searched scope). Null when no CORRECT decision applies."
         }
       }
     }

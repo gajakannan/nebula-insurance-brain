@@ -9,8 +9,8 @@
 
 **Date:** 2026-11-29
 **Owner:** Architect
-**Plan run:** 2026-11-29-010bdb00; rework 2026-11-29-e0dafb48 (plan-review 2026-11-29-af9f9bb4 H-PM1/H-PM2/H-AR1/H-AR2, BC-01)
-**Requirements:** F0010 Phase A approved with operator token `approve-phase-a`, 2026-11-29, including assumptions A1–A5. Phase B approved 2026-11-29 by operator token `approve-phase-b`; the rework (D1 selection rule, D2, D3a ETERNAL, D4a source closure, D5 audit, D8 policy contract) was approved 2026-11-29 in run 2026-11-29-e0dafb48 (operator tokens `approve-phase-a`, `approve-phase-b`). Plan approval does not formally accept this ADR; the proofs below and explicit operator acceptance are required.
+**Plan run:** 2026-11-29-010bdb00; rework 2026-11-29-e0dafb48; second rework 2026-11-29-ca0d0b42 (plan-review 2026-11-29-ef72e359 H-PM3/H-AR3/BC-02) (plan-review 2026-11-29-af9f9bb4 H-PM1/H-PM2/H-AR1/H-AR2, BC-01)
+**Requirements:** F0010 Phase A approved with operator token `approve-phase-a`, 2026-11-29, including assumptions A1–A5. Phase B approved 2026-11-29 by operator token `approve-phase-b`; the rework (D1 selection rule, D2, D3a ETERNAL, D4a source closure, D5 audit, D8 policy contract) was approved 2026-11-29 in run 2026-11-29-e0dafb48 (operator tokens `approve-phase-a`, `approve-phase-b`); the second rework (D1 inputs, D2 step 4 content binding, D3a `answer_changed`, D8 14 codes) was approved 2026-11-29 in run 2026-11-29-ca0d0b42 (operator token `approve-phase-b`). Plan approval does not formally accept this ADR; the proofs below and explicit operator acceptance are required.
 **Amends:** [ADR-0078](ADR-0078-bitemporal-version-contract-and-close-only-immutability.md) D8 (information-state guard), by the rule in D3. ADR-0078's decision text is not edited in place; it carries a pointer to this record.
 **Refines:** [ADR-0009](ADR-0009-explicit-change-semantics.md) (vocabulary kept), [ADR-0043](ADR-0043-retention-and-revocation-lifecycle.md) rule 2 (four events; stays Proposed until F0026).
 
@@ -29,7 +29,7 @@ F0008 stores seven change reasons and applies the D8 guard regardless of reason.
 
 ### D1. Reason table
 
-The seven stored values stay. One pure policy function, `brain_temporal.change_policy.evaluate`, decides every commit. Inputs: reason, whether the caller supplied it, predecessor and successor information state, valid-range equality, end-revision flag, slot identity version, review decision facts. Output: allow or a stable refusal code.
+The seven stored values stay. One pure policy function, `brain_temporal.change_policy.evaluate`, decides every commit. Inputs: reason, whether the caller supplied it, temporal kind, predecessor and successor information state, valid-range equality, end-revision flag, `answer_changed`, slot identity version, review decision facts including `reviewed_answer_matches`. `answer_changed` and `reviewed_answer_matches` are server-derived, never caller-supplied (D2, D3a). Output: allow or a stable refusal code.
 
 | Reason | Meaning | v0.1 commit |
 |---|---|---|
@@ -55,7 +55,9 @@ The proposal's existing `review_decision_id` must resolve, inside the commit's u
 2. has action `REJECT` for `retracted` or `CORRECT` for `corrected` (never `ACCEPT` or `BLOCKED`; a wrong action is `change_reason_decision_mismatch`); for `corrected`, the corrected assertion created by the decision states the successor's information state (otherwise `review_decision_invalid`);
 3. targets the slot being changed through its recorded assertion or version linkage.
 
-Otherwise: `review_decision_required` (absent) or `review_decision_invalid` (present but failing 1–3). The service never creates the decision; review-to-commit orchestration is F0018. The review decision does not confer commit authority; the caller still needs `fact_slot:commit`.
+4. **Content binding (plan-review H-AR3).** For `corrected` the service resolves the decision's corrected assertion and its immutable `corrected_value` (`ReviewDecisionRow.corrected_assertion_id`/`corrected_value`), normalizes it through the same answer policy that canonicalizes the proposal (`TemporalCommitService._canonical_value`), and compares the whole normalized answer — typed value, information state and searched scope — to the proposal's under the existing `_same_answer` semantics. The result is `reviewed_answer_matches`. A mismatch (same action, same slot and same state but a different value or a different searched scope) is refused `correction_content_mismatch` and writes nothing. An unresolvable or valueless corrected assertion is `review_decision_invalid`. The caller never supplies the reviewed value; the server derives it. For `retracted` there is no reviewed replacement: the successor's `NOT_STATED`/`NOT_FOUND` state and searched scope are the caller's, validated by the F0007 scope rules, and are not review-bound (F0018 supplies the scope in its orchestration).
+
+Otherwise: `review_decision_required` (absent) or `review_decision_invalid` (present but failing 1–3 or unresolvable in 4). Refusal precedence inside the decision stage: required, invalid, action mismatch (`change_reason_decision_mismatch`), content mismatch (`correction_content_mismatch`). The service never creates the decision; review-to-commit orchestration is F0018. The review decision does not confer commit authority; the caller still needs `fact_slot:commit`.
 
 ### D3. Reason-aware information-state guard (amends ADR-0078 D8)
 
@@ -77,7 +79,7 @@ The unchanged valid range means the exclusion constraint sees the new row at the
 
 `change_policy.evaluate` runs in `TemporalCommitService.commit` after slot lock and current-version load and **before** dispatch to `_commit_v1` or `_commit_eternal`, so no kind bypasses it. Refusal precedence is fixed: kind-shape mismatch (`KIND_SHAPE_MISMATCH`), then reason and decision (`change_reason_*`, `review_decision_*`), then state and range (`retraction_*`, `state_supersession_refused`), then placement guards.
 
-For a current `PRESENT` ETERNAL version (ADR-0081 D7, valid `(,)`, NULL bound columns) a reviewed `corrected` or `retracted` commit that passes the policy replaces it whole in recorded time: the predecessor's recorded interval closes and the successor is inserted with the same `(,)` valid range, kind `ETERNAL`, NULL bounds and the new state, so `ck_cfv_v1_kind_shape` and the exclusion constraint hold. Rule R is trivially satisfied because the range is fixed. A changed answer without a reviewed `corrected`/`retracted` reason keeps `eternal_conflict`. STATE and EVENT versions follow D3 unchanged; an EVENT retraction copies its single bounded period. Per-member MULTI slots remain independent.
+For a current `PRESENT` ETERNAL version (ADR-0081 D7, valid `(,)`, NULL bound columns) a reviewed `corrected` or `retracted` commit that passes the policy replaces it whole in recorded time: the predecessor's recorded interval closes and the successor is inserted with the same `(,)` valid range, kind `ETERNAL`, NULL bounds and the new state, so `ck_cfv_v1_kind_shape` and the exclusion constraint hold. Rule R is trivially satisfied because the range is fixed. A changed answer without a reviewed `corrected`/`retracted` reason keeps `eternal_conflict`. "Changed" is the server-derived `answer_changed` input (D1), computed with the existing `_same_answer` semantics against every overlapping current version; it is distinct from the `end_revision` flag, which is false for ETERNAL (no end changes). An unchanged ETERNAL answer replaces the current version whole exactly as shipped (ADR-0081 D7), with any reason. Fixtures C17 (changed, refused) and C21 (otherwise identical, unchanged, allowed) prove the pair. STATE and EVENT versions follow D3 unchanged; an EVENT retraction copies its single bounded period. Per-member MULTI slots remain independent.
 
 ### D4. Reads after a retraction
 
@@ -116,7 +118,7 @@ F0010 delivers the vocabulary, schema, validator and the CANONICAL_RETRACTED com
 
 ### D8. Policy contract
 
-`change-reason-policy/v1` (`planning-mds/schemas/change-reason-policy-v1.schema.json`) carries the seven-row eligibility table (status, required decision action, predecessor and successor states), the closed set of 13 refusal codes and the `evaluation_case` shape. The feature action runs the shared fixture cases (see the feature's `contract-examples.json`) through the Python policy and the cross-language harness. The evaluation function itself stays internal; refusal codes are RFC 7807 problem codes as for the existing temporal refusals.
+`change-reason-policy/v1` (`planning-mds/schemas/change-reason-policy-v1.schema.json`) carries the seven-row eligibility table (status, required decision action, predecessor and successor states), the closed set of 14 refusal codes and the `evaluation_case` shape. The feature action runs the shared fixture cases (see the feature's `contract-examples.json`) through the Python policy and the cross-language harness. The evaluation function itself stays internal; refusal codes are RFC 7807 problem codes as for the existing temporal refusals.
 
 ## Consequences
 
@@ -129,7 +131,7 @@ F0010 delivers the vocabulary, schema, validator and the CANONICAL_RETRACTED com
 
 On PostgreSQL 18 in the F0010 feature action:
 
-1. Reason × temporal kind (STATE, EVENT, ETERNAL) × predecessor-state × successor-state × review-decision-action matrix: exact accept/refuse and code for every combination, driven by the `change-reason-policy/v1` fixtures.
+1. Reason × temporal kind (STATE, EVENT, ETERNAL) × predecessor-state × successor-state × review-decision-action × answer-changed × reviewed-answer-match matrix (22 shared cases): exact accept/refuse and code for every combination, driven by the `change-reason-policy/v1` fixtures.
 2. EX-CHG-001–004 reproduction, including reads at four coordinates around a retraction.
 3. Retraction race against a supersession of the same slot (eight or more writers, coordinate grid), atomic rollback injection, replay.
 4. Migration 0019 round trip with preflight refusal and snapshot identity; downgrade leaves rows intact.
