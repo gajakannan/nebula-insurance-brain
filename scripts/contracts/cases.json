@@ -19858,6 +19858,1537 @@
       ],
       "profile": "portable-json/v1",
       "note": "Synthetic F0021 witness (selection is required)."
+    },
+    {
+      "id": "F0011-C1341",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "change-reason-policy/v1",
+        "rules": [
+          {
+            "reason": "superseded",
+            "status": "ACTIVE",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [
+              "PRESENT",
+              "EXPLICIT_NEGATIVE"
+            ]
+          },
+          {
+            "reason": "corrected",
+            "status": "ACTIVE",
+            "required_decision_action": "CORRECT",
+            "predecessor_state": "ANY",
+            "successor_states": [
+              "PRESENT",
+              "EXPLICIT_NEGATIVE",
+              "NOT_STATED",
+              "NOT_FOUND"
+            ],
+            "same_range_required_for_missing": true,
+            "requires_reviewed_answer_match": true
+          },
+          {
+            "reason": "retracted",
+            "status": "ACTIVE",
+            "required_decision_action": "REJECT",
+            "predecessor_state": "PRESENT",
+            "successor_states": [
+              "NOT_STATED",
+              "NOT_FOUND"
+            ],
+            "same_range_required_for_missing": true
+          },
+          {
+            "reason": "split",
+            "status": "SERVER_ONLY",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": []
+          },
+          {
+            "reason": "expired",
+            "status": "RESERVED",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [],
+            "owner_feature": "F0056"
+          },
+          {
+            "reason": "invalidated",
+            "status": "RESERVED",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [],
+            "owner_feature": "F0056"
+          },
+          {
+            "reason": "merged",
+            "status": "RESERVED",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [],
+            "owner_feature": "F0027"
+          }
+        ],
+        "refusal_codes": [
+          "change_reason_reserved",
+          "change_reason_not_available",
+          "change_reason_required",
+          "change_reason_decision_mismatch",
+          "correction_content_mismatch",
+          "review_decision_required",
+          "review_decision_invalid",
+          "retraction_state_invalid",
+          "retraction_range_mismatch",
+          "retraction_predecessor_not_present",
+          "retraction_legacy_slot",
+          "state_supersession_refused",
+          "succession_start_unanchored",
+          "eternal_conflict"
+        ]
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1342",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "change-reason-policy/v1",
+        "rules": [
+          {
+            "reason": "superseded",
+            "status": "ACTIVE",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [
+              "PRESENT",
+              "EXPLICIT_NEGATIVE"
+            ]
+          },
+          {
+            "reason": "corrected",
+            "status": "ACTIVE",
+            "required_decision_action": "CORRECT",
+            "predecessor_state": "ANY",
+            "successor_states": [
+              "PRESENT",
+              "EXPLICIT_NEGATIVE",
+              "NOT_STATED",
+              "NOT_FOUND"
+            ],
+            "same_range_required_for_missing": true,
+            "requires_reviewed_answer_match": true
+          },
+          {
+            "reason": "retracted",
+            "status": "ACTIVE",
+            "required_decision_action": "REJECT",
+            "predecessor_state": "PRESENT",
+            "successor_states": [
+              "NOT_STATED",
+              "NOT_FOUND"
+            ],
+            "same_range_required_for_missing": true
+          },
+          {
+            "reason": "split",
+            "status": "SERVER_ONLY",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": []
+          },
+          {
+            "reason": "expired",
+            "status": "RESERVED",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [],
+            "owner_feature": "F0056"
+          },
+          {
+            "reason": "invalidated",
+            "status": "RESERVED",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [],
+            "owner_feature": "F0056"
+          },
+          {
+            "reason": "merged",
+            "status": "RESERVED",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [],
+            "owner_feature": "F0027"
+          }
+        ],
+        "refusal_codes": [
+          "change_reason_unknown",
+          "change_reason_not_available",
+          "change_reason_required",
+          "change_reason_decision_mismatch",
+          "correction_content_mismatch",
+          "review_decision_required",
+          "review_decision_invalid",
+          "retraction_state_invalid",
+          "retraction_range_mismatch",
+          "retraction_predecessor_not_present",
+          "retraction_legacy_slot",
+          "state_supersession_refused",
+          "succession_start_unanchored",
+          "eternal_conflict"
+        ]
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1343",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "change-reason-policy/v1",
+        "rules": [
+          {
+            "reason": "superseded",
+            "status": "ACTIVE",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [
+              "PRESENT",
+              "EXPLICIT_NEGATIVE"
+            ]
+          },
+          {
+            "reason": "corrected",
+            "status": "ACTIVE",
+            "required_decision_action": "CORRECT",
+            "predecessor_state": "ANY",
+            "successor_states": [
+              "PRESENT",
+              "EXPLICIT_NEGATIVE",
+              "NOT_STATED",
+              "NOT_FOUND"
+            ],
+            "same_range_required_for_missing": true,
+            "requires_reviewed_answer_match": true
+          },
+          {
+            "reason": "retracted",
+            "status": "ACTIVE",
+            "required_decision_action": "REJECT",
+            "predecessor_state": "PRESENT",
+            "successor_states": [
+              "NOT_STATED",
+              "NOT_FOUND"
+            ],
+            "same_range_required_for_missing": true
+          },
+          {
+            "reason": "split",
+            "status": "SERVER_ONLY",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": []
+          },
+          {
+            "reason": "expired",
+            "status": "RESERVED",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [],
+            "owner_feature": "F0056"
+          },
+          {
+            "reason": "invalidated",
+            "status": "RESERVED",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [],
+            "owner_feature": "F0056"
+          }
+        ],
+        "refusal_codes": [
+          "change_reason_reserved",
+          "change_reason_not_available",
+          "change_reason_required",
+          "change_reason_decision_mismatch",
+          "correction_content_mismatch",
+          "review_decision_required",
+          "review_decision_invalid",
+          "retraction_state_invalid",
+          "retraction_range_mismatch",
+          "retraction_predecessor_not_present",
+          "retraction_legacy_slot",
+          "state_supersession_refused",
+          "succession_start_unanchored",
+          "eternal_conflict"
+        ]
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1344",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C01-superseded-present-present",
+        "reason": "superseded",
+        "caller_supplied": true,
+        "temporal_kind": "STATE",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "PRESENT",
+        "same_range": false,
+        "end_revision": false,
+        "decision_action": null,
+        "expected": {
+          "outcome": "ALLOW"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": null
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1345",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C02-superseded-present-missing",
+        "reason": "superseded",
+        "caller_supplied": true,
+        "temporal_kind": "STATE",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "NOT_FOUND",
+        "same_range": true,
+        "end_revision": false,
+        "decision_action": null,
+        "expected": {
+          "outcome": "REFUSE",
+          "code": "state_supersession_refused"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": null
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1346",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C03-corrected-to-missing",
+        "reason": "corrected",
+        "caller_supplied": true,
+        "temporal_kind": "STATE",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "NOT_STATED",
+        "same_range": true,
+        "end_revision": false,
+        "decision_action": "CORRECT",
+        "expected": {
+          "outcome": "ALLOW"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": true
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1347",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C04-corrected-with-reject",
+        "reason": "corrected",
+        "caller_supplied": true,
+        "temporal_kind": "STATE",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "NOT_STATED",
+        "same_range": true,
+        "end_revision": false,
+        "decision_action": "REJECT",
+        "expected": {
+          "outcome": "REFUSE",
+          "code": "change_reason_decision_mismatch"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": null
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1348",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C05-retracted-ok",
+        "reason": "retracted",
+        "caller_supplied": true,
+        "temporal_kind": "STATE",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "NOT_FOUND",
+        "same_range": true,
+        "end_revision": false,
+        "decision_action": "REJECT",
+        "expected": {
+          "outcome": "ALLOW"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": null
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1349",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C06-retracted-with-correct",
+        "reason": "retracted",
+        "caller_supplied": true,
+        "temporal_kind": "STATE",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "NOT_FOUND",
+        "same_range": true,
+        "end_revision": false,
+        "decision_action": "CORRECT",
+        "expected": {
+          "outcome": "REFUSE",
+          "code": "change_reason_decision_mismatch"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": true
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1350",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C07-retracted-explicit-negative",
+        "reason": "retracted",
+        "caller_supplied": true,
+        "temporal_kind": "STATE",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "EXPLICIT_NEGATIVE",
+        "same_range": true,
+        "end_revision": false,
+        "decision_action": "REJECT",
+        "expected": {
+          "outcome": "REFUSE",
+          "code": "retraction_state_invalid"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": null
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1351",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C08-retracted-short-range",
+        "reason": "retracted",
+        "caller_supplied": true,
+        "temporal_kind": "STATE",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "NOT_FOUND",
+        "same_range": false,
+        "end_revision": false,
+        "decision_action": "REJECT",
+        "expected": {
+          "outcome": "REFUSE",
+          "code": "retraction_range_mismatch"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": null
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1352",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C09-retracted-no-decision",
+        "reason": "retracted",
+        "caller_supplied": true,
+        "temporal_kind": "STATE",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "NOT_FOUND",
+        "same_range": true,
+        "end_revision": false,
+        "decision_action": null,
+        "expected": {
+          "outcome": "REFUSE",
+          "code": "review_decision_required"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": null
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1353",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C10-retracted-predecessor-missing",
+        "reason": "retracted",
+        "caller_supplied": true,
+        "temporal_kind": "STATE",
+        "identity_v1": true,
+        "predecessor_state": "NOT_STATED",
+        "successor_state": "NOT_FOUND",
+        "same_range": true,
+        "end_revision": false,
+        "decision_action": "REJECT",
+        "expected": {
+          "outcome": "REFUSE",
+          "code": "retraction_predecessor_not_present"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": null
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1354",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C11-split-supplied",
+        "reason": "split",
+        "caller_supplied": true,
+        "temporal_kind": "STATE",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "PRESENT",
+        "same_range": false,
+        "end_revision": false,
+        "decision_action": null,
+        "expected": {
+          "outcome": "REFUSE",
+          "code": "change_reason_reserved"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": null
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1355",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C12-expired-supplied",
+        "reason": "expired",
+        "caller_supplied": true,
+        "temporal_kind": "STATE",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "PRESENT",
+        "same_range": false,
+        "end_revision": false,
+        "decision_action": null,
+        "expected": {
+          "outcome": "REFUSE",
+          "code": "change_reason_not_available"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": null
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1356",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C13-merged-supplied",
+        "reason": "merged",
+        "caller_supplied": true,
+        "temporal_kind": "STATE",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "PRESENT",
+        "same_range": false,
+        "end_revision": false,
+        "decision_action": null,
+        "expected": {
+          "outcome": "REFUSE",
+          "code": "change_reason_not_available"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": null
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1357",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C14-missing-no-reason",
+        "reason": null,
+        "caller_supplied": false,
+        "temporal_kind": "STATE",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "NOT_FOUND",
+        "same_range": true,
+        "end_revision": false,
+        "decision_action": "CORRECT",
+        "expected": {
+          "outcome": "REFUSE",
+          "code": "change_reason_required"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": true
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1358",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C15-eternal-retracted",
+        "reason": "retracted",
+        "caller_supplied": true,
+        "temporal_kind": "ETERNAL",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "NOT_FOUND",
+        "same_range": true,
+        "end_revision": false,
+        "decision_action": "REJECT",
+        "expected": {
+          "outcome": "ALLOW"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": null
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1359",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C16-eternal-corrected-present",
+        "reason": "corrected",
+        "caller_supplied": true,
+        "temporal_kind": "ETERNAL",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "PRESENT",
+        "same_range": true,
+        "end_revision": false,
+        "decision_action": "CORRECT",
+        "expected": {
+          "outcome": "ALLOW"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": true
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1360",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C17-eternal-superseded-changed",
+        "reason": "superseded",
+        "caller_supplied": true,
+        "temporal_kind": "ETERNAL",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "PRESENT",
+        "same_range": true,
+        "end_revision": false,
+        "decision_action": null,
+        "expected": {
+          "outcome": "REFUSE",
+          "code": "eternal_conflict"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": null
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1361",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C18-legacy-slot-retraction",
+        "reason": "retracted",
+        "caller_supplied": true,
+        "temporal_kind": "STATE",
+        "identity_v1": false,
+        "predecessor_state": "PRESENT",
+        "successor_state": "NOT_FOUND",
+        "same_range": true,
+        "end_revision": false,
+        "decision_action": "REJECT",
+        "expected": {
+          "outcome": "REFUSE",
+          "code": "retraction_legacy_slot"
+        },
+        "answer_changed": true,
+        "reviewed_answer_matches": null
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1362",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C19-corrected-different-value",
+        "reason": "corrected",
+        "caller_supplied": true,
+        "temporal_kind": "STATE",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "PRESENT",
+        "same_range": false,
+        "end_revision": false,
+        "decision_action": "CORRECT",
+        "answer_changed": true,
+        "reviewed_answer_matches": false,
+        "expected": {
+          "outcome": "REFUSE",
+          "code": "correction_content_mismatch"
+        }
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1363",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C20-corrected-different-scope",
+        "reason": "corrected",
+        "caller_supplied": true,
+        "temporal_kind": "STATE",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "NOT_FOUND",
+        "same_range": true,
+        "end_revision": false,
+        "decision_action": "CORRECT",
+        "answer_changed": true,
+        "reviewed_answer_matches": false,
+        "expected": {
+          "outcome": "REFUSE",
+          "code": "correction_content_mismatch"
+        }
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1364",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C21-eternal-superseded-unchanged",
+        "reason": "superseded",
+        "caller_supplied": true,
+        "temporal_kind": "ETERNAL",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "PRESENT",
+        "same_range": true,
+        "end_revision": false,
+        "decision_action": null,
+        "answer_changed": false,
+        "reviewed_answer_matches": null,
+        "expected": {
+          "outcome": "ALLOW"
+        }
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1365",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case",
+      "input": {
+        "id": "C22-eternal-corrected-different-value",
+        "reason": "corrected",
+        "caller_supplied": true,
+        "temporal_kind": "ETERNAL",
+        "identity_v1": true,
+        "predecessor_state": "PRESENT",
+        "successor_state": "PRESENT",
+        "same_range": true,
+        "end_revision": false,
+        "decision_action": "CORRECT",
+        "answer_changed": true,
+        "reviewed_answer_matches": false,
+        "expected": {
+          "outcome": "REFUSE",
+          "code": "correction_content_mismatch"
+        }
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1366",
+      "kind": "instance",
+      "contract": "lifecycle-event-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "lifecycle-event/v1",
+        "tenant_id": "00000000-0000-4000-8000-000000000003",
+        "knowledge_base_id": "00000000-0000-4000-8000-000000000004",
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "initiator_kind": "REVIEWER_DECISION",
+        "event_type": "SOURCE_WITHDRAWN",
+        "effects": {
+          "evidence_content": "KEPT_MARKED_WITHDRAWN",
+          "canonical_versions": "NONE_CHANGED",
+          "derived_results": "IDENTIFIED_NOT_INVALIDATED"
+        },
+        "document_version_id": "00000000-0000-4000-8000-000000000010",
+        "affected_version_ids": [
+          "00000000-0000-4000-8000-000000000011"
+        ]
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1367",
+      "kind": "instance",
+      "contract": "lifecycle-event-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "lifecycle-event/v1",
+        "tenant_id": "00000000-0000-4000-8000-000000000003",
+        "knowledge_base_id": "00000000-0000-4000-8000-000000000004",
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "initiator_kind": "REVIEWER_DECISION",
+        "event_type": "CANONICAL_RETRACTED",
+        "effects": {
+          "evidence_content": "KEPT",
+          "canonical_versions": "NAMED_VERSION_CLOSED_RECORDED_TIME_ONLY",
+          "derived_results": "IDENTIFIED_NOT_INVALIDATED"
+        },
+        "retracted_version_id": "00000000-0000-4000-8000-000000000011",
+        "successor_version_id": "00000000-0000-4000-8000-000000000012",
+        "change_id": "00000000-0000-4000-8000-000000000013",
+        "review_decision_id": "00000000-0000-4000-8000-000000000014"
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1368",
+      "kind": "instance",
+      "contract": "lifecycle-event-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "lifecycle-event/v1",
+        "tenant_id": "00000000-0000-4000-8000-000000000003",
+        "knowledge_base_id": "00000000-0000-4000-8000-000000000004",
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "initiator_kind": "SECURITY_ADMINISTRATOR",
+        "event_type": "ACCESS_REVOKED",
+        "effects": {
+          "evidence_content": "KEPT",
+          "canonical_versions": "NONE_CHANGED",
+          "reads": "CURRENT_GRANTS_DENY"
+        },
+        "principal_id": "00000000-0000-4000-8000-000000000015",
+        "grant_id": "00000000-0000-4000-8000-000000000016"
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1369",
+      "kind": "instance",
+      "contract": "lifecycle-event-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "lifecycle-event/v1",
+        "tenant_id": "00000000-0000-4000-8000-000000000003",
+        "knowledge_base_id": "00000000-0000-4000-8000-000000000004",
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "initiator_kind": "OPERATOR",
+        "event_type": "AUTHORIZED_DELETION",
+        "effects": {
+          "evidence_content": "REMOVED_OR_TOMBSTONED",
+          "canonical_versions": "PER_DEPENDENCY_INVENTORY",
+          "retraction_substitute": false
+        },
+        "deletion_record_id": "00000000-0000-4000-8000-000000000017",
+        "tombstone_ids": [
+          "00000000-0000-4000-8000-000000000018"
+        ]
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1370",
+      "kind": "instance",
+      "contract": "lifecycle-event-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "lifecycle-event/v1",
+        "tenant_id": "00000000-0000-4000-8000-000000000003",
+        "knowledge_base_id": "00000000-0000-4000-8000-000000000004",
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "initiator_kind": "OPERATOR",
+        "event_type": "AUTHORIZED_DELETION",
+        "effects": {
+          "evidence_content": "REMOVED_OR_TOMBSTONED",
+          "canonical_versions": "PER_DEPENDENCY_INVENTORY",
+          "retraction_substitute": false
+        },
+        "deletion_record_id": "00000000-0000-4000-8000-000000000017",
+        "tombstone_ids": [
+          "00000000-0000-4000-8000-000000000018"
+        ],
+        "change_reason": "retracted"
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1371",
+      "kind": "instance",
+      "contract": "lifecycle-event-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "lifecycle-event/v1",
+        "tenant_id": "00000000-0000-4000-8000-000000000003",
+        "knowledge_base_id": "00000000-0000-4000-8000-000000000004",
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "initiator_kind": "REVIEWER_DECISION",
+        "event_type": "CANONICAL_RETRACTED",
+        "effects": {
+          "evidence_content": "REMOVED_OR_TOMBSTONED",
+          "canonical_versions": "NAMED_VERSION_CLOSED_RECORDED_TIME_ONLY",
+          "derived_results": "IDENTIFIED_NOT_INVALIDATED"
+        },
+        "retracted_version_id": "00000000-0000-4000-8000-000000000011",
+        "successor_version_id": "00000000-0000-4000-8000-000000000012",
+        "change_id": "00000000-0000-4000-8000-000000000013",
+        "review_decision_id": "00000000-0000-4000-8000-000000000014"
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1372",
+      "kind": "instance",
+      "contract": "lifecycle-event-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "lifecycle-event/v1",
+        "tenant_id": "00000000-0000-4000-8000-000000000003",
+        "knowledge_base_id": "00000000-0000-4000-8000-000000000004",
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "initiator_kind": "OPERATOR",
+        "event_type": "AUTHORIZED_DELETION",
+        "effects": {
+          "evidence_content": "REMOVED_OR_TOMBSTONED",
+          "canonical_versions": "PER_DEPENDENCY_INVENTORY",
+          "retraction_substitute": true
+        },
+        "deletion_record_id": "00000000-0000-4000-8000-000000000017",
+        "tombstone_ids": [
+          "00000000-0000-4000-8000-000000000018"
+        ]
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1373",
+      "kind": "instance",
+      "contract": "lifecycle-event-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "lifecycle-event/v1",
+        "tenant_id": "00000000-0000-4000-8000-000000000003",
+        "knowledge_base_id": "00000000-0000-4000-8000-000000000004",
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "initiator_kind": "REVIEWER_DECISION",
+        "event_type": "SOURCE_DELETED",
+        "effects": {
+          "evidence_content": "KEPT_MARKED_WITHDRAWN",
+          "canonical_versions": "NONE_CHANGED",
+          "derived_results": "IDENTIFIED_NOT_INVALIDATED"
+        },
+        "document_version_id": "00000000-0000-4000-8000-000000000010",
+        "affected_version_ids": [
+          "00000000-0000-4000-8000-000000000011"
+        ]
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1374",
+      "kind": "instance",
+      "contract": "change-history-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "change-history-result/v1",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "retracted",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ]
+          }
+        ]
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1375",
+      "kind": "instance",
+      "contract": "change-history-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "change-history-result/v1",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "INCOMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "retracted",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ]
+          }
+        ],
+        "incomplete_reasons": [
+          "LEGACY_REASON_UNSPECIFIED"
+        ]
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1376",
+      "kind": "instance",
+      "contract": "change-history-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "change-history-result/v1",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "retracted",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ]
+          }
+        ],
+        "incomplete_reasons": [
+          "TRAVERSAL_LIMIT"
+        ]
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1377",
+      "kind": "instance",
+      "contract": "change-history-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "change-history-result/v1",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "annulled",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ]
+          }
+        ]
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1378",
+      "kind": "instance",
+      "contract": "change-history-result-v1.schema.json",
+      "version": "1",
+      "input": {
+        "contract": "change-history-result/v1",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE"
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1379",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/rule",
+      "input": {
+        "reason": "superseded",
+        "status": "ACTIVE",
+        "required_decision_action": null,
+        "predecessor_state": "ANY",
+        "successor_states": [
+          "PRESENT",
+          "EXPLICIT_NEGATIVE"
+        ]
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1380",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/rule",
+      "input": {
+        "reason": "expired",
+        "status": "RESERVED",
+        "required_decision_action": null,
+        "predecessor_state": "ANY",
+        "successor_states": [],
+        "owner_feature": "F0056"
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1381",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/rule",
+      "input": {
+        "reason": "expired",
+        "status": "RESERVED",
+        "required_decision_action": null,
+        "predecessor_state": "ANY",
+        "successor_states": []
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1382",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/rule",
+      "input": {
+        "reason": "split",
+        "status": "SERVER_ONLY",
+        "required_decision_action": null,
+        "predecessor_state": "ANY",
+        "successor_states": []
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1383",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/rule",
+      "input": {
+        "reason": "split",
+        "status": "SERVER_ONLY",
+        "required_decision_action": null,
+        "predecessor_state": "ANY",
+        "successor_states": [
+          "PRESENT"
+        ]
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1384",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case/properties/expected",
+      "input": {
+        "outcome": "REFUSE",
+        "code": "eternal_conflict"
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1385",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case/properties/expected",
+      "input": {
+        "outcome": "REFUSE"
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1386",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case/properties/expected",
+      "input": {
+        "outcome": "ALLOW"
+      },
+      "valid": true,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
+    },
+    {
+      "id": "F0011-C1387",
+      "kind": "instance",
+      "contract": "change-reason-policy-v1.schema.json",
+      "version": "1",
+      "pointer": "/$defs/evaluation_case/properties/expected",
+      "input": {
+        "outcome": "ALLOW",
+        "code": "eternal_conflict"
+      },
+      "valid": false,
+      "covers": [
+        "F0011-S0002-AC1"
+      ],
+      "note": "Synthetic F0010 design example; validates shape only, not authorization, evidence or commit behavior.",
+      "profile": "portable-json/v1"
     }
   ]
 }

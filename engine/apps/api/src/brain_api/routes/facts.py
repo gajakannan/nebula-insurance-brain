@@ -20,7 +20,10 @@ from brain_domain.temporal import TemporalRejected
 from brain_factslots.answers import FactAnswerPolicy, FactAnswerReader
 from brain_factslots.ports import PredicateContractRegistry
 from brain_persistence.fact_slots import SqlAlchemyFactSlotStore
-from brain_persistence.repositories import SqlAlchemyFactCommitRepository
+from brain_persistence.repositories import (
+    AttestationClosureRefused,
+    SqlAlchemyFactCommitRepository,
+)
 from brain_security.execution import AuthorizationExecution
 from brain_temporal.commit import (
     CanonicalCommitService,
@@ -135,6 +138,14 @@ async def get_fact(
                     (*version.evidence_refs, *version.ending_evidence_refs), scope=slot
                 )
             )
+            if not version.evidence_refs:
+                # ADR-0083 D4a: a retraction successor (or its remainder) discloses copied
+                # attestation while holding no evidence of its own; the documents behind
+                # it must be readable too, or the whole read is the non-disclosing 404.
+                try:
+                    keys.extend(await repository.attestation_source_keys(version.id, scope=slot))
+                except AttestationClosureRefused:
+                    raise NotFoundError() from None
         return sorted(set(keys), key=lambda k: (k.type.value, str(k.id)))
 
     result = await execution.read(
@@ -286,6 +297,8 @@ async def commit_fact(
             operation=operation,
             additional_reads=source_keys,
         )
+    except AttestationClosureRefused:
+        raise NotFoundError() from None
     except AssertionIneligible as exc:
         raise AssertionIneligibleApiError() from exc
     except FactAnswerRejected as exc:

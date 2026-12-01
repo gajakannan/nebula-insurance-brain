@@ -1,0 +1,1144 @@
+{
+  "policy_positive": {
+    "contract": "change-reason-policy/v1",
+    "rules": [
+      {
+        "reason": "superseded",
+        "status": "ACTIVE",
+        "required_decision_action": null,
+        "predecessor_state": "ANY",
+        "successor_states": [
+          "PRESENT",
+          "EXPLICIT_NEGATIVE"
+        ]
+      },
+      {
+        "reason": "corrected",
+        "status": "ACTIVE",
+        "required_decision_action": "CORRECT",
+        "predecessor_state": "ANY",
+        "successor_states": [
+          "PRESENT",
+          "EXPLICIT_NEGATIVE",
+          "NOT_STATED",
+          "NOT_FOUND"
+        ],
+        "same_range_required_for_missing": true,
+        "requires_reviewed_answer_match": true
+      },
+      {
+        "reason": "retracted",
+        "status": "ACTIVE",
+        "required_decision_action": "REJECT",
+        "predecessor_state": "PRESENT",
+        "successor_states": [
+          "NOT_STATED",
+          "NOT_FOUND"
+        ],
+        "same_range_required_for_missing": true
+      },
+      {
+        "reason": "split",
+        "status": "SERVER_ONLY",
+        "required_decision_action": null,
+        "predecessor_state": "ANY",
+        "successor_states": []
+      },
+      {
+        "reason": "expired",
+        "status": "RESERVED",
+        "required_decision_action": null,
+        "predecessor_state": "ANY",
+        "successor_states": [],
+        "owner_feature": "F0056"
+      },
+      {
+        "reason": "invalidated",
+        "status": "RESERVED",
+        "required_decision_action": null,
+        "predecessor_state": "ANY",
+        "successor_states": [],
+        "owner_feature": "F0056"
+      },
+      {
+        "reason": "merged",
+        "status": "RESERVED",
+        "required_decision_action": null,
+        "predecessor_state": "ANY",
+        "successor_states": [],
+        "owner_feature": "F0027"
+      }
+    ],
+    "refusal_codes": [
+      "change_reason_reserved",
+      "change_reason_not_available",
+      "change_reason_required",
+      "change_reason_decision_mismatch",
+      "correction_content_mismatch",
+      "review_decision_required",
+      "review_decision_invalid",
+      "retraction_state_invalid",
+      "retraction_range_mismatch",
+      "retraction_predecessor_not_present",
+      "retraction_legacy_slot",
+      "state_supersession_refused",
+      "succession_start_unanchored",
+      "eternal_conflict"
+    ]
+  },
+  "evaluation_cases": [
+    {
+      "id": "C01-superseded-present-present",
+      "reason": "superseded",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "PRESENT",
+      "same_range": false,
+      "end_revision": false,
+      "decision_action": null,
+      "expected": {
+        "outcome": "ALLOW"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
+    },
+    {
+      "id": "C02-superseded-present-missing",
+      "reason": "superseded",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "NOT_FOUND",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": null,
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "state_supersession_refused"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
+    },
+    {
+      "id": "C03-corrected-to-missing",
+      "reason": "corrected",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "NOT_STATED",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": "CORRECT",
+      "expected": {
+        "outcome": "ALLOW"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": true
+    },
+    {
+      "id": "C04-corrected-with-reject",
+      "reason": "corrected",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "NOT_STATED",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": "REJECT",
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "change_reason_decision_mismatch"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
+    },
+    {
+      "id": "C05-retracted-ok",
+      "reason": "retracted",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "NOT_FOUND",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": "REJECT",
+      "expected": {
+        "outcome": "ALLOW"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
+    },
+    {
+      "id": "C06-retracted-with-correct",
+      "reason": "retracted",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "NOT_FOUND",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": "CORRECT",
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "change_reason_decision_mismatch"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": true
+    },
+    {
+      "id": "C07-retracted-explicit-negative",
+      "reason": "retracted",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "EXPLICIT_NEGATIVE",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": "REJECT",
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "retraction_state_invalid"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
+    },
+    {
+      "id": "C08-retracted-short-range",
+      "reason": "retracted",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "NOT_FOUND",
+      "same_range": false,
+      "end_revision": false,
+      "decision_action": "REJECT",
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "retraction_range_mismatch"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
+    },
+    {
+      "id": "C09-retracted-no-decision",
+      "reason": "retracted",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "NOT_FOUND",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": null,
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "review_decision_required"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
+    },
+    {
+      "id": "C10-retracted-predecessor-missing",
+      "reason": "retracted",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "NOT_STATED",
+      "successor_state": "NOT_FOUND",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": "REJECT",
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "retraction_predecessor_not_present"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
+    },
+    {
+      "id": "C11-split-supplied",
+      "reason": "split",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "PRESENT",
+      "same_range": false,
+      "end_revision": false,
+      "decision_action": null,
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "change_reason_reserved"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
+    },
+    {
+      "id": "C12-expired-supplied",
+      "reason": "expired",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "PRESENT",
+      "same_range": false,
+      "end_revision": false,
+      "decision_action": null,
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "change_reason_not_available"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
+    },
+    {
+      "id": "C13-merged-supplied",
+      "reason": "merged",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "PRESENT",
+      "same_range": false,
+      "end_revision": false,
+      "decision_action": null,
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "change_reason_not_available"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
+    },
+    {
+      "id": "C14-missing-no-reason",
+      "reason": null,
+      "caller_supplied": false,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "NOT_FOUND",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": "CORRECT",
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "change_reason_required"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": true
+    },
+    {
+      "id": "C15-eternal-retracted",
+      "reason": "retracted",
+      "caller_supplied": true,
+      "temporal_kind": "ETERNAL",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "NOT_FOUND",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": "REJECT",
+      "expected": {
+        "outcome": "ALLOW"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
+    },
+    {
+      "id": "C16-eternal-corrected-present",
+      "reason": "corrected",
+      "caller_supplied": true,
+      "temporal_kind": "ETERNAL",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "PRESENT",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": "CORRECT",
+      "expected": {
+        "outcome": "ALLOW"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": true
+    },
+    {
+      "id": "C17-eternal-superseded-changed",
+      "reason": "superseded",
+      "caller_supplied": true,
+      "temporal_kind": "ETERNAL",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "PRESENT",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": null,
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "eternal_conflict"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
+    },
+    {
+      "id": "C18-legacy-slot-retraction",
+      "reason": "retracted",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": false,
+      "predecessor_state": "PRESENT",
+      "successor_state": "NOT_FOUND",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": "REJECT",
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "retraction_legacy_slot"
+      },
+      "answer_changed": true,
+      "reviewed_answer_matches": null
+    },
+    {
+      "id": "C19-corrected-different-value",
+      "reason": "corrected",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "PRESENT",
+      "same_range": false,
+      "end_revision": false,
+      "decision_action": "CORRECT",
+      "answer_changed": true,
+      "reviewed_answer_matches": false,
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "correction_content_mismatch"
+      }
+    },
+    {
+      "id": "C20-corrected-different-scope",
+      "reason": "corrected",
+      "caller_supplied": true,
+      "temporal_kind": "STATE",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "NOT_FOUND",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": "CORRECT",
+      "answer_changed": true,
+      "reviewed_answer_matches": false,
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "correction_content_mismatch"
+      }
+    },
+    {
+      "id": "C21-eternal-superseded-unchanged",
+      "reason": "superseded",
+      "caller_supplied": true,
+      "temporal_kind": "ETERNAL",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "PRESENT",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": null,
+      "answer_changed": false,
+      "reviewed_answer_matches": null,
+      "expected": {
+        "outcome": "ALLOW"
+      }
+    },
+    {
+      "id": "C22-eternal-corrected-different-value",
+      "reason": "corrected",
+      "caller_supplied": true,
+      "temporal_kind": "ETERNAL",
+      "identity_v1": true,
+      "predecessor_state": "PRESENT",
+      "successor_state": "PRESENT",
+      "same_range": true,
+      "end_revision": false,
+      "decision_action": "CORRECT",
+      "answer_changed": true,
+      "reviewed_answer_matches": false,
+      "expected": {
+        "outcome": "REFUSE",
+        "code": "correction_content_mismatch"
+      }
+    }
+  ],
+  "lifecycle_cases": [
+    {
+      "id": "lifecycle-withdrawn",
+      "valid": true,
+      "input": {
+        "contract": "lifecycle-event/v1",
+        "tenant_id": "00000000-0000-4000-8000-000000000003",
+        "knowledge_base_id": "00000000-0000-4000-8000-000000000004",
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "initiator_kind": "REVIEWER_DECISION",
+        "event_type": "SOURCE_WITHDRAWN",
+        "effects": {
+          "evidence_content": "KEPT_MARKED_WITHDRAWN",
+          "canonical_versions": "NONE_CHANGED",
+          "derived_results": "IDENTIFIED_NOT_INVALIDATED"
+        },
+        "document_version_id": "00000000-0000-4000-8000-000000000010",
+        "affected_version_ids": [
+          "00000000-0000-4000-8000-000000000011"
+        ]
+      }
+    },
+    {
+      "id": "lifecycle-retracted",
+      "valid": true,
+      "input": {
+        "contract": "lifecycle-event/v1",
+        "tenant_id": "00000000-0000-4000-8000-000000000003",
+        "knowledge_base_id": "00000000-0000-4000-8000-000000000004",
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "initiator_kind": "REVIEWER_DECISION",
+        "event_type": "CANONICAL_RETRACTED",
+        "effects": {
+          "evidence_content": "KEPT",
+          "canonical_versions": "NAMED_VERSION_CLOSED_RECORDED_TIME_ONLY",
+          "derived_results": "IDENTIFIED_NOT_INVALIDATED"
+        },
+        "retracted_version_id": "00000000-0000-4000-8000-000000000011",
+        "successor_version_id": "00000000-0000-4000-8000-000000000012",
+        "change_id": "00000000-0000-4000-8000-000000000013",
+        "review_decision_id": "00000000-0000-4000-8000-000000000014"
+      }
+    },
+    {
+      "id": "lifecycle-revoked",
+      "valid": true,
+      "input": {
+        "contract": "lifecycle-event/v1",
+        "tenant_id": "00000000-0000-4000-8000-000000000003",
+        "knowledge_base_id": "00000000-0000-4000-8000-000000000004",
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "initiator_kind": "SECURITY_ADMINISTRATOR",
+        "event_type": "ACCESS_REVOKED",
+        "effects": {
+          "evidence_content": "KEPT",
+          "canonical_versions": "NONE_CHANGED",
+          "reads": "CURRENT_GRANTS_DENY"
+        },
+        "principal_id": "00000000-0000-4000-8000-000000000015",
+        "grant_id": "00000000-0000-4000-8000-000000000016"
+      }
+    },
+    {
+      "id": "lifecycle-deletion",
+      "valid": true,
+      "input": {
+        "contract": "lifecycle-event/v1",
+        "tenant_id": "00000000-0000-4000-8000-000000000003",
+        "knowledge_base_id": "00000000-0000-4000-8000-000000000004",
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "initiator_kind": "OPERATOR",
+        "event_type": "AUTHORIZED_DELETION",
+        "effects": {
+          "evidence_content": "REMOVED_OR_TOMBSTONED",
+          "canonical_versions": "PER_DEPENDENCY_INVENTORY",
+          "retraction_substitute": false
+        },
+        "deletion_record_id": "00000000-0000-4000-8000-000000000017",
+        "tombstone_ids": [
+          "00000000-0000-4000-8000-000000000018"
+        ]
+      }
+    },
+    {
+      "id": "lifecycle-deletion-with-retracted-reason",
+      "valid": false,
+      "input": {
+        "contract": "lifecycle-event/v1",
+        "tenant_id": "00000000-0000-4000-8000-000000000003",
+        "knowledge_base_id": "00000000-0000-4000-8000-000000000004",
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "initiator_kind": "OPERATOR",
+        "event_type": "AUTHORIZED_DELETION",
+        "effects": {
+          "evidence_content": "REMOVED_OR_TOMBSTONED",
+          "canonical_versions": "PER_DEPENDENCY_INVENTORY",
+          "retraction_substitute": false
+        },
+        "deletion_record_id": "00000000-0000-4000-8000-000000000017",
+        "tombstone_ids": [
+          "00000000-0000-4000-8000-000000000018"
+        ],
+        "change_reason": "retracted"
+      }
+    },
+    {
+      "id": "lifecycle-retraction-removes-content",
+      "valid": false,
+      "input": {
+        "contract": "lifecycle-event/v1",
+        "tenant_id": "00000000-0000-4000-8000-000000000003",
+        "knowledge_base_id": "00000000-0000-4000-8000-000000000004",
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "initiator_kind": "REVIEWER_DECISION",
+        "event_type": "CANONICAL_RETRACTED",
+        "effects": {
+          "evidence_content": "REMOVED_OR_TOMBSTONED",
+          "canonical_versions": "NAMED_VERSION_CLOSED_RECORDED_TIME_ONLY",
+          "derived_results": "IDENTIFIED_NOT_INVALIDATED"
+        },
+        "retracted_version_id": "00000000-0000-4000-8000-000000000011",
+        "successor_version_id": "00000000-0000-4000-8000-000000000012",
+        "change_id": "00000000-0000-4000-8000-000000000013",
+        "review_decision_id": "00000000-0000-4000-8000-000000000014"
+      }
+    },
+    {
+      "id": "lifecycle-deletion-as-retraction",
+      "valid": false,
+      "input": {
+        "contract": "lifecycle-event/v1",
+        "tenant_id": "00000000-0000-4000-8000-000000000003",
+        "knowledge_base_id": "00000000-0000-4000-8000-000000000004",
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "initiator_kind": "OPERATOR",
+        "event_type": "AUTHORIZED_DELETION",
+        "effects": {
+          "evidence_content": "REMOVED_OR_TOMBSTONED",
+          "canonical_versions": "PER_DEPENDENCY_INVENTORY",
+          "retraction_substitute": true
+        },
+        "deletion_record_id": "00000000-0000-4000-8000-000000000017",
+        "tombstone_ids": [
+          "00000000-0000-4000-8000-000000000018"
+        ]
+      }
+    },
+    {
+      "id": "lifecycle-unknown-event",
+      "valid": false,
+      "input": {
+        "contract": "lifecycle-event/v1",
+        "tenant_id": "00000000-0000-4000-8000-000000000003",
+        "knowledge_base_id": "00000000-0000-4000-8000-000000000004",
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "initiator_kind": "REVIEWER_DECISION",
+        "event_type": "SOURCE_DELETED",
+        "effects": {
+          "evidence_content": "KEPT_MARKED_WITHDRAWN",
+          "canonical_versions": "NONE_CHANGED",
+          "derived_results": "IDENTIFIED_NOT_INVALIDATED"
+        },
+        "document_version_id": "00000000-0000-4000-8000-000000000010",
+        "affected_version_ids": [
+          "00000000-0000-4000-8000-000000000011"
+        ]
+      }
+    }
+  ],
+  "history_cases": [
+    {
+      "id": "history-complete",
+      "valid": true,
+      "input": {
+        "contract": "change-history-result/v1",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "retracted",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "history-incomplete-legacy",
+      "valid": true,
+      "input": {
+        "contract": "change-history-result/v1",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "INCOMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "retracted",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ]
+          }
+        ],
+        "incomplete_reasons": [
+          "LEGACY_REASON_UNSPECIFIED"
+        ]
+      }
+    },
+    {
+      "id": "history-complete-with-reasons",
+      "valid": false,
+      "input": {
+        "contract": "change-history-result/v1",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "retracted",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ]
+          }
+        ],
+        "incomplete_reasons": [
+          "TRAVERSAL_LIMIT"
+        ]
+      }
+    },
+    {
+      "id": "history-unknown-reason",
+      "valid": false,
+      "input": {
+        "contract": "change-history-result/v1",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "annulled",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "history-missing-changes",
+      "valid": false,
+      "input": {
+        "contract": "change-history-result/v1",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE"
+      }
+    }
+  ],
+  "policy_document_cases": [
+    {
+      "id": "policy-positive",
+      "valid": true,
+      "input": {
+        "contract": "change-reason-policy/v1",
+        "rules": [
+          {
+            "reason": "superseded",
+            "status": "ACTIVE",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [
+              "PRESENT",
+              "EXPLICIT_NEGATIVE"
+            ]
+          },
+          {
+            "reason": "corrected",
+            "status": "ACTIVE",
+            "required_decision_action": "CORRECT",
+            "predecessor_state": "ANY",
+            "successor_states": [
+              "PRESENT",
+              "EXPLICIT_NEGATIVE",
+              "NOT_STATED",
+              "NOT_FOUND"
+            ],
+            "same_range_required_for_missing": true,
+            "requires_reviewed_answer_match": true
+          },
+          {
+            "reason": "retracted",
+            "status": "ACTIVE",
+            "required_decision_action": "REJECT",
+            "predecessor_state": "PRESENT",
+            "successor_states": [
+              "NOT_STATED",
+              "NOT_FOUND"
+            ],
+            "same_range_required_for_missing": true
+          },
+          {
+            "reason": "split",
+            "status": "SERVER_ONLY",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": []
+          },
+          {
+            "reason": "expired",
+            "status": "RESERVED",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [],
+            "owner_feature": "F0056"
+          },
+          {
+            "reason": "invalidated",
+            "status": "RESERVED",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [],
+            "owner_feature": "F0056"
+          },
+          {
+            "reason": "merged",
+            "status": "RESERVED",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [],
+            "owner_feature": "F0027"
+          }
+        ],
+        "refusal_codes": [
+          "change_reason_reserved",
+          "change_reason_not_available",
+          "change_reason_required",
+          "change_reason_decision_mismatch",
+          "correction_content_mismatch",
+          "review_decision_required",
+          "review_decision_invalid",
+          "retraction_state_invalid",
+          "retraction_range_mismatch",
+          "retraction_predecessor_not_present",
+          "retraction_legacy_slot",
+          "state_supersession_refused",
+          "succession_start_unanchored",
+          "eternal_conflict"
+        ]
+      }
+    },
+    {
+      "id": "policy-unknown-code",
+      "valid": false,
+      "input": {
+        "contract": "change-reason-policy/v1",
+        "rules": [
+          {
+            "reason": "superseded",
+            "status": "ACTIVE",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [
+              "PRESENT",
+              "EXPLICIT_NEGATIVE"
+            ]
+          },
+          {
+            "reason": "corrected",
+            "status": "ACTIVE",
+            "required_decision_action": "CORRECT",
+            "predecessor_state": "ANY",
+            "successor_states": [
+              "PRESENT",
+              "EXPLICIT_NEGATIVE",
+              "NOT_STATED",
+              "NOT_FOUND"
+            ],
+            "same_range_required_for_missing": true,
+            "requires_reviewed_answer_match": true
+          },
+          {
+            "reason": "retracted",
+            "status": "ACTIVE",
+            "required_decision_action": "REJECT",
+            "predecessor_state": "PRESENT",
+            "successor_states": [
+              "NOT_STATED",
+              "NOT_FOUND"
+            ],
+            "same_range_required_for_missing": true
+          },
+          {
+            "reason": "split",
+            "status": "SERVER_ONLY",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": []
+          },
+          {
+            "reason": "expired",
+            "status": "RESERVED",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [],
+            "owner_feature": "F0056"
+          },
+          {
+            "reason": "invalidated",
+            "status": "RESERVED",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [],
+            "owner_feature": "F0056"
+          },
+          {
+            "reason": "merged",
+            "status": "RESERVED",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [],
+            "owner_feature": "F0027"
+          }
+        ],
+        "refusal_codes": [
+          "change_reason_unknown",
+          "change_reason_not_available",
+          "change_reason_required",
+          "change_reason_decision_mismatch",
+          "correction_content_mismatch",
+          "review_decision_required",
+          "review_decision_invalid",
+          "retraction_state_invalid",
+          "retraction_range_mismatch",
+          "retraction_predecessor_not_present",
+          "retraction_legacy_slot",
+          "state_supersession_refused",
+          "succession_start_unanchored",
+          "eternal_conflict"
+        ]
+      }
+    },
+    {
+      "id": "policy-six-rules",
+      "valid": false,
+      "input": {
+        "contract": "change-reason-policy/v1",
+        "rules": [
+          {
+            "reason": "superseded",
+            "status": "ACTIVE",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [
+              "PRESENT",
+              "EXPLICIT_NEGATIVE"
+            ]
+          },
+          {
+            "reason": "corrected",
+            "status": "ACTIVE",
+            "required_decision_action": "CORRECT",
+            "predecessor_state": "ANY",
+            "successor_states": [
+              "PRESENT",
+              "EXPLICIT_NEGATIVE",
+              "NOT_STATED",
+              "NOT_FOUND"
+            ],
+            "same_range_required_for_missing": true,
+            "requires_reviewed_answer_match": true
+          },
+          {
+            "reason": "retracted",
+            "status": "ACTIVE",
+            "required_decision_action": "REJECT",
+            "predecessor_state": "PRESENT",
+            "successor_states": [
+              "NOT_STATED",
+              "NOT_FOUND"
+            ],
+            "same_range_required_for_missing": true
+          },
+          {
+            "reason": "split",
+            "status": "SERVER_ONLY",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": []
+          },
+          {
+            "reason": "expired",
+            "status": "RESERVED",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [],
+            "owner_feature": "F0056"
+          },
+          {
+            "reason": "invalidated",
+            "status": "RESERVED",
+            "required_decision_action": null,
+            "predecessor_state": "ANY",
+            "successor_states": [],
+            "owner_feature": "F0056"
+          }
+        ],
+        "refusal_codes": [
+          "change_reason_reserved",
+          "change_reason_not_available",
+          "change_reason_required",
+          "change_reason_decision_mismatch",
+          "correction_content_mismatch",
+          "review_decision_required",
+          "review_decision_invalid",
+          "retraction_state_invalid",
+          "retraction_range_mismatch",
+          "retraction_predecessor_not_present",
+          "retraction_legacy_slot",
+          "state_supersession_refused",
+          "succession_start_unanchored",
+          "eternal_conflict"
+        ]
+      }
+    }
+  ],
+  "policy_fragment_cases": [
+    {
+      "id": "rule-active",
+      "valid": true,
+      "pointer": "/$defs/rule",
+      "input": {
+        "reason": "superseded",
+        "status": "ACTIVE",
+        "required_decision_action": null,
+        "predecessor_state": "ANY",
+        "successor_states": [
+          "PRESENT",
+          "EXPLICIT_NEGATIVE"
+        ]
+      }
+    },
+    {
+      "id": "rule-reserved-with-owner",
+      "valid": true,
+      "pointer": "/$defs/rule",
+      "input": {
+        "reason": "expired",
+        "status": "RESERVED",
+        "required_decision_action": null,
+        "predecessor_state": "ANY",
+        "successor_states": [],
+        "owner_feature": "F0056"
+      }
+    },
+    {
+      "id": "rule-reserved-without-owner",
+      "valid": false,
+      "pointer": "/$defs/rule",
+      "input": {
+        "reason": "expired",
+        "status": "RESERVED",
+        "required_decision_action": null,
+        "predecessor_state": "ANY",
+        "successor_states": []
+      }
+    },
+    {
+      "id": "rule-server-only-empty",
+      "valid": true,
+      "pointer": "/$defs/rule",
+      "input": {
+        "reason": "split",
+        "status": "SERVER_ONLY",
+        "required_decision_action": null,
+        "predecessor_state": "ANY",
+        "successor_states": []
+      }
+    },
+    {
+      "id": "rule-server-only-with-states",
+      "valid": false,
+      "pointer": "/$defs/rule",
+      "input": {
+        "reason": "split",
+        "status": "SERVER_ONLY",
+        "required_decision_action": null,
+        "predecessor_state": "ANY",
+        "successor_states": [
+          "PRESENT"
+        ]
+      }
+    },
+    {
+      "id": "expected-refuse-with-code",
+      "valid": true,
+      "pointer": "/$defs/evaluation_case/properties/expected",
+      "input": {
+        "outcome": "REFUSE",
+        "code": "eternal_conflict"
+      }
+    },
+    {
+      "id": "expected-refuse-without-code",
+      "valid": false,
+      "pointer": "/$defs/evaluation_case/properties/expected",
+      "input": {
+        "outcome": "REFUSE"
+      }
+    },
+    {
+      "id": "expected-allow",
+      "valid": true,
+      "pointer": "/$defs/evaluation_case/properties/expected",
+      "input": {
+        "outcome": "ALLOW"
+      }
+    },
+    {
+      "id": "expected-allow-with-code",
+      "valid": false,
+      "pointer": "/$defs/evaluation_case/properties/expected",
+      "input": {
+        "outcome": "ALLOW",
+        "code": "eternal_conflict"
+      }
+    }
+  ]
+}

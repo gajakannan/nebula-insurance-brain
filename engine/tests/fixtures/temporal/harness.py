@@ -94,6 +94,96 @@ class TemporalWorld(f0007.FactSlotWorld):
             self.select_date(evidence_id, date)
         return evidence_id
 
+    def seed_decision(
+        self,
+        evidence_id: UUID,
+        action: str,
+        *,
+        corrected_value: dict[str, Any] | None = None,
+        owner: f0007.Owner | None = None,
+        stale: bool = False,
+        no_audit: bool = False,
+    ) -> UUID:
+        """F0010: a review decision on the assertion behind `evidence_id`, seeded as rows
+        (F0018, which orchestrates review to commit, does not exist yet). A CORRECT
+        decision with `corrected_value` also records its corrected assertion."""
+        owner = owner or self.a
+        scope = (owner.tenant_id, owner.knowledge_base_id)
+        batch, item, decision = uuid4(), uuid4(), uuid4()
+        with self._sql() as connection:
+            assertion = connection.execute(
+                "SELECT assertion_id FROM assertion_evidence WHERE id = %s", (evidence_id,)
+            ).fetchone()[0]
+            corrected = None
+            if corrected_value is not None:
+                corrected = uuid4()
+                connection.execute(
+                    "INSERT INTO assertion (id, origin, version, subject_type, slot_type, value, "
+                    "interpretation_basis, tenant_id, knowledge_base_id, "
+                    "semantic_contract_version, "
+                    "original_assertion_id) "
+                    "VALUES (%s, 'HUMAN_REVIEW', 1, 'Policy', 'each_occurrence_limit', "
+                    "'{}'::jsonb, 'EXPLICIT', %s, %s, 1, %s)",
+                    (corrected, *scope, assertion),
+                )
+            connection.execute(
+                "INSERT INTO review_batch (id, assembling_principal_id, tenant_id, "
+                "knowledge_base_id) VALUES (%s, %s, %s, %s)",
+                (batch, self.dater.id, *scope),
+            )
+            connection.execute(
+                "INSERT INTO review_item (id, type, status, assertion_id, assertion_version, "
+                "tenant_id, knowledge_base_id, review_batch_id) VALUES "
+                "(%s, 'EXTRACTION_CORRECTION', 'decided', %s, 1, %s, %s, %s)",
+                (item, assertion, *scope, batch),
+            )
+            connection.execute(
+                "INSERT INTO review_decision (id, review_item_id, review_batch_id, action, "
+                "reason_code, corrected_value, corrected_assertion_id, reviewer_principal_id, "
+                "assertion_version, stale, event_sha256, tenant_id, knowledge_base_id) VALUES "
+                "(%s, %s, %s, %s, %s, %s::jsonb, %s, %s, 1, %s, %s, %s, %s)",
+                (
+                    decision,
+                    item,
+                    batch,
+                    action,
+                    "MISREAD_VALUE" if action in ("CORRECT", "REJECT") else None,
+                    json.dumps(corrected_value) if corrected_value is not None else None,
+                    corrected,
+                    self.dater.id,
+                    stale,
+                    _sha(decision),
+                    *scope,
+                ),
+            )
+            if not no_audit:
+                connection.execute(
+                    "INSERT INTO audit_event (id, actor_principal_id, resource_type, resource_id, "
+                    "action, decision, reason_code, policy_hash, grant_revision, trace_id, "
+                    "event_type, operation_outcome, payload) VALUES (%s, %s, 'review_item', %s, "
+                    "%s, true, 'n/a', 'f0010-fixture', 1, %s, 'review_decision_recorded', "
+                    "'succeeded', %s::jsonb)",
+                    (
+                        uuid4(),
+                        self.dater.id,
+                        item,
+                        action,
+                        _sha(decision),
+                        json.dumps({"review_decision_id": str(decision)}),
+                    ),
+                )
+            if corrected is not None and not stale:
+                # F0009 hook: an effective correction reserves its learning identity.
+                connection.execute(
+                    "INSERT INTO learning_candidate_reservation (id, tenant_id, "
+                    "knowledge_base_id, review_decision_id, original_assertion_id, "
+                    "corrected_assertion_id, reviewer_principal_id, reserved_at) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s, "
+                    "(SELECT decided_at AT TIME ZONE 'UTC' FROM review_decision WHERE id = %s))",
+                    (uuid4(), *scope, decision, assertion, corrected, self.dater.id, decision),
+                )
+        return decision
+
     def artifact_of(self, evidence_id: UUID) -> UUID:
         return self._artifacts[evidence_id][0]
 
@@ -257,7 +347,9 @@ class TemporalWorld(f0007.FactSlotWorld):
             valid_to=None,
             change_reason=ChangeReason(body["change_reason"]) if body["change_reason"] else None,
             evidence_refs=tuple(UUID(e) for e in body["evidence_refs"]),
-            review_decision_id=None,
+            review_decision_id=(
+                UUID(body["review_decision_id"]) if body.get("review_decision_id") else None
+            ),
             source_received_at=at(body["source_received_at"]),
             artifact_created_at=at(body["artifact_created_at"]),
             assertion_created_at=at(body["assertion_created_at"]),

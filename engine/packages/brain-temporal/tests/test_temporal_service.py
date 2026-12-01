@@ -69,9 +69,9 @@ def proposal(slot: UUID, value: dict, temporal: dict | None, **kw: object) -> Co
         value=value,
         valid_from=kw.pop("valid_from", None),  # type: ignore[arg-type]
         valid_to=None,
-        change_reason=None,
+        change_reason=kw.pop("reason", None),  # type: ignore[arg-type]
         evidence_refs=kw.pop("evidence", ()),  # type: ignore[arg-type]
-        review_decision_id=None,
+        review_decision_id=kw.pop("decision", None),  # type: ignore[arg-type]
         source_received_at=utc(kw.pop("received", "2026-06-12T14:00:00Z")),  # type: ignore[arg-type]
         artifact_created_at=utc("2026-06-12T14:05:00Z"),
         assertion_created_at=utc("2026-06-12T14:10:00Z"),
@@ -273,6 +273,7 @@ async def test_d8_state_guard(service, repository, v1_slot, clock, before, after
         block("2026-06-01T05:00:00Z"),
         clock,
         "2026-06-14T00:00:00Z",
+        reason=ChangeReason.SUPERSEDED,  # F0010: the D8 guard is the `superseded` rule
     )
     if outcome is None:
         await run()

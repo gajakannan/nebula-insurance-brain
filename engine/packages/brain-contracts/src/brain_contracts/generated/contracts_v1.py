@@ -111,6 +111,60 @@ class Session(BaseModel):
     server_time: str
 
 
+class Change(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    actor_kind: str | None = None
+    change_id: str
+    evidence_refs: list[str] | None = None
+    from_version_id: str | None = None
+    reason: Literal[
+        'superseded',
+        'corrected',
+        'retracted',
+        'expired',
+        'invalidated',
+        'merged',
+        'split',
+        'unspecified',
+    ]
+    recorded_at: str
+    retracted_evidence_refs: list[str] | None = None
+    review_decision_id: str | None = None
+    to_version_id: str
+
+
+class Root(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    id: str
+    kind: Literal['fact_slot', 'fact_version']
+
+
+class ContractChangeHistoryResultV1(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    changes: list[Change]
+    completeness: Literal['COMPLETE', 'INCOMPLETE']
+    contract: Literal['change-history-result/v1']
+    incomplete_reasons: (
+        list[
+            Literal[
+                'LEGACY_REASON_UNSPECIFIED',
+                'TRAVERSAL_LIMIT',
+                'CYCLE_DETECTED',
+                'MISSING_REFERENCE',
+            ]
+        ]
+        | None
+    ) = None
+    recorded_as_of: str | None = None
+    root: Root
+
+
 class FailedPage(RootModel[int]):
     root: Annotated[int, Field(ge=1)]
 
@@ -593,6 +647,132 @@ class ContractLearningCandidateReservationV1(BaseModel):
     tenant_id: str
 
 
+class Effects(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    canonical_versions: Literal['NONE_CHANGED']
+    derived_results: Literal['IDENTIFIED_NOT_INVALIDATED']
+    evidence_content: Literal['KEPT_MARKED_WITHDRAWN']
+
+
+class ContractLifecycleEventV11(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    affected_version_ids: list[str]
+    contract: Literal['lifecycle-event/v1']
+    document_version_id: str
+    effects: Effects
+    event_type: Literal['SOURCE_WITHDRAWN']
+    initiator_kind: Literal[
+        'REVIEWER_DECISION', 'SERVICE_PRINCIPAL', 'OPERATOR', 'SECURITY_ADMINISTRATOR'
+    ]
+    knowledge_base_id: str
+    occurred_at: str
+    tenant_id: str
+
+
+class Effects1(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    canonical_versions: Literal['NAMED_VERSION_CLOSED_RECORDED_TIME_ONLY']
+    derived_results: Literal['IDENTIFIED_NOT_INVALIDATED']
+    evidence_content: Literal['KEPT']
+
+
+class ContractLifecycleEventV12(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    affected_derived_ids: list[str] | None = None
+    change_id: str
+    contract: Literal['lifecycle-event/v1']
+    effects: Effects1
+    event_type: Literal['CANONICAL_RETRACTED']
+    initiator_kind: Literal[
+        'REVIEWER_DECISION', 'SERVICE_PRINCIPAL', 'OPERATOR', 'SECURITY_ADMINISTRATOR'
+    ]
+    knowledge_base_id: str
+    occurred_at: str
+    retracted_version_id: str
+    review_decision_id: str
+    successor_version_id: str
+    tenant_id: str
+
+
+class Effects2(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    canonical_versions: Literal['NONE_CHANGED']
+    evidence_content: Literal['KEPT']
+    reads: Literal['CURRENT_GRANTS_DENY']
+
+
+class ContractLifecycleEventV13(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    contract: Literal['lifecycle-event/v1']
+    effects: Effects2
+    event_type: Literal['ACCESS_REVOKED']
+    grant_id: str
+    initiator_kind: Literal[
+        'REVIEWER_DECISION', 'SERVICE_PRINCIPAL', 'OPERATOR', 'SECURITY_ADMINISTRATOR'
+    ]
+    knowledge_base_id: str
+    occurred_at: str
+    principal_id: str
+    tenant_id: str
+
+
+class Effects3(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    canonical_versions: Literal['PER_DEPENDENCY_INVENTORY']
+    evidence_content: Literal['REMOVED_OR_TOMBSTONED']
+    retraction_substitute: Literal[False]
+
+
+class ContractLifecycleEventV14(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    contract: Literal['lifecycle-event/v1']
+    deletion_record_id: str
+    effects: Effects3
+    event_type: Literal['AUTHORIZED_DELETION']
+    initiator_kind: Literal[
+        'REVIEWER_DECISION', 'SERVICE_PRINCIPAL', 'OPERATOR', 'SECURITY_ADMINISTRATOR'
+    ]
+    knowledge_base_id: str
+    occurred_at: str
+    tenant_id: str
+    tombstone_ids: list[str]
+
+
+class ContractLifecycleEventV1(
+    RootModel[
+        ContractLifecycleEventV11
+        | ContractLifecycleEventV12
+        | ContractLifecycleEventV13
+        | ContractLifecycleEventV14
+    ]
+):
+    root: Annotated[
+        ContractLifecycleEventV11
+        | ContractLifecycleEventV12
+        | ContractLifecycleEventV13
+        | ContractLifecycleEventV14,
+        Field(
+            description='Four distinct events (ADR-0043 rule 2). The per-type effects constants make substitution one for another a schema violation. Definition only: F0018 records withdrawal, revocation and deletion; F0010 commits only CANONICAL_RETRACTED.'
+        ),
+    ]
+
+
 class EndSession(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -634,7 +814,7 @@ class ContractLogoutResultV1(BaseModel):
     ]
 
 
-class Change(BaseModel):
+class Change1(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -905,7 +1085,7 @@ class Anchor(BaseModel):
     type: Literal['fact_slot', 'review_task', 'content_artifact']
 
 
-class Root(BaseModel):
+class Root1(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -919,7 +1099,7 @@ class ContractProvenanceQueryV1(BaseModel):
     )
     anchor: Anchor
     contract: Literal['provenance-query/v1']
-    root: Root
+    root: Root1
 
 
 class Source(BaseModel):
@@ -2586,6 +2766,657 @@ class FactVersionId(RootModel[str]):
     root: str
 
 
+class Field0Model14(RootModel[Any]):
+    root: Annotated[
+        Any,
+        Field(
+            json_schema_extra={
+                'if': {'properties': {'completeness': {'const': 'COMPLETE'}}},
+                'then': {'properties': {'incomplete_reasons': {'maxItems': 0}}},
+            }
+        ),
+    ]
+
+
+class IfModel1(BaseModel):
+    completeness: Literal['COMPLETE'] | None = None
+
+
+class Completeness(RootModel[Literal['COMPLETE']]):
+    root: Literal['COMPLETE']
+
+
+class ThenModel1(BaseModel):
+    incomplete_reasons: Any | None = None
+
+
+class IncompleteReasons(RootModel[Any]):
+    root: Any
+
+
+class Change2(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    actor_kind: str | None = None
+    change_id: str
+    evidence_refs: list[str] | None = None
+    from_version_id: str | None = None
+    reason: Literal[
+        'superseded',
+        'corrected',
+        'retracted',
+        'expired',
+        'invalidated',
+        'merged',
+        'split',
+        'unspecified',
+    ]
+    recorded_at: str
+    retracted_evidence_refs: list[str] | None = None
+    review_decision_id: str | None = None
+    to_version_id: str
+
+
+class Changes(RootModel[list[Change2]]):
+    root: list[Change2]
+
+
+class ItemsModel10(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    actor_kind: str | None = None
+    change_id: str
+    evidence_refs: list[str] | None = None
+    from_version_id: str | None = None
+    reason: Literal[
+        'superseded',
+        'corrected',
+        'retracted',
+        'expired',
+        'invalidated',
+        'merged',
+        'split',
+        'unspecified',
+    ]
+    recorded_at: str
+    retracted_evidence_refs: list[str] | None = None
+    review_decision_id: str | None = None
+    to_version_id: str
+
+
+class ActorKind(RootModel[str]):
+    root: str
+
+
+class ChangeId(RootModel[str]):
+    root: str
+
+
+class EvidenceRefsModel(RootModel[list[str]]):
+    root: list[str]
+
+
+class ItemsModel11(RootModel[str]):
+    root: str
+
+
+class FromVersionId(RootModel[str | None]):
+    root: str | None
+
+
+class Field0Model15(RootModel[str]):
+    root: str
+
+
+class Field1Model6(RootModel[None]):
+    root: None
+
+
+class ReasonModel3(
+    RootModel[
+        Literal[
+            'superseded',
+            'corrected',
+            'retracted',
+            'expired',
+            'invalidated',
+            'merged',
+            'split',
+            'unspecified',
+        ]
+    ]
+):
+    root: Literal[
+        'superseded',
+        'corrected',
+        'retracted',
+        'expired',
+        'invalidated',
+        'merged',
+        'split',
+        'unspecified',
+    ]
+
+
+class RecordedAt(RootModel[str]):
+    root: str
+
+
+class RetractedEvidenceRefs(RootModel[list[str]]):
+    root: list[str]
+
+
+class ToVersionId(RootModel[str]):
+    root: str
+
+
+class CompletenessModel(RootModel[Literal['COMPLETE', 'INCOMPLETE']]):
+    root: Literal['COMPLETE', 'INCOMPLETE']
+
+
+class ContractModel1(RootModel[Literal['change-history-result/v1']]):
+    root: Literal['change-history-result/v1']
+
+
+class IncompleteReasonsModel(
+    RootModel[
+        list[
+            Literal[
+                'LEGACY_REASON_UNSPECIFIED',
+                'TRAVERSAL_LIMIT',
+                'CYCLE_DETECTED',
+                'MISSING_REFERENCE',
+            ]
+        ]
+    ]
+):
+    root: list[
+        Literal[
+            'LEGACY_REASON_UNSPECIFIED',
+            'TRAVERSAL_LIMIT',
+            'CYCLE_DETECTED',
+            'MISSING_REFERENCE',
+        ]
+    ]
+
+
+class ItemsModel12(
+    RootModel[
+        Literal[
+            'LEGACY_REASON_UNSPECIFIED',
+            'TRAVERSAL_LIMIT',
+            'CYCLE_DETECTED',
+            'MISSING_REFERENCE',
+        ]
+    ]
+):
+    root: Literal[
+        'LEGACY_REASON_UNSPECIFIED',
+        'TRAVERSAL_LIMIT',
+        'CYCLE_DETECTED',
+        'MISSING_REFERENCE',
+    ]
+
+
+class RecordedAsOf(RootModel[str | None]):
+    root: str | None
+
+
+class RootModel1(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    id: str
+    kind: Literal['fact_slot', 'fact_version']
+
+
+class KindModel2(RootModel[Literal['fact_slot', 'fact_version']]):
+    root: Literal['fact_slot', 'fact_version']
+
+
+class Expected(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    code: (
+        Literal[
+            'change_reason_reserved',
+            'change_reason_not_available',
+            'change_reason_required',
+            'change_reason_decision_mismatch',
+            'correction_content_mismatch',
+            'review_decision_required',
+            'review_decision_invalid',
+            'retraction_state_invalid',
+            'retraction_range_mismatch',
+            'retraction_predecessor_not_present',
+            'retraction_legacy_slot',
+            'state_supersession_refused',
+            'succession_start_unanchored',
+            'eternal_conflict',
+        ]
+        | None
+    ) = None
+    outcome: Literal['ALLOW', 'REFUSE']
+
+
+class EvaluationCase(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    answer_changed: Annotated[
+        bool,
+        Field(
+            description="Server-derived: the proposal's normalized typed answer (value, state and searched scope) differs from every overlapping current version under the existing _same_answer semantics."
+        ),
+    ]
+    caller_supplied: bool
+    decision_action: Literal['ACCEPT', 'CORRECT', 'REJECT', 'BLOCKED'] | None
+    end_revision: bool | None = None
+    expected: Expected
+    id: str
+    identity_v1: bool | None = None
+    predecessor_state: Literal[
+        'PRESENT', 'EXPLICIT_NEGATIVE', 'NOT_STATED', 'NOT_FOUND', 'NOT_PROCESSED'
+    ]
+    reason: (
+        Literal[
+            'superseded',
+            'corrected',
+            'retracted',
+            'expired',
+            'invalidated',
+            'merged',
+            'split',
+        ]
+        | None
+    )
+    reviewed_answer_matches: Annotated[
+        bool | None,
+        Field(
+            description='Server-derived when the decision action is CORRECT: the normalized proposal equals the normalized corrected value of the resolved corrected assertion (value, state and searched scope). Null when no CORRECT decision applies.'
+        ),
+    ]
+    same_range: bool
+    successor_state: Literal['PRESENT', 'EXPLICIT_NEGATIVE', 'NOT_STATED', 'NOT_FOUND']
+    temporal_kind: Literal['STATE', 'EVENT', 'ETERNAL']
+
+
+class AnswerChanged(RootModel[bool]):
+    root: Annotated[
+        bool,
+        Field(
+            description="Server-derived: the proposal's normalized typed answer (value, state and searched scope) differs from every overlapping current version under the existing _same_answer semantics."
+        ),
+    ]
+
+
+class CallerSupplied(RootModel[bool]):
+    root: bool
+
+
+class DecisionAction(
+    RootModel[Literal['ACCEPT', 'CORRECT', 'REJECT', 'BLOCKED'] | None]
+):
+    root: Literal['ACCEPT', 'CORRECT', 'REJECT', 'BLOCKED'] | None
+
+
+class EndRevision(RootModel[bool]):
+    root: bool
+
+
+class Field0Model16(RootModel[Any]):
+    root: Annotated[
+        Any,
+        Field(
+            json_schema_extra={
+                'if': {'properties': {'outcome': {'const': 'REFUSE'}}},
+                'then': {'required': ['code']},
+            }
+        ),
+    ]
+
+
+class IfModel2(BaseModel):
+    outcome: Literal['REFUSE'] | None = None
+
+
+class OutcomeModel1(RootModel[Literal['REFUSE']]):
+    root: Literal['REFUSE']
+
+
+class ThenModel2(RootModel[Any]):
+    root: Any
+
+
+class Field1Model7(RootModel[Any]):
+    root: Annotated[
+        Any,
+        Field(
+            json_schema_extra={
+                'if': {'properties': {'outcome': {'const': 'ALLOW'}}},
+                'then': {'not': {'required': ['code']}},
+            }
+        ),
+    ]
+
+
+class IfModel3(BaseModel):
+    outcome: Literal['ALLOW'] | None = None
+
+
+class OutcomeModel2(RootModel[Literal['ALLOW']]):
+    root: Literal['ALLOW']
+
+
+class ThenModel3(RootModel[Any]):
+    root: Annotated[Any, Field(json_schema_extra={'not': {'required': ['code']}})]
+
+
+class Code(
+    RootModel[
+        Literal[
+            'change_reason_reserved',
+            'change_reason_not_available',
+            'change_reason_required',
+            'change_reason_decision_mismatch',
+            'correction_content_mismatch',
+            'review_decision_required',
+            'review_decision_invalid',
+            'retraction_state_invalid',
+            'retraction_range_mismatch',
+            'retraction_predecessor_not_present',
+            'retraction_legacy_slot',
+            'state_supersession_refused',
+            'succession_start_unanchored',
+            'eternal_conflict',
+        ]
+    ]
+):
+    root: Literal[
+        'change_reason_reserved',
+        'change_reason_not_available',
+        'change_reason_required',
+        'change_reason_decision_mismatch',
+        'correction_content_mismatch',
+        'review_decision_required',
+        'review_decision_invalid',
+        'retraction_state_invalid',
+        'retraction_range_mismatch',
+        'retraction_predecessor_not_present',
+        'retraction_legacy_slot',
+        'state_supersession_refused',
+        'succession_start_unanchored',
+        'eternal_conflict',
+    ]
+
+
+class OutcomeModel3(RootModel[Literal['ALLOW', 'REFUSE']]):
+    root: Literal['ALLOW', 'REFUSE']
+
+
+class IdentityV1(RootModel[bool]):
+    root: bool
+
+
+class PredecessorState(
+    RootModel[
+        Literal[
+            'PRESENT', 'EXPLICIT_NEGATIVE', 'NOT_STATED', 'NOT_FOUND', 'NOT_PROCESSED'
+        ]
+    ]
+):
+    root: Literal[
+        'PRESENT', 'EXPLICIT_NEGATIVE', 'NOT_STATED', 'NOT_FOUND', 'NOT_PROCESSED'
+    ]
+
+
+class ReasonModel4(
+    RootModel[
+        Literal[
+            'superseded',
+            'corrected',
+            'retracted',
+            'expired',
+            'invalidated',
+            'merged',
+            'split',
+        ]
+        | None
+    ]
+):
+    root: (
+        Literal[
+            'superseded',
+            'corrected',
+            'retracted',
+            'expired',
+            'invalidated',
+            'merged',
+            'split',
+        ]
+        | None
+    )
+
+
+class ReviewedAnswerMatches(RootModel[bool | None]):
+    root: Annotated[
+        bool | None,
+        Field(
+            description='Server-derived when the decision action is CORRECT: the normalized proposal equals the normalized corrected value of the resolved corrected assertion (value, state and searched scope). Null when no CORRECT decision applies.'
+        ),
+    ]
+
+
+class SameRange(RootModel[bool]):
+    root: bool
+
+
+class SuccessorState(
+    RootModel[Literal['PRESENT', 'EXPLICIT_NEGATIVE', 'NOT_STATED', 'NOT_FOUND']]
+):
+    root: Literal['PRESENT', 'EXPLICIT_NEGATIVE', 'NOT_STATED', 'NOT_FOUND']
+
+
+class TemporalKind(RootModel[Literal['STATE', 'EVENT', 'ETERNAL']]):
+    root: Literal['STATE', 'EVENT', 'ETERNAL']
+
+
+class Field0Model17(RootModel[Any]):
+    root: Annotated[
+        Any,
+        Field(
+            json_schema_extra={
+                'if': {'properties': {'status': {'const': 'RESERVED'}}},
+                'then': {'required': ['owner_feature']},
+            }
+        ),
+    ]
+
+
+class IfModel4(BaseModel):
+    status: Literal['RESERVED'] | None = None
+
+
+class Status(RootModel[Literal['RESERVED']]):
+    root: Literal['RESERVED']
+
+
+class ThenModel4(RootModel[Any]):
+    root: Any
+
+
+class Field1Model8(RootModel[Any]):
+    root: Annotated[
+        Any,
+        Field(
+            json_schema_extra={
+                'if': {'properties': {'status': {'enum': ['SERVER_ONLY', 'RESERVED']}}},
+                'then': {'properties': {'successor_states': {'maxItems': 0}}},
+            }
+        ),
+    ]
+
+
+class IfModel5(BaseModel):
+    status: Literal['SERVER_ONLY', 'RESERVED'] | None = None
+
+
+class StatusModel(RootModel[Literal['SERVER_ONLY', 'RESERVED']]):
+    root: Literal['SERVER_ONLY', 'RESERVED']
+
+
+class ThenModel5(BaseModel):
+    successor_states: Any | None = None
+
+
+class SuccessorStates(RootModel[Any]):
+    root: Any
+
+
+class OwnerFeature(RootModel[Literal['F0027', 'F0056']]):
+    root: Literal['F0027', 'F0056']
+
+
+class PredecessorStateModel(RootModel[Literal['PRESENT', 'ANY']]):
+    root: Literal['PRESENT', 'ANY']
+
+
+class ReasonModel5(
+    RootModel[
+        Literal[
+            'superseded',
+            'corrected',
+            'retracted',
+            'expired',
+            'invalidated',
+            'merged',
+            'split',
+        ]
+    ]
+):
+    root: Literal[
+        'superseded',
+        'corrected',
+        'retracted',
+        'expired',
+        'invalidated',
+        'merged',
+        'split',
+    ]
+
+
+class RequiredDecisionAction(RootModel[Literal['CORRECT', 'REJECT'] | None]):
+    root: Literal['CORRECT', 'REJECT'] | None
+
+
+class RequiresReviewedAnswerMatch(RootModel[bool]):
+    root: bool
+
+
+class SameRangeRequiredForMissing(RootModel[bool]):
+    root: bool
+
+
+class StatusModel1(RootModel[Literal['ACTIVE', 'SERVER_ONLY', 'RESERVED']]):
+    root: Literal['ACTIVE', 'SERVER_ONLY', 'RESERVED']
+
+
+class State(
+    RootModel[Literal['PRESENT', 'EXPLICIT_NEGATIVE', 'NOT_STATED', 'NOT_FOUND']]
+):
+    root: Literal['PRESENT', 'EXPLICIT_NEGATIVE', 'NOT_STATED', 'NOT_FOUND']
+
+
+class ContractModel2(RootModel[Literal['change-reason-policy/v1']]):
+    root: Literal['change-reason-policy/v1']
+
+
+class RefusalCodes(
+    RootModel[
+        list[
+            Literal[
+                'change_reason_reserved',
+                'change_reason_not_available',
+                'change_reason_required',
+                'change_reason_decision_mismatch',
+                'correction_content_mismatch',
+                'review_decision_required',
+                'review_decision_invalid',
+                'retraction_state_invalid',
+                'retraction_range_mismatch',
+                'retraction_predecessor_not_present',
+                'retraction_legacy_slot',
+                'state_supersession_refused',
+                'succession_start_unanchored',
+                'eternal_conflict',
+            ]
+        ]
+    ]
+):
+    root: Annotated[
+        list[
+            Literal[
+                'change_reason_reserved',
+                'change_reason_not_available',
+                'change_reason_required',
+                'change_reason_decision_mismatch',
+                'correction_content_mismatch',
+                'review_decision_required',
+                'review_decision_invalid',
+                'retraction_state_invalid',
+                'retraction_range_mismatch',
+                'retraction_predecessor_not_present',
+                'retraction_legacy_slot',
+                'state_supersession_refused',
+                'succession_start_unanchored',
+                'eternal_conflict',
+            ]
+        ],
+        Field(max_length=14, min_length=14),
+    ]
+
+
+class ItemsModel13(
+    RootModel[
+        Literal[
+            'change_reason_reserved',
+            'change_reason_not_available',
+            'change_reason_required',
+            'change_reason_decision_mismatch',
+            'correction_content_mismatch',
+            'review_decision_required',
+            'review_decision_invalid',
+            'retraction_state_invalid',
+            'retraction_range_mismatch',
+            'retraction_predecessor_not_present',
+            'retraction_legacy_slot',
+            'state_supersession_refused',
+            'succession_start_unanchored',
+            'eternal_conflict',
+        ]
+    ]
+):
+    root: Literal[
+        'change_reason_reserved',
+        'change_reason_not_available',
+        'change_reason_required',
+        'change_reason_decision_mismatch',
+        'correction_content_mismatch',
+        'review_decision_required',
+        'review_decision_invalid',
+        'retraction_state_invalid',
+        'retraction_range_mismatch',
+        'retraction_predecessor_not_present',
+        'retraction_legacy_slot',
+        'state_supersession_refused',
+        'succession_start_unanchored',
+        'eternal_conflict',
+    ]
+
+
 class Sha256(RootModel[str]):
     root: Annotated[str, Field(pattern='^[a-f0-9]{64}$')]
 
@@ -2645,6 +3476,10 @@ class ModelArtifactDigests(RootModel[list[str]]):
     root: list[str]
 
 
+class ItemsModel14(RootModel[str]):
+    root: str
+
+
 class ParserPackageVersion(RootModel[str]):
     root: str
 
@@ -2677,7 +3512,7 @@ class FailedPages(RootModel[list[FailedPage]]):
     root: list[FailedPage]
 
 
-class ItemsModel10(RootModel[int]):
+class ItemsModel15(RootModel[int]):
     root: Annotated[int, Field(ge=1)]
 
 
@@ -2699,11 +3534,11 @@ class OcrModel(RootModel[Ocr3 | None]):
     ]
 
 
-class Field0Model14(RootModel[None]):
+class Field0Model18(RootModel[None]):
     root: None
 
 
-class Field1Model6(BaseModel):
+class Field1Model9(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -2716,7 +3551,7 @@ class EngineModel(RootModel[Engine | None]):
     root: Engine | None
 
 
-class Field1Model7(BaseModel):
+class Field1Model10(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -2746,7 +3581,7 @@ class Pages(RootModel[list[Page]]):
     root: list[Page]
 
 
-class Status(RootModel[Literal['complete', 'partial', 'failed']]):
+class StatusModel2(RootModel[Literal['complete', 'partial', 'failed']]):
     root: Literal['complete', 'partial', 'failed']
 
 
@@ -2754,7 +3589,7 @@ class Warnings(RootModel[list[str]]):
     root: list[str]
 
 
-class ItemsModel11(RootModel[str]):
+class ItemsModel16(RootModel[str]):
     root: str
 
 
@@ -2779,7 +3614,7 @@ class Files(RootModel[list[File2]]):
     root: Annotated[list[File2], Field(min_length=5)]
 
 
-class ItemsModel12(BaseModel):
+class ItemsModel17(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -2864,7 +3699,7 @@ class ExecutionModel(BaseModel):
     projection_version: Annotated[str, Field(min_length=1)]
 
 
-class ItemsModel13(RootModel[str]):
+class ItemsModel18(RootModel[str]):
     root: str
 
 
@@ -2914,7 +3749,7 @@ class FailedPagesModel(RootModel[list[FailedPage]]):
     root: list[FailedPage]
 
 
-class ItemsModel14(RootModel[int]):
+class ItemsModel19(RootModel[int]):
     root: Annotated[int, Field(ge=1)]
 
 
@@ -2936,7 +3771,7 @@ class OcrModel1(RootModel[Ocr5 | None]):
     ]
 
 
-class Field1Model8(BaseModel):
+class Field1Model11(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -2949,7 +3784,7 @@ class EngineModel1(RootModel[Engine6 | None]):
     root: Engine6 | None
 
 
-class Field1Model9(BaseModel):
+class Field1Model12(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -2963,11 +3798,11 @@ class PagesModel(RootModel[list[Page]]):
     root: list[Page]
 
 
-class StatusModel(RootModel[Literal['complete', 'partial']]):
+class StatusModel3(RootModel[Literal['complete', 'partial']]):
     root: Literal['complete', 'partial']
 
 
-class ItemsModel15(RootModel[str]):
+class ItemsModel20(RootModel[str]):
     root: str
 
 
@@ -2993,7 +3828,7 @@ class FilesModel(RootModel[list[File3] | Files4]):
     root: Annotated[list[File3] | Files4, Field(min_length=6)]
 
 
-class Field0Model15(RootModel[Any]):
+class Field0Model19(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -3013,7 +3848,7 @@ class Contains(BaseModel):
     path: Literal['docling-document.json']
 
 
-class Field1Model10(RootModel[Any]):
+class Field1Model13(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -3133,7 +3968,7 @@ class PathModel6(RootModel[Literal['source.pdf']]):
     root: Literal['source.pdf']
 
 
-class ItemsModel16(BaseModel):
+class ItemsModel21(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -3202,7 +4037,7 @@ class SectionPathItem(RootModel[str]):
     root: Annotated[str, Field(min_length=1)]
 
 
-class Field0Model16(RootModel[Any]):
+class Field0Model20(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -3227,7 +4062,7 @@ class Field0Model16(RootModel[Any]):
     ]
 
 
-class IfModel1(BaseModel):
+class IfModel6(BaseModel):
     text_origin: Literal['STATED'] | None = None
 
 
@@ -3235,7 +4070,7 @@ class TextOriginModel(RootModel[Literal['STATED']]):
     root: Literal['STATED']
 
 
-class Field1Model11(RootModel[Any]):
+class Field1Model14(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -3260,7 +4095,7 @@ class Field1Model11(RootModel[Any]):
     ]
 
 
-class IfModel2(BaseModel):
+class IfModel7(BaseModel):
     text_origin: Literal['OCR'] | None = None
 
 
@@ -3293,7 +4128,7 @@ class Field2Model(RootModel[Any]):
     ]
 
 
-class IfModel3(BaseModel):
+class IfModel8(BaseModel):
     text_origin: Literal['TRANSCRIBED'] | None = None
 
 
@@ -3326,7 +4161,7 @@ class Field3Model(RootModel[Any]):
     ]
 
 
-class IfModel4(BaseModel):
+class IfModel9(BaseModel):
     text_origin: Literal['DESCRIBED'] | None = None
 
 
@@ -3338,11 +4173,11 @@ class Confidence(RootModel[Confidence1 | None]):
     root: Confidence1 | None
 
 
-class Field0Model17(RootModel[float]):
+class Field0Model21(RootModel[float]):
     root: Annotated[float, Field(ge=0.0, le=1.0)]
 
 
-class Field1Model12(RootModel[None]):
+class Field1Model15(RootModel[None]):
     root: None
 
 
@@ -3364,7 +4199,7 @@ class ProducerModel(BaseModel):
     model_version: ModelVersion1 | None
 
 
-class Field0Model18(RootModel[Any]):
+class Field0Model22(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -3383,7 +4218,7 @@ class ElseModel(BaseModel):
     model_version: Annotated[str | None, Field(min_length=1)] = None
 
 
-class IfModel5(BaseModel):
+class IfModel10(BaseModel):
     model: Annotated[None, Field(None)] = None
 
 
@@ -3391,7 +4226,7 @@ class ModelModel(RootModel[None]):
     root: None
 
 
-class ThenModel1(BaseModel):
+class ThenModel6(BaseModel):
     model_version: Annotated[None, Field(None)] = None
 
 
@@ -3415,7 +4250,7 @@ class ModelModel1(RootModel[Model3 | None]):
     root: Model3 | None
 
 
-class Field0Model19(RootModel[str]):
+class Field0Model23(RootModel[str]):
     root: Annotated[str, Field(min_length=1)]
 
 
@@ -3439,7 +4274,7 @@ class SectionPath(RootModel[list[SectionPathItem]]):
     root: list[SectionPathItem]
 
 
-class ItemsModel17(RootModel[str]):
+class ItemsModel22(RootModel[str]):
     root: Annotated[str, Field(min_length=1)]
 
 
@@ -3492,7 +4327,7 @@ class FigureRef(RootModel[str]):
     root: Annotated[str, Field(min_length=1)]
 
 
-class KindModel2(RootModel[Literal['figure']]):
+class KindModel3(RootModel[Literal['figure']]):
     root: Literal['figure']
 
 
@@ -3510,7 +4345,7 @@ class Regions(RootModel[list[Region1]]):
     root: Annotated[list[Region1], Field(min_length=1)]
 
 
-class ItemsModel18(BaseModel):
+class ItemsModel23(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -3520,7 +4355,7 @@ class ItemsModel18(BaseModel):
     page: Annotated[int, Field(ge=1)]
 
 
-class Field0Model20(RootModel[Any]):
+class Field0Model24(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -3537,7 +4372,7 @@ class ElseModel1(BaseModel):
     char_end: Annotated[int | None, Field(ge=0)] = None
 
 
-class IfModel6(BaseModel):
+class IfModel11(BaseModel):
     char_start: Annotated[None, Field(None)] = None
 
 
@@ -3545,7 +4380,7 @@ class CharStart(RootModel[None]):
     root: None
 
 
-class ThenModel2(BaseModel):
+class ThenModel7(BaseModel):
     char_end: Annotated[None, Field(None)] = None
 
 
@@ -3557,7 +4392,7 @@ class Bbox(RootModel[Bbox1 | None]):
     root: Bbox1 | None
 
 
-class Field0Model21(BaseModel):
+class Field0Model25(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -3591,7 +4426,7 @@ class CharEndModel(RootModel[CharEnd4 | None]):
     root: CharEnd4 | None
 
 
-class Field0Model22(RootModel[int]):
+class Field0Model26(RootModel[int]):
     root: Annotated[int, Field(ge=0)]
 
 
@@ -3634,7 +4469,7 @@ class Layout(BaseModel):
     width: Width1 | None
 
 
-class Field0Model23(RootModel[Any]):
+class Field0Model27(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -3687,7 +4522,7 @@ class Width(RootModel[None]):
     root: None
 
 
-class IfModel7(BaseModel):
+class IfModel12(BaseModel):
     geometry_state: Literal['available'] | None = None
 
 
@@ -3695,7 +4530,7 @@ class GeometryState(RootModel[Literal['available']]):
     root: Literal['available']
 
 
-class ThenModel3(BaseModel):
+class ThenModel8(BaseModel):
     height: Annotated[float | None, Field(gt=0.0)] = None
     native_to_canonical: list[Any] | None = None
     rotation_degrees: Literal[0, 90, 180, 270] | None = None
@@ -3731,7 +4566,7 @@ class HeightModel1(RootModel[HeightModel | None]):
     root: HeightModel | None
 
 
-class Field0Model24(RootModel[float]):
+class Field0Model28(RootModel[float]):
     root: Annotated[float, Field(gt=0.0)]
 
 
@@ -3743,11 +4578,11 @@ class NativeToCanonicalModel1(RootModel[NativeToCanonical2 | None]):
     root: NativeToCanonical2 | None
 
 
-class Field0Model25(RootModel[list[float]]):
+class Field0Model29(RootModel[list[float]]):
     root: Annotated[list[float], Field(max_length=6, min_length=6)]
 
 
-class ItemsModel19(RootModel[float]):
+class ItemsModel24(RootModel[float]):
     root: float
 
 
@@ -3759,7 +4594,7 @@ class RotationDegreesModel1(RootModel[Literal[0, 90, 180, 270] | None]):
     root: Literal[0, 90, 180, 270] | None
 
 
-class Field0Model26(RootModel[Literal[0, 90, 180, 270]]):
+class Field0Model30(RootModel[Literal[0, 90, 180, 270]]):
     root: Literal[0, 90, 180, 270]
 
 
@@ -3771,7 +4606,7 @@ class UnavailableReasonModel(RootModel[UnavailableReason2 | None]):
     root: UnavailableReason2 | None
 
 
-class Field0Model27(RootModel[str]):
+class Field0Model31(RootModel[str]):
     root: Annotated[str, Field(min_length=1)]
 
 
@@ -3779,7 +4614,7 @@ class WidthModel1(RootModel[WidthModel | None]):
     root: WidthModel | None
 
 
-class Field0Model28(RootModel[float]):
+class Field0Model32(RootModel[float]):
     root: Annotated[float, Field(gt=0.0)]
 
 
@@ -3820,7 +4655,7 @@ class NativeText(BaseModel):
     regions: Annotated[list[Region2], Field(min_length=1)]
 
 
-class KindModel3(RootModel[Literal['native_text']]):
+class KindModel4(RootModel[Literal['native_text']]):
     root: Literal['native_text']
 
 
@@ -3838,7 +4673,7 @@ class RegionsModel(RootModel[list[Region3]]):
     root: Annotated[list[Region3], Field(min_length=1)]
 
 
-class ItemsModel20(BaseModel):
+class ItemsModel25(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -3848,7 +4683,7 @@ class ItemsModel20(BaseModel):
     page: Annotated[int, Field(ge=1)]
 
 
-class Field0Model29(RootModel[Any]):
+class Field0Model33(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -3865,7 +4700,7 @@ class ElseModel3(BaseModel):
     char_end: Annotated[int | None, Field(ge=0)] = None
 
 
-class IfModel8(BaseModel):
+class IfModel13(BaseModel):
     char_start: Annotated[None, Field(None)] = None
 
 
@@ -3873,7 +4708,7 @@ class CharStartModel1(RootModel[None]):
     root: None
 
 
-class ThenModel4(BaseModel):
+class ThenModel9(BaseModel):
     char_end: Annotated[None, Field(None)] = None
 
 
@@ -3885,7 +4720,7 @@ class BboxModel(RootModel[Bbox5 | None]):
     root: Bbox5 | None
 
 
-class Field0Model30(BaseModel):
+class Field0Model34(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -3903,7 +4738,7 @@ class CharEndModel2(RootModel[CharEnd8 | None]):
     root: CharEnd8 | None
 
 
-class Field0Model31(RootModel[int]):
+class Field0Model35(RootModel[int]):
     root: Annotated[int, Field(ge=0)]
 
 
@@ -3951,7 +4786,7 @@ class PageRegion(BaseModel):
     regions: Annotated[list[Region4], Field(min_length=1)]
 
 
-class KindModel4(RootModel[Literal['page_region']]):
+class KindModel5(RootModel[Literal['page_region']]):
     root: Literal['page_region']
 
 
@@ -3969,7 +4804,7 @@ class RegionsModel1(RootModel[list[Region5]]):
     root: Annotated[list[Region5], Field(min_length=1)]
 
 
-class ItemsModel21(BaseModel):
+class ItemsModel26(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -3979,7 +4814,7 @@ class ItemsModel21(BaseModel):
     page: Annotated[int, Field(ge=1)]
 
 
-class Field0Model32(RootModel[Any]):
+class Field0Model36(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -4004,7 +4839,7 @@ class BboxModel1(RootModel[Bbox9 | None]):
     root: Bbox9 | None
 
 
-class Field0Model33(BaseModel):
+class Field0Model37(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -4022,7 +4857,7 @@ class CharEndModel4(RootModel[CharEnd12 | None]):
     root: CharEnd12 | None
 
 
-class Field0Model34(RootModel[int]):
+class Field0Model38(RootModel[int]):
     root: Annotated[int, Field(ge=0)]
 
 
@@ -4087,7 +4922,7 @@ class Cells(RootModel[list[Cell1]]):
     root: list[Cell1]
 
 
-class ItemsModel22(BaseModel):
+class ItemsModel27(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -4104,7 +4939,7 @@ class BlockIds(RootModel[list[BlockIdModel3]]):
     root: list[BlockIdModel3]
 
 
-class ItemsModel23(RootModel[str]):
+class ItemsModel28(RootModel[str]):
     root: Annotated[str, Field(min_length=1)]
 
 
@@ -4132,7 +4967,7 @@ class ContinuationOf(RootModel[ContinuationOf1 | None]):
     root: ContinuationOf1 | None
 
 
-class Field0Model35(RootModel[str]):
+class Field0Model39(RootModel[str]):
     root: Annotated[str, Field(min_length=1)]
 
 
@@ -4140,7 +4975,7 @@ class HeaderRows(RootModel[list[HeaderRow]]):
     root: list[HeaderRow]
 
 
-class ItemsModel24(RootModel[int]):
+class ItemsModel29(RootModel[int]):
     root: Annotated[int, Field(ge=0)]
 
 
@@ -4178,7 +5013,7 @@ class EndMs(RootModel[int]):
     root: Annotated[int, Field(ge=0)]
 
 
-class KindModel5(RootModel[Literal['time_span']]):
+class KindModel6(RootModel[Literal['time_span']]):
     root: Literal['time_span']
 
 
@@ -4198,15 +5033,15 @@ class Unresolved(BaseModel):
     reason: Annotated[str, Field(min_length=1)]
 
 
-class KindModel6(RootModel[Literal['unresolved']]):
+class KindModel7(RootModel[Literal['unresolved']]):
     root: Literal['unresolved']
 
 
-class ReasonModel3(RootModel[str]):
+class ReasonModel6(RootModel[str]):
     root: Annotated[str, Field(min_length=1)]
 
 
-class Field1Model13(RootModel[Table]):
+class Field1Model16(RootModel[Table]):
     root: Table
 
 
@@ -4274,7 +5109,7 @@ class Date5(BaseModel):
     value: str
 
 
-class Field0Model36(BaseModel):
+class Field0Model40(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -4346,7 +5181,7 @@ class BasisModel(RootModel[Basis6 | Basis7 | Basis8]):
     root: Basis6 | Basis7 | Basis8
 
 
-class Field0Model37(BaseModel):
+class Field0Model41(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -4358,7 +5193,7 @@ class Field0Model37(BaseModel):
     record_sha256: Annotated[str, Field(pattern='^[a-f0-9]{64}$')]
 
 
-class KindModel7(RootModel[Literal['CONTENT']]):
+class KindModel8(RootModel[Literal['CONTENT']]):
     root: Literal['CONTENT']
 
 
@@ -4370,7 +5205,7 @@ class RecordSha256(RootModel[str]):
     root: Annotated[str, Field(pattern='^[a-f0-9]{64}$')]
 
 
-class Field1Model14(BaseModel):
+class Field1Model17(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -4386,7 +5221,7 @@ class FieldModel(RootModel[str]):
     root: Annotated[str, Field(min_length=1)]
 
 
-class KindModel8(RootModel[Literal['SOURCE_METADATA']]):
+class KindModel9(RootModel[Literal['SOURCE_METADATA']]):
     root: Literal['SOURCE_METADATA']
 
 
@@ -4426,7 +5261,7 @@ class DecisionId(RootModel[str]):
     root: str
 
 
-class KindModel9(RootModel[Literal['HUMAN']]):
+class KindModel10(RootModel[Literal['HUMAN']]):
     root: Literal['HUMAN']
 
 
@@ -4466,7 +5301,7 @@ class DateModel(RootModel[Date6 | Date7 | Date8]):
     root: Date6 | Date7 | Date8
 
 
-class Field0Model38(BaseModel):
+class Field0Model42(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -4482,7 +5317,7 @@ class ValueModel1(RootModel[str]):
     root: Annotated[str, Field(pattern='^[0-9]{4}$')]
 
 
-class Field1Model15(BaseModel):
+class Field1Model18(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -4530,15 +5365,15 @@ class SupersedesId(RootModel[str | None]):
     root: str | None
 
 
-class Field0Model39(RootModel[str]):
+class Field0Model43(RootModel[str]):
     root: str
 
 
-class Field1Model16(RootModel[None]):
+class Field1Model19(RootModel[None]):
     root: None
 
 
-class Field1Model17(BaseModel):
+class Field1Model20(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -4565,7 +5400,7 @@ class Field1Model17(BaseModel):
     tenant_id: str
 
 
-class Field1Model18(RootModel[None]):
+class Field1Model21(RootModel[None]):
     root: None
 
 
@@ -4622,7 +5457,7 @@ class AbsenceScope(RootModel[AbsenceScope1 | AbsenceScope2]):
     ]
 
 
-class Field0Model40(BaseModel):
+class Field0Model44(BaseModel):
     pages: Any
 
 
@@ -4630,7 +5465,7 @@ class PagesModel1(RootModel[Any]):
     root: Any
 
 
-class Field1Model19(BaseModel):
+class Field1Model22(BaseModel):
     block_ids: Any
 
 
@@ -4642,7 +5477,7 @@ class BlockIdsModel1(RootModel[list[str]]):
     root: Annotated[list[str], Field(max_length=5000)]
 
 
-class ItemsModel25(RootModel[str]):
+class ItemsModel30(RootModel[str]):
     root: str
 
 
@@ -4654,7 +5489,7 @@ class PagesModel2(RootModel[list[Page]]):
     root: Annotated[list[Page], Field(max_length=2000)]
 
 
-class ItemsModel26(RootModel[int]):
+class ItemsModel31(RootModel[int]):
     root: Annotated[int, Field(ge=1)]
 
 
@@ -4668,7 +5503,7 @@ class ProfileReleaseRef(RootModel[str]):
     ]
 
 
-class Field0Model41(RootModel[Any]):
+class Field0Model45(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -4685,19 +5520,19 @@ class ElseModel4(RootModel[Any]):
     root: Annotated[Any, Field(json_schema_extra={'not': {'required': ['value']}})]
 
 
-class IfModel9(BaseModel):
+class IfModel14(BaseModel):
     state: Literal['PRESENT'] | None = None
 
 
-class State(RootModel[Literal['PRESENT']]):
+class StateModel(RootModel[Literal['PRESENT']]):
     root: Literal['PRESENT']
 
 
-class ThenModel5(RootModel[Any]):
+class ThenModel10(RootModel[Any]):
     root: Annotated[Any, Field(json_schema_extra={'not': {'required': ['scope']}})]
 
 
-class Field1Model20(RootModel[Any]):
+class Field1Model23(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -4709,15 +5544,15 @@ class Field1Model20(RootModel[Any]):
     ]
 
 
-class IfModel10(BaseModel):
+class IfModel15(BaseModel):
     state: Literal['NOT_FOUND', 'NOT_STATED'] | None = None
 
 
-class StateModel(RootModel[Literal['NOT_FOUND', 'NOT_STATED']]):
+class StateModel1(RootModel[Literal['NOT_FOUND', 'NOT_STATED']]):
     root: Literal['NOT_FOUND', 'NOT_STATED']
 
 
-class ThenModel6(RootModel[Any]):
+class ThenModel11(RootModel[Any]):
     root: Any
 
 
@@ -4737,15 +5572,15 @@ class Field2Model4(RootModel[Any]):
     ]
 
 
-class IfModel11(BaseModel):
+class IfModel16(BaseModel):
     state: Literal['NOT_PROCESSED', 'NOT_APPLICABLE'] | None = None
 
 
-class StateModel1(RootModel[Literal['NOT_PROCESSED', 'NOT_APPLICABLE']]):
+class StateModel2(RootModel[Literal['NOT_PROCESSED', 'NOT_APPLICABLE']]):
     root: Literal['NOT_PROCESSED', 'NOT_APPLICABLE']
 
 
-class ThenModel7(RootModel[Any]):
+class ThenModel12(RootModel[Any]):
     root: Annotated[Any, Field(json_schema_extra={'not': {'required': ['scope']}})]
 
 
@@ -4757,7 +5592,7 @@ class Scope(RootModel[AbsenceScope]):
     root: AbsenceScope
 
 
-class StateModel2(
+class StateModel3(
     RootModel[
         Literal[
             'PRESENT',
@@ -5010,7 +5845,7 @@ class Verbatim(RootModel[str]):
     root: Annotated[str, Field(max_length=1000, min_length=1)]
 
 
-class Field1Model21(RootModel[CodeValue]):
+class Field1Model24(RootModel[CodeValue]):
     root: CodeValue
 
 
@@ -5080,7 +5915,7 @@ class TypedValue(
     )
 
 
-class Field0Model42(RootModel[TextValue]):
+class Field0Model46(RootModel[TextValue]):
     root: TextValue
 
 
@@ -5132,7 +5967,7 @@ class SubjectEntityId(RootModel[str]):
     root: str
 
 
-class Field0Model43(RootModel[Any]):
+class Field0Model47(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -5167,15 +6002,15 @@ class ElseModel5(RootModel[Any]):
     root: Annotated[Any, Field(json_schema_extra={'not': {'required': ['reason']}})]
 
 
-class IfModel12(BaseModel):
+class IfModel17(BaseModel):
     outcome: Literal['REJECTED'] | None = None
 
 
-class OutcomeModel1(RootModel[Literal['REJECTED']]):
+class OutcomeModel4(RootModel[Literal['REJECTED']]):
     root: Literal['REJECTED']
 
 
-class ThenModel8(RootModel[Any]):
+class ThenModel13(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -5196,11 +6031,11 @@ class NotModel(RootModel[Any]):
     root: Any
 
 
-class Field0Model44(RootModel[Any]):
+class Field0Model48(RootModel[Any]):
     root: Any
 
 
-class Field1Model22(RootModel[Any]):
+class Field1Model25(RootModel[Any]):
     root: Any
 
 
@@ -5208,7 +6043,7 @@ class Field2Model6(RootModel[Any]):
     root: Any
 
 
-class Field1Model23(RootModel[Any]):
+class Field1Model26(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -5251,11 +6086,11 @@ class NotModel1(RootModel[Any]):
     root: Any
 
 
-class Field1Model24(RootModel[Any]):
+class Field1Model27(RootModel[Any]):
     root: Any
 
 
-class IfModel13(BaseModel):
+class IfModel18(BaseModel):
     cardinality: Literal['MULTI']
 
 
@@ -5263,7 +6098,7 @@ class Cardinality(RootModel[Literal['MULTI']]):
     root: Literal['MULTI']
 
 
-class ThenModel9(RootModel[Any]):
+class ThenModel14(RootModel[Any]):
     root: Any
 
 
@@ -5287,11 +6122,11 @@ class MemberSlotId(RootModel[str]):
     root: str
 
 
-class OutcomeModel2(RootModel[Literal['RESOLVED', 'CREATED', 'REJECTED']]):
+class OutcomeModel5(RootModel[Literal['RESOLVED', 'CREATED', 'REJECTED']]):
     root: Literal['RESOLVED', 'CREATED', 'REJECTED']
 
 
-class ReasonModel4(
+class ReasonModel7(
     RootModel[
         Literal[
             'PREDICATE_KEY_INVALID',
@@ -5363,7 +6198,7 @@ class CallerStartBasis(
     root: Literal['TEMPLATE_FIELD', 'HUMAN', 'MENTION_A', 'MENTION_B', 'MENTION_C']
 
 
-class Field0Model45(RootModel[Any]):
+class Field0Model49(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -5396,7 +6231,7 @@ class NotModel2(RootModel[Any]):
     root: Any
 
 
-class Field1Model25(RootModel[Any]):
+class Field1Model28(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -5411,7 +6246,7 @@ class Field1Model25(RootModel[Any]):
     ]
 
 
-class IfModel14(BaseModel):
+class IfModel19(BaseModel):
     valid_to_state: Literal['BOUNDED'] | None = None
 
 
@@ -5419,7 +6254,7 @@ class ValidToState(RootModel[Literal['BOUNDED']]):
     root: Literal['BOUNDED']
 
 
-class ThenModel10(RootModel[Any]):
+class ThenModel15(RootModel[Any]):
     root: Annotated[
         Any, Field(json_schema_extra={'not': {'required': ['ending_evidence_refs']}})
     ]
@@ -5442,7 +6277,7 @@ class Field2Model7(RootModel[Any]):
     ]
 
 
-class IfModel15(BaseModel):
+class IfModel20(BaseModel):
     valid_to_state: Literal['OPEN'] | None = None
 
 
@@ -5450,7 +6285,7 @@ class ValidToStateModel(RootModel[Literal['OPEN']]):
     root: Literal['OPEN']
 
 
-class ThenModel11(RootModel[Any]):
+class ThenModel16(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -5461,11 +6296,11 @@ class ThenModel11(RootModel[Any]):
     ]
 
 
-class Field0Model46(RootModel[Any]):
+class Field0Model50(RootModel[Any]):
     root: Annotated[Any, Field(json_schema_extra={'not': {'required': ['valid_to']}})]
 
 
-class Field1Model26(RootModel[Any]):
+class Field1Model29(RootModel[Any]):
     root: Annotated[
         Any, Field(json_schema_extra={'not': {'required': ['ending_evidence_refs']}})
     ]
@@ -5486,7 +6321,7 @@ class Field3Model2(RootModel[Any]):
     ]
 
 
-class IfModel16(BaseModel):
+class IfModel21(BaseModel):
     valid_to_state: Literal['UNKNOWN'] | None = None
 
 
@@ -5494,11 +6329,11 @@ class ValidToStateModel1(RootModel[Literal['UNKNOWN']]):
     root: Literal['UNKNOWN']
 
 
-class ThenModel12(RootModel[Any]):
+class ThenModel17(RootModel[Any]):
     root: Annotated[Any, Field(json_schema_extra={'not': {'required': ['valid_to']}})]
 
 
-class ContractModel1(RootModel[Literal['fact-temporal/v1']]):
+class ContractModel3(RootModel[Literal['fact-temporal/v1']]):
     root: Literal['fact-temporal/v1']
 
 
@@ -5512,11 +6347,11 @@ class EndingEvidenceRefs(RootModel[list[str]]):
     ]
 
 
-class ItemsModel27(RootModel[str]):
+class ItemsModel32(RootModel[str]):
     root: str
 
 
-class Field1Model27(RootModel[None]):
+class Field1Model30(RootModel[None]):
     root: None
 
 
@@ -5592,7 +6427,7 @@ class FactSlotId(RootModel[str]):
     root: str
 
 
-class ReasonModel5(
+class ReasonModel8(
     RootModel[Literal['UNKNOWN_END_WINDOW', 'BEFORE_ATTESTATION_FLOOR']]
 ):
     root: Literal['UNKNOWN_END_WINDOW', 'BEFORE_ATTESTATION_FLOOR']
@@ -5615,7 +6450,7 @@ class AttestedFrom(RootModel[DocumentDate | None]):
     root: DocumentDate | None
 
 
-class Field0Model47(RootModel[DocumentDate]):
+class Field0Model51(RootModel[DocumentDate]):
     root: DocumentDate
 
 
@@ -5631,15 +6466,11 @@ class SplitOfVersionId(RootModel[str | None]):
     root: str | None
 
 
-class TemporalKind(RootModel[Literal['STATE', 'EVENT', 'ETERNAL']]):
-    root: Literal['STATE', 'EVENT', 'ETERNAL']
-
-
 class ValidFromBasisModel(RootModel[StartBasis | None]):
     root: StartBasis | None
 
 
-class Field0Model48(RootModel[StartBasis]):
+class Field0Model52(RootModel[StartBasis]):
     root: StartBasis
 
 
@@ -5662,10 +6493,6 @@ class ArtifactCreatedAtModel(RootModel[str | None]):
 
 class AssertionCreatedAtModel(RootModel[str | None]):
     root: str | None
-
-
-class EvidenceRefsModel(RootModel[list[str]]):
-    root: list[str]
 
 
 class RecordedEnd(RootModel[str | None]):
@@ -5731,7 +6558,7 @@ class Files5(BaseModel):
     ]
 
 
-class Field0Model49(BaseModel):
+class Field0Model53(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -5807,7 +6634,7 @@ class Files6(BaseModel):
     ]
 
 
-class Field1Model28(BaseModel):
+class Field1Model31(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -5829,11 +6656,11 @@ class DocumentDateSelectionId(RootModel[str | None]):
     root: str | None
 
 
-class Field0Model50(RootModel[str]):
+class Field0Model54(RootModel[str]):
     root: str
 
 
-class Field1Model29(RootModel[None]):
+class Field1Model32(RootModel[None]):
     root: None
 
 
@@ -5928,7 +6755,7 @@ class BboxModel2(RootModel[BoundingBox | None]):
     root: BoundingBox | None
 
 
-class Field0Model51(RootModel[BoundingBox]):
+class Field0Model55(RootModel[BoundingBox]):
     root: BoundingBox
 
 
@@ -6030,7 +6857,7 @@ class SchemaHash(RootModel[str]):
     root: str
 
 
-class StatusModel1(RootModel[Literal['complete', 'partial', 'failed']]):
+class StatusModel4(RootModel[Literal['complete', 'partial', 'failed']]):
     root: Literal['complete', 'partial', 'failed']
 
 
@@ -6042,7 +6869,7 @@ class Relationships(RootModel[list[Any]]):
     root: Annotated[list[Any], Field(max_length=0)]
 
 
-class ItemsModel28(RootModel[Any]):
+class ItemsModel33(RootModel[Any]):
     root: Any
 
 
@@ -6050,7 +6877,7 @@ class SchemaVersionModel2(RootModel[Literal[2]]):
     root: Literal[2]
 
 
-class ItemsModel29(RootModel[str]):
+class ItemsModel34(RootModel[str]):
     root: str
 
 
@@ -6058,7 +6885,7 @@ class AdditionalPropertiesModel5(RootModel[Any]):
     root: Any
 
 
-class ContractModel2(RootModel[Literal['learning-candidate-reservation/v1']]):
+class ContractModel4(RootModel[Literal['learning-candidate-reservation/v1']]):
     root: Literal['learning-candidate-reservation/v1']
 
 
@@ -6082,11 +6909,231 @@ class ReviewerPrincipalId(RootModel[str]):
     root: str
 
 
-class ContractModel3(RootModel[Literal['logout-result/v1']]):
+class Effects4(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    canonical_versions: Literal['NONE_CHANGED']
+    derived_results: Literal['IDENTIFIED_NOT_INVALIDATED']
+    evidence_content: Literal['KEPT_MARKED_WITHDRAWN']
+
+
+class Field0Model56(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    affected_version_ids: list[str]
+    contract: Literal['lifecycle-event/v1']
+    document_version_id: str
+    effects: Effects4
+    event_type: Literal['SOURCE_WITHDRAWN']
+    initiator_kind: Literal[
+        'REVIEWER_DECISION', 'SERVICE_PRINCIPAL', 'OPERATOR', 'SECURITY_ADMINISTRATOR'
+    ]
+    knowledge_base_id: str
+    occurred_at: str
+    tenant_id: str
+
+
+class AffectedVersionIds(RootModel[list[str]]):
+    root: list[str]
+
+
+class ContractModel5(RootModel[Literal['lifecycle-event/v1']]):
+    root: Literal['lifecycle-event/v1']
+
+
+class CanonicalVersions(RootModel[Literal['NONE_CHANGED']]):
+    root: Literal['NONE_CHANGED']
+
+
+class DerivedResults(RootModel[Literal['IDENTIFIED_NOT_INVALIDATED']]):
+    root: Literal['IDENTIFIED_NOT_INVALIDATED']
+
+
+class EvidenceContent(RootModel[Literal['KEPT_MARKED_WITHDRAWN']]):
+    root: Literal['KEPT_MARKED_WITHDRAWN']
+
+
+class EventType(RootModel[Literal['SOURCE_WITHDRAWN']]):
+    root: Literal['SOURCE_WITHDRAWN']
+
+
+class InitiatorKind(
+    RootModel[
+        Literal[
+            'REVIEWER_DECISION',
+            'SERVICE_PRINCIPAL',
+            'OPERATOR',
+            'SECURITY_ADMINISTRATOR',
+        ]
+    ]
+):
+    root: Literal[
+        'REVIEWER_DECISION', 'SERVICE_PRINCIPAL', 'OPERATOR', 'SECURITY_ADMINISTRATOR'
+    ]
+
+
+class OccurredAt(RootModel[str]):
+    root: str
+
+
+class Effects5(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    canonical_versions: Literal['NAMED_VERSION_CLOSED_RECORDED_TIME_ONLY']
+    derived_results: Literal['IDENTIFIED_NOT_INVALIDATED']
+    evidence_content: Literal['KEPT']
+
+
+class Field1Model33(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    affected_derived_ids: list[str] | None = None
+    change_id: str
+    contract: Literal['lifecycle-event/v1']
+    effects: Effects5
+    event_type: Literal['CANONICAL_RETRACTED']
+    initiator_kind: Literal[
+        'REVIEWER_DECISION', 'SERVICE_PRINCIPAL', 'OPERATOR', 'SECURITY_ADMINISTRATOR'
+    ]
+    knowledge_base_id: str
+    occurred_at: str
+    retracted_version_id: str
+    review_decision_id: str
+    successor_version_id: str
+    tenant_id: str
+
+
+class AffectedDerivedIds(RootModel[list[str]]):
+    root: list[str]
+
+
+class CanonicalVersionsModel(
+    RootModel[Literal['NAMED_VERSION_CLOSED_RECORDED_TIME_ONLY']]
+):
+    root: Literal['NAMED_VERSION_CLOSED_RECORDED_TIME_ONLY']
+
+
+class EvidenceContentModel(RootModel[Literal['KEPT']]):
+    root: Literal['KEPT']
+
+
+class EventTypeModel(RootModel[Literal['CANONICAL_RETRACTED']]):
+    root: Literal['CANONICAL_RETRACTED']
+
+
+class RetractedVersionId(RootModel[str]):
+    root: str
+
+
+class SuccessorVersionId(RootModel[str]):
+    root: str
+
+
+class Effects6(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    canonical_versions: Literal['NONE_CHANGED']
+    evidence_content: Literal['KEPT']
+    reads: Literal['CURRENT_GRANTS_DENY']
+
+
+class Field2Model8(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    contract: Literal['lifecycle-event/v1']
+    effects: Effects6
+    event_type: Literal['ACCESS_REVOKED']
+    grant_id: str
+    initiator_kind: Literal[
+        'REVIEWER_DECISION', 'SERVICE_PRINCIPAL', 'OPERATOR', 'SECURITY_ADMINISTRATOR'
+    ]
+    knowledge_base_id: str
+    occurred_at: str
+    principal_id: str
+    tenant_id: str
+
+
+class CanonicalVersionsModel1(RootModel[Literal['NONE_CHANGED']]):
+    root: Literal['NONE_CHANGED']
+
+
+class Reads(RootModel[Literal['CURRENT_GRANTS_DENY']]):
+    root: Literal['CURRENT_GRANTS_DENY']
+
+
+class EventTypeModel1(RootModel[Literal['ACCESS_REVOKED']]):
+    root: Literal['ACCESS_REVOKED']
+
+
+class GrantId(RootModel[str]):
+    root: str
+
+
+class PrincipalId(RootModel[str]):
+    root: str
+
+
+class Effects7(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    canonical_versions: Literal['PER_DEPENDENCY_INVENTORY']
+    evidence_content: Literal['REMOVED_OR_TOMBSTONED']
+    retraction_substitute: Literal[False]
+
+
+class Field3Model3(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    contract: Literal['lifecycle-event/v1']
+    deletion_record_id: str
+    effects: Effects7
+    event_type: Literal['AUTHORIZED_DELETION']
+    initiator_kind: Literal[
+        'REVIEWER_DECISION', 'SERVICE_PRINCIPAL', 'OPERATOR', 'SECURITY_ADMINISTRATOR'
+    ]
+    knowledge_base_id: str
+    occurred_at: str
+    tenant_id: str
+    tombstone_ids: list[str]
+
+
+class DeletionRecordId(RootModel[str]):
+    root: str
+
+
+class CanonicalVersionsModel2(RootModel[Literal['PER_DEPENDENCY_INVENTORY']]):
+    root: Literal['PER_DEPENDENCY_INVENTORY']
+
+
+class EvidenceContentModel1(RootModel[Literal['REMOVED_OR_TOMBSTONED']]):
+    root: Literal['REMOVED_OR_TOMBSTONED']
+
+
+class RetractionSubstitute(RootModel[Literal[False]]):
+    root: Literal[False]
+
+
+class EventTypeModel2(RootModel[Literal['AUTHORIZED_DELETION']]):
+    root: Literal['AUTHORIZED_DELETION']
+
+
+class TombstoneIds(RootModel[list[str]]):
+    root: list[str]
+
+
+class ContractModel6(RootModel[Literal['logout-result/v1']]):
     root: Literal['logout-result/v1']
 
 
-class Field0Model52(RootModel[Any]):
+class Field0Model57(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -6098,19 +7145,19 @@ class Field0Model52(RootModel[Any]):
     ]
 
 
-class IfModel17(BaseModel):
+class IfModel22(BaseModel):
     status: Literal['pending'] | None = None
 
 
-class StatusModel2(RootModel[Literal['pending']]):
+class StatusModel5(RootModel[Literal['pending']]):
     root: Literal['pending']
 
 
-class ThenModel13(RootModel[Any]):
+class ThenModel18(RootModel[Any]):
     root: Annotated[Any, Field(json_schema_extra={'not': {'required': ['reason']}})]
 
 
-class Field1Model30(RootModel[Any]):
+class Field1Model34(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -6122,23 +7169,23 @@ class Field1Model30(RootModel[Any]):
     ]
 
 
-class IfModel18(BaseModel):
+class IfModel23(BaseModel):
     status: Literal['failed'] | None = None
 
 
-class StatusModel3(RootModel[Literal['failed']]):
+class StatusModel6(RootModel[Literal['failed']]):
     root: Literal['failed']
 
 
-class ThenModel14(RootModel[Any]):
+class ThenModel19(RootModel[Any]):
     root: Annotated[Any, Field(json_schema_extra={'not': {'required': ['url']}})]
 
 
-class ReasonModel6(RootModel[Literal['no_endpoint']]):
+class ReasonModel9(RootModel[Literal['no_endpoint']]):
     root: Literal['no_endpoint']
 
 
-class StatusModel4(RootModel[Literal['pending', 'failed']]):
+class StatusModel7(RootModel[Literal['pending', 'failed']]):
     root: Literal['pending', 'failed']
 
 
@@ -6146,7 +7193,7 @@ class Url(RootModel[str]):
     root: str
 
 
-class Field0Model53(RootModel[Any]):
+class Field0Model58(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -6165,21 +7212,21 @@ class Field0Model53(RootModel[Any]):
     ]
 
 
-class StatusModel5(RootModel[Literal['failed']]):
+class StatusModel8(RootModel[Literal['failed']]):
     root: Literal['failed']
 
 
-class ThenModel15(BaseModel):
+class ThenModel20(BaseModel):
     reason: Literal['idp_unreachable', 'idp_timeout', 'idp_rejected']
 
 
-class ReasonModel7(
+class ReasonModel10(
     RootModel[Literal['idp_unreachable', 'idp_timeout', 'idp_rejected']]
 ):
     root: Literal['idp_unreachable', 'idp_timeout', 'idp_rejected']
 
 
-class Field1Model31(RootModel[Any]):
+class Field1Model35(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -6196,23 +7243,23 @@ class Field1Model31(RootModel[Any]):
     ]
 
 
-class IfModel19(BaseModel):
+class IfModel24(BaseModel):
     status: Literal['not_attempted'] | None = None
 
 
-class StatusModel6(RootModel[Literal['not_attempted']]):
+class StatusModel9(RootModel[Literal['not_attempted']]):
     root: Literal['not_attempted']
 
 
-class ThenModel16(BaseModel):
+class ThenModel21(BaseModel):
     reason: Literal['no_live_tokens', 'session_already_ended']
 
 
-class ReasonModel8(RootModel[Literal['no_live_tokens', 'session_already_ended']]):
+class ReasonModel11(RootModel[Literal['no_live_tokens', 'session_already_ended']]):
     root: Literal['no_live_tokens', 'session_already_ended']
 
 
-class Field2Model8(RootModel[Any]):
+class Field2Model9(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -6224,19 +7271,19 @@ class Field2Model8(RootModel[Any]):
     ]
 
 
-class IfModel20(BaseModel):
+class IfModel25(BaseModel):
     status: Literal['succeeded'] | None = None
 
 
-class StatusModel7(RootModel[Literal['succeeded']]):
+class StatusModel10(RootModel[Literal['succeeded']]):
     root: Literal['succeeded']
 
 
-class ThenModel17(RootModel[Any]):
+class ThenModel22(RootModel[Any]):
     root: Annotated[Any, Field(json_schema_extra={'not': {'required': ['reason']}})]
 
 
-class ReasonModel9(
+class ReasonModel12(
     RootModel[
         Literal[
             'idp_unreachable',
@@ -6256,7 +7303,7 @@ class ReasonModel9(
     ]
 
 
-class StatusModel8(RootModel[Literal['succeeded', 'failed', 'not_attempted']]):
+class StatusModel11(RootModel[Literal['succeeded', 'failed', 'not_attempted']]):
     root: Literal['succeeded', 'failed', 'not_attempted']
 
 
@@ -6326,7 +7373,7 @@ class ReleaseRef(RootModel[str]):
     root: Annotated[str, Field(pattern='^ontrel:sha256-[0-9a-f]{64}$')]
 
 
-class Field0Model54(RootModel[Any]):
+class Field0Model59(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -6352,15 +7399,15 @@ class Field0Model54(RootModel[Any]):
     ]
 
 
-class IfModel21(BaseModel):
+class IfModel26(BaseModel):
     status: Literal['complete'] | None = None
 
 
-class StatusModel9(RootModel[Literal['complete']]):
+class StatusModel12(RootModel[Literal['complete']]):
     root: Literal['complete']
 
 
-class Change1(BaseModel):
+class Change3(BaseModel):
     class_: Annotated[
         Any | None,
         Field(alias='class', json_schema_extra={'not': {'const': 'unclassified'}}),
@@ -6373,17 +7420,17 @@ class Inference1(BaseModel):
     ] = None
 
 
-class ThenModel18(BaseModel):
-    changes: list[Change1] | None = None
+class ThenModel23(BaseModel):
+    changes: list[Change3] | None = None
     inference: Inference1 | None = None
     unresolved: Any | None = None
 
 
-class Changes(RootModel[list[Change1]]):
-    root: list[Change1]
+class ChangesModel(RootModel[list[Change3]]):
+    root: list[Change3]
 
 
-class ItemsModel30(BaseModel):
+class ItemsModel35(BaseModel):
     class_: Annotated[
         Any | None,
         Field(alias='class', json_schema_extra={'not': {'const': 'unclassified'}}),
@@ -6414,7 +7461,7 @@ class Candidate(RootModel[ReleaseId]):
     root: ReleaseId
 
 
-class Change3(BaseModel):
+class Change5(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -6440,11 +7487,11 @@ class Change3(BaseModel):
     ]
 
 
-class ChangesModel(RootModel[list[Change3]]):
-    root: list[Change3]
+class ChangesModel1(RootModel[list[Change5]]):
+    root: list[Change5]
 
 
-class ItemsModel31(BaseModel):
+class ItemsModel36(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -6513,7 +7560,7 @@ class Constraints(RootModel[list[Constraint]]):
     root: list[Constraint]
 
 
-class ItemsModel32(BaseModel):
+class ItemsModel37(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -6563,7 +7610,7 @@ class Consumer(RootModel[str]):
     root: str
 
 
-class ContractModel4(RootModel[Literal['ontology-impact-report/v1']]):
+class ContractModel7(RootModel[Literal['ontology-impact-report/v1']]):
     root: Literal['ontology-impact-report/v1']
 
 
@@ -6582,7 +7629,7 @@ class Added(RootModel[list[Entailment]]):
     root: list[Entailment]
 
 
-class ItemsModel33(RootModel[Entailment]):
+class ItemsModel38(RootModel[Entailment]):
     root: Entailment
 
 
@@ -6608,11 +7655,11 @@ class Predecessor(RootModel[ReleaseId | None]):
     root: ReleaseId | None
 
 
-class Field0Model55(RootModel[None]):
+class Field0Model60(RootModel[None]):
     root: None
 
 
-class Field1Model32(RootModel[ReleaseId]):
+class Field1Model36(RootModel[ReleaseId]):
     root: ReleaseId
 
 
@@ -6620,7 +7667,7 @@ class Reach(RootModel[list[ReachItem]]):
     root: list[ReachItem]
 
 
-class ItemsModel34(BaseModel):
+class ItemsModel39(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -6658,7 +7705,7 @@ class ScopeModel1(BaseModel):
     tenant_id: str
 
 
-class StatusModel10(RootModel[Literal['complete', 'incomplete']]):
+class StatusModel13(RootModel[Literal['complete', 'incomplete']]):
     root: Literal['complete', 'incomplete']
 
 
@@ -6666,7 +7713,7 @@ class Unexamined(RootModel[list[UnexaminedItem]]):
     root: list[UnexaminedItem]
 
 
-class ItemsModel35(BaseModel):
+class ItemsModel40(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -6683,7 +7730,7 @@ class PopulationModel(RootModel[str]):
     root: str
 
 
-class ReasonModel10(RootModel[str]):
+class ReasonModel13(RootModel[str]):
     root: Annotated[str, Field(min_length=1)]
 
 
@@ -6691,7 +7738,7 @@ class UnresolvedModel1(RootModel[list[UnresolvedItem]]):
     root: list[UnresolvedItem]
 
 
-class ItemsModel36(RootModel[str]):
+class ItemsModel41(RootModel[str]):
     root: Annotated[str, Field(min_length=1)]
 
 
@@ -6774,11 +7821,11 @@ class DataBasis(RootModel[Literal['asserted'] | DataBasis1]):
     root: Literal['asserted'] | DataBasis1
 
 
-class Field0Model56(RootModel[Literal['asserted']]):
+class Field0Model61(RootModel[Literal['asserted']]):
     root: Literal['asserted']
 
 
-class Field1Model33(BaseModel):
+class Field1Model37(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -6852,7 +7899,7 @@ class With(RootModel[list[WithItem]]):
     root: list[WithItem]
 
 
-class ItemsModel37(RootModel[str]):
+class ItemsModel42(RootModel[str]):
     root: Annotated[
         str, Field(pattern='^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$')
     ]
@@ -6900,7 +7947,7 @@ class AdditionalPropertiesModel7(RootModel[Any]):
     root: Any
 
 
-class Field0Model57(RootModel[Any]):
+class Field0Model62(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -6917,7 +7964,7 @@ class ElseModel8(RootModel[Any]):
     root: Any
 
 
-class IfModel22(BaseModel):
+class IfModel27(BaseModel):
     disposition: Literal['omitted'] | None = None
 
 
@@ -6925,7 +7972,7 @@ class DispositionModel3(RootModel[Literal['omitted']]):
     root: Literal['omitted']
 
 
-class ThenModel19(RootModel[Any]):
+class ThenModel24(RootModel[Any]):
     root: Any
 
 
@@ -7025,7 +8072,7 @@ class Term(BaseModel):
     ) = None
 
 
-class Field0Model58(RootModel[Any]):
+class Field0Model63(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -7041,15 +8088,15 @@ class Field0Model58(RootModel[Any]):
     ]
 
 
-class IfModel23(BaseModel):
+class IfModel28(BaseModel):
     kind: Literal['object_property', 'datatype_property'] | None = None
 
 
-class KindModel10(RootModel[Literal['object_property', 'datatype_property']]):
+class KindModel11(RootModel[Literal['object_property', 'datatype_property']]):
     root: Literal['object_property', 'datatype_property']
 
 
-class Field1Model34(RootModel[Any]):
+class Field1Model38(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -7061,15 +8108,15 @@ class Field1Model34(RootModel[Any]):
     ]
 
 
-class IfModel24(BaseModel):
+class IfModel29(BaseModel):
     kind: Literal['class'] | None = None
 
 
-class KindModel11(RootModel[Literal['class']]):
+class KindModel12(RootModel[Literal['class']]):
     root: Literal['class']
 
 
-class Field2Model9(RootModel[Any]):
+class Field2Model10(RootModel[Any]):
     root: Annotated[
         Any,
         Field(
@@ -7081,7 +8128,7 @@ class Field2Model9(RootModel[Any]):
     ]
 
 
-class IfModel25(RootModel[Any]):
+class IfModel30(RootModel[Any]):
     root: Any
 
 
@@ -7089,7 +8136,7 @@ class Aliases(RootModel[list[Alias]]):
     root: list[Alias]
 
 
-class ItemsModel38(BaseModel):
+class ItemsModel43(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -7125,7 +8172,7 @@ class Examples(RootModel[list[Example]]):
     root: Annotated[list[Example], Field(min_length=1)]
 
 
-class ItemsModel39(RootModel[str]):
+class ItemsModel44(RootModel[str]):
     root: Annotated[str, Field(max_length=300, min_length=1)]
 
 
@@ -7143,7 +8190,7 @@ class InverseOf(RootModel[str]):
     ]
 
 
-class KindModel12(
+class KindModel13(
     RootModel[Literal['class', 'object_property', 'datatype_property', 'code_value']]
 ):
     root: Literal['class', 'object_property', 'datatype_property', 'code_value']
@@ -7153,7 +8200,7 @@ class Parents(RootModel[list[Parent]]):
     root: list[Parent]
 
 
-class ItemsModel40(RootModel[str]):
+class ItemsModel45(RootModel[str]):
     root: Annotated[
         str, Field(pattern='^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$')
     ]
@@ -7179,7 +8226,7 @@ class RegressionCases(RootModel[list[RegressionCase]]):
     root: Annotated[list[RegressionCase], Field(min_length=1)]
 
 
-class ItemsModel41(RootModel[str]):
+class ItemsModel46(RootModel[str]):
     root: Annotated[str, Field(max_length=300, min_length=1)]
 
 
@@ -7187,7 +8234,7 @@ class SubPropertyOf(RootModel[list[SubPropertyOfItem]]):
     root: list[SubPropertyOfItem]
 
 
-class ItemsModel42(RootModel[str]):
+class ItemsModel47(RootModel[str]):
     root: Annotated[
         str, Field(pattern='^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$')
     ]
@@ -7229,7 +8276,7 @@ class ConstraintsModel(RootModel[list[ConstraintModel]]):
     root: list[ConstraintModel]
 
 
-class ItemsModel43(RootModel[ConstraintModel]):
+class ItemsModel48(RootModel[ConstraintModel]):
     root: ConstraintModel
 
 
@@ -7247,7 +8294,7 @@ class Dependencies(RootModel[list[Dependency]]):
     root: list[Dependency]
 
 
-class ItemsModel44(RootModel[str]):
+class ItemsModel49(RootModel[str]):
     root: Annotated[
         str, Field(pattern='^[a-z][a-z0-9-]{0,47}@[1-9][0-9]*#sha256:[0-9a-f]{64}$')
     ]
@@ -7269,7 +8316,7 @@ class Projection(RootModel[list[ProjectionRule]]):
     root: list[ProjectionRule]
 
 
-class ItemsModel45(RootModel[ProjectionRule]):
+class ItemsModel50(RootModel[ProjectionRule]):
     root: ProjectionRule
 
 
@@ -7277,7 +8324,7 @@ class Terms(RootModel[list[Term]]):
     root: Annotated[list[Term], Field(min_length=1)]
 
 
-class ItemsModel46(RootModel[Term]):
+class ItemsModel51(RootModel[Term]):
     root: Term
 
 
@@ -7295,7 +8342,7 @@ class Compiler(RootModel[list[CompilerItem]]):
     root: list[CompilerItem]
 
 
-class ItemsModel47(BaseModel):
+class ItemsModel52(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
@@ -7336,7 +8383,7 @@ class ChangeRecords(RootModel[list[ChangeRecord1]]):
     root: list[ChangeRecord1]
 
 
-class ItemsModel48(BaseModel):
+class ItemsModel53(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -7365,7 +8412,7 @@ class ReplacementIris(RootModel[list[ReplacementIri]]):
     root: list[ReplacementIri]
 
 
-class ItemsModel49(RootModel[str]):
+class ItemsModel54(RootModel[str]):
     root: Annotated[
         str,
         Field(
@@ -7382,7 +8429,7 @@ class CompilerVersion(RootModel[str]):
     root: Annotated[str, Field(min_length=1)]
 
 
-class ContractModel5(RootModel[Literal['ontology-release-manifest/v1']]):
+class ContractModel8(RootModel[Literal['ontology-release-manifest/v1']]):
     root: Literal['ontology-release-manifest/v1']
 
 
@@ -7390,7 +8437,7 @@ class DependencyLock(RootModel[list[DependencyLockItem]]):
     root: list[DependencyLockItem]
 
 
-class ItemsModel50(BaseModel):
+class ItemsModel55(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -7423,7 +8470,7 @@ class Modules(RootModel[list[Module2]]):
     root: Annotated[list[Module2], Field(min_length=1)]
 
 
-class ItemsModel51(BaseModel):
+class ItemsModel56(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -7468,7 +8515,7 @@ class Predicates(RootModel[list[Predicate3]]):
     root: list[Predicate3]
 
 
-class ItemsModel52(BaseModel):
+class ItemsModel57(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -7513,7 +8560,7 @@ class QualifiersModel(RootModel[list[dict[str, Any]]]):
     root: list[dict[str, Any]]
 
 
-class ItemsModel53(BaseModel):
+class ItemsModel58(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
@@ -7527,7 +8574,7 @@ class RequiredContext(RootModel[list[str]]):
     root: list[str]
 
 
-class ItemsModel54(RootModel[str]):
+class ItemsModel59(RootModel[str]):
     root: str
 
 
@@ -7541,7 +8588,7 @@ class InferenceModel(
     root: list[Literal['subClassOf', 'subPropertyOf', 'inverseOf']]
 
 
-class ItemsModel55(RootModel[Literal['subClassOf', 'subPropertyOf', 'inverseOf']]):
+class ItemsModel60(RootModel[Literal['subClassOf', 'subPropertyOf', 'inverseOf']]):
     root: Literal['subClassOf', 'subPropertyOf', 'inverseOf']
 
 
@@ -7566,7 +8613,7 @@ class ValidationModel(
     ]
 
 
-class ItemsModel56(
+class ItemsModel61(
     RootModel[
         Literal[
             'domain', 'range', 'disjoint', 'minCardinality', 'maxCardinality', 'custom'
@@ -7582,7 +8629,7 @@ class TermsDigest(RootModel[str]):
     root: Annotated[str, Field(pattern='^[0-9a-f]{64}$')]
 
 
-class Code(RootModel[str]):
+class CodeModel(RootModel[str]):
     root: Annotated[str, Field(pattern='^[a-z][a-z0-9_]*$')]
 
 
@@ -7590,7 +8637,7 @@ class Instance(RootModel[str]):
     root: str
 
 
-class StatusModel11(RootModel[int]):
+class StatusModel14(RootModel[int]):
     root: Annotated[int, Field(ge=400, le=599)]
 
 
@@ -7610,19 +8657,23 @@ class TypeModel9(RootModel[Literal['fact_slot', 'review_task', 'content_artifact
     root: Literal['fact_slot', 'review_task', 'content_artifact']
 
 
-class ContractModel6(RootModel[Literal['provenance-query/v1']]):
+class ContractModel9(RootModel[Literal['provenance-query/v1']]):
     root: Literal['provenance-query/v1']
 
 
-class KindModel13(RootModel[Literal['assertion', 'fact_version']]):
+class RootModel2(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    id: str
+    kind: Literal['assertion', 'fact_version']
+
+
+class KindModel14(RootModel[Literal['assertion', 'fact_version']]):
     root: Literal['assertion', 'fact_version']
 
 
-class Completeness(RootModel[Literal['COMPLETE', 'INCOMPLETE']]):
-    root: Literal['COMPLETE', 'INCOMPLETE']
-
-
-class ContractModel7(RootModel[Literal['provenance-result/v1']]):
+class ContractModel10(RootModel[Literal['provenance-result/v1']]):
     root: Literal['provenance-result/v1']
 
 
@@ -8414,7 +9465,7 @@ class Items17(BaseModel):
     target: Target50
 
 
-class ItemsModel57(
+class ItemsModel62(
     RootModel[
         Items1
         | Items2
@@ -8472,7 +9523,7 @@ class Target51(BaseModel):
     kind: Literal['assertion']
 
 
-class Field0Model59(BaseModel):
+class Field0Model64(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -8481,11 +9532,11 @@ class Field0Model59(BaseModel):
     target: Target51
 
 
-class KindModel14(RootModel[Literal['corrected_from']]):
+class KindModel15(RootModel[Literal['corrected_from']]):
     root: Literal['corrected_from']
 
 
-class KindModel15(RootModel[Literal['assertion']]):
+class KindModel16(RootModel[Literal['assertion']]):
     root: Literal['assertion']
 
 
@@ -8505,7 +9556,7 @@ class Target52(BaseModel):
     kind: Literal['evidence']
 
 
-class Field1Model35(BaseModel):
+class Field1Model39(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -8514,15 +9565,15 @@ class Field1Model35(BaseModel):
     target: Target52
 
 
-class KindModel16(RootModel[Literal['supported_by']]):
+class KindModel17(RootModel[Literal['supported_by']]):
     root: Literal['supported_by']
 
 
-class KindModel17(RootModel[Literal['assertion', 'fact_version']]):
+class KindModel18(RootModel[Literal['assertion', 'fact_version']]):
     root: Literal['assertion', 'fact_version']
 
 
-class KindModel18(RootModel[Literal['evidence']]):
+class KindModel19(RootModel[Literal['evidence']]):
     root: Literal['evidence']
 
 
@@ -8551,15 +9602,15 @@ class Field10(BaseModel):
     target: Target53
 
 
-class KindModel19(RootModel[Literal['reserved_learning']]):
+class KindModel20(RootModel[Literal['reserved_learning']]):
     root: Literal['reserved_learning']
 
 
-class KindModel20(RootModel[Literal['review_decision']]):
+class KindModel21(RootModel[Literal['review_decision']]):
     root: Literal['review_decision']
 
 
-class KindModel21(RootModel[Literal['learning_reservation']]):
+class KindModel22(RootModel[Literal['learning_reservation']]):
     root: Literal['learning_reservation']
 
 
@@ -8588,15 +9639,15 @@ class Field11(BaseModel):
     target: Target54
 
 
-class KindModel22(RootModel[Literal['recorded_decision']]):
+class KindModel23(RootModel[Literal['recorded_decision']]):
     root: Literal['recorded_decision']
 
 
-class KindModel23(RootModel[Literal['fact_version']]):
+class KindModel24(RootModel[Literal['fact_version']]):
     root: Literal['fact_version']
 
 
-class KindModel24(RootModel[Literal['review_decision']]):
+class KindModel25(RootModel[Literal['review_decision']]):
     root: Literal['review_decision']
 
 
@@ -8617,11 +9668,11 @@ class Field12(BaseModel):
     target: Target55
 
 
-class KindModel25(RootModel[Literal['split_of']]):
+class KindModel26(RootModel[Literal['split_of']]):
     root: Literal['split_of']
 
 
-class KindModel26(RootModel[Literal['fact_version']]):
+class KindModel27(RootModel[Literal['fact_version']]):
     root: Literal['fact_version']
 
 
@@ -8642,15 +9693,15 @@ class Field13(BaseModel):
     target: Target55
 
 
-class KindModel27(RootModel[Literal['changed_from']]):
+class KindModel28(RootModel[Literal['changed_from']]):
     root: Literal['changed_from']
 
 
-class KindModel28(RootModel[Literal['fact_change']]):
+class KindModel29(RootModel[Literal['fact_change']]):
     root: Literal['fact_change']
 
 
-class KindModel29(RootModel[Literal['fact_version']]):
+class KindModel30(RootModel[Literal['fact_version']]):
     root: Literal['fact_version']
 
 
@@ -8663,15 +9714,15 @@ class Field14(BaseModel):
     target: Target55
 
 
-class KindModel30(RootModel[Literal['changed_to']]):
+class KindModel31(RootModel[Literal['changed_to']]):
     root: Literal['changed_to']
 
 
-class KindModel31(RootModel[Literal['fact_change']]):
+class KindModel32(RootModel[Literal['fact_change']]):
     root: Literal['fact_change']
 
 
-class KindModel32(RootModel[Literal['fact_version']]):
+class KindModel33(RootModel[Literal['fact_version']]):
     root: Literal['fact_version']
 
 
@@ -8700,15 +9751,15 @@ class Field15(BaseModel):
     target: Target58
 
 
-class KindModel33(RootModel[Literal['attested_by']]):
+class KindModel34(RootModel[Literal['attested_by']]):
     root: Literal['attested_by']
 
 
-class KindModel34(RootModel[Literal['fact_version']]):
+class KindModel35(RootModel[Literal['fact_version']]):
     root: Literal['fact_version']
 
 
-class KindModel35(RootModel[Literal['content_artifact']]):
+class KindModel36(RootModel[Literal['content_artifact']]):
     root: Literal['content_artifact']
 
 
@@ -8737,15 +9788,15 @@ class Field16(BaseModel):
     target: Target59
 
 
-class KindModel36(RootModel[Literal['derived_from']]):
+class KindModel37(RootModel[Literal['derived_from']]):
     root: Literal['derived_from']
 
 
-class KindModel37(RootModel[Literal['assertion', 'fact_version']]):
+class KindModel38(RootModel[Literal['assertion', 'fact_version']]):
     root: Literal['assertion', 'fact_version']
 
 
-class KindModel38(RootModel[Literal['derivation_reference']]):
+class KindModel39(RootModel[Literal['derivation_reference']]):
     root: Literal['derivation_reference']
 
 
@@ -8765,7 +9816,7 @@ class Target60(BaseModel):
     kind: Literal['evidence']
 
 
-class Field2Model10(BaseModel):
+class Field2Model11(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -8774,15 +9825,15 @@ class Field2Model10(BaseModel):
     target: Target60
 
 
-class KindModel39(RootModel[Literal['ending_evidence']]):
+class KindModel40(RootModel[Literal['ending_evidence']]):
     root: Literal['ending_evidence']
 
 
-class KindModel40(RootModel[Literal['fact_version']]):
+class KindModel41(RootModel[Literal['fact_version']]):
     root: Literal['fact_version']
 
 
-class KindModel41(RootModel[Literal['evidence']]):
+class KindModel42(RootModel[Literal['evidence']]):
     root: Literal['evidence']
 
 
@@ -8802,7 +9853,7 @@ class Target61(BaseModel):
     kind: Literal['content_artifact']
 
 
-class Field3Model3(BaseModel):
+class Field3Model4(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -8811,15 +9862,15 @@ class Field3Model3(BaseModel):
     target: Target61
 
 
-class KindModel42(RootModel[Literal['located_in']]):
+class KindModel43(RootModel[Literal['located_in']]):
     root: Literal['located_in']
 
 
-class KindModel43(RootModel[Literal['evidence']]):
+class KindModel44(RootModel[Literal['evidence']]):
     root: Literal['evidence']
 
 
-class KindModel44(RootModel[Literal['content_artifact']]):
+class KindModel45(RootModel[Literal['content_artifact']]):
     root: Literal['content_artifact']
 
 
@@ -8848,15 +9899,15 @@ class Field4Model1(BaseModel):
     target: Target62
 
 
-class KindModel45(RootModel[Literal['interpreted_in']]):
+class KindModel46(RootModel[Literal['interpreted_in']]):
     root: Literal['interpreted_in']
 
 
-class KindModel46(RootModel[Literal['assertion']]):
+class KindModel47(RootModel[Literal['assertion']]):
     root: Literal['assertion']
 
 
-class KindModel47(RootModel[Literal['interpretation_run']]):
+class KindModel48(RootModel[Literal['interpretation_run']]):
     root: Literal['interpretation_run']
 
 
@@ -8885,15 +9936,15 @@ class Field5Model1(BaseModel):
     target: Target63
 
 
-class KindModel48(RootModel[Literal['interprets']]):
+class KindModel49(RootModel[Literal['interprets']]):
     root: Literal['interprets']
 
 
-class KindModel49(RootModel[Literal['interpretation_run']]):
+class KindModel50(RootModel[Literal['interpretation_run']]):
     root: Literal['interpretation_run']
 
 
-class KindModel50(RootModel[Literal['content_artifact']]):
+class KindModel51(RootModel[Literal['content_artifact']]):
     root: Literal['content_artifact']
 
 
@@ -8922,15 +9973,15 @@ class Field6Model(BaseModel):
     target: Target64
 
 
-class KindModel51(RootModel[Literal['artifact_of']]):
+class KindModel52(RootModel[Literal['artifact_of']]):
     root: Literal['artifact_of']
 
 
-class KindModel52(RootModel[Literal['content_artifact']]):
+class KindModel53(RootModel[Literal['content_artifact']]):
     root: Literal['content_artifact']
 
 
-class KindModel53(RootModel[Literal['document_version']]):
+class KindModel54(RootModel[Literal['document_version']]):
     root: Literal['document_version']
 
 
@@ -8959,15 +10010,15 @@ class Field7Model(BaseModel):
     target: Target65
 
 
-class KindModel54(RootModel[Literal['version_of']]):
+class KindModel55(RootModel[Literal['version_of']]):
     root: Literal['version_of']
 
 
-class KindModel55(RootModel[Literal['document_version']]):
+class KindModel56(RootModel[Literal['document_version']]):
     root: Literal['document_version']
 
 
-class KindModel56(RootModel[Literal['source_document']]):
+class KindModel57(RootModel[Literal['source_document']]):
     root: Literal['source_document']
 
 
@@ -8996,15 +10047,15 @@ class Field8Model(BaseModel):
     target: Target66
 
 
-class KindModel57(RootModel[Literal['reviews']]):
+class KindModel58(RootModel[Literal['reviews']]):
     root: Literal['reviews']
 
 
-class KindModel58(RootModel[Literal['review_decision', 'review_attempt']]):
+class KindModel59(RootModel[Literal['review_decision', 'review_attempt']]):
     root: Literal['review_decision', 'review_attempt']
 
 
-class KindModel59(RootModel[Literal['assertion']]):
+class KindModel60(RootModel[Literal['assertion']]):
     root: Literal['assertion']
 
 
@@ -9025,15 +10076,15 @@ class Field9(BaseModel):
     target: Target66
 
 
-class KindModel60(RootModel[Literal['created_assertion']]):
+class KindModel61(RootModel[Literal['created_assertion']]):
     root: Literal['created_assertion']
 
 
-class KindModel61(RootModel[Literal['review_decision']]):
+class KindModel62(RootModel[Literal['review_decision']]):
     root: Literal['review_decision']
 
 
-class KindModel62(RootModel[Literal['assertion']]):
+class KindModel63(RootModel[Literal['assertion']]):
     root: Literal['assertion']
 
 
@@ -9052,7 +10103,7 @@ class Gaps(RootModel[list[Gap1]]):
     root: list[Gap1]
 
 
-class ItemsModel58(BaseModel):
+class ItemsModel63(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -9067,7 +10118,7 @@ class FieldModel1(RootModel[str]):
     root: str
 
 
-class ReasonModel11(
+class ReasonModel14(
     RootModel[
         Literal['LEGACY_UNQUALIFIED', 'METADATA_UNAVAILABLE', 'DERIVATION_UNAVAILABLE']
     ]
@@ -9077,7 +10128,7 @@ class ReasonModel11(
     ]
 
 
-class KindModel63(
+class KindModel64(
     RootModel[
         Literal[
             'assertion',
@@ -9483,7 +10534,7 @@ class SemanticContractVersion(RootModel[Literal[1, 2]]):
     root: Literal[1, 2]
 
 
-class Field0Model60(RootModel[None]):
+class Field0Model65(RootModel[None]):
     root: None
 
 
@@ -9497,7 +10548,7 @@ class VersionModel2(RootModel[int]):
     root: Annotated[int, Field(ge=1)]
 
 
-class KindModel64(RootModel[Literal['assertion']]):
+class KindModel65(RootModel[Literal['assertion']]):
     root: Literal['assertion']
 
 
@@ -9517,7 +10568,7 @@ class Data25(BaseModel):
     stored_content_record: dict[str, Any] | None
 
 
-class Field1Model36(BaseModel):
+class Field1Model40(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -9550,7 +10601,7 @@ class StoredContentRecord(RootModel[dict[str, Any] | None]):
     root: dict[str, Any] | None
 
 
-class KindModel65(RootModel[Literal['evidence']]):
+class KindModel66(RootModel[Literal['evidence']]):
     root: Literal['evidence']
 
 
@@ -9588,7 +10639,7 @@ class CommitIdModel(RootModel[str | None]):
     root: str | None
 
 
-class FromVersionId(RootModel[str | None]):
+class FromVersionIdModel(RootModel[str | None]):
     root: Annotated[
         str | None,
         Field(
@@ -9597,15 +10648,11 @@ class FromVersionId(RootModel[str | None]):
     ]
 
 
-class ReasonModel12(RootModel[str]):
+class ReasonModel15(RootModel[str]):
     root: str
 
 
-class ToVersionId(RootModel[str]):
-    root: str
-
-
-class KindModel66(RootModel[Literal['fact_change']]):
+class KindModel67(RootModel[Literal['fact_change']]):
     root: Literal['fact_change']
 
 
@@ -9631,7 +10678,7 @@ class InputVersionIds(RootModel[list[str]]):
     root: list[str]
 
 
-class ItemsModel59(RootModel[str]):
+class ItemsModel64(RootModel[str]):
     root: str
 
 
@@ -9645,7 +10692,7 @@ class StoredReference(BaseModel):
     )
 
 
-class KindModel67(RootModel[Literal['derivation_reference']]):
+class KindModel68(RootModel[Literal['derivation_reference']]):
     root: Literal['derivation_reference']
 
 
@@ -9662,7 +10709,7 @@ class Data28(BaseModel):
     recipe_sha256: str | None
 
 
-class Field2Model11(BaseModel):
+class Field2Model12(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -9691,7 +10738,7 @@ class RecipeSha256Model(RootModel[str | None]):
     root: str | None
 
 
-class KindModel68(RootModel[Literal['content_artifact']]):
+class KindModel69(RootModel[Literal['content_artifact']]):
     root: Literal['content_artifact']
 
 
@@ -9703,7 +10750,7 @@ class Data29(BaseModel):
     source_document_id: str
 
 
-class Field3Model4(BaseModel):
+class Field3Model5(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -9716,7 +10763,7 @@ class SourceDocumentId(RootModel[str]):
     root: str
 
 
-class KindModel69(RootModel[Literal['document_version']]):
+class KindModel70(RootModel[Literal['document_version']]):
     root: Literal['document_version']
 
 
@@ -9741,7 +10788,7 @@ class SourceSha256Model(RootModel[str]):
     root: str
 
 
-class KindModel70(RootModel[Literal['source_document']]):
+class KindModel71(RootModel[Literal['source_document']]):
     root: Literal['source_document']
 
 
@@ -9779,11 +10826,11 @@ class RunConfigurationModel(BaseModel):
     )
 
 
-class StatusModel12(RootModel[str]):
+class StatusModel15(RootModel[str]):
     root: str
 
 
-class KindModel71(RootModel[Literal['interpretation_run']]):
+class KindModel72(RootModel[Literal['interpretation_run']]):
     root: Literal['interpretation_run']
 
 
@@ -9800,7 +10847,7 @@ class Data(RootModel[ContractReviewDecision]):
     root: ContractReviewDecision
 
 
-class KindModel72(RootModel[Literal['review_decision']]):
+class KindModel73(RootModel[Literal['review_decision']]):
     root: Literal['review_decision']
 
 
@@ -9817,7 +10864,7 @@ class DataModel(RootModel[ContractReviewSubmissionAttemptV1]):
     root: ContractReviewSubmissionAttemptV1
 
 
-class KindModel73(RootModel[Literal['review_attempt']]):
+class KindModel74(RootModel[Literal['review_attempt']]):
     root: Literal['review_attempt']
 
 
@@ -9834,15 +10881,15 @@ class DataModel1(RootModel[ContractLearningCandidateReservationV1]):
     root: ContractLearningCandidateReservationV1
 
 
-class KindModel74(RootModel[Literal['learning_reservation']]):
+class KindModel75(RootModel[Literal['learning_reservation']]):
     root: Literal['learning_reservation']
 
 
-class KindModel75(RootModel[Literal['fact_version']]):
+class KindModel76(RootModel[Literal['fact_version']]):
     root: Literal['fact_version']
 
 
-class KindModel76(RootModel[Literal['assertion', 'fact_version']]):
+class KindModel77(RootModel[Literal['assertion', 'fact_version']]):
     root: Literal['assertion', 'fact_version']
 
 
@@ -9904,7 +10951,7 @@ class EvidenceModel(RootModel[Evidence3 | None]):
     ]
 
 
-class Field1Model37(BaseModel):
+class Field1Model41(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -9943,7 +10990,7 @@ class SelectorModel(RootModel[list[SelectorItem]]):
     ]
 
 
-class ItemsModel60(BaseModel):
+class ItemsModel65(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
@@ -10018,7 +11065,7 @@ class ActionModel(RootModel[Literal['ACCEPT', 'CORRECT', 'REJECT', 'BLOCKED']]):
     root: Literal['ACCEPT', 'CORRECT', 'REJECT', 'BLOCKED']
 
 
-class ContractModel8(RootModel[Literal['review-submission-attempt/v1']]):
+class ContractModel11(RootModel[Literal['review-submission-attempt/v1']]):
     root: Literal['review-submission-attempt/v1']
 
 
@@ -10034,7 +11081,7 @@ class OriginalAssertionIdModel1(RootModel[str]):
     root: str
 
 
-class OutcomeModel3(RootModel[Literal['ALREADY_DECIDED', 'BATCH_REFUSED']]):
+class OutcomeModel6(RootModel[Literal['ALREADY_DECIDED', 'BATCH_REFUSED']]):
     root: Literal['ALREADY_DECIDED', 'BATCH_REFUSED']
 
 
@@ -11092,6 +12139,342 @@ class ContractCanonicalCommitResponseFragment9(RootModel[FactVersionId]):
     root: FactVersionId
 
 
+class ContractChangeHistoryResultV1Fragment1(RootModel[AdditionalPropertiesModel1]):
+    root: AdditionalPropertiesModel1
+
+
+class ContractChangeHistoryResultV1Fragment10(RootModel[CompletenessModel]):
+    root: CompletenessModel
+
+
+class ContractChangeHistoryResultV1Fragment11(RootModel[IncompleteReasonsModel]):
+    root: IncompleteReasonsModel
+
+
+class ContractChangeHistoryResultV1Fragment12(RootModel[ItemsModel12]):
+    root: ItemsModel12
+
+
+class ContractChangeHistoryResultV1Fragment13(RootModel[Changes]):
+    root: Changes
+
+
+class ContractChangeHistoryResultV1Fragment14(RootModel[ItemsModel10]):
+    root: ItemsModel10
+
+
+class ContractChangeHistoryResultV1Fragment15(RootModel[AdditionalPropertiesModel1]):
+    root: AdditionalPropertiesModel1
+
+
+class ContractChangeHistoryResultV1Fragment16(RootModel[ChangeId]):
+    root: ChangeId
+
+
+class ContractChangeHistoryResultV1Fragment17(RootModel[ReasonModel3]):
+    root: ReasonModel3
+
+
+class ContractChangeHistoryResultV1Fragment18(RootModel[FromVersionId | None]):
+    root: FromVersionId | None
+
+
+class ContractChangeHistoryResultV1Fragment19(RootModel[Field0Model15]):
+    root: Field0Model15
+
+
+class ContractChangeHistoryResultV1Fragment2(RootModel[ContractModel1]):
+    root: ContractModel1
+
+
+class ContractChangeHistoryResultV1Fragment20(RootModel[Field1Model6 | None]):
+    root: Field1Model6 | None
+
+
+class ContractChangeHistoryResultV1Fragment21(RootModel[ToVersionId]):
+    root: ToVersionId
+
+
+class ContractChangeHistoryResultV1Fragment22(RootModel[RecordedAt]):
+    root: RecordedAt
+
+
+class ContractChangeHistoryResultV1Fragment23(RootModel[ActorKind]):
+    root: ActorKind
+
+
+class ContractChangeHistoryResultV1Fragment24(RootModel[ReviewDecisionId | None]):
+    root: ReviewDecisionId | None
+
+
+class ContractChangeHistoryResultV1Fragment25(RootModel[Field0Model15]):
+    root: Field0Model15
+
+
+class ContractChangeHistoryResultV1Fragment26(RootModel[Field1Model6 | None]):
+    root: Field1Model6 | None
+
+
+class ContractChangeHistoryResultV1Fragment27(RootModel[EvidenceRefsModel]):
+    root: EvidenceRefsModel
+
+
+class ContractChangeHistoryResultV1Fragment28(RootModel[ItemsModel11]):
+    root: ItemsModel11
+
+
+class ContractChangeHistoryResultV1Fragment29(RootModel[RetractedEvidenceRefs]):
+    root: RetractedEvidenceRefs
+
+
+class ContractChangeHistoryResultV1Fragment3(RootModel[RootModel1]):
+    root: RootModel1
+
+
+class ContractChangeHistoryResultV1Fragment30(RootModel[ItemsModel11]):
+    root: ItemsModel11
+
+
+class ContractChangeHistoryResultV1Fragment31(RootModel[Field0Model14]):
+    root: Field0Model14
+
+
+class ContractChangeHistoryResultV1Fragment32(RootModel[IfModel1]):
+    root: IfModel1
+
+
+class ContractChangeHistoryResultV1Fragment33(RootModel[Completeness]):
+    root: Completeness
+
+
+class ContractChangeHistoryResultV1Fragment34(RootModel[ThenModel1]):
+    root: ThenModel1
+
+
+class ContractChangeHistoryResultV1Fragment35(RootModel[IncompleteReasons]):
+    root: IncompleteReasons
+
+
+class ContractChangeHistoryResultV1Fragment4(RootModel[AdditionalPropertiesModel1]):
+    root: AdditionalPropertiesModel1
+
+
+class ContractChangeHistoryResultV1Fragment5(RootModel[KindModel2]):
+    root: KindModel2
+
+
+class ContractChangeHistoryResultV1Fragment6(RootModel[Id]):
+    root: Id
+
+
+class ContractChangeHistoryResultV1Fragment7(RootModel[RecordedAsOf | None]):
+    root: RecordedAsOf | None
+
+
+class ContractChangeHistoryResultV1Fragment8(RootModel[Field0Model15]):
+    root: Field0Model15
+
+
+class ContractChangeHistoryResultV1Fragment9(RootModel[Field1Model6 | None]):
+    root: Field1Model6 | None
+
+
+class ContractChangeReasonPolicyV1Fragment1(RootModel[AdditionalPropertiesModel1]):
+    root: AdditionalPropertiesModel1
+
+
+class ContractChangeReasonPolicyV1Fragment10(RootModel[ReasonModel5]):
+    root: ReasonModel5
+
+
+class ContractChangeReasonPolicyV1Fragment11(RootModel[StatusModel1]):
+    root: StatusModel1
+
+
+class ContractChangeReasonPolicyV1Fragment12(RootModel[OwnerFeature]):
+    root: OwnerFeature
+
+
+class ContractChangeReasonPolicyV1Fragment13(RootModel[RequiredDecisionAction]):
+    root: RequiredDecisionAction
+
+
+class ContractChangeReasonPolicyV1Fragment14(RootModel[PredecessorStateModel]):
+    root: PredecessorStateModel
+
+
+class ContractChangeReasonPolicyV1Fragment17(RootModel[SameRangeRequiredForMissing]):
+    root: SameRangeRequiredForMissing
+
+
+class ContractChangeReasonPolicyV1Fragment18(RootModel[RequiresReviewedAnswerMatch]):
+    root: RequiresReviewedAnswerMatch
+
+
+class ContractChangeReasonPolicyV1Fragment19(RootModel[Field0Model17]):
+    root: Field0Model17
+
+
+class ContractChangeReasonPolicyV1Fragment2(RootModel[ContractModel2]):
+    root: ContractModel2
+
+
+class ContractChangeReasonPolicyV1Fragment20(RootModel[IfModel4]):
+    root: IfModel4
+
+
+class ContractChangeReasonPolicyV1Fragment21(RootModel[Status]):
+    root: Status
+
+
+class ContractChangeReasonPolicyV1Fragment22(RootModel[ThenModel4]):
+    root: ThenModel4
+
+
+class ContractChangeReasonPolicyV1Fragment23(RootModel[Field1Model8]):
+    root: Field1Model8
+
+
+class ContractChangeReasonPolicyV1Fragment24(RootModel[IfModel5]):
+    root: IfModel5
+
+
+class ContractChangeReasonPolicyV1Fragment25(RootModel[StatusModel]):
+    root: StatusModel
+
+
+class ContractChangeReasonPolicyV1Fragment26(RootModel[ThenModel5]):
+    root: ThenModel5
+
+
+class ContractChangeReasonPolicyV1Fragment27(RootModel[SuccessorStates]):
+    root: SuccessorStates
+
+
+class ContractChangeReasonPolicyV1Fragment28(RootModel[EvaluationCase]):
+    root: EvaluationCase
+
+
+class ContractChangeReasonPolicyV1Fragment29(RootModel[AdditionalPropertiesModel1]):
+    root: AdditionalPropertiesModel1
+
+
+class ContractChangeReasonPolicyV1Fragment30(RootModel[Id]):
+    root: Id
+
+
+class ContractChangeReasonPolicyV1Fragment31(RootModel[ReasonModel4]):
+    root: ReasonModel4
+
+
+class ContractChangeReasonPolicyV1Fragment32(RootModel[CallerSupplied]):
+    root: CallerSupplied
+
+
+class ContractChangeReasonPolicyV1Fragment33(RootModel[TemporalKind]):
+    root: TemporalKind
+
+
+class ContractChangeReasonPolicyV1Fragment34(RootModel[IdentityV1]):
+    root: IdentityV1
+
+
+class ContractChangeReasonPolicyV1Fragment35(RootModel[PredecessorState]):
+    root: PredecessorState
+
+
+class ContractChangeReasonPolicyV1Fragment36(RootModel[SuccessorState]):
+    root: SuccessorState
+
+
+class ContractChangeReasonPolicyV1Fragment37(RootModel[SameRange]):
+    root: SameRange
+
+
+class ContractChangeReasonPolicyV1Fragment38(RootModel[EndRevision]):
+    root: EndRevision
+
+
+class ContractChangeReasonPolicyV1Fragment39(RootModel[DecisionAction]):
+    root: DecisionAction
+
+
+class ContractChangeReasonPolicyV1Fragment40(RootModel[Expected]):
+    root: Expected
+
+
+class ContractChangeReasonPolicyV1Fragment41(RootModel[AdditionalPropertiesModel1]):
+    root: AdditionalPropertiesModel1
+
+
+class ContractChangeReasonPolicyV1Fragment42(RootModel[OutcomeModel3]):
+    root: OutcomeModel3
+
+
+class ContractChangeReasonPolicyV1Fragment43(RootModel[Code]):
+    root: Code
+
+
+class ContractChangeReasonPolicyV1Fragment44(RootModel[Field0Model16]):
+    root: Field0Model16
+
+
+class ContractChangeReasonPolicyV1Fragment45(RootModel[IfModel2]):
+    root: IfModel2
+
+
+class ContractChangeReasonPolicyV1Fragment46(RootModel[OutcomeModel1]):
+    root: OutcomeModel1
+
+
+class ContractChangeReasonPolicyV1Fragment47(RootModel[ThenModel2]):
+    root: ThenModel2
+
+
+class ContractChangeReasonPolicyV1Fragment48(RootModel[Field1Model7]):
+    root: Field1Model7
+
+
+class ContractChangeReasonPolicyV1Fragment49(RootModel[IfModel3]):
+    root: IfModel3
+
+
+class ContractChangeReasonPolicyV1Fragment5(RootModel[RefusalCodes]):
+    root: RefusalCodes
+
+
+class ContractChangeReasonPolicyV1Fragment50(RootModel[OutcomeModel2]):
+    root: OutcomeModel2
+
+
+class ContractChangeReasonPolicyV1Fragment51(RootModel[ThenModel3]):
+    root: ThenModel3
+
+
+class ContractChangeReasonPolicyV1Fragment52(RootModel[Not]):
+    root: Not
+
+
+class ContractChangeReasonPolicyV1Fragment53(RootModel[AnswerChanged]):
+    root: AnswerChanged
+
+
+class ContractChangeReasonPolicyV1Fragment54(RootModel[ReviewedAnswerMatches | None]):
+    root: ReviewedAnswerMatches | None
+
+
+class ContractChangeReasonPolicyV1Fragment6(RootModel[ItemsModel13]):
+    root: ItemsModel13
+
+
+class ContractChangeReasonPolicyV1Fragment7(RootModel[State]):
+    root: State
+
+
+class ContractChangeReasonPolicyV1Fragment9(RootModel[AdditionalPropertiesModel1]):
+    root: AdditionalPropertiesModel1
+
+
 class ExecutionModel1(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -11169,8 +12552,8 @@ class ContractContentArtifactManifestFragment15(RootModel[Files]):
     root: Files
 
 
-class ContractContentArtifactManifestFragment16(RootModel[ItemsModel12]):
-    root: ItemsModel12
+class ContractContentArtifactManifestFragment16(RootModel[ItemsModel17]):
+    root: ItemsModel17
 
 
 class ContractContentArtifactManifestFragment17(RootModel[AdditionalPropertiesModel1]):
@@ -11209,8 +12592,8 @@ class ContractContentArtifactManifestFragment24(RootModel[ModelArtifactDigests])
     root: ModelArtifactDigests
 
 
-class ContractContentArtifactManifestFragment25(RootModel[ItemsModel9]):
-    root: ItemsModel9
+class ContractContentArtifactManifestFragment25(RootModel[ItemsModel14]):
+    root: ItemsModel14
 
 
 class ContractContentArtifactManifestFragment26(RootModel[ConfigurationHash]):
@@ -11233,36 +12616,36 @@ class ContractContentArtifactManifestFragment3(RootModel[TenantId]):
     root: TenantId
 
 
-class ContractContentArtifactManifestFragment30(RootModel[Status]):
-    root: Status
+class ContractContentArtifactManifestFragment30(RootModel[StatusModel2]):
+    root: StatusModel2
 
 
 class ContractContentArtifactManifestFragment31(RootModel[FailedPages]):
     root: FailedPages
 
 
-class ContractContentArtifactManifestFragment32(RootModel[ItemsModel10]):
-    root: ItemsModel10
+class ContractContentArtifactManifestFragment32(RootModel[ItemsModel15]):
+    root: ItemsModel15
 
 
 class ContractContentArtifactManifestFragment33(RootModel[Warnings]):
     root: Warnings
 
 
-class ContractContentArtifactManifestFragment34(RootModel[ItemsModel11]):
-    root: ItemsModel11
+class ContractContentArtifactManifestFragment34(RootModel[ItemsModel16]):
+    root: ItemsModel16
 
 
 class ContractContentArtifactManifestFragment35(RootModel[OcrModel | None]):
     root: OcrModel | None
 
 
-class ContractContentArtifactManifestFragment36(RootModel[Field0Model14 | None]):
-    root: Field0Model14 | None
+class ContractContentArtifactManifestFragment36(RootModel[Field0Model18 | None]):
+    root: Field0Model18 | None
 
 
-class ContractContentArtifactManifestFragment37(RootModel[Field1Model6]):
-    root: Field1Model6
+class ContractContentArtifactManifestFragment37(RootModel[Field1Model9]):
+    root: Field1Model9
 
 
 class ContractContentArtifactManifestFragment38(RootModel[AdditionalPropertiesModel1]):
@@ -11281,20 +12664,20 @@ class ContractContentArtifactManifestFragment40(RootModel[Pages]):
     root: Pages
 
 
-class ContractContentArtifactManifestFragment41(RootModel[ItemsModel10]):
-    root: ItemsModel10
+class ContractContentArtifactManifestFragment41(RootModel[ItemsModel15]):
+    root: ItemsModel15
 
 
 class ContractContentArtifactManifestFragment42(RootModel[EngineModel | None]):
     root: EngineModel | None
 
 
-class ContractContentArtifactManifestFragment43(RootModel[Field0Model14 | None]):
-    root: Field0Model14 | None
+class ContractContentArtifactManifestFragment43(RootModel[Field0Model18 | None]):
+    root: Field0Model18 | None
 
 
-class ContractContentArtifactManifestFragment44(RootModel[Field1Model7]):
-    root: Field1Model7
+class ContractContentArtifactManifestFragment44(RootModel[Field1Model10]):
+    root: Field1Model10
 
 
 class ContractContentArtifactManifestFragment45(RootModel[AdditionalPropertiesModel1]):
@@ -11442,8 +12825,8 @@ class ContractContentArtifactManifestV2Fragment15(RootModel[FilesModel]):
     root: FilesModel
 
 
-class ContractContentArtifactManifestV2Fragment16(RootModel[ItemsModel16]):
-    root: ItemsModel16
+class ContractContentArtifactManifestV2Fragment16(RootModel[ItemsModel21]):
+    root: ItemsModel21
 
 
 class ContractContentArtifactManifestV2Fragment17(
@@ -11470,8 +12853,8 @@ class ContractContentArtifactManifestV2Fragment20(RootModel[SizeBytes]):
     root: SizeBytes
 
 
-class ContractContentArtifactManifestV2Fragment21(RootModel[Field0Model15]):
-    root: Field0Model15
+class ContractContentArtifactManifestV2Fragment21(RootModel[Field0Model19]):
+    root: Field0Model19
 
 
 class ContractContentArtifactManifestV2Fragment22(RootModel[Contains]):
@@ -11482,8 +12865,8 @@ class ContractContentArtifactManifestV2Fragment23(RootModel[PathModel1]):
     root: PathModel1
 
 
-class ContractContentArtifactManifestV2Fragment24(RootModel[Field1Model10]):
-    root: Field1Model10
+class ContractContentArtifactManifestV2Fragment24(RootModel[Field1Model13]):
+    root: Field1Model13
 
 
 class ContractContentArtifactManifestV2Fragment25(RootModel[ContainsModel]):
@@ -11568,8 +12951,8 @@ class ContractContentArtifactManifestV2Fragment42(RootModel[ModelArtifactDigests
     root: ModelArtifactDigests
 
 
-class ContractContentArtifactManifestV2Fragment43(RootModel[ItemsModel13]):
-    root: ItemsModel13
+class ContractContentArtifactManifestV2Fragment43(RootModel[ItemsModel18]):
+    root: ItemsModel18
 
 
 class ContractContentArtifactManifestV2Fragment44(RootModel[ConfigurationHash]):
@@ -11602,36 +12985,36 @@ class ContractContentArtifactManifestV2Fragment5(RootModel[DocumentId]):
     root: DocumentId
 
 
-class ContractContentArtifactManifestV2Fragment50(RootModel[StatusModel]):
-    root: StatusModel
+class ContractContentArtifactManifestV2Fragment50(RootModel[StatusModel3]):
+    root: StatusModel3
 
 
 class ContractContentArtifactManifestV2Fragment51(RootModel[FailedPagesModel]):
     root: FailedPagesModel
 
 
-class ContractContentArtifactManifestV2Fragment52(RootModel[ItemsModel14]):
-    root: ItemsModel14
+class ContractContentArtifactManifestV2Fragment52(RootModel[ItemsModel19]):
+    root: ItemsModel19
 
 
 class ContractContentArtifactManifestV2Fragment53(RootModel[Warnings]):
     root: Warnings
 
 
-class ContractContentArtifactManifestV2Fragment54(RootModel[ItemsModel15]):
-    root: ItemsModel15
+class ContractContentArtifactManifestV2Fragment54(RootModel[ItemsModel20]):
+    root: ItemsModel20
 
 
 class ContractContentArtifactManifestV2Fragment55(RootModel[OcrModel1 | None]):
     root: OcrModel1 | None
 
 
-class ContractContentArtifactManifestV2Fragment56(RootModel[Field0Model14 | None]):
-    root: Field0Model14 | None
+class ContractContentArtifactManifestV2Fragment56(RootModel[Field0Model18 | None]):
+    root: Field0Model18 | None
 
 
-class ContractContentArtifactManifestV2Fragment57(RootModel[Field1Model8]):
-    root: Field1Model8
+class ContractContentArtifactManifestV2Fragment57(RootModel[Field1Model11]):
+    root: Field1Model11
 
 
 class ContractContentArtifactManifestV2Fragment58(
@@ -11652,20 +13035,20 @@ class ContractContentArtifactManifestV2Fragment60(RootModel[PagesModel]):
     root: PagesModel
 
 
-class ContractContentArtifactManifestV2Fragment61(RootModel[ItemsModel14]):
-    root: ItemsModel14
+class ContractContentArtifactManifestV2Fragment61(RootModel[ItemsModel19]):
+    root: ItemsModel19
 
 
 class ContractContentArtifactManifestV2Fragment62(RootModel[EngineModel1 | None]):
     root: EngineModel1 | None
 
 
-class ContractContentArtifactManifestV2Fragment63(RootModel[Field0Model14 | None]):
-    root: Field0Model14 | None
+class ContractContentArtifactManifestV2Fragment63(RootModel[Field0Model18 | None]):
+    root: Field0Model18 | None
 
 
-class ContractContentArtifactManifestV2Fragment64(RootModel[Field1Model9]):
-    root: Field1Model9
+class ContractContentArtifactManifestV2Fragment64(RootModel[Field1Model12]):
+    root: Field1Model12
 
 
 class ContractContentArtifactManifestV2Fragment65(
@@ -11754,12 +13137,12 @@ class ContractContentRecordsV2Fragment10(RootModel[AdditionalPropertiesModel1]):
     root: AdditionalPropertiesModel1
 
 
-class ContractContentRecordsV2Fragment100(RootModel[KindModel6]):
-    root: KindModel6
+class ContractContentRecordsV2Fragment100(RootModel[KindModel7]):
+    root: KindModel7
 
 
-class ContractContentRecordsV2Fragment101(RootModel[ReasonModel3]):
-    root: ReasonModel3
+class ContractContentRecordsV2Fragment101(RootModel[ReasonModel6]):
+    root: ReasonModel6
 
 
 class ContractContentRecordsV2Fragment103(RootModel[AdditionalPropertiesModel1]):
@@ -11794,8 +13177,8 @@ class ContractContentRecordsV2Fragment11(RootModel[Page]):
     root: Page
 
 
-class ContractContentRecordsV2Fragment110(RootModel[ItemsModel17]):
-    root: ItemsModel17
+class ContractContentRecordsV2Fragment110(RootModel[ItemsModel22]):
+    root: ItemsModel22
 
 
 class ContractContentRecordsV2Fragment111(RootModel[Text]):
@@ -11826,12 +13209,12 @@ class ContractContentRecordsV2Fragment117(RootModel[ModelModel1 | None]):
     root: ModelModel1 | None
 
 
-class ContractContentRecordsV2Fragment118(RootModel[Field0Model19]):
-    root: Field0Model19
+class ContractContentRecordsV2Fragment118(RootModel[Field0Model23]):
+    root: Field0Model23
 
 
-class ContractContentRecordsV2Fragment119(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment119(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
 class ContractContentRecordsV2Fragment12(RootModel[BboxModel | None]):
@@ -11842,28 +13225,28 @@ class ContractContentRecordsV2Fragment120(RootModel[ModelVersionModel1 | None]):
     root: ModelVersionModel1 | None
 
 
-class ContractContentRecordsV2Fragment121(RootModel[Field0Model19]):
-    root: Field0Model19
+class ContractContentRecordsV2Fragment121(RootModel[Field0Model23]):
+    root: Field0Model23
 
 
-class ContractContentRecordsV2Fragment122(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment122(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
-class ContractContentRecordsV2Fragment123(RootModel[Field0Model18]):
-    root: Field0Model18
+class ContractContentRecordsV2Fragment123(RootModel[Field0Model22]):
+    root: Field0Model22
 
 
-class ContractContentRecordsV2Fragment124(RootModel[IfModel5]):
-    root: IfModel5
+class ContractContentRecordsV2Fragment124(RootModel[IfModel10]):
+    root: IfModel10
 
 
 class ContractContentRecordsV2Fragment125(RootModel[ModelModel | None]):
     root: ModelModel | None
 
 
-class ContractContentRecordsV2Fragment126(RootModel[ThenModel1]):
-    root: ThenModel1
+class ContractContentRecordsV2Fragment126(RootModel[ThenModel6]):
+    root: ThenModel6
 
 
 class ContractContentRecordsV2Fragment127(RootModel[ModelVersionModel | None]):
@@ -11878,44 +13261,44 @@ class ContractContentRecordsV2Fragment129(RootModel[ModelVersion1]):
     root: ModelVersion1
 
 
-class ContractContentRecordsV2Fragment13(RootModel[Field0Model30]):
-    root: Field0Model30
+class ContractContentRecordsV2Fragment13(RootModel[Field0Model34]):
+    root: Field0Model34
 
 
 class ContractContentRecordsV2Fragment136(RootModel[Confidence | None]):
     root: Confidence | None
 
 
-class ContractContentRecordsV2Fragment137(RootModel[Field0Model17]):
-    root: Field0Model17
+class ContractContentRecordsV2Fragment137(RootModel[Field0Model21]):
+    root: Field0Model21
 
 
-class ContractContentRecordsV2Fragment138(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment138(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
-class ContractContentRecordsV2Fragment139(RootModel[Field0Model16]):
-    root: Field0Model16
+class ContractContentRecordsV2Fragment139(RootModel[Field0Model20]):
+    root: Field0Model20
 
 
 class ContractContentRecordsV2Fragment14(RootModel[AdditionalPropertiesModel1]):
     root: AdditionalPropertiesModel1
 
 
-class ContractContentRecordsV2Fragment140(RootModel[IfModel1]):
-    root: IfModel1
+class ContractContentRecordsV2Fragment140(RootModel[IfModel6]):
+    root: IfModel6
 
 
 class ContractContentRecordsV2Fragment141(RootModel[TextOriginModel]):
     root: TextOriginModel
 
 
-class ContractContentRecordsV2Fragment146(RootModel[Field1Model11]):
-    root: Field1Model11
+class ContractContentRecordsV2Fragment146(RootModel[Field1Model14]):
+    root: Field1Model14
 
 
-class ContractContentRecordsV2Fragment147(RootModel[IfModel2]):
-    root: IfModel2
+class ContractContentRecordsV2Fragment147(RootModel[IfModel7]):
+    root: IfModel7
 
 
 class ContractContentRecordsV2Fragment148(RootModel[TextOriginModel1]):
@@ -11930,8 +13313,8 @@ class ContractContentRecordsV2Fragment153(RootModel[Field2Model]):
     root: Field2Model
 
 
-class ContractContentRecordsV2Fragment154(RootModel[IfModel3]):
-    root: IfModel3
+class ContractContentRecordsV2Fragment154(RootModel[IfModel8]):
+    root: IfModel8
 
 
 class ContractContentRecordsV2Fragment155(RootModel[TextOriginModel2]):
@@ -11946,8 +13329,8 @@ class ContractContentRecordsV2Fragment160(RootModel[Field3Model]):
     root: Field3Model
 
 
-class ContractContentRecordsV2Fragment161(RootModel[IfModel4]):
-    root: IfModel4
+class ContractContentRecordsV2Fragment161(RootModel[IfModel9]):
+    root: IfModel9
 
 
 class ContractContentRecordsV2Fragment162(RootModel[TextOriginModel3]):
@@ -11994,20 +13377,20 @@ class ContractContentRecordsV2Fragment175(RootModel[HeaderRows]):
     root: HeaderRows
 
 
-class ContractContentRecordsV2Fragment176(RootModel[ItemsModel24]):
-    root: ItemsModel24
+class ContractContentRecordsV2Fragment176(RootModel[ItemsModel29]):
+    root: ItemsModel29
 
 
 class ContractContentRecordsV2Fragment177(RootModel[ContinuationOf | None]):
     root: ContinuationOf | None
 
 
-class ContractContentRecordsV2Fragment178(RootModel[Field0Model35]):
-    root: Field0Model35
+class ContractContentRecordsV2Fragment178(RootModel[Field0Model39]):
+    root: Field0Model39
 
 
-class ContractContentRecordsV2Fragment179(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment179(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
 class ContractContentRecordsV2Fragment18(RootModel[Y1]):
@@ -12018,8 +13401,8 @@ class ContractContentRecordsV2Fragment180(RootModel[Cells]):
     root: Cells
 
 
-class ContractContentRecordsV2Fragment181(RootModel[ItemsModel22]):
-    root: ItemsModel22
+class ContractContentRecordsV2Fragment181(RootModel[ItemsModel27]):
+    root: ItemsModel27
 
 
 class ContractContentRecordsV2Fragment182(RootModel[AdditionalPropertiesModel1]):
@@ -12054,12 +13437,12 @@ class ContractContentRecordsV2Fragment189(RootModel[BlockIds]):
     root: BlockIds
 
 
-class ContractContentRecordsV2Fragment19(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment19(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
-class ContractContentRecordsV2Fragment190(RootModel[ItemsModel23]):
-    root: ItemsModel23
+class ContractContentRecordsV2Fragment190(RootModel[ItemsModel28]):
+    root: ItemsModel28
 
 
 class ContractContentRecordsV2Fragment191(RootModel[Layout]):
@@ -12090,16 +13473,16 @@ class ContractContentRecordsV2Fragment197(RootModel[WidthModel1 | None]):
     root: WidthModel1 | None
 
 
-class ContractContentRecordsV2Fragment198(RootModel[Field0Model28]):
-    root: Field0Model28
+class ContractContentRecordsV2Fragment198(RootModel[Field0Model32]):
+    root: Field0Model32
 
 
-class ContractContentRecordsV2Fragment199(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment199(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
-class ContractContentRecordsV2Fragment2(RootModel[Field1Model13]):
-    root: Field1Model13
+class ContractContentRecordsV2Fragment2(RootModel[Field1Model16]):
+    root: Field1Model16
 
 
 class ContractContentRecordsV2Fragment20(RootModel[CharStartModel2 | None]):
@@ -12110,72 +13493,72 @@ class ContractContentRecordsV2Fragment200(RootModel[HeightModel1 | None]):
     root: HeightModel1 | None
 
 
-class ContractContentRecordsV2Fragment201(RootModel[Field0Model24]):
-    root: Field0Model24
+class ContractContentRecordsV2Fragment201(RootModel[Field0Model28]):
+    root: Field0Model28
 
 
-class ContractContentRecordsV2Fragment202(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment202(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
 class ContractContentRecordsV2Fragment203(RootModel[RotationDegreesModel1 | None]):
     root: RotationDegreesModel1 | None
 
 
-class ContractContentRecordsV2Fragment204(RootModel[Field0Model26]):
-    root: Field0Model26
+class ContractContentRecordsV2Fragment204(RootModel[Field0Model30]):
+    root: Field0Model30
 
 
-class ContractContentRecordsV2Fragment205(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment205(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
 class ContractContentRecordsV2Fragment206(RootModel[NativeToCanonicalModel1 | None]):
     root: NativeToCanonicalModel1 | None
 
 
-class ContractContentRecordsV2Fragment207(RootModel[Field0Model25]):
-    root: Field0Model25
+class ContractContentRecordsV2Fragment207(RootModel[Field0Model29]):
+    root: Field0Model29
 
 
-class ContractContentRecordsV2Fragment208(RootModel[ItemsModel19]):
-    root: ItemsModel19
+class ContractContentRecordsV2Fragment208(RootModel[ItemsModel24]):
+    root: ItemsModel24
 
 
-class ContractContentRecordsV2Fragment209(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment209(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
-class ContractContentRecordsV2Fragment21(RootModel[Field0Model31]):
-    root: Field0Model31
+class ContractContentRecordsV2Fragment21(RootModel[Field0Model35]):
+    root: Field0Model35
 
 
 class ContractContentRecordsV2Fragment210(RootModel[UnavailableReasonModel | None]):
     root: UnavailableReasonModel | None
 
 
-class ContractContentRecordsV2Fragment211(RootModel[Field0Model27]):
+class ContractContentRecordsV2Fragment211(RootModel[Field0Model31]):
+    root: Field0Model31
+
+
+class ContractContentRecordsV2Fragment212(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
+
+
+class ContractContentRecordsV2Fragment213(RootModel[Field0Model27]):
     root: Field0Model27
 
 
-class ContractContentRecordsV2Fragment212(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
-
-
-class ContractContentRecordsV2Fragment213(RootModel[Field0Model23]):
-    root: Field0Model23
-
-
-class ContractContentRecordsV2Fragment214(RootModel[IfModel7]):
-    root: IfModel7
+class ContractContentRecordsV2Fragment214(RootModel[IfModel12]):
+    root: IfModel12
 
 
 class ContractContentRecordsV2Fragment215(RootModel[GeometryState]):
     root: GeometryState
 
 
-class ContractContentRecordsV2Fragment216(RootModel[ThenModel3]):
-    root: ThenModel3
+class ContractContentRecordsV2Fragment216(RootModel[ThenModel8]):
+    root: ThenModel8
 
 
 class ContractContentRecordsV2Fragment217(RootModel[WidthModel]):
@@ -12190,8 +13573,8 @@ class ContractContentRecordsV2Fragment219(RootModel[RotationDegreesModel]):
     root: RotationDegreesModel
 
 
-class ContractContentRecordsV2Fragment22(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment22(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
 class ContractContentRecordsV2Fragment220(RootModel[NativeToCanonicalModel]):
@@ -12230,28 +13613,28 @@ class ContractContentRecordsV2Fragment23(RootModel[CharEndModel2 | None]):
     root: CharEndModel2 | None
 
 
-class ContractContentRecordsV2Fragment24(RootModel[Field0Model31]):
-    root: Field0Model31
+class ContractContentRecordsV2Fragment24(RootModel[Field0Model35]):
+    root: Field0Model35
 
 
-class ContractContentRecordsV2Fragment25(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment25(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
-class ContractContentRecordsV2Fragment26(RootModel[Field0Model29]):
-    root: Field0Model29
+class ContractContentRecordsV2Fragment26(RootModel[Field0Model33]):
+    root: Field0Model33
 
 
-class ContractContentRecordsV2Fragment27(RootModel[IfModel8]):
-    root: IfModel8
+class ContractContentRecordsV2Fragment27(RootModel[IfModel13]):
+    root: IfModel13
 
 
 class ContractContentRecordsV2Fragment28(RootModel[CharStartModel1 | None]):
     root: CharStartModel1 | None
 
 
-class ContractContentRecordsV2Fragment29(RootModel[ThenModel4]):
-    root: ThenModel4
+class ContractContentRecordsV2Fragment29(RootModel[ThenModel9]):
+    root: ThenModel9
 
 
 class ContractContentRecordsV2Fragment3(RootModel[Field2Model1]):
@@ -12278,16 +13661,16 @@ class ContractContentRecordsV2Fragment34(RootModel[AdditionalPropertiesModel1]):
     root: AdditionalPropertiesModel1
 
 
-class ContractContentRecordsV2Fragment35(RootModel[KindModel4]):
-    root: KindModel4
+class ContractContentRecordsV2Fragment35(RootModel[KindModel5]):
+    root: KindModel5
 
 
 class ContractContentRecordsV2Fragment36(RootModel[RegionsModel1]):
     root: RegionsModel1
 
 
-class ContractContentRecordsV2Fragment37(RootModel[ItemsModel21]):
-    root: ItemsModel21
+class ContractContentRecordsV2Fragment37(RootModel[ItemsModel26]):
+    root: ItemsModel26
 
 
 class ContractContentRecordsV2Fragment38(RootModel[AdditionalPropertiesModel1]):
@@ -12306,8 +13689,8 @@ class ContractContentRecordsV2Fragment40(RootModel[BboxModel1 | None]):
     root: BboxModel1 | None
 
 
-class ContractContentRecordsV2Fragment41(RootModel[Field0Model33]):
-    root: Field0Model33
+class ContractContentRecordsV2Fragment41(RootModel[Field0Model37]):
+    root: Field0Model37
 
 
 class ContractContentRecordsV2Fragment42(RootModel[AdditionalPropertiesModel1]):
@@ -12330,52 +13713,52 @@ class ContractContentRecordsV2Fragment46(RootModel[Y1]):
     root: Y1
 
 
-class ContractContentRecordsV2Fragment47(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment47(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
 class ContractContentRecordsV2Fragment48(RootModel[CharStartModel4 | None]):
     root: CharStartModel4 | None
 
 
-class ContractContentRecordsV2Fragment49(RootModel[Field0Model34]):
-    root: Field0Model34
+class ContractContentRecordsV2Fragment49(RootModel[Field0Model38]):
+    root: Field0Model38
 
 
 class ContractContentRecordsV2Fragment5(RootModel[AdditionalPropertiesModel1]):
     root: AdditionalPropertiesModel1
 
 
-class ContractContentRecordsV2Fragment50(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment50(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
 class ContractContentRecordsV2Fragment51(RootModel[CharEndModel4 | None]):
     root: CharEndModel4 | None
 
 
-class ContractContentRecordsV2Fragment52(RootModel[Field0Model34]):
-    root: Field0Model34
+class ContractContentRecordsV2Fragment52(RootModel[Field0Model38]):
+    root: Field0Model38
 
 
-class ContractContentRecordsV2Fragment53(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment53(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
-class ContractContentRecordsV2Fragment54(RootModel[Field0Model32]):
-    root: Field0Model32
+class ContractContentRecordsV2Fragment54(RootModel[Field0Model36]):
+    root: Field0Model36
 
 
-class ContractContentRecordsV2Fragment55(RootModel[IfModel8]):
-    root: IfModel8
+class ContractContentRecordsV2Fragment55(RootModel[IfModel13]):
+    root: IfModel13
 
 
 class ContractContentRecordsV2Fragment56(RootModel[CharStartModel3 | None]):
     root: CharStartModel3 | None
 
 
-class ContractContentRecordsV2Fragment57(RootModel[ThenModel4]):
-    root: ThenModel4
+class ContractContentRecordsV2Fragment57(RootModel[ThenModel9]):
+    root: ThenModel9
 
 
 class ContractContentRecordsV2Fragment58(RootModel[CharEndModel3 | None]):
@@ -12386,8 +13769,8 @@ class ContractContentRecordsV2Fragment59(RootModel[ElseModel3]):
     root: ElseModel3
 
 
-class ContractContentRecordsV2Fragment6(RootModel[KindModel3]):
-    root: KindModel3
+class ContractContentRecordsV2Fragment6(RootModel[KindModel4]):
+    root: KindModel4
 
 
 class ContractContentRecordsV2Fragment60(RootModel[CharEnd9]):
@@ -12402,8 +13785,8 @@ class ContractContentRecordsV2Fragment62(RootModel[AdditionalPropertiesModel1]):
     root: AdditionalPropertiesModel1
 
 
-class ContractContentRecordsV2Fragment63(RootModel[KindModel5]):
-    root: KindModel5
+class ContractContentRecordsV2Fragment63(RootModel[KindModel6]):
+    root: KindModel6
 
 
 class ContractContentRecordsV2Fragment64(RootModel[StartMs]):
@@ -12418,12 +13801,12 @@ class ContractContentRecordsV2Fragment66(RootModel[Speaker | None]):
     root: Speaker | None
 
 
-class ContractContentRecordsV2Fragment67(RootModel[Field0Model35]):
-    root: Field0Model35
+class ContractContentRecordsV2Fragment67(RootModel[Field0Model39]):
+    root: Field0Model39
 
 
-class ContractContentRecordsV2Fragment68(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment68(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
 class ContractContentRecordsV2Fragment69(RootModel[Figure]):
@@ -12438,8 +13821,8 @@ class ContractContentRecordsV2Fragment70(RootModel[AdditionalPropertiesModel1]):
     root: AdditionalPropertiesModel1
 
 
-class ContractContentRecordsV2Fragment71(RootModel[KindModel2]):
-    root: KindModel2
+class ContractContentRecordsV2Fragment71(RootModel[KindModel3]):
+    root: KindModel3
 
 
 class ContractContentRecordsV2Fragment72(RootModel[FigureRef]):
@@ -12450,8 +13833,8 @@ class ContractContentRecordsV2Fragment73(RootModel[Regions]):
     root: Regions
 
 
-class ContractContentRecordsV2Fragment74(RootModel[ItemsModel18]):
-    root: ItemsModel18
+class ContractContentRecordsV2Fragment74(RootModel[ItemsModel23]):
+    root: ItemsModel23
 
 
 class ContractContentRecordsV2Fragment75(RootModel[AdditionalPropertiesModel1]):
@@ -12466,8 +13849,8 @@ class ContractContentRecordsV2Fragment77(RootModel[Bbox | None]):
     root: Bbox | None
 
 
-class ContractContentRecordsV2Fragment78(RootModel[Field0Model21]):
-    root: Field0Model21
+class ContractContentRecordsV2Fragment78(RootModel[Field0Model25]):
+    root: Field0Model25
 
 
 class ContractContentRecordsV2Fragment79(RootModel[AdditionalPropertiesModel1]):
@@ -12494,52 +13877,52 @@ class ContractContentRecordsV2Fragment83(RootModel[Y1]):
     root: Y1
 
 
-class ContractContentRecordsV2Fragment84(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment84(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
 class ContractContentRecordsV2Fragment85(RootModel[CharStartModel | None]):
     root: CharStartModel | None
 
 
-class ContractContentRecordsV2Fragment86(RootModel[Field0Model22]):
-    root: Field0Model22
+class ContractContentRecordsV2Fragment86(RootModel[Field0Model26]):
+    root: Field0Model26
 
 
-class ContractContentRecordsV2Fragment87(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment87(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
 class ContractContentRecordsV2Fragment88(RootModel[CharEndModel | None]):
     root: CharEndModel | None
 
 
-class ContractContentRecordsV2Fragment89(RootModel[Field0Model22]):
-    root: Field0Model22
+class ContractContentRecordsV2Fragment89(RootModel[Field0Model26]):
+    root: Field0Model26
 
 
-class ContractContentRecordsV2Fragment9(RootModel[ItemsModel20]):
-    root: ItemsModel20
+class ContractContentRecordsV2Fragment9(RootModel[ItemsModel25]):
+    root: ItemsModel25
 
 
-class ContractContentRecordsV2Fragment90(RootModel[Field1Model12 | None]):
-    root: Field1Model12 | None
+class ContractContentRecordsV2Fragment90(RootModel[Field1Model15 | None]):
+    root: Field1Model15 | None
 
 
-class ContractContentRecordsV2Fragment91(RootModel[Field0Model20]):
-    root: Field0Model20
+class ContractContentRecordsV2Fragment91(RootModel[Field0Model24]):
+    root: Field0Model24
 
 
-class ContractContentRecordsV2Fragment92(RootModel[IfModel6]):
-    root: IfModel6
+class ContractContentRecordsV2Fragment92(RootModel[IfModel11]):
+    root: IfModel11
 
 
 class ContractContentRecordsV2Fragment93(RootModel[CharStart | None]):
     root: CharStart | None
 
 
-class ContractContentRecordsV2Fragment94(RootModel[ThenModel2]):
-    root: ThenModel2
+class ContractContentRecordsV2Fragment94(RootModel[ThenModel7]):
+    root: ThenModel7
 
 
 class ContractContentRecordsV2Fragment95(RootModel[CharEnd | None]):
@@ -12562,8 +13945,8 @@ class ContractContentRecordsV2Fragment99(RootModel[AdditionalPropertiesModel1]):
     root: AdditionalPropertiesModel1
 
 
-class ContractDocumentDateRecordFragment1(RootModel[Field0Model36]):
-    root: Field0Model36
+class ContractDocumentDateRecordFragment1(RootModel[Field0Model40]):
+    root: Field0Model40
 
 
 class ContractDocumentDateRecordFragment10(RootModel[AuthorizationDecisionId]):
@@ -12578,8 +13961,8 @@ class ContractDocumentDateRecordFragment12(RootModel[DateModel]):
     root: DateModel
 
 
-class ContractDocumentDateRecordFragment13(RootModel[Field0Model38]):
-    root: Field0Model38
+class ContractDocumentDateRecordFragment13(RootModel[Field0Model42]):
+    root: Field0Model42
 
 
 class ContractDocumentDateRecordFragment14(RootModel[AdditionalPropertiesModel1]):
@@ -12594,8 +13977,8 @@ class ContractDocumentDateRecordFragment16(RootModel[ValueModel1]):
     root: ValueModel1
 
 
-class ContractDocumentDateRecordFragment17(RootModel[Field1Model15]):
-    root: Field1Model15
+class ContractDocumentDateRecordFragment17(RootModel[Field1Model18]):
+    root: Field1Model18
 
 
 class ContractDocumentDateRecordFragment18(RootModel[AdditionalPropertiesModel1]):
@@ -12634,16 +14017,16 @@ class ContractDocumentDateRecordFragment25(RootModel[BasisModel]):
     root: BasisModel
 
 
-class ContractDocumentDateRecordFragment26(RootModel[Field0Model37]):
-    root: Field0Model37
+class ContractDocumentDateRecordFragment26(RootModel[Field0Model41]):
+    root: Field0Model41
 
 
 class ContractDocumentDateRecordFragment27(RootModel[AdditionalPropertiesModel1]):
     root: AdditionalPropertiesModel1
 
 
-class ContractDocumentDateRecordFragment28(RootModel[KindModel7]):
-    root: KindModel7
+class ContractDocumentDateRecordFragment28(RootModel[KindModel8]):
+    root: KindModel8
 
 
 class ContractDocumentDateRecordFragment29(RootModel[ArtifactId]):
@@ -12670,16 +14053,16 @@ class ContractDocumentDateRecordFragment33(RootModel[RecordSha256]):
     root: RecordSha256
 
 
-class ContractDocumentDateRecordFragment34(RootModel[Field1Model14]):
-    root: Field1Model14
+class ContractDocumentDateRecordFragment34(RootModel[Field1Model17]):
+    root: Field1Model17
 
 
 class ContractDocumentDateRecordFragment35(RootModel[AdditionalPropertiesModel1]):
     root: AdditionalPropertiesModel1
 
 
-class ContractDocumentDateRecordFragment36(RootModel[KindModel8]):
-    root: KindModel8
+class ContractDocumentDateRecordFragment36(RootModel[KindModel9]):
+    root: KindModel9
 
 
 class ContractDocumentDateRecordFragment37(RootModel[System]):
@@ -12714,8 +14097,8 @@ class ContractDocumentDateRecordFragment43(RootModel[AdditionalPropertiesModel1]
     root: AdditionalPropertiesModel1
 
 
-class ContractDocumentDateRecordFragment44(RootModel[KindModel9]):
-    root: KindModel9
+class ContractDocumentDateRecordFragment44(RootModel[KindModel10]):
+    root: KindModel10
 
 
 class ContractDocumentDateRecordFragment45(RootModel[DecisionId]):
@@ -12746,12 +14129,12 @@ class ContractDocumentDateRecordFragment50(RootModel[SupersedesId | None]):
     root: SupersedesId | None
 
 
-class ContractDocumentDateRecordFragment51(RootModel[Field0Model39]):
-    root: Field0Model39
+class ContractDocumentDateRecordFragment51(RootModel[Field0Model43]):
+    root: Field0Model43
 
 
-class ContractDocumentDateRecordFragment52(RootModel[Field1Model16 | None]):
-    root: Field1Model16 | None
+class ContractDocumentDateRecordFragment52(RootModel[Field1Model19 | None]):
+    root: Field1Model19 | None
 
 
 class ContractDocumentDateRecordFragment53(RootModel[IdempotencyKeyModel]):
@@ -12762,8 +14145,8 @@ class ContractDocumentDateRecordFragment54(RootModel[AuthorizationAuditEventId])
     root: AuthorizationAuditEventId
 
 
-class ContractDocumentDateRecordFragment55(RootModel[Field1Model17]):
-    root: Field1Model17
+class ContractDocumentDateRecordFragment55(RootModel[Field1Model20]):
+    root: Field1Model20
 
 
 class ContractDocumentDateRecordFragment56(RootModel[AdditionalPropertiesModel1]):
@@ -12814,12 +14197,12 @@ class ContractDocumentDateRecordFragment66(RootModel[CandidateId | None]):
     root: CandidateId | None
 
 
-class ContractDocumentDateRecordFragment67(RootModel[Field0Model39]):
-    root: Field0Model39
+class ContractDocumentDateRecordFragment67(RootModel[Field0Model43]):
+    root: Field0Model43
 
 
-class ContractDocumentDateRecordFragment68(RootModel[Field1Model18 | None]):
-    root: Field1Model18 | None
+class ContractDocumentDateRecordFragment68(RootModel[Field1Model21 | None]):
+    root: Field1Model21 | None
 
 
 class ContractDocumentDateRecordFragment69(RootModel[PreviousSelectionId | None]):
@@ -12830,16 +14213,16 @@ class ContractDocumentDateRecordFragment7(RootModel[DocumentVersionId]):
     root: DocumentVersionId
 
 
-class ContractDocumentDateRecordFragment70(RootModel[Field0Model39]):
-    root: Field0Model39
+class ContractDocumentDateRecordFragment70(RootModel[Field0Model43]):
+    root: Field0Model43
 
 
-class ContractDocumentDateRecordFragment71(RootModel[Field1Model18 | None]):
-    root: Field1Model18 | None
+class ContractDocumentDateRecordFragment71(RootModel[Field1Model21 | None]):
+    root: Field1Model21 | None
 
 
-class ContractDocumentDateRecordFragment72(RootModel[ReasonModel3]):
-    root: ReasonModel3
+class ContractDocumentDateRecordFragment72(RootModel[ReasonModel6]):
+    root: ReasonModel6
 
 
 class ContractDocumentDateRecordFragment73(RootModel[IdempotencyKeyModel]):
@@ -12926,40 +14309,40 @@ class ContractFactAnswerV1Fragment12(RootModel[Not]):
     root: Not
 
 
-class ContractFactAnswerV1Fragment13(RootModel[Field1Model20]):
-    root: Field1Model20
+class ContractFactAnswerV1Fragment13(RootModel[Field1Model23]):
+    root: Field1Model23
 
 
-class ContractFactAnswerV1Fragment14(RootModel[IfModel10]):
-    root: IfModel10
+class ContractFactAnswerV1Fragment14(RootModel[IfModel15]):
+    root: IfModel15
 
 
-class ContractFactAnswerV1Fragment15(RootModel[StateModel]):
-    root: StateModel
+class ContractFactAnswerV1Fragment15(RootModel[StateModel1]):
+    root: StateModel1
 
 
-class ContractFactAnswerV1Fragment16(RootModel[ThenModel6]):
-    root: ThenModel6
+class ContractFactAnswerV1Fragment16(RootModel[ThenModel11]):
+    root: ThenModel11
 
 
 class ContractFactAnswerV1Fragment17(RootModel[Field2Model4]):
     root: Field2Model4
 
 
-class ContractFactAnswerV1Fragment18(RootModel[IfModel11]):
-    root: IfModel11
+class ContractFactAnswerV1Fragment18(RootModel[IfModel16]):
+    root: IfModel16
 
 
-class ContractFactAnswerV1Fragment19(RootModel[StateModel1]):
-    root: StateModel1
+class ContractFactAnswerV1Fragment19(RootModel[StateModel2]):
+    root: StateModel2
 
 
 class ContractFactAnswerV1Fragment2(RootModel[AnswerContract]):
     root: AnswerContract
 
 
-class ContractFactAnswerV1Fragment20(RootModel[ThenModel7]):
-    root: ThenModel7
+class ContractFactAnswerV1Fragment20(RootModel[ThenModel12]):
+    root: ThenModel12
 
 
 class ContractFactAnswerV1Fragment21(RootModel[Not]):
@@ -12986,32 +14369,32 @@ class ContractFactAnswerV1Fragment26(RootModel[PagesModel2]):
     root: PagesModel2
 
 
-class ContractFactAnswerV1Fragment27(RootModel[ItemsModel26]):
-    root: ItemsModel26
+class ContractFactAnswerV1Fragment27(RootModel[ItemsModel31]):
+    root: ItemsModel31
 
 
 class ContractFactAnswerV1Fragment28(RootModel[BlockIdsModel1]):
     root: BlockIdsModel1
 
 
-class ContractFactAnswerV1Fragment29(RootModel[ItemsModel25]):
-    root: ItemsModel25
+class ContractFactAnswerV1Fragment29(RootModel[ItemsModel30]):
+    root: ItemsModel30
 
 
-class ContractFactAnswerV1Fragment3(RootModel[StateModel2]):
-    root: StateModel2
+class ContractFactAnswerV1Fragment3(RootModel[StateModel3]):
+    root: StateModel3
 
 
-class ContractFactAnswerV1Fragment30(RootModel[Field0Model40]):
-    root: Field0Model40
+class ContractFactAnswerV1Fragment30(RootModel[Field0Model44]):
+    root: Field0Model44
 
 
 class ContractFactAnswerV1Fragment31(RootModel[PagesModel1]):
     root: PagesModel1
 
 
-class ContractFactAnswerV1Fragment32(RootModel[Field1Model19]):
-    root: Field1Model19
+class ContractFactAnswerV1Fragment32(RootModel[Field1Model22]):
+    root: Field1Model22
 
 
 class ContractFactAnswerV1Fragment33(RootModel[BlockIdsModel]):
@@ -13022,20 +14405,20 @@ class ContractFactAnswerV1Fragment5(RootModel[Scope]):
     root: Scope
 
 
-class ContractFactAnswerV1Fragment6(RootModel[Field0Model41]):
-    root: Field0Model41
+class ContractFactAnswerV1Fragment6(RootModel[Field0Model45]):
+    root: Field0Model45
 
 
-class ContractFactAnswerV1Fragment7(RootModel[IfModel9]):
-    root: IfModel9
+class ContractFactAnswerV1Fragment7(RootModel[IfModel14]):
+    root: IfModel14
 
 
-class ContractFactAnswerV1Fragment8(RootModel[State]):
-    root: State
+class ContractFactAnswerV1Fragment8(RootModel[StateModel]):
+    root: StateModel
 
 
-class ContractFactAnswerV1Fragment9(RootModel[ThenModel5]):
-    root: ThenModel5
+class ContractFactAnswerV1Fragment9(RootModel[ThenModel10]):
+    root: ThenModel10
 
 
 class ContractFactSlotKeyV1Fragment1(RootModel[AdditionalPropertiesModel1]):
@@ -13278,12 +14661,12 @@ class ContractFactSlotKeyV1Fragment63(RootModel[TypedValue]):
     root: TypedValue
 
 
-class ContractFactSlotKeyV1Fragment64(RootModel[Field0Model42]):
-    root: Field0Model42
+class ContractFactSlotKeyV1Fragment64(RootModel[Field0Model46]):
+    root: Field0Model46
 
 
-class ContractFactSlotKeyV1Fragment65(RootModel[Field1Model21]):
-    root: Field1Model21
+class ContractFactSlotKeyV1Fragment65(RootModel[Field1Model24]):
+    root: Field1Model24
 
 
 class ContractFactSlotKeyV1Fragment66(RootModel[Field2Model5]):
@@ -13314,8 +14697,8 @@ class ContractFactSlotKeyV1Fragment72(RootModel[Field8]):
     root: Field8
 
 
-class ContractFactSlotKeyV1Fragment75(RootModel[Field1Model21]):
-    root: Field1Model21
+class ContractFactSlotKeyV1Fragment75(RootModel[Field1Model24]):
+    root: Field1Model24
 
 
 class ContractFactSlotKeyV1Fragment76(RootModel[Field2Model5]):
@@ -13356,36 +14739,36 @@ class ContractFactSlotResolutionResultV1Fragment10(RootModel[Fingerprint]):
     root: Fingerprint
 
 
-class ContractFactSlotResolutionResultV1Fragment11(RootModel[ReasonModel4]):
-    root: ReasonModel4
+class ContractFactSlotResolutionResultV1Fragment11(RootModel[ReasonModel7]):
+    root: ReasonModel7
 
 
-class ContractFactSlotResolutionResultV1Fragment12(RootModel[Field0Model43]):
-    root: Field0Model43
+class ContractFactSlotResolutionResultV1Fragment12(RootModel[Field0Model47]):
+    root: Field0Model47
 
 
-class ContractFactSlotResolutionResultV1Fragment13(RootModel[IfModel12]):
-    root: IfModel12
+class ContractFactSlotResolutionResultV1Fragment13(RootModel[IfModel17]):
+    root: IfModel17
 
 
-class ContractFactSlotResolutionResultV1Fragment14(RootModel[OutcomeModel1]):
-    root: OutcomeModel1
+class ContractFactSlotResolutionResultV1Fragment14(RootModel[OutcomeModel4]):
+    root: OutcomeModel4
 
 
-class ContractFactSlotResolutionResultV1Fragment15(RootModel[ThenModel8]):
-    root: ThenModel8
+class ContractFactSlotResolutionResultV1Fragment15(RootModel[ThenModel13]):
+    root: ThenModel13
 
 
 class ContractFactSlotResolutionResultV1Fragment16(RootModel[NotModel]):
     root: NotModel
 
 
-class ContractFactSlotResolutionResultV1Fragment17(RootModel[Field0Model44]):
-    root: Field0Model44
+class ContractFactSlotResolutionResultV1Fragment17(RootModel[Field0Model48]):
+    root: Field0Model48
 
 
-class ContractFactSlotResolutionResultV1Fragment18(RootModel[Field1Model22]):
-    root: Field1Model22
+class ContractFactSlotResolutionResultV1Fragment18(RootModel[Field1Model25]):
+    root: Field1Model25
 
 
 class ContractFactSlotResolutionResultV1Fragment19(RootModel[Field2Model6]):
@@ -13404,20 +14787,20 @@ class ContractFactSlotResolutionResultV1Fragment21(RootModel[Not]):
     root: Not
 
 
-class ContractFactSlotResolutionResultV1Fragment22(RootModel[Field1Model23]):
-    root: Field1Model23
+class ContractFactSlotResolutionResultV1Fragment22(RootModel[Field1Model26]):
+    root: Field1Model26
 
 
-class ContractFactSlotResolutionResultV1Fragment23(RootModel[IfModel13]):
-    root: IfModel13
+class ContractFactSlotResolutionResultV1Fragment23(RootModel[IfModel18]):
+    root: IfModel18
 
 
 class ContractFactSlotResolutionResultV1Fragment24(RootModel[Cardinality]):
     root: Cardinality
 
 
-class ContractFactSlotResolutionResultV1Fragment25(RootModel[ThenModel9]):
-    root: ThenModel9
+class ContractFactSlotResolutionResultV1Fragment25(RootModel[ThenModel14]):
+    root: ThenModel14
 
 
 class ContractFactSlotResolutionResultV1Fragment26(RootModel[ElseModel6]):
@@ -13428,16 +14811,16 @@ class ContractFactSlotResolutionResultV1Fragment27(RootModel[NotModel1]):
     root: NotModel1
 
 
-class ContractFactSlotResolutionResultV1Fragment28(RootModel[Field0Model44]):
-    root: Field0Model44
+class ContractFactSlotResolutionResultV1Fragment28(RootModel[Field0Model48]):
+    root: Field0Model48
 
 
-class ContractFactSlotResolutionResultV1Fragment29(RootModel[Field1Model24]):
-    root: Field1Model24
+class ContractFactSlotResolutionResultV1Fragment29(RootModel[Field1Model27]):
+    root: Field1Model27
 
 
-class ContractFactSlotResolutionResultV1Fragment3(RootModel[OutcomeModel2]):
-    root: OutcomeModel2
+class ContractFactSlotResolutionResultV1Fragment3(RootModel[OutcomeModel5]):
+    root: OutcomeModel5
 
 
 class ContractFactSlotResolutionResultV1Fragment4(RootModel[SlotId]):
@@ -13492,16 +14875,16 @@ class ContractFactTemporalV1Fragment16(RootModel[AdditionalPropertiesModel1]):
     root: AdditionalPropertiesModel1
 
 
-class ContractFactTemporalV1Fragment17(RootModel[ContractModel1]):
-    root: ContractModel1
+class ContractFactTemporalV1Fragment17(RootModel[ContractModel3]):
+    root: ContractModel3
 
 
 class ContractFactTemporalV1Fragment2(RootModel[IanaZone]):
     root: IanaZone
 
 
-class ContractFactTemporalV1Fragment20(RootModel[Field1Model27 | None]):
-    root: Field1Model27 | None
+class ContractFactTemporalV1Fragment20(RootModel[Field1Model30 | None]):
+    root: Field1Model30 | None
 
 
 class ContractFactTemporalV1Fragment21(RootModel[ValidFromBasis]):
@@ -13512,36 +14895,36 @@ class ContractFactTemporalV1Fragment25(RootModel[EndingEvidenceRefs]):
     root: EndingEvidenceRefs
 
 
-class ContractFactTemporalV1Fragment26(RootModel[ItemsModel27]):
-    root: ItemsModel27
+class ContractFactTemporalV1Fragment26(RootModel[ItemsModel32]):
+    root: ItemsModel32
 
 
 class ContractFactTemporalV1Fragment28(RootModel[AdditionalPropertiesModel1]):
     root: AdditionalPropertiesModel1
 
 
-class ContractFactTemporalV1Fragment31(RootModel[Field1Model27 | None]):
-    root: Field1Model27 | None
+class ContractFactTemporalV1Fragment31(RootModel[Field1Model30 | None]):
+    root: Field1Model30 | None
 
 
-class ContractFactTemporalV1Fragment34(RootModel[Field1Model27 | None]):
-    root: Field1Model27 | None
+class ContractFactTemporalV1Fragment34(RootModel[Field1Model30 | None]):
+    root: Field1Model30 | None
 
 
-class ContractFactTemporalV1Fragment37(RootModel[Field1Model27 | None]):
-    root: Field1Model27 | None
+class ContractFactTemporalV1Fragment37(RootModel[Field1Model30 | None]):
+    root: Field1Model30 | None
 
 
-class ContractFactTemporalV1Fragment38(RootModel[Field0Model45]):
-    root: Field0Model45
+class ContractFactTemporalV1Fragment38(RootModel[Field0Model49]):
+    root: Field0Model49
 
 
 class ContractFactTemporalV1Fragment4(RootModel[AdditionalPropertiesModel1]):
     root: AdditionalPropertiesModel1
 
 
-class ContractFactTemporalV1Fragment41(RootModel[ThenModel9]):
-    root: ThenModel9
+class ContractFactTemporalV1Fragment41(RootModel[ThenModel14]):
+    root: ThenModel14
 
 
 class ContractFactTemporalV1Fragment42(RootModel[ElseModel7]):
@@ -13552,20 +14935,20 @@ class ContractFactTemporalV1Fragment43(RootModel[NotModel2]):
     root: NotModel2
 
 
-class ContractFactTemporalV1Fragment44(RootModel[Field1Model25]):
-    root: Field1Model25
+class ContractFactTemporalV1Fragment44(RootModel[Field1Model28]):
+    root: Field1Model28
 
 
-class ContractFactTemporalV1Fragment45(RootModel[IfModel14]):
-    root: IfModel14
+class ContractFactTemporalV1Fragment45(RootModel[IfModel19]):
+    root: IfModel19
 
 
 class ContractFactTemporalV1Fragment46(RootModel[ValidToState]):
     root: ValidToState
 
 
-class ContractFactTemporalV1Fragment47(RootModel[ThenModel10]):
-    root: ThenModel10
+class ContractFactTemporalV1Fragment47(RootModel[ThenModel15]):
+    root: ThenModel15
 
 
 class ContractFactTemporalV1Fragment48(RootModel[NotModel2]):
@@ -13580,28 +14963,28 @@ class ContractFactTemporalV1Fragment5(RootModel[Instant]):
     root: Instant
 
 
-class ContractFactTemporalV1Fragment50(RootModel[IfModel15]):
-    root: IfModel15
+class ContractFactTemporalV1Fragment50(RootModel[IfModel20]):
+    root: IfModel20
 
 
 class ContractFactTemporalV1Fragment51(RootModel[ValidToStateModel]):
     root: ValidToStateModel
 
 
-class ContractFactTemporalV1Fragment52(RootModel[ThenModel11]):
-    root: ThenModel11
+class ContractFactTemporalV1Fragment52(RootModel[ThenModel16]):
+    root: ThenModel16
 
 
-class ContractFactTemporalV1Fragment53(RootModel[Field0Model46]):
-    root: Field0Model46
+class ContractFactTemporalV1Fragment53(RootModel[Field0Model50]):
+    root: Field0Model50
 
 
 class ContractFactTemporalV1Fragment54(RootModel[NotModel2]):
     root: NotModel2
 
 
-class ContractFactTemporalV1Fragment55(RootModel[Field1Model26]):
-    root: Field1Model26
+class ContractFactTemporalV1Fragment55(RootModel[Field1Model29]):
+    root: Field1Model29
 
 
 class ContractFactTemporalV1Fragment56(RootModel[NotModel2]):
@@ -13612,16 +14995,16 @@ class ContractFactTemporalV1Fragment57(RootModel[Field3Model2]):
     root: Field3Model2
 
 
-class ContractFactTemporalV1Fragment58(RootModel[IfModel16]):
-    root: IfModel16
+class ContractFactTemporalV1Fragment58(RootModel[IfModel21]):
+    root: IfModel21
 
 
 class ContractFactTemporalV1Fragment59(RootModel[ValidToStateModel1]):
     root: ValidToStateModel1
 
 
-class ContractFactTemporalV1Fragment60(RootModel[ThenModel12]):
-    root: ThenModel12
+class ContractFactTemporalV1Fragment60(RootModel[ThenModel17]):
+    root: ThenModel17
 
 
 class ContractFactTemporalV1Fragment61(RootModel[NotModel2]):
@@ -13632,48 +15015,48 @@ class ContractFactTemporalV1Fragment63(RootModel[AdditionalPropertiesModel1]):
     root: AdditionalPropertiesModel1
 
 
-class ContractFactTemporalV1Fragment64(RootModel[ContractModel1]):
-    root: ContractModel1
+class ContractFactTemporalV1Fragment64(RootModel[ContractModel3]):
+    root: ContractModel3
 
 
 class ContractFactTemporalV1Fragment65(RootModel[TemporalKind]):
     root: TemporalKind
 
 
-class ContractFactTemporalV1Fragment68(RootModel[Field1Model27 | None]):
-    root: Field1Model27 | None
+class ContractFactTemporalV1Fragment68(RootModel[Field1Model30 | None]):
+    root: Field1Model30 | None
 
 
 class ContractFactTemporalV1Fragment69(RootModel[ValidFromBasisModel | None]):
     root: ValidFromBasisModel | None
 
 
-class ContractFactTemporalV1Fragment70(RootModel[Field0Model48]):
-    root: Field0Model48
+class ContractFactTemporalV1Fragment70(RootModel[Field0Model52]):
+    root: Field0Model52
 
 
-class ContractFactTemporalV1Fragment71(RootModel[Field1Model27 | None]):
-    root: Field1Model27 | None
+class ContractFactTemporalV1Fragment71(RootModel[Field1Model30 | None]):
+    root: Field1Model30 | None
 
 
 class ContractFactTemporalV1Fragment72(RootModel[ValidToStateModel2]):
     root: ValidToStateModel2
 
 
-class ContractFactTemporalV1Fragment75(RootModel[Field1Model27 | None]):
-    root: Field1Model27 | None
+class ContractFactTemporalV1Fragment75(RootModel[Field1Model30 | None]):
+    root: Field1Model30 | None
 
 
 class ContractFactTemporalV1Fragment76(RootModel[AttestedFrom | None]):
     root: AttestedFrom | None
 
 
-class ContractFactTemporalV1Fragment77(RootModel[Field0Model47]):
-    root: Field0Model47
+class ContractFactTemporalV1Fragment77(RootModel[Field0Model51]):
+    root: Field0Model51
 
 
-class ContractFactTemporalV1Fragment78(RootModel[Field1Model27 | None]):
-    root: Field1Model27 | None
+class ContractFactTemporalV1Fragment78(RootModel[Field1Model30 | None]):
+    root: Field1Model30 | None
 
 
 class ContractFactTemporalV1Fragment79(RootModel[AttestedThrough | None]):
@@ -13684,24 +15067,24 @@ class ContractFactTemporalV1Fragment8(RootModel[StartBasis]):
     root: StartBasis
 
 
-class ContractFactTemporalV1Fragment80(RootModel[Field0Model47]):
-    root: Field0Model47
+class ContractFactTemporalV1Fragment80(RootModel[Field0Model51]):
+    root: Field0Model51
 
 
-class ContractFactTemporalV1Fragment81(RootModel[Field1Model27 | None]):
-    root: Field1Model27 | None
+class ContractFactTemporalV1Fragment81(RootModel[Field1Model30 | None]):
+    root: Field1Model30 | None
 
 
 class ContractFactTemporalV1Fragment82(RootModel[AttestedTo | None]):
     root: AttestedTo | None
 
 
-class ContractFactTemporalV1Fragment83(RootModel[Field0Model47]):
-    root: Field0Model47
+class ContractFactTemporalV1Fragment83(RootModel[Field0Model51]):
+    root: Field0Model51
 
 
-class ContractFactTemporalV1Fragment84(RootModel[Field1Model27 | None]):
-    root: Field1Model27 | None
+class ContractFactTemporalV1Fragment84(RootModel[Field1Model30 | None]):
+    root: Field1Model30 | None
 
 
 class ContractFactTemporalV1Fragment85(RootModel[ValidityUnknownFrom | None]):
@@ -13728,8 +15111,8 @@ class ContractFactTemporalV1Fragment90(RootModel[Validity]):
     root: Validity
 
 
-class ContractFactTemporalV1Fragment91(RootModel[ReasonModel5]):
-    root: ReasonModel5
+class ContractFactTemporalV1Fragment91(RootModel[ReasonModel8]):
+    root: ReasonModel8
 
 
 class ContractFactTemporalV1Fragment92(RootModel[VersionIdModel]):
@@ -13744,8 +15127,8 @@ class ContractFactVersionReadV1Fragment10(RootModel[EvidenceRefsModel]):
     root: EvidenceRefsModel
 
 
-class ContractFactVersionReadV1Fragment11(RootModel[ItemsModel27]):
-    root: ItemsModel27
+class ContractFactVersionReadV1Fragment11(RootModel[ItemsModel32]):
+    root: ItemsModel32
 
 
 class ContractFactVersionReadV1Fragment12(RootModel[CommitId]):
@@ -13804,9 +15187,9 @@ class ContractFactVersionReadV1Fragment9(RootModel[ChangeReason | None]):
     root: ChangeReason | None
 
 
-class ContractInformationStateV1(RootModel[StateModel2]):
+class ContractInformationStateV1(RootModel[StateModel3]):
     root: Annotated[
-        StateModel2,
+        StateModel3,
         Field(
             description='F0011 publication alias for the shipped definition. This adds no field, normalization rule or domain acceptance. ADR-0079 design; implementation proof pending.',
             json_schema_extra={
@@ -13817,8 +15200,8 @@ class ContractInformationStateV1(RootModel[StateModel2]):
     ]
 
 
-class ContractInterpretationOutputManifestFragment1(RootModel[Field0Model49]):
-    root: Field0Model49
+class ContractInterpretationOutputManifestFragment1(RootModel[Field0Model53]):
+    root: Field0Model53
 
 
 class ContractInterpretationOutputManifestFragment10(
@@ -13845,8 +15228,8 @@ class ContractInterpretationOutputManifestFragment13(
     root: ContractInterpretationOutputManifestFragment131
 
 
-class ContractInterpretationOutputManifestFragment14(RootModel[Field1Model28]):
-    root: Field1Model28
+class ContractInterpretationOutputManifestFragment14(RootModel[Field1Model31]):
+    root: Field1Model31
 
 
 class ContractInterpretationOutputManifestFragment15(
@@ -13947,12 +15330,12 @@ class ContractInterpretationOutputManifestFragment32(
     root: DocumentDateSelectionId | None
 
 
-class ContractInterpretationOutputManifestFragment33(RootModel[Field0Model50]):
-    root: Field0Model50
+class ContractInterpretationOutputManifestFragment33(RootModel[Field0Model54]):
+    root: Field0Model54
 
 
-class ContractInterpretationOutputManifestFragment34(RootModel[Field1Model29 | None]):
-    root: Field1Model29 | None
+class ContractInterpretationOutputManifestFragment34(RootModel[Field1Model32 | None]):
+    root: Field1Model32 | None
 
 
 class ContractInterpretationOutputManifestFragment4(RootModel[TenantId]):
@@ -13997,16 +15380,16 @@ class ContractInterpretationResultFragment13(RootModel[Warnings]):
     root: Warnings
 
 
-class ContractInterpretationResultFragment14(RootModel[ItemsModel27]):
-    root: ItemsModel27
+class ContractInterpretationResultFragment14(RootModel[ItemsModel32]):
+    root: ItemsModel32
 
 
 class ContractInterpretationResultFragment15(RootModel[FailedChunks]):
     root: FailedChunks
 
 
-class ContractInterpretationResultFragment16(RootModel[ItemsModel27]):
-    root: ItemsModel27
+class ContractInterpretationResultFragment16(RootModel[ItemsModel32]):
+    root: ItemsModel32
 
 
 class ContractInterpretationResultFragment17(RootModel[RunConfiguration]):
@@ -14109,8 +15492,8 @@ class ContractInterpretationResultFragment39(RootModel[BoundingBox]):
     root: BoundingBox
 
 
-class ContractInterpretationResultFragment4(RootModel[StatusModel1]):
-    root: StatusModel1
+class ContractInterpretationResultFragment4(RootModel[StatusModel4]):
+    root: StatusModel4
 
 
 class ContractInterpretationResultFragment40(RootModel[AdditionalPropertiesModel1]):
@@ -14157,12 +15540,12 @@ class ContractInterpretationResultFragment51(RootModel[BboxModel2 | None]):
     root: BboxModel2 | None
 
 
-class ContractInterpretationResultFragment52(RootModel[Field0Model51]):
-    root: Field0Model51
+class ContractInterpretationResultFragment52(RootModel[Field0Model55]):
+    root: Field0Model55
 
 
-class ContractInterpretationResultFragment53(RootModel[Field1Model29 | None]):
-    root: Field1Model29 | None
+class ContractInterpretationResultFragment53(RootModel[Field1Model32 | None]):
+    root: Field1Model32 | None
 
 
 class ContractInterpretationResultFragment54(RootModel[CharStartModel5 | None]):
@@ -14249,8 +15632,8 @@ class ContractInterpretationResultV2Fragment1(RootModel[AdditionalPropertiesMode
     root: AdditionalPropertiesModel3
 
 
-class ContractInterpretationResultV2Fragment10(RootModel[ItemsModel28]):
-    root: ItemsModel28
+class ContractInterpretationResultV2Fragment10(RootModel[ItemsModel33]):
+    root: ItemsModel33
 
 
 class ContractInterpretationResultV2Fragment11(RootModel[QualitySignals]):
@@ -14265,16 +15648,16 @@ class ContractInterpretationResultV2Fragment13(RootModel[Warnings]):
     root: Warnings
 
 
-class ContractInterpretationResultV2Fragment14(RootModel[ItemsModel29]):
-    root: ItemsModel29
+class ContractInterpretationResultV2Fragment14(RootModel[ItemsModel34]):
+    root: ItemsModel34
 
 
 class ContractInterpretationResultV2Fragment15(RootModel[FailedChunks]):
     root: FailedChunks
 
 
-class ContractInterpretationResultV2Fragment16(RootModel[ItemsModel27]):
-    root: ItemsModel27
+class ContractInterpretationResultV2Fragment16(RootModel[ItemsModel32]):
+    root: ItemsModel32
 
 
 class ContractInterpretationResultV2Fragment17(RootModel[RunConfiguration]):
@@ -14305,8 +15688,8 @@ class ContractInterpretationResultV2Fragment3(RootModel[ArtifactId]):
     root: ArtifactId
 
 
-class ContractInterpretationResultV2Fragment4(RootModel[StatusModel1]):
-    root: StatusModel1
+class ContractInterpretationResultV2Fragment4(RootModel[StatusModel4]):
+    root: StatusModel4
 
 
 class ContractInterpretationResultV2Fragment9(RootModel[Relationships]):
@@ -14323,8 +15706,8 @@ class ContractLearningCandidateReservationV1Fragment10(RootModel[ReservedAt]):
     root: ReservedAt
 
 
-class ContractLearningCandidateReservationV1Fragment2(RootModel[ContractModel2]):
-    root: ContractModel2
+class ContractLearningCandidateReservationV1Fragment2(RootModel[ContractModel4]):
+    root: ContractModel4
 
 
 class ContractLearningCandidateReservationV1Fragment3(RootModel[Id]):
@@ -14355,60 +15738,324 @@ class ContractLearningCandidateReservationV1Fragment9(RootModel[ReviewerPrincipa
     root: ReviewerPrincipalId
 
 
+class ContractLifecycleEventV1Fragment1(RootModel[Field0Model56]):
+    root: Field0Model56
+
+
+class ContractLifecycleEventV1Fragment10(RootModel[AdditionalPropertiesModel5]):
+    root: AdditionalPropertiesModel5
+
+
+class ContractLifecycleEventV1Fragment11(RootModel[EvidenceContent]):
+    root: EvidenceContent
+
+
+class ContractLifecycleEventV1Fragment12(RootModel[CanonicalVersions]):
+    root: CanonicalVersions
+
+
+class ContractLifecycleEventV1Fragment13(RootModel[DerivedResults]):
+    root: DerivedResults
+
+
+class ContractLifecycleEventV1Fragment14(RootModel[DocumentVersionId]):
+    root: DocumentVersionId
+
+
+class ContractLifecycleEventV1Fragment15(RootModel[AffectedVersionIds]):
+    root: AffectedVersionIds
+
+
+class ContractLifecycleEventV1Fragment16(RootModel[ItemsModel34]):
+    root: ItemsModel34
+
+
+class ContractLifecycleEventV1Fragment17(RootModel[Field1Model33]):
+    root: Field1Model33
+
+
+class ContractLifecycleEventV1Fragment18(RootModel[AdditionalPropertiesModel5]):
+    root: AdditionalPropertiesModel5
+
+
+class ContractLifecycleEventV1Fragment19(RootModel[ContractModel5]):
+    root: ContractModel5
+
+
+class ContractLifecycleEventV1Fragment2(RootModel[AdditionalPropertiesModel5]):
+    root: AdditionalPropertiesModel5
+
+
+class ContractLifecycleEventV1Fragment20(RootModel[EventTypeModel]):
+    root: EventTypeModel
+
+
+class ContractLifecycleEventV1Fragment21(RootModel[TenantId]):
+    root: TenantId
+
+
+class ContractLifecycleEventV1Fragment22(RootModel[KnowledgeBaseId]):
+    root: KnowledgeBaseId
+
+
+class ContractLifecycleEventV1Fragment23(RootModel[OccurredAt]):
+    root: OccurredAt
+
+
+class ContractLifecycleEventV1Fragment24(RootModel[InitiatorKind]):
+    root: InitiatorKind
+
+
+class ContractLifecycleEventV1Fragment25(RootModel[Effects5]):
+    root: Effects5
+
+
+class ContractLifecycleEventV1Fragment26(RootModel[AdditionalPropertiesModel5]):
+    root: AdditionalPropertiesModel5
+
+
+class ContractLifecycleEventV1Fragment27(RootModel[EvidenceContentModel]):
+    root: EvidenceContentModel
+
+
+class ContractLifecycleEventV1Fragment28(RootModel[CanonicalVersionsModel]):
+    root: CanonicalVersionsModel
+
+
+class ContractLifecycleEventV1Fragment29(RootModel[DerivedResults]):
+    root: DerivedResults
+
+
+class ContractLifecycleEventV1Fragment3(RootModel[ContractModel5]):
+    root: ContractModel5
+
+
+class ContractLifecycleEventV1Fragment30(RootModel[RetractedVersionId]):
+    root: RetractedVersionId
+
+
+class ContractLifecycleEventV1Fragment31(RootModel[SuccessorVersionId]):
+    root: SuccessorVersionId
+
+
+class ContractLifecycleEventV1Fragment32(RootModel[ChangeId]):
+    root: ChangeId
+
+
+class ContractLifecycleEventV1Fragment33(RootModel[ReviewDecisionIdModel]):
+    root: ReviewDecisionIdModel
+
+
+class ContractLifecycleEventV1Fragment34(RootModel[AffectedDerivedIds]):
+    root: AffectedDerivedIds
+
+
+class ContractLifecycleEventV1Fragment35(RootModel[ItemsModel34]):
+    root: ItemsModel34
+
+
+class ContractLifecycleEventV1Fragment36(RootModel[Field2Model8]):
+    root: Field2Model8
+
+
+class ContractLifecycleEventV1Fragment37(RootModel[AdditionalPropertiesModel5]):
+    root: AdditionalPropertiesModel5
+
+
+class ContractLifecycleEventV1Fragment38(RootModel[ContractModel5]):
+    root: ContractModel5
+
+
+class ContractLifecycleEventV1Fragment39(RootModel[EventTypeModel1]):
+    root: EventTypeModel1
+
+
+class ContractLifecycleEventV1Fragment4(RootModel[EventType]):
+    root: EventType
+
+
+class ContractLifecycleEventV1Fragment40(RootModel[TenantId]):
+    root: TenantId
+
+
+class ContractLifecycleEventV1Fragment41(RootModel[KnowledgeBaseId]):
+    root: KnowledgeBaseId
+
+
+class ContractLifecycleEventV1Fragment42(RootModel[OccurredAt]):
+    root: OccurredAt
+
+
+class ContractLifecycleEventV1Fragment43(RootModel[InitiatorKind]):
+    root: InitiatorKind
+
+
+class ContractLifecycleEventV1Fragment44(RootModel[Effects6]):
+    root: Effects6
+
+
+class ContractLifecycleEventV1Fragment45(RootModel[AdditionalPropertiesModel5]):
+    root: AdditionalPropertiesModel5
+
+
+class ContractLifecycleEventV1Fragment46(RootModel[EvidenceContentModel]):
+    root: EvidenceContentModel
+
+
+class ContractLifecycleEventV1Fragment47(RootModel[CanonicalVersionsModel1]):
+    root: CanonicalVersionsModel1
+
+
+class ContractLifecycleEventV1Fragment48(RootModel[Reads]):
+    root: Reads
+
+
+class ContractLifecycleEventV1Fragment49(RootModel[PrincipalId]):
+    root: PrincipalId
+
+
+class ContractLifecycleEventV1Fragment5(RootModel[TenantId]):
+    root: TenantId
+
+
+class ContractLifecycleEventV1Fragment50(RootModel[GrantId]):
+    root: GrantId
+
+
+class ContractLifecycleEventV1Fragment51(RootModel[Field3Model3]):
+    root: Field3Model3
+
+
+class ContractLifecycleEventV1Fragment52(RootModel[AdditionalPropertiesModel5]):
+    root: AdditionalPropertiesModel5
+
+
+class ContractLifecycleEventV1Fragment53(RootModel[ContractModel5]):
+    root: ContractModel5
+
+
+class ContractLifecycleEventV1Fragment54(RootModel[EventTypeModel2]):
+    root: EventTypeModel2
+
+
+class ContractLifecycleEventV1Fragment55(RootModel[TenantId]):
+    root: TenantId
+
+
+class ContractLifecycleEventV1Fragment56(RootModel[KnowledgeBaseId]):
+    root: KnowledgeBaseId
+
+
+class ContractLifecycleEventV1Fragment57(RootModel[OccurredAt]):
+    root: OccurredAt
+
+
+class ContractLifecycleEventV1Fragment58(RootModel[InitiatorKind]):
+    root: InitiatorKind
+
+
+class ContractLifecycleEventV1Fragment59(RootModel[Effects7]):
+    root: Effects7
+
+
+class ContractLifecycleEventV1Fragment6(RootModel[KnowledgeBaseId]):
+    root: KnowledgeBaseId
+
+
+class ContractLifecycleEventV1Fragment60(RootModel[AdditionalPropertiesModel5]):
+    root: AdditionalPropertiesModel5
+
+
+class ContractLifecycleEventV1Fragment61(RootModel[EvidenceContentModel1]):
+    root: EvidenceContentModel1
+
+
+class ContractLifecycleEventV1Fragment62(RootModel[CanonicalVersionsModel2]):
+    root: CanonicalVersionsModel2
+
+
+class ContractLifecycleEventV1Fragment63(RootModel[RetractionSubstitute]):
+    root: RetractionSubstitute
+
+
+class ContractLifecycleEventV1Fragment64(RootModel[DeletionRecordId]):
+    root: DeletionRecordId
+
+
+class ContractLifecycleEventV1Fragment65(RootModel[TombstoneIds]):
+    root: TombstoneIds
+
+
+class ContractLifecycleEventV1Fragment66(RootModel[ItemsModel34]):
+    root: ItemsModel34
+
+
+class ContractLifecycleEventV1Fragment7(RootModel[OccurredAt]):
+    root: OccurredAt
+
+
+class ContractLifecycleEventV1Fragment8(RootModel[InitiatorKind]):
+    root: InitiatorKind
+
+
+class ContractLifecycleEventV1Fragment9(RootModel[Effects4]):
+    root: Effects4
+
+
 class ContractLogoutResultV1Fragment1(RootModel[AdditionalPropertiesModel5]):
     root: AdditionalPropertiesModel5
 
 
-class ContractLogoutResultV1Fragment10(RootModel[StatusModel5]):
-    root: StatusModel5
+class ContractLogoutResultV1Fragment10(RootModel[StatusModel8]):
+    root: StatusModel8
 
 
-class ContractLogoutResultV1Fragment11(RootModel[ThenModel15]):
-    root: ThenModel15
+class ContractLogoutResultV1Fragment11(RootModel[ThenModel20]):
+    root: ThenModel20
 
 
-class ContractLogoutResultV1Fragment12(RootModel[ReasonModel7]):
-    root: ReasonModel7
+class ContractLogoutResultV1Fragment12(RootModel[ReasonModel10]):
+    root: ReasonModel10
 
 
-class ContractLogoutResultV1Fragment13(RootModel[Field1Model31]):
-    root: Field1Model31
+class ContractLogoutResultV1Fragment13(RootModel[Field1Model35]):
+    root: Field1Model35
 
 
-class ContractLogoutResultV1Fragment14(RootModel[IfModel19]):
-    root: IfModel19
+class ContractLogoutResultV1Fragment14(RootModel[IfModel24]):
+    root: IfModel24
 
 
-class ContractLogoutResultV1Fragment15(RootModel[StatusModel6]):
-    root: StatusModel6
+class ContractLogoutResultV1Fragment15(RootModel[StatusModel9]):
+    root: StatusModel9
 
 
-class ContractLogoutResultV1Fragment16(RootModel[ThenModel16]):
-    root: ThenModel16
+class ContractLogoutResultV1Fragment16(RootModel[ThenModel21]):
+    root: ThenModel21
 
 
-class ContractLogoutResultV1Fragment17(RootModel[ReasonModel8]):
-    root: ReasonModel8
+class ContractLogoutResultV1Fragment17(RootModel[ReasonModel11]):
+    root: ReasonModel11
 
 
-class ContractLogoutResultV1Fragment18(RootModel[Field2Model8]):
-    root: Field2Model8
+class ContractLogoutResultV1Fragment18(RootModel[Field2Model9]):
+    root: Field2Model9
 
 
-class ContractLogoutResultV1Fragment19(RootModel[IfModel20]):
-    root: IfModel20
+class ContractLogoutResultV1Fragment19(RootModel[IfModel25]):
+    root: IfModel25
 
 
-class ContractLogoutResultV1Fragment2(RootModel[ContractModel3]):
-    root: ContractModel3
+class ContractLogoutResultV1Fragment2(RootModel[ContractModel6]):
+    root: ContractModel6
 
 
-class ContractLogoutResultV1Fragment20(RootModel[StatusModel7]):
-    root: StatusModel7
+class ContractLogoutResultV1Fragment20(RootModel[StatusModel10]):
+    root: StatusModel10
 
 
-class ContractLogoutResultV1Fragment21(RootModel[ThenModel17]):
-    root: ThenModel17
+class ContractLogoutResultV1Fragment21(RootModel[ThenModel22]):
+    root: ThenModel22
 
 
 class ContractLogoutResultV1Fragment22(RootModel[NotModel2]):
@@ -14423,56 +16070,56 @@ class ContractLogoutResultV1Fragment24(RootModel[AdditionalPropertiesModel5]):
     root: AdditionalPropertiesModel5
 
 
-class ContractLogoutResultV1Fragment25(RootModel[StatusModel4]):
-    root: StatusModel4
+class ContractLogoutResultV1Fragment25(RootModel[StatusModel7]):
+    root: StatusModel7
 
 
 class ContractLogoutResultV1Fragment26(RootModel[Url]):
     root: Url
 
 
-class ContractLogoutResultV1Fragment27(RootModel[ReasonModel6]):
-    root: ReasonModel6
+class ContractLogoutResultV1Fragment27(RootModel[ReasonModel9]):
+    root: ReasonModel9
 
 
-class ContractLogoutResultV1Fragment28(RootModel[Field0Model52]):
-    root: Field0Model52
+class ContractLogoutResultV1Fragment28(RootModel[Field0Model57]):
+    root: Field0Model57
 
 
-class ContractLogoutResultV1Fragment29(RootModel[IfModel17]):
-    root: IfModel17
+class ContractLogoutResultV1Fragment29(RootModel[IfModel22]):
+    root: IfModel22
 
 
 class ContractLogoutResultV1Fragment3(RootModel[SignedOut]):
     root: SignedOut
 
 
-class ContractLogoutResultV1Fragment30(RootModel[StatusModel2]):
-    root: StatusModel2
+class ContractLogoutResultV1Fragment30(RootModel[StatusModel5]):
+    root: StatusModel5
 
 
-class ContractLogoutResultV1Fragment31(RootModel[ThenModel13]):
-    root: ThenModel13
+class ContractLogoutResultV1Fragment31(RootModel[ThenModel18]):
+    root: ThenModel18
 
 
 class ContractLogoutResultV1Fragment32(RootModel[NotModel2]):
     root: NotModel2
 
 
-class ContractLogoutResultV1Fragment33(RootModel[Field1Model30]):
-    root: Field1Model30
+class ContractLogoutResultV1Fragment33(RootModel[Field1Model34]):
+    root: Field1Model34
 
 
-class ContractLogoutResultV1Fragment34(RootModel[IfModel18]):
-    root: IfModel18
+class ContractLogoutResultV1Fragment34(RootModel[IfModel23]):
+    root: IfModel23
 
 
-class ContractLogoutResultV1Fragment35(RootModel[StatusModel3]):
-    root: StatusModel3
+class ContractLogoutResultV1Fragment35(RootModel[StatusModel6]):
+    root: StatusModel6
 
 
-class ContractLogoutResultV1Fragment36(RootModel[ThenModel14]):
-    root: ThenModel14
+class ContractLogoutResultV1Fragment36(RootModel[ThenModel19]):
+    root: ThenModel19
 
 
 class ContractLogoutResultV1Fragment37(RootModel[NotModel2]):
@@ -14487,20 +16134,20 @@ class ContractLogoutResultV1Fragment5(RootModel[AdditionalPropertiesModel5]):
     root: AdditionalPropertiesModel5
 
 
-class ContractLogoutResultV1Fragment6(RootModel[StatusModel8]):
-    root: StatusModel8
+class ContractLogoutResultV1Fragment6(RootModel[StatusModel11]):
+    root: StatusModel11
 
 
-class ContractLogoutResultV1Fragment7(RootModel[ReasonModel9]):
-    root: ReasonModel9
+class ContractLogoutResultV1Fragment7(RootModel[ReasonModel12]):
+    root: ReasonModel12
 
 
-class ContractLogoutResultV1Fragment8(RootModel[Field0Model53]):
-    root: Field0Model53
+class ContractLogoutResultV1Fragment8(RootModel[Field0Model58]):
+    root: Field0Model58
 
 
-class ContractLogoutResultV1Fragment9(RootModel[IfModel18]):
-    root: IfModel18
+class ContractLogoutResultV1Fragment9(RootModel[IfModel23]):
+    root: IfModel23
 
 
 class InferenceModel1(BaseModel):
@@ -14519,7 +16166,7 @@ class ContractOntologyImpactReportV1(BaseModel):
         extra='forbid',
     )
     candidate: ReleaseId
-    changes: list[Change]
+    changes: list[Change1]
     constraints: list[Constraint]
     contract: Literal['ontology-impact-report/v1']
     inference: InferenceModel1
@@ -14536,24 +16183,24 @@ class ContractOntologyImpactReportV1Fragment1(RootModel[AdditionalPropertiesMode
     root: AdditionalPropertiesModel5
 
 
-class ContractOntologyImpactReportV1Fragment10(RootModel[Field0Model55 | None]):
-    root: Field0Model55 | None
+class ContractOntologyImpactReportV1Fragment10(RootModel[Field0Model60 | None]):
+    root: Field0Model60 | None
 
 
-class ContractOntologyImpactReportV1Fragment11(RootModel[Field1Model32]):
-    root: Field1Model32
+class ContractOntologyImpactReportV1Fragment11(RootModel[Field1Model36]):
+    root: Field1Model36
 
 
 class ContractOntologyImpactReportV1Fragment12(RootModel[Candidate]):
     root: Candidate
 
 
-class ContractOntologyImpactReportV1Fragment13(RootModel[ChangesModel]):
-    root: ChangesModel
+class ContractOntologyImpactReportV1Fragment13(RootModel[ChangesModel1]):
+    root: ChangesModel1
 
 
-class ContractOntologyImpactReportV1Fragment14(RootModel[ItemsModel31]):
-    root: ItemsModel31
+class ContractOntologyImpactReportV1Fragment14(RootModel[ItemsModel36]):
+    root: ItemsModel36
 
 
 class ContractOntologyImpactReportV1Fragment15(RootModel[AdditionalPropertiesModel5]):
@@ -14576,8 +16223,8 @@ class ContractOntologyImpactReportV1Fragment19(RootModel[Inference]):
     root: Inference
 
 
-class ContractOntologyImpactReportV1Fragment2(RootModel[ContractModel4]):
-    root: ContractModel4
+class ContractOntologyImpactReportV1Fragment2(RootModel[ContractModel7]):
+    root: ContractModel7
 
 
 class ContractOntologyImpactReportV1Fragment20(RootModel[AdditionalPropertiesModel5]):
@@ -14600,24 +16247,24 @@ class ContractOntologyImpactReportV1Fragment24(RootModel[Added]):
     root: Added
 
 
-class ContractOntologyImpactReportV1Fragment25(RootModel[ItemsModel33]):
-    root: ItemsModel33
+class ContractOntologyImpactReportV1Fragment25(RootModel[ItemsModel38]):
+    root: ItemsModel38
 
 
 class ContractOntologyImpactReportV1Fragment26(RootModel[Removed]):
     root: Removed
 
 
-class ContractOntologyImpactReportV1Fragment27(RootModel[ItemsModel33]):
-    root: ItemsModel33
+class ContractOntologyImpactReportV1Fragment27(RootModel[ItemsModel38]):
+    root: ItemsModel38
 
 
 class ContractOntologyImpactReportV1Fragment28(RootModel[Constraints]):
     root: Constraints
 
 
-class ContractOntologyImpactReportV1Fragment29(RootModel[ItemsModel32]):
-    root: ItemsModel32
+class ContractOntologyImpactReportV1Fragment29(RootModel[ItemsModel37]):
+    root: ItemsModel37
 
 
 class ContractOntologyImpactReportV1Fragment3(RootModel[ReportDigest]):
@@ -14648,8 +16295,8 @@ class ContractOntologyImpactReportV1Fragment35(RootModel[Reach]):
     root: Reach
 
 
-class ContractOntologyImpactReportV1Fragment36(RootModel[ItemsModel34]):
-    root: ItemsModel34
+class ContractOntologyImpactReportV1Fragment36(RootModel[ItemsModel39]):
+    root: ItemsModel39
 
 
 class ContractOntologyImpactReportV1Fragment37(RootModel[AdditionalPropertiesModel5]):
@@ -14664,8 +16311,8 @@ class ContractOntologyImpactReportV1Fragment39(RootModel[PredicateKeyModel]):
     root: PredicateKeyModel
 
 
-class ContractOntologyImpactReportV1Fragment4(RootModel[StatusModel10]):
-    root: StatusModel10
+class ContractOntologyImpactReportV1Fragment4(RootModel[StatusModel13]):
+    root: StatusModel13
 
 
 class ContractOntologyImpactReportV1Fragment40(RootModel[Affected]):
@@ -14680,8 +16327,8 @@ class ContractOntologyImpactReportV1Fragment42(RootModel[Unexamined]):
     root: Unexamined
 
 
-class ContractOntologyImpactReportV1Fragment43(RootModel[ItemsModel35]):
-    root: ItemsModel35
+class ContractOntologyImpactReportV1Fragment43(RootModel[ItemsModel40]):
+    root: ItemsModel40
 
 
 class ContractOntologyImpactReportV1Fragment44(RootModel[AdditionalPropertiesModel5]):
@@ -14696,36 +16343,36 @@ class ContractOntologyImpactReportV1Fragment46(RootModel[Owner]):
     root: Owner
 
 
-class ContractOntologyImpactReportV1Fragment47(RootModel[ReasonModel10]):
-    root: ReasonModel10
+class ContractOntologyImpactReportV1Fragment47(RootModel[ReasonModel13]):
+    root: ReasonModel13
 
 
 class ContractOntologyImpactReportV1Fragment48(RootModel[UnresolvedModel1]):
     root: UnresolvedModel1
 
 
-class ContractOntologyImpactReportV1Fragment49(RootModel[ItemsModel36]):
-    root: ItemsModel36
+class ContractOntologyImpactReportV1Fragment49(RootModel[ItemsModel41]):
+    root: ItemsModel41
 
 
 class ContractOntologyImpactReportV1Fragment5(RootModel[ScopeModel1]):
     root: ScopeModel1
 
 
-class ContractOntologyImpactReportV1Fragment50(RootModel[Field0Model54]):
-    root: Field0Model54
+class ContractOntologyImpactReportV1Fragment50(RootModel[Field0Model59]):
+    root: Field0Model59
 
 
-class ContractOntologyImpactReportV1Fragment51(RootModel[IfModel21]):
-    root: IfModel21
+class ContractOntologyImpactReportV1Fragment51(RootModel[IfModel26]):
+    root: IfModel26
 
 
-class ContractOntologyImpactReportV1Fragment52(RootModel[StatusModel9]):
-    root: StatusModel9
+class ContractOntologyImpactReportV1Fragment52(RootModel[StatusModel12]):
+    root: StatusModel12
 
 
-class ContractOntologyImpactReportV1Fragment53(RootModel[ThenModel18]):
-    root: ThenModel18
+class ContractOntologyImpactReportV1Fragment53(RootModel[ThenModel23]):
+    root: ThenModel23
 
 
 class ContractOntologyImpactReportV1Fragment54(RootModel[UnresolvedModel]):
@@ -14744,12 +16391,12 @@ class ContractOntologyImpactReportV1Fragment57(RootModel[NotModel4]):
     root: NotModel4
 
 
-class ContractOntologyImpactReportV1Fragment58(RootModel[Changes]):
-    root: Changes
+class ContractOntologyImpactReportV1Fragment58(RootModel[ChangesModel]):
+    root: ChangesModel
 
 
-class ContractOntologyImpactReportV1Fragment59(RootModel[ItemsModel30]):
-    root: ItemsModel30
+class ContractOntologyImpactReportV1Fragment59(RootModel[ItemsModel35]):
+    root: ItemsModel35
 
 
 class ContractOntologyImpactReportV1Fragment6(RootModel[AdditionalPropertiesModel5]):
@@ -14831,24 +16478,24 @@ class ContractOntologyModuleAuthoringV1Fragment10(RootModel[Terms]):
     root: Terms
 
 
-class ContractOntologyModuleAuthoringV1Fragment11(RootModel[ItemsModel46]):
-    root: ItemsModel46
+class ContractOntologyModuleAuthoringV1Fragment11(RootModel[ItemsModel51]):
+    root: ItemsModel51
 
 
 class ContractOntologyModuleAuthoringV1Fragment12(RootModel[ConstraintsModel]):
     root: ConstraintsModel
 
 
-class ContractOntologyModuleAuthoringV1Fragment13(RootModel[ItemsModel43]):
-    root: ItemsModel43
+class ContractOntologyModuleAuthoringV1Fragment13(RootModel[ItemsModel48]):
+    root: ItemsModel48
 
 
 class ContractOntologyModuleAuthoringV1Fragment14(RootModel[Projection]):
     root: Projection
 
 
-class ContractOntologyModuleAuthoringV1Fragment15(RootModel[ItemsModel45]):
-    root: ItemsModel45
+class ContractOntologyModuleAuthoringV1Fragment15(RootModel[ItemsModel50]):
+    root: ItemsModel50
 
 
 class ContractOntologyModuleAuthoringV1Fragment16(RootModel[Labels]):
@@ -14883,8 +16530,8 @@ class ContractOntologyModuleAuthoringV1Fragment21(RootModel[IdModel]):
     root: IdModel
 
 
-class ContractOntologyModuleAuthoringV1Fragment22(RootModel[KindModel12]):
-    root: KindModel12
+class ContractOntologyModuleAuthoringV1Fragment22(RootModel[KindModel13]):
+    root: KindModel13
 
 
 class ContractOntologyModuleAuthoringV1Fragment23(RootModel[Labels]):
@@ -14895,8 +16542,8 @@ class ContractOntologyModuleAuthoringV1Fragment24(RootModel[Aliases]):
     root: Aliases
 
 
-class ContractOntologyModuleAuthoringV1Fragment25(RootModel[ItemsModel38]):
-    root: ItemsModel38
+class ContractOntologyModuleAuthoringV1Fragment25(RootModel[ItemsModel43]):
+    root: ItemsModel43
 
 
 class ContractOntologyModuleAuthoringV1Fragment26(
@@ -14925,24 +16572,24 @@ class ContractOntologyModuleAuthoringV1Fragment30(RootModel[Examples]):
     root: Examples
 
 
-class ContractOntologyModuleAuthoringV1Fragment31(RootModel[ItemsModel39]):
-    root: ItemsModel39
+class ContractOntologyModuleAuthoringV1Fragment31(RootModel[ItemsModel44]):
+    root: ItemsModel44
 
 
 class ContractOntologyModuleAuthoringV1Fragment32(RootModel[RegressionCases]):
     root: RegressionCases
 
 
-class ContractOntologyModuleAuthoringV1Fragment33(RootModel[ItemsModel41]):
-    root: ItemsModel41
+class ContractOntologyModuleAuthoringV1Fragment33(RootModel[ItemsModel46]):
+    root: ItemsModel46
 
 
 class ContractOntologyModuleAuthoringV1Fragment34(RootModel[Parents]):
     root: Parents
 
 
-class ContractOntologyModuleAuthoringV1Fragment35(RootModel[ItemsModel40]):
-    root: ItemsModel40
+class ContractOntologyModuleAuthoringV1Fragment35(RootModel[ItemsModel45]):
+    root: ItemsModel45
 
 
 class ContractOntologyModuleAuthoringV1Fragment36(RootModel[Domain]):
@@ -14965,8 +16612,8 @@ class ContractOntologyModuleAuthoringV1Fragment4(RootModel[AdditionalPropertiesM
     root: AdditionalPropertiesModel9
 
 
-class ContractOntologyModuleAuthoringV1Fragment40(RootModel[ItemsModel42]):
-    root: ItemsModel42
+class ContractOntologyModuleAuthoringV1Fragment40(RootModel[ItemsModel47]):
+    root: ItemsModel47
 
 
 class ContractOntologyModuleAuthoringV1Fragment41(RootModel[TemporalKind]):
@@ -15017,52 +16664,52 @@ class ContractOntologyModuleAuthoringV1Fragment50(
     root: AdditionalPropertiesModel8 | None
 
 
-class ContractOntologyModuleAuthoringV1Fragment51(RootModel[Field0Model58]):
-    root: Field0Model58
+class ContractOntologyModuleAuthoringV1Fragment51(RootModel[Field0Model63]):
+    root: Field0Model63
 
 
-class ContractOntologyModuleAuthoringV1Fragment52(RootModel[IfModel23]):
-    root: IfModel23
+class ContractOntologyModuleAuthoringV1Fragment52(RootModel[IfModel28]):
+    root: IfModel28
 
 
-class ContractOntologyModuleAuthoringV1Fragment53(RootModel[KindModel10]):
-    root: KindModel10
-
-
-class ContractOntologyModuleAuthoringV1Fragment54(RootModel[ThenModel19]):
-    root: ThenModel19
-
-
-class ContractOntologyModuleAuthoringV1Fragment55(RootModel[Field1Model34]):
-    root: Field1Model34
-
-
-class ContractOntologyModuleAuthoringV1Fragment56(RootModel[IfModel24]):
-    root: IfModel24
-
-
-class ContractOntologyModuleAuthoringV1Fragment57(RootModel[KindModel11]):
+class ContractOntologyModuleAuthoringV1Fragment53(RootModel[KindModel11]):
     root: KindModel11
 
 
-class ContractOntologyModuleAuthoringV1Fragment58(RootModel[ThenModel19]):
-    root: ThenModel19
+class ContractOntologyModuleAuthoringV1Fragment54(RootModel[ThenModel24]):
+    root: ThenModel24
 
 
-class ContractOntologyModuleAuthoringV1Fragment59(RootModel[Field2Model9]):
-    root: Field2Model9
+class ContractOntologyModuleAuthoringV1Fragment55(RootModel[Field1Model38]):
+    root: Field1Model38
+
+
+class ContractOntologyModuleAuthoringV1Fragment56(RootModel[IfModel29]):
+    root: IfModel29
+
+
+class ContractOntologyModuleAuthoringV1Fragment57(RootModel[KindModel12]):
+    root: KindModel12
+
+
+class ContractOntologyModuleAuthoringV1Fragment58(RootModel[ThenModel24]):
+    root: ThenModel24
+
+
+class ContractOntologyModuleAuthoringV1Fragment59(RootModel[Field2Model10]):
+    root: Field2Model10
 
 
 class ContractOntologyModuleAuthoringV1Fragment6(RootModel[VersionModel]):
     root: VersionModel
 
 
-class ContractOntologyModuleAuthoringV1Fragment60(RootModel[IfModel25]):
-    root: IfModel25
+class ContractOntologyModuleAuthoringV1Fragment60(RootModel[IfModel30]):
+    root: IfModel30
 
 
-class ContractOntologyModuleAuthoringV1Fragment61(RootModel[ThenModel19]):
-    root: ThenModel19
+class ContractOntologyModuleAuthoringV1Fragment61(RootModel[ThenModel24]):
+    root: ThenModel24
 
 
 class ContractOntologyModuleAuthoringV1Fragment62(RootModel[ConstraintModel]):
@@ -15095,8 +16742,8 @@ class ContractOntologyModuleAuthoringV1Fragment68(RootModel[With]):
     root: With
 
 
-class ContractOntologyModuleAuthoringV1Fragment69(RootModel[ItemsModel37]):
-    root: ItemsModel37
+class ContractOntologyModuleAuthoringV1Fragment69(RootModel[ItemsModel42]):
+    root: ItemsModel42
 
 
 class ContractOntologyModuleAuthoringV1Fragment7(RootModel[PredicateNamespace]):
@@ -15135,12 +16782,12 @@ class ContractOntologyModuleAuthoringV1Fragment77(RootModel[DataBasis]):
     root: DataBasis
 
 
-class ContractOntologyModuleAuthoringV1Fragment78(RootModel[Field0Model56]):
-    root: Field0Model56
+class ContractOntologyModuleAuthoringV1Fragment78(RootModel[Field0Model61]):
+    root: Field0Model61
 
 
-class ContractOntologyModuleAuthoringV1Fragment79(RootModel[Field1Model33]):
-    root: Field1Model33
+class ContractOntologyModuleAuthoringV1Fragment79(RootModel[Field1Model37]):
+    root: Field1Model37
 
 
 class ContractOntologyModuleAuthoringV1Fragment8(RootModel[Dependencies]):
@@ -15183,28 +16830,28 @@ class ContractOntologyModuleAuthoringV1Fragment87(RootModel[Direction]):
     root: Direction
 
 
-class ContractOntologyModuleAuthoringV1Fragment88(RootModel[ReasonModel10]):
-    root: ReasonModel10
+class ContractOntologyModuleAuthoringV1Fragment88(RootModel[ReasonModel13]):
+    root: ReasonModel13
 
 
-class ContractOntologyModuleAuthoringV1Fragment89(RootModel[Field0Model57]):
-    root: Field0Model57
+class ContractOntologyModuleAuthoringV1Fragment89(RootModel[Field0Model62]):
+    root: Field0Model62
 
 
-class ContractOntologyModuleAuthoringV1Fragment9(RootModel[ItemsModel44]):
-    root: ItemsModel44
+class ContractOntologyModuleAuthoringV1Fragment9(RootModel[ItemsModel49]):
+    root: ItemsModel49
 
 
-class ContractOntologyModuleAuthoringV1Fragment90(RootModel[IfModel22]):
-    root: IfModel22
+class ContractOntologyModuleAuthoringV1Fragment90(RootModel[IfModel27]):
+    root: IfModel27
 
 
 class ContractOntologyModuleAuthoringV1Fragment91(RootModel[DispositionModel3]):
     root: DispositionModel3
 
 
-class ContractOntologyModuleAuthoringV1Fragment92(RootModel[ThenModel19]):
-    root: ThenModel19
+class ContractOntologyModuleAuthoringV1Fragment92(RootModel[ThenModel24]):
+    root: ThenModel24
 
 
 class ContractOntologyModuleAuthoringV1Fragment93(RootModel[ElseModel8]):
@@ -15225,16 +16872,16 @@ class ContractOntologyReleaseManifestV1Fragment11(RootModel[InferenceModel]):
     root: InferenceModel
 
 
-class ContractOntologyReleaseManifestV1Fragment12(RootModel[ItemsModel55]):
-    root: ItemsModel55
+class ContractOntologyReleaseManifestV1Fragment12(RootModel[ItemsModel60]):
+    root: ItemsModel60
 
 
 class ContractOntologyReleaseManifestV1Fragment13(RootModel[ValidationModel]):
     root: ValidationModel
 
 
-class ContractOntologyReleaseManifestV1Fragment14(RootModel[ItemsModel56]):
-    root: ItemsModel56
+class ContractOntologyReleaseManifestV1Fragment14(RootModel[ItemsModel61]):
+    root: ItemsModel61
 
 
 class ContractOntologyReleaseManifestV1Fragment15(RootModel[Ruleset]):
@@ -15245,8 +16892,8 @@ class ContractOntologyReleaseManifestV1Fragment16(RootModel[Modules]):
     root: Modules
 
 
-class ContractOntologyReleaseManifestV1Fragment17(RootModel[ItemsModel51]):
-    root: ItemsModel51
+class ContractOntologyReleaseManifestV1Fragment17(RootModel[ItemsModel56]):
+    root: ItemsModel56
 
 
 class ContractOntologyReleaseManifestV1Fragment18(
@@ -15259,8 +16906,8 @@ class ContractOntologyReleaseManifestV1Fragment19(RootModel[IdModel2]):
     root: IdModel2
 
 
-class ContractOntologyReleaseManifestV1Fragment2(RootModel[ContractModel5]):
-    root: ContractModel5
+class ContractOntologyReleaseManifestV1Fragment2(RootModel[ContractModel8]):
+    root: ContractModel8
 
 
 class ContractOntologyReleaseManifestV1Fragment20(RootModel[VersionModel]):
@@ -15275,8 +16922,8 @@ class ContractOntologyReleaseManifestV1Fragment22(RootModel[DependencyLock]):
     root: DependencyLock
 
 
-class ContractOntologyReleaseManifestV1Fragment23(RootModel[ItemsModel50]):
-    root: ItemsModel50
+class ContractOntologyReleaseManifestV1Fragment23(RootModel[ItemsModel55]):
+    root: ItemsModel55
 
 
 class ContractOntologyReleaseManifestV1Fragment24(
@@ -15301,8 +16948,8 @@ class ContractOntologyReleaseManifestV1Fragment28(RootModel[Predicates]):
     root: Predicates
 
 
-class ContractOntologyReleaseManifestV1Fragment29(RootModel[ItemsModel52]):
-    root: ItemsModel52
+class ContractOntologyReleaseManifestV1Fragment29(RootModel[ItemsModel57]):
+    root: ItemsModel57
 
 
 class ContractOntologyReleaseManifestV1Fragment3(RootModel[ReleaseRef]):
@@ -15339,8 +16986,8 @@ class ContractOntologyReleaseManifestV1Fragment36(RootModel[QualifiersModel]):
     root: QualifiersModel
 
 
-class ContractOntologyReleaseManifestV1Fragment37(RootModel[ItemsModel53]):
-    root: ItemsModel53
+class ContractOntologyReleaseManifestV1Fragment37(RootModel[ItemsModel58]):
+    root: ItemsModel58
 
 
 class ContractOntologyReleaseManifestV1Fragment38(RootModel[MemberKeySource]):
@@ -15359,8 +17006,8 @@ class ContractOntologyReleaseManifestV1Fragment40(RootModel[ChangeRecords]):
     root: ChangeRecords
 
 
-class ContractOntologyReleaseManifestV1Fragment41(RootModel[ItemsModel48]):
-    root: ItemsModel48
+class ContractOntologyReleaseManifestV1Fragment41(RootModel[ItemsModel53]):
+    root: ItemsModel53
 
 
 class ContractOntologyReleaseManifestV1Fragment42(
@@ -15377,16 +17024,16 @@ class ContractOntologyReleaseManifestV1Fragment44(RootModel[SourceIris]):
     root: SourceIris
 
 
-class ContractOntologyReleaseManifestV1Fragment45(RootModel[ItemsModel49]):
-    root: ItemsModel49
+class ContractOntologyReleaseManifestV1Fragment45(RootModel[ItemsModel54]):
+    root: ItemsModel54
 
 
 class ContractOntologyReleaseManifestV1Fragment46(RootModel[ReplacementIris]):
     root: ReplacementIris
 
 
-class ContractOntologyReleaseManifestV1Fragment47(RootModel[ItemsModel49]):
-    root: ItemsModel49
+class ContractOntologyReleaseManifestV1Fragment47(RootModel[ItemsModel54]):
+    root: ItemsModel54
 
 
 class ContractOntologyReleaseManifestV1Fragment48(RootModel[Rationale]):
@@ -15419,8 +17066,8 @@ class ContractOntologyReleaseManifestV1Fragment53(RootModel[RequiredContext]):
     root: RequiredContext
 
 
-class ContractOntologyReleaseManifestV1Fragment54(RootModel[ItemsModel54]):
-    root: ItemsModel54
+class ContractOntologyReleaseManifestV1Fragment54(RootModel[ItemsModel59]):
+    root: ItemsModel59
 
 
 class ContractOntologyReleaseManifestV1Fragment55(RootModel[ArtifactSlotsModel]):
@@ -15437,8 +17084,8 @@ class ContractOntologyReleaseManifestV1Fragment57(RootModel[Profiles]):
     root: Profiles
 
 
-class ContractOntologyReleaseManifestV1Fragment58(RootModel[ItemsModel47]):
-    root: ItemsModel47
+class ContractOntologyReleaseManifestV1Fragment58(RootModel[ItemsModel52]):
+    root: ItemsModel52
 
 
 class ContractOntologyReleaseManifestV1Fragment59(RootModel[Ref]):
@@ -15457,8 +17104,8 @@ class ContractOntologyReleaseManifestV1Fragment61(RootModel[Templates]):
     root: Templates
 
 
-class ContractOntologyReleaseManifestV1Fragment62(RootModel[ItemsModel47]):
-    root: ItemsModel47
+class ContractOntologyReleaseManifestV1Fragment62(RootModel[ItemsModel52]):
+    root: ItemsModel52
 
 
 class ContractOntologyReleaseManifestV1Fragment63(RootModel[Ref]):
@@ -15473,8 +17120,8 @@ class ContractOntologyReleaseManifestV1Fragment65(RootModel[Compiler]):
     root: Compiler
 
 
-class ContractOntologyReleaseManifestV1Fragment66(RootModel[ItemsModel47]):
-    root: ItemsModel47
+class ContractOntologyReleaseManifestV1Fragment66(RootModel[ItemsModel52]):
+    root: ItemsModel52
 
 
 class ContractOntologyReleaseManifestV1Fragment67(RootModel[Ref]):
@@ -15493,8 +17140,8 @@ class ContractOntologyReleaseManifestV1Fragment7(RootModel[AuthoringSchema]):
     root: AuthoringSchema
 
 
-class ContractOntologyReleaseManifestV1Fragment70(RootModel[ItemsModel47]):
-    root: ItemsModel47
+class ContractOntologyReleaseManifestV1Fragment70(RootModel[ItemsModel52]):
+    root: ItemsModel52
 
 
 class ContractOntologyReleaseManifestV1Fragment71(RootModel[Ref]):
@@ -15525,8 +17172,8 @@ class ContractProblemDetailsFragment3(RootModel[Title]):
     root: Title
 
 
-class ContractProblemDetailsFragment4(RootModel[StatusModel11]):
-    root: StatusModel11
+class ContractProblemDetailsFragment4(RootModel[StatusModel14]):
+    root: StatusModel14
 
 
 class ContractProblemDetailsFragment5(RootModel[Detail]):
@@ -15537,8 +17184,8 @@ class ContractProblemDetailsFragment6(RootModel[Instance]):
     root: Instance
 
 
-class ContractProblemDetailsFragment7(RootModel[Code]):
-    root: Code
+class ContractProblemDetailsFragment7(RootModel[CodeModel]):
+    root: CodeModel
 
 
 class ContractProblemDetailsFragment8(RootModel[TraceId]):
@@ -15553,20 +17200,20 @@ class ContractProvenanceQueryV1Fragment10(RootModel[IdModel2]):
     root: IdModel2
 
 
-class ContractProvenanceQueryV1Fragment2(RootModel[ContractModel6]):
-    root: ContractModel6
+class ContractProvenanceQueryV1Fragment2(RootModel[ContractModel9]):
+    root: ContractModel9
 
 
-class ContractProvenanceQueryV1Fragment3(RootModel[Root]):
-    root: Root
+class ContractProvenanceQueryV1Fragment3(RootModel[RootModel2]):
+    root: RootModel2
 
 
 class ContractProvenanceQueryV1Fragment4(RootModel[AdditionalPropertiesModel9]):
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceQueryV1Fragment5(RootModel[KindModel13]):
-    root: KindModel13
+class ContractProvenanceQueryV1Fragment5(RootModel[KindModel14]):
+    root: KindModel14
 
 
 class ContractProvenanceQueryV1Fragment6(RootModel[IdModel2]):
@@ -15642,8 +17289,8 @@ class ContractProvenanceResultV1Fragment101(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment102(RootModel[KindModel73]):
-    root: KindModel73
+class ContractProvenanceResultV1Fragment102(RootModel[KindModel74]):
+    root: KindModel74
 
 
 class ContractProvenanceResultV1Fragment103(RootModel[IdModel2]):
@@ -15662,8 +17309,8 @@ class ContractProvenanceResultV1Fragment106(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment107(RootModel[KindModel74]):
-    root: KindModel74
+class ContractProvenanceResultV1Fragment107(RootModel[KindModel75]):
+    root: KindModel75
 
 
 class ContractProvenanceResultV1Fragment108(RootModel[IdModel2]):
@@ -15678,8 +17325,8 @@ class ContractProvenanceResultV1Fragment111(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment112(RootModel[KindModel75]):
-    root: KindModel75
+class ContractProvenanceResultV1Fragment112(RootModel[KindModel76]):
+    root: KindModel76
 
 
 class ContractProvenanceResultV1Fragment113(RootModel[IdModel2]):
@@ -15694,8 +17341,8 @@ class ContractProvenanceResultV1Fragment116(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment117(RootModel[KindModel66]):
-    root: KindModel66
+class ContractProvenanceResultV1Fragment117(RootModel[KindModel67]):
+    root: KindModel67
 
 
 class ContractProvenanceResultV1Fragment118(RootModel[IdModel2]):
@@ -15710,16 +17357,16 @@ class ContractProvenanceResultV1Fragment120(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment121(RootModel[FromVersionId | None]):
-    root: FromVersionId | None
+class ContractProvenanceResultV1Fragment121(RootModel[FromVersionIdModel | None]):
+    root: FromVersionIdModel | None
 
 
 class ContractProvenanceResultV1Fragment122(RootModel[ToVersionId]):
     root: ToVersionId
 
 
-class ContractProvenanceResultV1Fragment123(RootModel[ReasonModel12]):
-    root: ReasonModel12
+class ContractProvenanceResultV1Fragment123(RootModel[ReasonModel15]):
+    root: ReasonModel15
 
 
 class ContractProvenanceResultV1Fragment124(RootModel[CreatedAt]):
@@ -15742,8 +17389,8 @@ class ContractProvenanceResultV1Fragment128(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment129(RootModel[KindModel67]):
-    root: KindModel67
+class ContractProvenanceResultV1Fragment129(RootModel[KindModel68]):
+    root: KindModel68
 
 
 class ContractProvenanceResultV1Fragment13(RootModel[AdditionalPropertiesModel9]):
@@ -15774,8 +17421,8 @@ class ContractProvenanceResultV1Fragment135(RootModel[InputVersionIds]):
     root: InputVersionIds
 
 
-class ContractProvenanceResultV1Fragment136(RootModel[ItemsModel59]):
-    root: ItemsModel59
+class ContractProvenanceResultV1Fragment136(RootModel[ItemsModel64]):
+    root: ItemsModel64
 
 
 class ContractProvenanceResultV1Fragment137(RootModel[ProducerAvailable]):
@@ -15786,24 +17433,24 @@ class ContractProvenanceResultV1Fragment138(RootModel[EdgesModel]):
     root: EdgesModel
 
 
-class ContractProvenanceResultV1Fragment139(RootModel[ItemsModel57]):
-    root: ItemsModel57
+class ContractProvenanceResultV1Fragment139(RootModel[ItemsModel62]):
+    root: ItemsModel62
 
 
-class ContractProvenanceResultV1Fragment14(RootModel[KindModel64]):
-    root: KindModel64
+class ContractProvenanceResultV1Fragment14(RootModel[KindModel65]):
+    root: KindModel65
 
 
-class ContractProvenanceResultV1Fragment140(RootModel[Field0Model59]):
-    root: Field0Model59
+class ContractProvenanceResultV1Fragment140(RootModel[Field0Model64]):
+    root: Field0Model64
 
 
 class ContractProvenanceResultV1Fragment141(RootModel[AdditionalPropertiesModel9]):
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment142(RootModel[KindModel14]):
-    root: KindModel14
+class ContractProvenanceResultV1Fragment142(RootModel[KindModel15]):
+    root: KindModel15
 
 
 class ContractProvenanceResultV1Fragment143(RootModel[Source51]):
@@ -15814,8 +17461,8 @@ class ContractProvenanceResultV1Fragment144(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment145(RootModel[KindModel15]):
-    root: KindModel15
+class ContractProvenanceResultV1Fragment145(RootModel[KindModel16]):
+    root: KindModel16
 
 
 class ContractProvenanceResultV1Fragment146(RootModel[IdModel2]):
@@ -15830,8 +17477,8 @@ class ContractProvenanceResultV1Fragment148(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment149(RootModel[KindModel15]):
-    root: KindModel15
+class ContractProvenanceResultV1Fragment149(RootModel[KindModel16]):
+    root: KindModel16
 
 
 class ContractProvenanceResultV1Fragment15(RootModel[IdModel2]):
@@ -15842,16 +17489,16 @@ class ContractProvenanceResultV1Fragment150(RootModel[IdModel2]):
     root: IdModel2
 
 
-class ContractProvenanceResultV1Fragment151(RootModel[Field1Model35]):
-    root: Field1Model35
+class ContractProvenanceResultV1Fragment151(RootModel[Field1Model39]):
+    root: Field1Model39
 
 
 class ContractProvenanceResultV1Fragment152(RootModel[AdditionalPropertiesModel9]):
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment153(RootModel[KindModel16]):
-    root: KindModel16
+class ContractProvenanceResultV1Fragment153(RootModel[KindModel17]):
+    root: KindModel17
 
 
 class ContractProvenanceResultV1Fragment154(RootModel[Source52]):
@@ -15862,8 +17509,8 @@ class ContractProvenanceResultV1Fragment155(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment156(RootModel[KindModel17]):
-    root: KindModel17
+class ContractProvenanceResultV1Fragment156(RootModel[KindModel18]):
+    root: KindModel18
 
 
 class ContractProvenanceResultV1Fragment157(RootModel[IdModel2]):
@@ -15878,24 +17525,24 @@ class ContractProvenanceResultV1Fragment159(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment160(RootModel[KindModel18]):
-    root: KindModel18
+class ContractProvenanceResultV1Fragment160(RootModel[KindModel19]):
+    root: KindModel19
 
 
 class ContractProvenanceResultV1Fragment161(RootModel[IdModel2]):
     root: IdModel2
 
 
-class ContractProvenanceResultV1Fragment162(RootModel[Field2Model10]):
-    root: Field2Model10
+class ContractProvenanceResultV1Fragment162(RootModel[Field2Model11]):
+    root: Field2Model11
 
 
 class ContractProvenanceResultV1Fragment163(RootModel[AdditionalPropertiesModel9]):
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment164(RootModel[KindModel39]):
-    root: KindModel39
+class ContractProvenanceResultV1Fragment164(RootModel[KindModel40]):
+    root: KindModel40
 
 
 class ContractProvenanceResultV1Fragment165(RootModel[Source60]):
@@ -15906,8 +17553,8 @@ class ContractProvenanceResultV1Fragment166(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment167(RootModel[KindModel40]):
-    root: KindModel40
+class ContractProvenanceResultV1Fragment167(RootModel[KindModel41]):
+    root: KindModel41
 
 
 class ContractProvenanceResultV1Fragment168(RootModel[IdModel2]):
@@ -15926,24 +17573,24 @@ class ContractProvenanceResultV1Fragment170(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment171(RootModel[KindModel41]):
-    root: KindModel41
+class ContractProvenanceResultV1Fragment171(RootModel[KindModel42]):
+    root: KindModel42
 
 
 class ContractProvenanceResultV1Fragment172(RootModel[IdModel2]):
     root: IdModel2
 
 
-class ContractProvenanceResultV1Fragment173(RootModel[Field3Model3]):
-    root: Field3Model3
+class ContractProvenanceResultV1Fragment173(RootModel[Field3Model4]):
+    root: Field3Model4
 
 
 class ContractProvenanceResultV1Fragment174(RootModel[AdditionalPropertiesModel9]):
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment175(RootModel[KindModel42]):
-    root: KindModel42
+class ContractProvenanceResultV1Fragment175(RootModel[KindModel43]):
+    root: KindModel43
 
 
 class ContractProvenanceResultV1Fragment176(RootModel[Source61]):
@@ -15954,8 +17601,8 @@ class ContractProvenanceResultV1Fragment177(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment178(RootModel[KindModel43]):
-    root: KindModel43
+class ContractProvenanceResultV1Fragment178(RootModel[KindModel44]):
+    root: KindModel44
 
 
 class ContractProvenanceResultV1Fragment179(RootModel[IdModel2]):
@@ -15974,8 +17621,8 @@ class ContractProvenanceResultV1Fragment181(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment182(RootModel[KindModel44]):
-    root: KindModel44
+class ContractProvenanceResultV1Fragment182(RootModel[KindModel45]):
+    root: KindModel45
 
 
 class ContractProvenanceResultV1Fragment183(RootModel[IdModel2]):
@@ -15990,8 +17637,8 @@ class ContractProvenanceResultV1Fragment185(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment186(RootModel[KindModel45]):
-    root: KindModel45
+class ContractProvenanceResultV1Fragment186(RootModel[KindModel46]):
+    root: KindModel46
 
 
 class ContractProvenanceResultV1Fragment187(RootModel[Source62]):
@@ -16002,8 +17649,8 @@ class ContractProvenanceResultV1Fragment188(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment189(RootModel[KindModel46]):
-    root: KindModel46
+class ContractProvenanceResultV1Fragment189(RootModel[KindModel47]):
+    root: KindModel47
 
 
 class ContractProvenanceResultV1Fragment19(RootModel[VersionModel2]):
@@ -16022,8 +17669,8 @@ class ContractProvenanceResultV1Fragment192(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment193(RootModel[KindModel47]):
-    root: KindModel47
+class ContractProvenanceResultV1Fragment193(RootModel[KindModel48]):
+    root: KindModel48
 
 
 class ContractProvenanceResultV1Fragment194(RootModel[IdModel2]):
@@ -16038,8 +17685,8 @@ class ContractProvenanceResultV1Fragment196(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment197(RootModel[KindModel48]):
-    root: KindModel48
+class ContractProvenanceResultV1Fragment197(RootModel[KindModel49]):
+    root: KindModel49
 
 
 class ContractProvenanceResultV1Fragment198(RootModel[Source63]):
@@ -16050,16 +17697,16 @@ class ContractProvenanceResultV1Fragment199(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment2(RootModel[ContractModel7]):
-    root: ContractModel7
+class ContractProvenanceResultV1Fragment2(RootModel[ContractModel10]):
+    root: ContractModel10
 
 
 class ContractProvenanceResultV1Fragment20(RootModel[RunIdModel | None]):
     root: RunIdModel | None
 
 
-class ContractProvenanceResultV1Fragment200(RootModel[KindModel49]):
-    root: KindModel49
+class ContractProvenanceResultV1Fragment200(RootModel[KindModel50]):
+    root: KindModel50
 
 
 class ContractProvenanceResultV1Fragment201(RootModel[IdModel2]):
@@ -16074,8 +17721,8 @@ class ContractProvenanceResultV1Fragment203(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment204(RootModel[KindModel50]):
-    root: KindModel50
+class ContractProvenanceResultV1Fragment204(RootModel[KindModel51]):
+    root: KindModel51
 
 
 class ContractProvenanceResultV1Fragment205(RootModel[IdModel2]):
@@ -16090,8 +17737,8 @@ class ContractProvenanceResultV1Fragment207(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment208(RootModel[KindModel51]):
-    root: KindModel51
+class ContractProvenanceResultV1Fragment208(RootModel[KindModel52]):
+    root: KindModel52
 
 
 class ContractProvenanceResultV1Fragment209(RootModel[Source64]):
@@ -16106,8 +17753,8 @@ class ContractProvenanceResultV1Fragment210(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment211(RootModel[KindModel52]):
-    root: KindModel52
+class ContractProvenanceResultV1Fragment211(RootModel[KindModel53]):
+    root: KindModel53
 
 
 class ContractProvenanceResultV1Fragment212(RootModel[IdModel2]):
@@ -16122,8 +17769,8 @@ class ContractProvenanceResultV1Fragment214(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment215(RootModel[KindModel53]):
-    root: KindModel53
+class ContractProvenanceResultV1Fragment215(RootModel[KindModel54]):
+    root: KindModel54
 
 
 class ContractProvenanceResultV1Fragment216(RootModel[IdModel2]):
@@ -16138,8 +17785,8 @@ class ContractProvenanceResultV1Fragment218(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment219(RootModel[KindModel54]):
-    root: KindModel54
+class ContractProvenanceResultV1Fragment219(RootModel[KindModel55]):
+    root: KindModel55
 
 
 class ContractProvenanceResultV1Fragment22(RootModel[OriginalAssertionIdModel | None]):
@@ -16154,8 +17801,8 @@ class ContractProvenanceResultV1Fragment221(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment222(RootModel[KindModel55]):
-    root: KindModel55
+class ContractProvenanceResultV1Fragment222(RootModel[KindModel56]):
+    root: KindModel56
 
 
 class ContractProvenanceResultV1Fragment223(RootModel[IdModel2]):
@@ -16170,8 +17817,8 @@ class ContractProvenanceResultV1Fragment225(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment226(RootModel[KindModel56]):
-    root: KindModel56
+class ContractProvenanceResultV1Fragment226(RootModel[KindModel57]):
+    root: KindModel57
 
 
 class ContractProvenanceResultV1Fragment227(RootModel[IdModel2]):
@@ -16190,8 +17837,8 @@ class ContractProvenanceResultV1Fragment23(RootModel[SubjectType]):
     root: SubjectType
 
 
-class ContractProvenanceResultV1Fragment230(RootModel[KindModel57]):
-    root: KindModel57
+class ContractProvenanceResultV1Fragment230(RootModel[KindModel58]):
+    root: KindModel58
 
 
 class ContractProvenanceResultV1Fragment231(RootModel[Source66]):
@@ -16202,8 +17849,8 @@ class ContractProvenanceResultV1Fragment232(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment233(RootModel[KindModel58]):
-    root: KindModel58
+class ContractProvenanceResultV1Fragment233(RootModel[KindModel59]):
+    root: KindModel59
 
 
 class ContractProvenanceResultV1Fragment234(RootModel[IdModel2]):
@@ -16218,8 +17865,8 @@ class ContractProvenanceResultV1Fragment236(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment237(RootModel[KindModel59]):
-    root: KindModel59
+class ContractProvenanceResultV1Fragment237(RootModel[KindModel60]):
+    root: KindModel60
 
 
 class ContractProvenanceResultV1Fragment238(RootModel[IdModel2]):
@@ -16238,8 +17885,8 @@ class ContractProvenanceResultV1Fragment240(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment241(RootModel[KindModel60]):
-    root: KindModel60
+class ContractProvenanceResultV1Fragment241(RootModel[KindModel61]):
+    root: KindModel61
 
 
 class ContractProvenanceResultV1Fragment242(RootModel[Source67]):
@@ -16250,8 +17897,8 @@ class ContractProvenanceResultV1Fragment243(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment244(RootModel[KindModel61]):
-    root: KindModel61
+class ContractProvenanceResultV1Fragment244(RootModel[KindModel62]):
+    root: KindModel62
 
 
 class ContractProvenanceResultV1Fragment245(RootModel[IdModel2]):
@@ -16266,8 +17913,8 @@ class ContractProvenanceResultV1Fragment247(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment248(RootModel[KindModel62]):
-    root: KindModel62
+class ContractProvenanceResultV1Fragment248(RootModel[KindModel63]):
+    root: KindModel63
 
 
 class ContractProvenanceResultV1Fragment249(RootModel[IdModel2]):
@@ -16286,8 +17933,8 @@ class ContractProvenanceResultV1Fragment251(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment252(RootModel[KindModel19]):
-    root: KindModel19
+class ContractProvenanceResultV1Fragment252(RootModel[KindModel20]):
+    root: KindModel20
 
 
 class ContractProvenanceResultV1Fragment253(RootModel[Source53]):
@@ -16298,8 +17945,8 @@ class ContractProvenanceResultV1Fragment254(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment255(RootModel[KindModel20]):
-    root: KindModel20
+class ContractProvenanceResultV1Fragment255(RootModel[KindModel21]):
+    root: KindModel21
 
 
 class ContractProvenanceResultV1Fragment256(RootModel[IdModel2]):
@@ -16314,8 +17961,8 @@ class ContractProvenanceResultV1Fragment258(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment259(RootModel[KindModel21]):
-    root: KindModel21
+class ContractProvenanceResultV1Fragment259(RootModel[KindModel22]):
+    root: KindModel22
 
 
 class ContractProvenanceResultV1Fragment26(RootModel[AdditionalPropertiesModel9]):
@@ -16334,8 +17981,8 @@ class ContractProvenanceResultV1Fragment262(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment263(RootModel[KindModel22]):
-    root: KindModel22
+class ContractProvenanceResultV1Fragment263(RootModel[KindModel23]):
+    root: KindModel23
 
 
 class ContractProvenanceResultV1Fragment264(RootModel[Source54]):
@@ -16346,8 +17993,8 @@ class ContractProvenanceResultV1Fragment265(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment266(RootModel[KindModel23]):
-    root: KindModel23
+class ContractProvenanceResultV1Fragment266(RootModel[KindModel24]):
+    root: KindModel24
 
 
 class ContractProvenanceResultV1Fragment267(RootModel[IdModel2]):
@@ -16366,8 +18013,8 @@ class ContractProvenanceResultV1Fragment27(RootModel[ModelConfidenceModel | None
     root: ModelConfidenceModel | None
 
 
-class ContractProvenanceResultV1Fragment270(RootModel[KindModel24]):
-    root: KindModel24
+class ContractProvenanceResultV1Fragment270(RootModel[KindModel25]):
+    root: KindModel25
 
 
 class ContractProvenanceResultV1Fragment271(RootModel[IdModel2]):
@@ -16382,8 +18029,8 @@ class ContractProvenanceResultV1Fragment273(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment274(RootModel[KindModel25]):
-    root: KindModel25
+class ContractProvenanceResultV1Fragment274(RootModel[KindModel26]):
+    root: KindModel26
 
 
 class ContractProvenanceResultV1Fragment275(RootModel[Source54]):
@@ -16394,8 +18041,8 @@ class ContractProvenanceResultV1Fragment276(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment277(RootModel[KindModel26]):
-    root: KindModel26
+class ContractProvenanceResultV1Fragment277(RootModel[KindModel27]):
+    root: KindModel27
 
 
 class ContractProvenanceResultV1Fragment278(RootModel[IdModel2]):
@@ -16414,8 +18061,8 @@ class ContractProvenanceResultV1Fragment280(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment281(RootModel[KindModel26]):
-    root: KindModel26
+class ContractProvenanceResultV1Fragment281(RootModel[KindModel27]):
+    root: KindModel27
 
 
 class ContractProvenanceResultV1Fragment282(RootModel[IdModel2]):
@@ -16430,8 +18077,8 @@ class ContractProvenanceResultV1Fragment284(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment285(RootModel[KindModel27]):
-    root: KindModel27
+class ContractProvenanceResultV1Fragment285(RootModel[KindModel28]):
+    root: KindModel28
 
 
 class ContractProvenanceResultV1Fragment286(RootModel[Source56]):
@@ -16442,8 +18089,8 @@ class ContractProvenanceResultV1Fragment287(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment288(RootModel[KindModel28]):
-    root: KindModel28
+class ContractProvenanceResultV1Fragment288(RootModel[KindModel29]):
+    root: KindModel29
 
 
 class ContractProvenanceResultV1Fragment289(RootModel[IdModel2]):
@@ -16462,8 +18109,8 @@ class ContractProvenanceResultV1Fragment291(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment292(RootModel[KindModel29]):
-    root: KindModel29
+class ContractProvenanceResultV1Fragment292(RootModel[KindModel30]):
+    root: KindModel30
 
 
 class ContractProvenanceResultV1Fragment293(RootModel[IdModel2]):
@@ -16478,8 +18125,8 @@ class ContractProvenanceResultV1Fragment295(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment296(RootModel[KindModel30]):
-    root: KindModel30
+class ContractProvenanceResultV1Fragment296(RootModel[KindModel31]):
+    root: KindModel31
 
 
 class ContractProvenanceResultV1Fragment297(RootModel[Source56]):
@@ -16490,12 +18137,12 @@ class ContractProvenanceResultV1Fragment298(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment299(RootModel[KindModel31]):
-    root: KindModel31
+class ContractProvenanceResultV1Fragment299(RootModel[KindModel32]):
+    root: KindModel32
 
 
-class ContractProvenanceResultV1Fragment3(RootModel[Root]):
-    root: Root
+class ContractProvenanceResultV1Fragment3(RootModel[RootModel2]):
+    root: RootModel2
 
 
 class ContractProvenanceResultV1Fragment300(RootModel[IdModel2]):
@@ -16510,8 +18157,8 @@ class ContractProvenanceResultV1Fragment302(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment303(RootModel[KindModel32]):
-    root: KindModel32
+class ContractProvenanceResultV1Fragment303(RootModel[KindModel33]):
+    root: KindModel33
 
 
 class ContractProvenanceResultV1Fragment304(RootModel[IdModel2]):
@@ -16526,8 +18173,8 @@ class ContractProvenanceResultV1Fragment306(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment307(RootModel[KindModel33]):
-    root: KindModel33
+class ContractProvenanceResultV1Fragment307(RootModel[KindModel34]):
+    root: KindModel34
 
 
 class ContractProvenanceResultV1Fragment308(RootModel[Source58]):
@@ -16538,12 +18185,12 @@ class ContractProvenanceResultV1Fragment309(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment31(RootModel[Field0Model60 | None]):
-    root: Field0Model60 | None
+class ContractProvenanceResultV1Fragment31(RootModel[Field0Model65 | None]):
+    root: Field0Model65 | None
 
 
-class ContractProvenanceResultV1Fragment310(RootModel[KindModel34]):
-    root: KindModel34
+class ContractProvenanceResultV1Fragment310(RootModel[KindModel35]):
+    root: KindModel35
 
 
 class ContractProvenanceResultV1Fragment311(RootModel[IdModel2]):
@@ -16558,8 +18205,8 @@ class ContractProvenanceResultV1Fragment313(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment314(RootModel[KindModel35]):
-    root: KindModel35
+class ContractProvenanceResultV1Fragment314(RootModel[KindModel36]):
+    root: KindModel36
 
 
 class ContractProvenanceResultV1Fragment315(RootModel[IdModel2]):
@@ -16574,8 +18221,8 @@ class ContractProvenanceResultV1Fragment317(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment318(RootModel[KindModel36]):
-    root: KindModel36
+class ContractProvenanceResultV1Fragment318(RootModel[KindModel37]):
+    root: KindModel37
 
 
 class ContractProvenanceResultV1Fragment319(RootModel[Source59]):
@@ -16586,8 +18233,8 @@ class ContractProvenanceResultV1Fragment320(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment321(RootModel[KindModel37]):
-    root: KindModel37
+class ContractProvenanceResultV1Fragment321(RootModel[KindModel38]):
+    root: KindModel38
 
 
 class ContractProvenanceResultV1Fragment322(RootModel[IdModel2]):
@@ -16602,8 +18249,8 @@ class ContractProvenanceResultV1Fragment324(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment325(RootModel[KindModel38]):
-    root: KindModel38
+class ContractProvenanceResultV1Fragment325(RootModel[KindModel39]):
+    root: KindModel39
 
 
 class ContractProvenanceResultV1Fragment326(RootModel[IdModel2]):
@@ -16614,16 +18261,16 @@ class ContractProvenanceResultV1Fragment327(RootModel[Gaps]):
     root: Gaps
 
 
-class ContractProvenanceResultV1Fragment328(RootModel[ItemsModel58]):
-    root: ItemsModel58
+class ContractProvenanceResultV1Fragment328(RootModel[ItemsModel63]):
+    root: ItemsModel63
 
 
 class ContractProvenanceResultV1Fragment329(RootModel[AdditionalPropertiesModel9]):
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment33(RootModel[Field1Model36]):
-    root: Field1Model36
+class ContractProvenanceResultV1Fragment33(RootModel[Field1Model40]):
+    root: Field1Model40
 
 
 class ContractProvenanceResultV1Fragment330(RootModel[Record1]):
@@ -16634,8 +18281,8 @@ class ContractProvenanceResultV1Fragment331(RootModel[AdditionalPropertiesModel9
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment332(RootModel[KindModel63]):
-    root: KindModel63
+class ContractProvenanceResultV1Fragment332(RootModel[KindModel64]):
+    root: KindModel64
 
 
 class ContractProvenanceResultV1Fragment333(RootModel[IdModel2]):
@@ -16646,16 +18293,16 @@ class ContractProvenanceResultV1Fragment334(RootModel[FieldModel1]):
     root: FieldModel1
 
 
-class ContractProvenanceResultV1Fragment335(RootModel[ReasonModel11]):
-    root: ReasonModel11
+class ContractProvenanceResultV1Fragment335(RootModel[ReasonModel14]):
+    root: ReasonModel14
 
 
 class ContractProvenanceResultV1Fragment34(RootModel[AdditionalPropertiesModel9]):
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment35(RootModel[KindModel65]):
-    root: KindModel65
+class ContractProvenanceResultV1Fragment35(RootModel[KindModel66]):
+    root: KindModel66
 
 
 class ContractProvenanceResultV1Fragment36(RootModel[IdModel2]):
@@ -16718,24 +18365,24 @@ class ContractProvenanceResultV1Fragment49(RootModel[StoredContentRecord | None]
     root: StoredContentRecord | None
 
 
-class ContractProvenanceResultV1Fragment5(RootModel[KindModel76]):
-    root: KindModel76
+class ContractProvenanceResultV1Fragment5(RootModel[KindModel77]):
+    root: KindModel77
 
 
 class ContractProvenanceResultV1Fragment50(RootModel[AdditionalPropertiesModel9]):
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment51(RootModel[Field2Model11]):
-    root: Field2Model11
+class ContractProvenanceResultV1Fragment51(RootModel[Field2Model12]):
+    root: Field2Model12
 
 
 class ContractProvenanceResultV1Fragment52(RootModel[AdditionalPropertiesModel9]):
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment53(RootModel[KindModel68]):
-    root: KindModel68
+class ContractProvenanceResultV1Fragment53(RootModel[KindModel69]):
+    root: KindModel69
 
 
 class ContractProvenanceResultV1Fragment54(RootModel[IdModel2]):
@@ -16784,16 +18431,16 @@ class ContractProvenanceResultV1Fragment63(RootModel[CreatedAt]):
     root: CreatedAt
 
 
-class ContractProvenanceResultV1Fragment64(RootModel[Field3Model4]):
-    root: Field3Model4
+class ContractProvenanceResultV1Fragment64(RootModel[Field3Model5]):
+    root: Field3Model5
 
 
 class ContractProvenanceResultV1Fragment65(RootModel[AdditionalPropertiesModel9]):
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment66(RootModel[KindModel69]):
-    root: KindModel69
+class ContractProvenanceResultV1Fragment66(RootModel[KindModel70]):
+    root: KindModel70
 
 
 class ContractProvenanceResultV1Fragment67(RootModel[IdModel2]):
@@ -16828,8 +18475,8 @@ class ContractProvenanceResultV1Fragment73(RootModel[AdditionalPropertiesModel9]
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment74(RootModel[KindModel70]):
-    root: KindModel70
+class ContractProvenanceResultV1Fragment74(RootModel[KindModel71]):
+    root: KindModel71
 
 
 class ContractProvenanceResultV1Fragment75(RootModel[IdModel2]):
@@ -16864,8 +18511,8 @@ class ContractProvenanceResultV1Fragment81(RootModel[AdditionalPropertiesModel9]
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment82(RootModel[KindModel71]):
-    root: KindModel71
+class ContractProvenanceResultV1Fragment82(RootModel[KindModel72]):
+    root: KindModel72
 
 
 class ContractProvenanceResultV1Fragment83(RootModel[IdModel2]):
@@ -16892,12 +18539,12 @@ class ContractProvenanceResultV1Fragment88(RootModel[ProfileVersion]):
     root: ProfileVersion
 
 
-class ContractProvenanceResultV1Fragment89(RootModel[StatusModel12]):
-    root: StatusModel12
+class ContractProvenanceResultV1Fragment89(RootModel[StatusModel15]):
+    root: StatusModel15
 
 
-class ContractProvenanceResultV1Fragment9(RootModel[Completeness]):
-    root: Completeness
+class ContractProvenanceResultV1Fragment9(RootModel[CompletenessModel]):
+    root: CompletenessModel
 
 
 class ContractProvenanceResultV1Fragment90(RootModel[RunConfigurationModel]):
@@ -16928,8 +18575,8 @@ class ContractProvenanceResultV1Fragment96(RootModel[AdditionalPropertiesModel9]
     root: AdditionalPropertiesModel9
 
 
-class ContractProvenanceResultV1Fragment97(RootModel[KindModel72]):
-    root: KindModel72
+class ContractProvenanceResultV1Fragment97(RootModel[KindModel73]):
+    root: KindModel73
 
 
 class ContractProvenanceResultV1Fragment98(RootModel[IdModel2]):
@@ -16957,12 +18604,12 @@ class ContractReviewDecisionFragment1(RootModel[AdditionalPropertiesModel9]):
     root: AdditionalPropertiesModel9
 
 
-class ContractReviewDecisionFragment10(RootModel[Field0Model60 | None]):
-    root: Field0Model60 | None
+class ContractReviewDecisionFragment10(RootModel[Field0Model65 | None]):
+    root: Field0Model65 | None
 
 
-class ContractReviewDecisionFragment11(RootModel[Field1Model37]):
-    root: Field1Model37
+class ContractReviewDecisionFragment11(RootModel[Field1Model41]):
+    root: Field1Model41
 
 
 class ContractReviewDecisionFragment12(RootModel[AdditionalPropertiesModel9]):
@@ -16989,8 +18636,8 @@ class ContractReviewDecisionFragment17(RootModel[SelectorModel]):
     root: SelectorModel
 
 
-class ContractReviewDecisionFragment18(RootModel[ItemsModel60]):
-    root: ItemsModel60
+class ContractReviewDecisionFragment18(RootModel[ItemsModel65]):
+    root: ItemsModel65
 
 
 class ContractReviewDecisionFragment19(RootModel[TypeModel10]):
@@ -17101,12 +18748,12 @@ class ContractReviewSubmissionAttemptV1Fragment19(RootModel[ReviewerComment | No
     root: ReviewerComment | None
 
 
-class ContractReviewSubmissionAttemptV1Fragment2(RootModel[ContractModel8]):
-    root: ContractModel8
+class ContractReviewSubmissionAttemptV1Fragment2(RootModel[ContractModel11]):
+    root: ContractModel11
 
 
-class ContractReviewSubmissionAttemptV1Fragment20(RootModel[OutcomeModel3]):
-    root: OutcomeModel3
+class ContractReviewSubmissionAttemptV1Fragment20(RootModel[OutcomeModel6]):
+    root: OutcomeModel6
 
 
 class ContractReviewSubmissionAttemptV1Fragment21(RootModel[AuthorizationDecisionId]):
@@ -17208,7 +18855,7 @@ class Accepted(RootModel[list[AcceptedItem1]]):
     root: Annotated[list[AcceptedItem1], Field(min_length=0)]
 
 
-class ItemsModel61(BaseModel):
+class ItemsModel66(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -17245,15 +18892,53 @@ class IntroducingEvidence(RootModel[list[EvidenceClaim]]):
     root: Annotated[list[EvidenceClaim], Field(min_length=1)]
 
 
-class ItemsModel62(RootModel[EvidenceClaim]):
+class ItemsModel67(RootModel[EvidenceClaim]):
     root: EvidenceClaim
 
 
-class Field0Model61(RootModel[ContractContentArtifactManifest]):
+class Rule(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    owner_feature: Literal['F0027', 'F0056'] | None = None
+    predecessor_state: Literal['PRESENT', 'ANY']
+    reason: Literal[
+        'superseded',
+        'corrected',
+        'retracted',
+        'expired',
+        'invalidated',
+        'merged',
+        'split',
+    ]
+    required_decision_action: Literal['CORRECT', 'REJECT'] | None
+    requires_reviewed_answer_match: bool | None = None
+    same_range_required_for_missing: bool | None = None
+    status: Literal['ACTIVE', 'SERVER_ONLY', 'RESERVED']
+    successor_states: list[State]
+
+
+class SuccessorStatesModel(RootModel[list[State]]):
+    root: list[State]
+
+
+class ItemsModel68(RootModel[State]):
+    root: State
+
+
+class Rules(RootModel[list[Rule]]):
+    root: Annotated[list[Rule], Field(max_length=7, min_length=7)]
+
+
+class ItemsModel69(RootModel[Rule]):
+    root: Rule
+
+
+class Field0Model66(RootModel[ContractContentArtifactManifest]):
     root: ContractContentArtifactManifest
 
 
-class Field1Model38(RootModel[ContractContentArtifactManifestV2]):
+class Field1Model42(RootModel[ContractContentArtifactManifestV2]):
     root: ContractContentArtifactManifestV2
 
 
@@ -17274,7 +18959,7 @@ class Block(BaseModel):
     text_origin: Literal['STATED', 'OCR', 'TRANSCRIBED', 'DESCRIBED']
 
 
-class ThenModel20(BaseModel):
+class ThenModel25(BaseModel):
     origin_anchor: NativeText | Unresolved | None = None
 
 
@@ -17282,15 +18967,15 @@ class OriginAnchor(RootModel[NativeText | Unresolved]):
     root: NativeText | Unresolved
 
 
-class Field0Model62(RootModel[NativeText]):
+class Field0Model67(RootModel[NativeText]):
     root: NativeText
 
 
-class Field1Model39(RootModel[Unresolved]):
+class Field1Model43(RootModel[Unresolved]):
     root: Unresolved
 
 
-class ThenModel21(BaseModel):
+class ThenModel26(BaseModel):
     origin_anchor: PageRegion | Unresolved | None = None
 
 
@@ -17298,11 +18983,11 @@ class OriginAnchorModel(RootModel[PageRegion | Unresolved]):
     root: PageRegion | Unresolved
 
 
-class Field0Model63(RootModel[PageRegion]):
+class Field0Model68(RootModel[PageRegion]):
     root: PageRegion
 
 
-class ThenModel22(BaseModel):
+class ThenModel27(BaseModel):
     origin_anchor: TimeSpan | Unresolved | None = None
 
 
@@ -17310,11 +18995,11 @@ class OriginAnchorModel1(RootModel[TimeSpan | Unresolved]):
     root: TimeSpan | Unresolved
 
 
-class Field0Model64(RootModel[TimeSpan]):
+class Field0Model69(RootModel[TimeSpan]):
     root: TimeSpan
 
 
-class ThenModel23(BaseModel):
+class ThenModel28(BaseModel):
     origin_anchor: Figure | Unresolved | None = None
 
 
@@ -17322,7 +19007,7 @@ class OriginAnchorModel2(RootModel[Figure | Unresolved]):
     root: Figure | Unresolved
 
 
-class Field0Model65(RootModel[Figure]):
+class Field0Model70(RootModel[Figure]):
     root: Figure
 
 
@@ -17332,19 +19017,19 @@ class OriginAnchorModel3(
     root: NativeText | PageRegion | TimeSpan | Figure | Unresolved
 
 
-class Field0Model66(RootModel[NativeText]):
+class Field0Model71(RootModel[NativeText]):
     root: NativeText
 
 
-class Field1Model40(RootModel[PageRegion]):
+class Field1Model44(RootModel[PageRegion]):
     root: PageRegion
 
 
-class Field2Model12(RootModel[TimeSpan]):
+class Field2Model13(RootModel[TimeSpan]):
     root: TimeSpan
 
 
-class Field3Model5(RootModel[Figure]):
+class Field3Model6(RootModel[Figure]):
     root: Figure
 
 
@@ -17352,7 +19037,7 @@ class Field4Model3(RootModel[Unresolved]):
     root: Unresolved
 
 
-class Field0Model67(RootModel[Block]):
+class Field0Model72(RootModel[Block]):
     root: Block
 
 
@@ -17387,7 +19072,7 @@ class QualifierValue(
     ]
 
 
-class Field0Model68(RootModel[TextValue]):
+class Field0Model73(RootModel[TextValue]):
     root: TextValue
 
 
@@ -17469,7 +19154,7 @@ class CommitTemporal(BaseModel):
     valid_to_state: EndState
 
 
-class IfModel26(BaseModel):
+class IfModel31(BaseModel):
     valid_from: Bound
 
 
@@ -17486,7 +19171,7 @@ class AttestationZone(RootModel[IanaZone]):
     ]
 
 
-class Field0Model69(RootModel[DocumentDate]):
+class Field0Model74(RootModel[DocumentDate]):
     root: DocumentDate
 
 
@@ -17499,7 +19184,7 @@ class ValidFromModel1(RootModel[Bound | None]):
     ]
 
 
-class Field0Model70(RootModel[Bound]):
+class Field0Model75(RootModel[Bound]):
     root: Bound
 
 
@@ -17547,11 +19232,11 @@ class ValidToModel1(RootModel[Bound | None]):
     ]
 
 
-class Field0Model71(RootModel[CommitTemporal]):
+class Field0Model76(RootModel[CommitTemporal]):
     root: CommitTemporal
 
 
-class Field1Model41(RootModel[VersionTemporal]):
+class Field1Model45(RootModel[VersionTemporal]):
     root: VersionTemporal
 
 
@@ -17576,7 +19261,7 @@ class Assertions(RootModel[list[ContractAssertionRecordV2]]):
     root: Annotated[list[ContractAssertionRecordV2], Field(min_length=0)]
 
 
-class ItemsModel63(RootModel[ContractAssertionRecordV2]):
+class ItemsModel70(RootModel[ContractAssertionRecordV2]):
     root: ContractAssertionRecordV2
 
 
@@ -17584,7 +19269,7 @@ class Entities(RootModel[list[EntityReference]]):
     root: Annotated[list[EntityReference], Field(min_length=0)]
 
 
-class ItemsModel64(RootModel[EntityReference]):
+class ItemsModel71(RootModel[EntityReference]):
     root: EntityReference
 
 
@@ -17606,7 +19291,7 @@ class Items18(BaseModel):
     kind: Literal['assertion']
 
 
-class Field0Model72(BaseModel):
+class Field0Model77(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -17619,7 +19304,7 @@ class SemanticsModel(RootModel[ContractAssertionRecordV2 | None]):
     root: ContractAssertionRecordV2 | None
 
 
-class Field1Model42(RootModel[ContractAssertionRecordV2]):
+class Field1Model46(RootModel[ContractAssertionRecordV2]):
     root: ContractAssertionRecordV2
 
 
@@ -17662,8 +19347,8 @@ class ContractAssertionAdmissionResultV1Fragment5(RootModel[Accepted]):
     root: Accepted
 
 
-class ContractAssertionAdmissionResultV1Fragment6(RootModel[ItemsModel61]):
-    root: ItemsModel61
+class ContractAssertionAdmissionResultV1Fragment6(RootModel[ItemsModel66]):
+    root: ItemsModel66
 
 
 class ContractAssertionAdmissionResultV1Fragment70(RootModel[Admitted]):
@@ -17686,8 +19371,8 @@ class ContractAssertionRecordV2Fragment49(RootModel[IntroducingEvidence]):
     root: IntroducingEvidence
 
 
-class ContractAssertionRecordV2Fragment50(RootModel[ItemsModel62]):
-    root: ItemsModel62
+class ContractAssertionRecordV2Fragment50(RootModel[ItemsModel67]):
+    root: ItemsModel67
 
 
 class ContractCanonicalCommitRequest1(BaseModel):
@@ -17790,18 +19475,67 @@ class ContractCanonicalCommitResponse(BaseModel):
     versions: Annotated[list[VersionModel3] | None, Field(min_length=1)] = None
 
 
+class ContractChangeReasonPolicyV1(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    contract: Literal['change-reason-policy/v1']
+    refusal_codes: Annotated[
+        list[
+            Literal[
+                'change_reason_reserved',
+                'change_reason_not_available',
+                'change_reason_required',
+                'change_reason_decision_mismatch',
+                'correction_content_mismatch',
+                'review_decision_required',
+                'review_decision_invalid',
+                'retraction_state_invalid',
+                'retraction_range_mismatch',
+                'retraction_predecessor_not_present',
+                'retraction_legacy_slot',
+                'state_supersession_refused',
+                'succession_start_unanchored',
+                'eternal_conflict',
+            ]
+        ],
+        Field(max_length=14, min_length=14),
+    ]
+    rules: Annotated[list[Rule], Field(max_length=7, min_length=7)]
+
+
+class ContractChangeReasonPolicyV1Fragment15(RootModel[SuccessorStatesModel]):
+    root: SuccessorStatesModel
+
+
+class ContractChangeReasonPolicyV1Fragment16(RootModel[ItemsModel68]):
+    root: ItemsModel68
+
+
+class ContractChangeReasonPolicyV1Fragment3(RootModel[Rules]):
+    root: Rules
+
+
+class ContractChangeReasonPolicyV1Fragment4(RootModel[ItemsModel69]):
+    root: ItemsModel69
+
+
+class ContractChangeReasonPolicyV1Fragment8(RootModel[Rule]):
+    root: Rule
+
+
 class ContractContentArtifactManifestRead(
     RootModel[ContractContentArtifactManifest | ContractContentArtifactManifestV2]
 ):
     root: ContractContentArtifactManifest | ContractContentArtifactManifestV2
 
 
-class ContractContentArtifactManifestReadFragment1(RootModel[Field0Model61]):
-    root: Field0Model61
+class ContractContentArtifactManifestReadFragment1(RootModel[Field0Model66]):
+    root: Field0Model66
 
 
-class ContractContentArtifactManifestReadFragment2(RootModel[Field1Model38]):
-    root: Field1Model38
+class ContractContentArtifactManifestReadFragment2(RootModel[Field1Model42]):
+    root: Field1Model42
 
 
 class ContractContentRecordsV2(RootModel[Block | Table | Layout]):
@@ -18420,8 +20154,8 @@ class ContractContentRecordsV2(RootModel[Block | Table | Layout]):
     ]
 
 
-class ContractContentRecordsV2Fragment1(RootModel[Field0Model67]):
-    root: Field0Model67
+class ContractContentRecordsV2Fragment1(RootModel[Field0Model72]):
+    root: Field0Model72
 
 
 class ContractContentRecordsV2Fragment102(RootModel[Block]):
@@ -18432,88 +20166,88 @@ class ContractContentRecordsV2Fragment130(RootModel[OriginAnchorModel3]):
     root: OriginAnchorModel3
 
 
-class ContractContentRecordsV2Fragment131(RootModel[Field0Model66]):
-    root: Field0Model66
+class ContractContentRecordsV2Fragment131(RootModel[Field0Model71]):
+    root: Field0Model71
 
 
-class ContractContentRecordsV2Fragment132(RootModel[Field1Model40]):
-    root: Field1Model40
+class ContractContentRecordsV2Fragment132(RootModel[Field1Model44]):
+    root: Field1Model44
 
 
-class ContractContentRecordsV2Fragment133(RootModel[Field2Model12]):
-    root: Field2Model12
+class ContractContentRecordsV2Fragment133(RootModel[Field2Model13]):
+    root: Field2Model13
 
 
-class ContractContentRecordsV2Fragment134(RootModel[Field3Model5]):
-    root: Field3Model5
+class ContractContentRecordsV2Fragment134(RootModel[Field3Model6]):
+    root: Field3Model6
 
 
 class ContractContentRecordsV2Fragment135(RootModel[Field4Model3]):
     root: Field4Model3
 
 
-class ContractContentRecordsV2Fragment142(RootModel[ThenModel20]):
-    root: ThenModel20
+class ContractContentRecordsV2Fragment142(RootModel[ThenModel25]):
+    root: ThenModel25
 
 
 class ContractContentRecordsV2Fragment143(RootModel[OriginAnchor]):
     root: OriginAnchor
 
 
-class ContractContentRecordsV2Fragment144(RootModel[Field0Model62]):
-    root: Field0Model62
+class ContractContentRecordsV2Fragment144(RootModel[Field0Model67]):
+    root: Field0Model67
 
 
-class ContractContentRecordsV2Fragment145(RootModel[Field1Model39]):
-    root: Field1Model39
+class ContractContentRecordsV2Fragment145(RootModel[Field1Model43]):
+    root: Field1Model43
 
 
-class ContractContentRecordsV2Fragment149(RootModel[ThenModel21]):
-    root: ThenModel21
+class ContractContentRecordsV2Fragment149(RootModel[ThenModel26]):
+    root: ThenModel26
 
 
 class ContractContentRecordsV2Fragment150(RootModel[OriginAnchorModel]):
     root: OriginAnchorModel
 
 
-class ContractContentRecordsV2Fragment151(RootModel[Field0Model63]):
-    root: Field0Model63
+class ContractContentRecordsV2Fragment151(RootModel[Field0Model68]):
+    root: Field0Model68
 
 
-class ContractContentRecordsV2Fragment152(RootModel[Field1Model39]):
-    root: Field1Model39
+class ContractContentRecordsV2Fragment152(RootModel[Field1Model43]):
+    root: Field1Model43
 
 
-class ContractContentRecordsV2Fragment156(RootModel[ThenModel22]):
-    root: ThenModel22
+class ContractContentRecordsV2Fragment156(RootModel[ThenModel27]):
+    root: ThenModel27
 
 
 class ContractContentRecordsV2Fragment157(RootModel[OriginAnchorModel1]):
     root: OriginAnchorModel1
 
 
-class ContractContentRecordsV2Fragment158(RootModel[Field0Model64]):
-    root: Field0Model64
+class ContractContentRecordsV2Fragment158(RootModel[Field0Model69]):
+    root: Field0Model69
 
 
-class ContractContentRecordsV2Fragment159(RootModel[Field1Model39]):
-    root: Field1Model39
+class ContractContentRecordsV2Fragment159(RootModel[Field1Model43]):
+    root: Field1Model43
 
 
-class ContractContentRecordsV2Fragment163(RootModel[ThenModel23]):
-    root: ThenModel23
+class ContractContentRecordsV2Fragment163(RootModel[ThenModel28]):
+    root: ThenModel28
 
 
 class ContractContentRecordsV2Fragment164(RootModel[OriginAnchorModel2]):
     root: OriginAnchorModel2
 
 
-class ContractContentRecordsV2Fragment165(RootModel[Field0Model65]):
-    root: Field0Model65
+class ContractContentRecordsV2Fragment165(RootModel[Field0Model70]):
+    root: Field0Model70
 
 
-class ContractContentRecordsV2Fragment166(RootModel[Field1Model39]):
-    root: Field1Model39
+class ContractContentRecordsV2Fragment166(RootModel[Field1Model43]):
+    root: Field1Model43
 
 
 class ContractFactAnswerV1Fragment4(RootModel[ValueModel15]):
@@ -18568,8 +20302,8 @@ class ContractFactSlotKeyV1Fragment73(RootModel[QualifierValue]):
     root: QualifierValue
 
 
-class ContractFactSlotKeyV1Fragment74(RootModel[Field0Model68]):
-    root: Field0Model68
+class ContractFactSlotKeyV1Fragment74(RootModel[Field0Model73]):
+    root: Field0Model73
 
 
 class ContractFactSlotKeyV1Fragment9(RootModel[AdditionalPropertiesModel10]):
@@ -18584,8 +20318,8 @@ class ContractFactTemporalV1Fragment18(RootModel[ValidFromModel1 | None]):
     root: ValidFromModel1 | None
 
 
-class ContractFactTemporalV1Fragment19(RootModel[Field0Model70]):
-    root: Field0Model70
+class ContractFactTemporalV1Fragment19(RootModel[Field0Model75]):
+    root: Field0Model75
 
 
 class ContractFactTemporalV1Fragment22(RootModel[ValidToStateModel2]):
@@ -18612,28 +20346,28 @@ class ContractFactTemporalV1Fragment3(RootModel[Bound]):
     root: Bound
 
 
-class ContractFactTemporalV1Fragment30(RootModel[Field0Model69]):
-    root: Field0Model69
+class ContractFactTemporalV1Fragment30(RootModel[Field0Model74]):
+    root: Field0Model74
 
 
 class ContractFactTemporalV1Fragment32(RootModel[AttestedThrough | None]):
     root: AttestedThrough | None
 
 
-class ContractFactTemporalV1Fragment33(RootModel[Field0Model69]):
-    root: Field0Model69
+class ContractFactTemporalV1Fragment33(RootModel[Field0Model74]):
+    root: Field0Model74
 
 
 class ContractFactTemporalV1Fragment35(RootModel[AttestedTo | None]):
     root: AttestedTo | None
 
 
-class ContractFactTemporalV1Fragment36(RootModel[Field0Model69]):
-    root: Field0Model69
+class ContractFactTemporalV1Fragment36(RootModel[Field0Model74]):
+    root: Field0Model74
 
 
-class ContractFactTemporalV1Fragment39(RootModel[IfModel26]):
-    root: IfModel26
+class ContractFactTemporalV1Fragment39(RootModel[IfModel31]):
+    root: IfModel31
 
 
 class ContractFactTemporalV1Fragment40(RootModel[ValidFromModel]):
@@ -18652,8 +20386,8 @@ class ContractFactTemporalV1Fragment66(RootModel[ValidFromModel2 | None]):
     root: ValidFromModel2 | None
 
 
-class ContractFactTemporalV1Fragment67(RootModel[Field0Model70]):
-    root: Field0Model70
+class ContractFactTemporalV1Fragment67(RootModel[Field0Model75]):
+    root: Field0Model75
 
 
 class ContractFactTemporalV1Fragment7(RootModel[Zone]):
@@ -18664,16 +20398,16 @@ class ContractFactTemporalV1Fragment73(RootModel[ValidToModel1 | None]):
     root: ValidToModel1 | None
 
 
-class ContractFactTemporalV1Fragment74(RootModel[Field0Model70]):
-    root: Field0Model70
+class ContractFactTemporalV1Fragment74(RootModel[Field0Model75]):
+    root: Field0Model75
 
 
-class ContractFactTemporalV1Fragment94(RootModel[Field0Model71]):
-    root: Field0Model71
+class ContractFactTemporalV1Fragment94(RootModel[Field0Model76]):
+    root: Field0Model76
 
 
-class ContractFactTemporalV1Fragment95(RootModel[Field1Model41]):
-    root: Field1Model41
+class ContractFactTemporalV1Fragment95(RootModel[Field1Model45]):
+    root: Field1Model45
 
 
 class ContractFactVersionReadV1(BaseModel):
@@ -18758,16 +20492,16 @@ class ContractInterpretationResultV2Fragment5(RootModel[Entities]):
     root: Entities
 
 
-class ContractInterpretationResultV2Fragment6(RootModel[ItemsModel64]):
-    root: ItemsModel64
+class ContractInterpretationResultV2Fragment6(RootModel[ItemsModel71]):
+    root: ItemsModel71
 
 
 class ContractInterpretationResultV2Fragment7(RootModel[Assertions]):
     root: Assertions
 
 
-class ContractInterpretationResultV2Fragment8(RootModel[ItemsModel63]):
-    root: ItemsModel63
+class ContractInterpretationResultV2Fragment8(RootModel[ItemsModel70]):
+    root: ItemsModel70
 
 
 class Records9(BaseModel):
@@ -18829,12 +20563,12 @@ class ContractProvenanceResultV1(BaseModel):
         ],
         Field(max_length=2048, min_length=1),
     ]
-    root: Root
+    root: Root1
     tenant_id: str
 
 
-class ContractProvenanceResultV1Fragment12(RootModel[Field0Model72]):
-    root: Field0Model72
+class ContractProvenanceResultV1Fragment12(RootModel[Field0Model77]):
+    root: Field0Model77
 
 
 class ContractProvenanceResultV1Fragment16(RootModel[DataModel2]):
@@ -18845,8 +20579,8 @@ class ContractProvenanceResultV1Fragment30(RootModel[SemanticsModel | None]):
     root: SemanticsModel | None
 
 
-class ContractProvenanceResultV1Fragment32(RootModel[Field1Model42]):
-    root: Field1Model42
+class ContractProvenanceResultV1Fragment32(RootModel[Field1Model46]):
+    root: Field1Model46
 
 
 class TemporalModel(RootModel[CommitTemporal]):
@@ -18862,7 +20596,7 @@ class Versions(RootModel[list[VersionModel3]]):
     root: Annotated[list[VersionModel3], Field(min_length=1)]
 
 
-class ItemsModel65(BaseModel):
+class ItemsModel72(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
@@ -18900,7 +20634,7 @@ class TemporalModel2(RootModel[VersionTemporal]):
     root: VersionTemporal
 
 
-class Field2Model13(RootModel[ValidityUnknownRead]):
+class Field2Model14(RootModel[ValidityUnknownRead]):
     root: ValidityUnknownRead
 
 
@@ -18922,7 +20656,7 @@ class EvidenceModel2(RootModel[list[EvidenceBinding]]):
     root: Annotated[list[EvidenceBinding], Field(min_length=1)]
 
 
-class ItemsModel66(RootModel[EvidenceBinding]):
+class ItemsModel73(RootModel[EvidenceBinding]):
     root: EvidenceBinding
 
 
@@ -18958,7 +20692,7 @@ class AssertionsModel(RootModel[list[CandidateAssertion]]):
     root: list[CandidateAssertion]
 
 
-class ItemsModel67(RootModel[CandidateAssertion]):
+class ItemsModel74(RootModel[CandidateAssertion]):
     root: CandidateAssertion
 
 
@@ -18966,7 +20700,7 @@ class EntitiesModel(RootModel[list[CandidateEntity]]):
     root: list[CandidateEntity]
 
 
-class ItemsModel68(RootModel[CandidateEntity]):
+class ItemsModel75(RootModel[CandidateEntity]):
     root: CandidateEntity
 
 
@@ -18974,7 +20708,7 @@ class RelationshipsModel(RootModel[list[CandidateRelationship]]):
     root: list[CandidateRelationship]
 
 
-class ItemsModel69(RootModel[CandidateRelationship]):
+class ItemsModel76(RootModel[CandidateRelationship]):
     root: CandidateRelationship
 
 
@@ -19024,7 +20758,7 @@ class Items27(BaseModel):
     kind: Literal['fact_version']
 
 
-class ItemsModel70(
+class ItemsModel77(
     RootModel[
         Items18
         | Items19
@@ -19081,8 +20815,8 @@ class ContractCanonicalCommitResponseFragment6(RootModel[Versions]):
     root: Versions
 
 
-class ContractCanonicalCommitResponseFragment7(RootModel[ItemsModel65]):
-    root: ItemsModel65
+class ContractCanonicalCommitResponseFragment7(RootModel[ItemsModel72]):
+    root: ItemsModel72
 
 
 class ContractFactTemporalV1(
@@ -19389,8 +21123,8 @@ class ContractFactTemporalV1Fragment93(RootModel[TemporalModel2]):
     root: TemporalModel2
 
 
-class ContractFactTemporalV1Fragment96(RootModel[Field2Model13]):
-    root: Field2Model13
+class ContractFactTemporalV1Fragment96(RootModel[Field2Model14]):
+    root: Field2Model14
 
 
 class ContractInterpretationResult(BaseModel):
@@ -19412,8 +21146,8 @@ class ContractInterpretationResult(BaseModel):
     warnings: list[str]
 
 
-class ContractInterpretationResultFragment10(RootModel[ItemsModel69]):
-    root: ItemsModel69
+class ContractInterpretationResultFragment10(RootModel[ItemsModel76]):
+    root: ItemsModel76
 
 
 class ContractInterpretationResultFragment5(RootModel[EntitiesModel]):
@@ -19424,16 +21158,16 @@ class ContractInterpretationResultFragment57(RootModel[CandidateEntity]):
     root: CandidateEntity
 
 
-class ContractInterpretationResultFragment6(RootModel[ItemsModel68]):
-    root: ItemsModel68
+class ContractInterpretationResultFragment6(RootModel[ItemsModel75]):
+    root: ItemsModel75
 
 
 class ContractInterpretationResultFragment63(RootModel[EvidenceModel3]):
     root: EvidenceModel3
 
 
-class ContractInterpretationResultFragment64(RootModel[ItemsModel66]):
-    root: ItemsModel66
+class ContractInterpretationResultFragment64(RootModel[ItemsModel73]):
+    root: ItemsModel73
 
 
 class ContractInterpretationResultFragment65(RootModel[CandidateAssertion]):
@@ -19448,24 +21182,24 @@ class ContractInterpretationResultFragment72(RootModel[EvidenceModel2]):
     root: EvidenceModel2
 
 
-class ContractInterpretationResultFragment73(RootModel[ItemsModel66]):
-    root: ItemsModel66
+class ContractInterpretationResultFragment73(RootModel[ItemsModel73]):
+    root: ItemsModel73
 
 
 class ContractInterpretationResultFragment76(RootModel[CandidateRelationship]):
     root: CandidateRelationship
 
 
-class ContractInterpretationResultFragment8(RootModel[ItemsModel67]):
-    root: ItemsModel67
+class ContractInterpretationResultFragment8(RootModel[ItemsModel74]):
+    root: ItemsModel74
 
 
 class ContractInterpretationResultFragment82(RootModel[EvidenceModel3]):
     root: EvidenceModel3
 
 
-class ContractInterpretationResultFragment83(RootModel[ItemsModel66]):
-    root: ItemsModel66
+class ContractInterpretationResultFragment83(RootModel[ItemsModel73]):
+    root: ItemsModel73
 
 
 class ContractInterpretationResultFragment9(RootModel[RelationshipsModel]):
@@ -19476,8 +21210,8 @@ class ContractProvenanceResultV1Fragment10(RootModel[RecordsModel]):
     root: RecordsModel
 
 
-class ContractProvenanceResultV1Fragment11(RootModel[ItemsModel70]):
-    root: ItemsModel70
+class ContractProvenanceResultV1Fragment11(RootModel[ItemsModel77]):
+    root: ItemsModel77
 
 
 class ContractProvenanceResultV1Fragment110(RootModel[Field9Model]):
@@ -20514,6 +22248,369 @@ class ContractModelsV1(BaseModel):
     ContractCanonicalCommitResponseFragment9_1: Annotated[
         ContractCanonicalCommitResponseFragment9 | None,
         Field(alias='ContractCanonicalCommitResponseFragment9'),
+    ] = None
+    ContractChangeHistoryResultV1_1: Annotated[
+        ContractChangeHistoryResultV1 | None,
+        Field(alias='ContractChangeHistoryResultV1'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment1_1: Annotated[
+        ContractChangeHistoryResultV1Fragment1 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment1'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment10_1: Annotated[
+        ContractChangeHistoryResultV1Fragment10 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment10'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment11_1: Annotated[
+        ContractChangeHistoryResultV1Fragment11 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment11'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment12_1: Annotated[
+        ContractChangeHistoryResultV1Fragment12 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment12'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment13_1: Annotated[
+        ContractChangeHistoryResultV1Fragment13 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment13'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment14_1: Annotated[
+        ContractChangeHistoryResultV1Fragment14 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment14'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment15_1: Annotated[
+        ContractChangeHistoryResultV1Fragment15 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment15'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment16_1: Annotated[
+        ContractChangeHistoryResultV1Fragment16 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment16'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment17_1: Annotated[
+        ContractChangeHistoryResultV1Fragment17 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment17'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment18_1: Annotated[
+        ContractChangeHistoryResultV1Fragment18 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment18'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment19_1: Annotated[
+        ContractChangeHistoryResultV1Fragment19 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment19'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment2_1: Annotated[
+        ContractChangeHistoryResultV1Fragment2 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment2'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment20_1: Annotated[
+        ContractChangeHistoryResultV1Fragment20 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment20'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment21_1: Annotated[
+        ContractChangeHistoryResultV1Fragment21 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment21'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment22_1: Annotated[
+        ContractChangeHistoryResultV1Fragment22 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment22'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment23_1: Annotated[
+        ContractChangeHistoryResultV1Fragment23 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment23'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment24_1: Annotated[
+        ContractChangeHistoryResultV1Fragment24 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment24'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment25_1: Annotated[
+        ContractChangeHistoryResultV1Fragment25 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment25'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment26_1: Annotated[
+        ContractChangeHistoryResultV1Fragment26 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment26'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment27_1: Annotated[
+        ContractChangeHistoryResultV1Fragment27 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment27'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment28_1: Annotated[
+        ContractChangeHistoryResultV1Fragment28 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment28'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment29_1: Annotated[
+        ContractChangeHistoryResultV1Fragment29 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment29'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment3_1: Annotated[
+        ContractChangeHistoryResultV1Fragment3 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment3'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment30_1: Annotated[
+        ContractChangeHistoryResultV1Fragment30 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment30'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment31_1: Annotated[
+        ContractChangeHistoryResultV1Fragment31 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment31'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment32_1: Annotated[
+        ContractChangeHistoryResultV1Fragment32 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment32'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment33_1: Annotated[
+        ContractChangeHistoryResultV1Fragment33 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment33'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment34_1: Annotated[
+        ContractChangeHistoryResultV1Fragment34 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment34'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment35_1: Annotated[
+        ContractChangeHistoryResultV1Fragment35 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment35'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment4_1: Annotated[
+        ContractChangeHistoryResultV1Fragment4 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment4'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment5_1: Annotated[
+        ContractChangeHistoryResultV1Fragment5 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment5'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment6_1: Annotated[
+        ContractChangeHistoryResultV1Fragment6 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment6'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment7_1: Annotated[
+        ContractChangeHistoryResultV1Fragment7 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment7'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment8_1: Annotated[
+        ContractChangeHistoryResultV1Fragment8 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment8'),
+    ] = None
+    ContractChangeHistoryResultV1Fragment9_1: Annotated[
+        ContractChangeHistoryResultV1Fragment9 | None,
+        Field(alias='ContractChangeHistoryResultV1Fragment9'),
+    ] = None
+    ContractChangeReasonPolicyV1_1: Annotated[
+        ContractChangeReasonPolicyV1 | None, Field(alias='ContractChangeReasonPolicyV1')
+    ] = None
+    ContractChangeReasonPolicyV1Fragment1_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment1 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment1'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment10_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment10 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment10'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment11_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment11 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment11'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment12_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment12 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment12'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment13_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment13 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment13'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment14_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment14 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment14'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment15_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment15 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment15'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment16_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment16 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment16'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment17_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment17 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment17'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment18_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment18 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment18'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment19_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment19 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment19'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment2_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment2 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment2'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment20_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment20 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment20'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment21_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment21 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment21'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment22_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment22 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment22'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment23_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment23 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment23'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment24_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment24 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment24'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment25_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment25 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment25'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment26_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment26 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment26'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment27_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment27 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment27'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment28_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment28 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment28'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment29_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment29 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment29'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment3_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment3 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment3'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment30_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment30 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment30'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment31_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment31 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment31'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment32_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment32 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment32'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment33_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment33 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment33'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment34_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment34 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment34'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment35_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment35 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment35'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment36_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment36 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment36'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment37_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment37 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment37'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment38_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment38 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment38'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment39_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment39 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment39'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment4_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment4 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment4'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment40_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment40 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment40'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment41_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment41 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment41'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment42_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment42 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment42'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment43_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment43 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment43'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment44_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment44 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment44'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment45_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment45 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment45'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment46_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment46 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment46'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment47_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment47 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment47'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment48_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment48 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment48'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment49_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment49 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment49'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment5_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment5 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment5'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment50_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment50 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment50'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment51_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment51 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment51'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment52_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment52 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment52'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment53_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment53 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment53'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment54_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment54 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment54'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment6_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment6 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment6'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment7_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment7 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment7'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment8_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment8 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment8'),
+    ] = None
+    ContractChangeReasonPolicyV1Fragment9_1: Annotated[
+        ContractChangeReasonPolicyV1Fragment9 | None,
+        Field(alias='ContractChangeReasonPolicyV1Fragment9'),
     ] = None
     ContractContentArtifactManifest_1: Annotated[
         ContractContentArtifactManifest | None,
@@ -23979,6 +26076,273 @@ class ContractModelsV1(BaseModel):
         ContractLearningCandidateReservationV1Fragment9 | None,
         Field(alias='ContractLearningCandidateReservationV1Fragment9'),
     ] = None
+    ContractLifecycleEventV1_1: Annotated[
+        ContractLifecycleEventV1 | None, Field(alias='ContractLifecycleEventV1')
+    ] = None
+    ContractLifecycleEventV1Fragment1_1: Annotated[
+        ContractLifecycleEventV1Fragment1 | None,
+        Field(alias='ContractLifecycleEventV1Fragment1'),
+    ] = None
+    ContractLifecycleEventV1Fragment10_1: Annotated[
+        ContractLifecycleEventV1Fragment10 | None,
+        Field(alias='ContractLifecycleEventV1Fragment10'),
+    ] = None
+    ContractLifecycleEventV1Fragment11_1: Annotated[
+        ContractLifecycleEventV1Fragment11 | None,
+        Field(alias='ContractLifecycleEventV1Fragment11'),
+    ] = None
+    ContractLifecycleEventV1Fragment12_1: Annotated[
+        ContractLifecycleEventV1Fragment12 | None,
+        Field(alias='ContractLifecycleEventV1Fragment12'),
+    ] = None
+    ContractLifecycleEventV1Fragment13_1: Annotated[
+        ContractLifecycleEventV1Fragment13 | None,
+        Field(alias='ContractLifecycleEventV1Fragment13'),
+    ] = None
+    ContractLifecycleEventV1Fragment14_1: Annotated[
+        ContractLifecycleEventV1Fragment14 | None,
+        Field(alias='ContractLifecycleEventV1Fragment14'),
+    ] = None
+    ContractLifecycleEventV1Fragment15_1: Annotated[
+        ContractLifecycleEventV1Fragment15 | None,
+        Field(alias='ContractLifecycleEventV1Fragment15'),
+    ] = None
+    ContractLifecycleEventV1Fragment16_1: Annotated[
+        ContractLifecycleEventV1Fragment16 | None,
+        Field(alias='ContractLifecycleEventV1Fragment16'),
+    ] = None
+    ContractLifecycleEventV1Fragment17_1: Annotated[
+        ContractLifecycleEventV1Fragment17 | None,
+        Field(alias='ContractLifecycleEventV1Fragment17'),
+    ] = None
+    ContractLifecycleEventV1Fragment18_1: Annotated[
+        ContractLifecycleEventV1Fragment18 | None,
+        Field(alias='ContractLifecycleEventV1Fragment18'),
+    ] = None
+    ContractLifecycleEventV1Fragment19_1: Annotated[
+        ContractLifecycleEventV1Fragment19 | None,
+        Field(alias='ContractLifecycleEventV1Fragment19'),
+    ] = None
+    ContractLifecycleEventV1Fragment2_1: Annotated[
+        ContractLifecycleEventV1Fragment2 | None,
+        Field(alias='ContractLifecycleEventV1Fragment2'),
+    ] = None
+    ContractLifecycleEventV1Fragment20_1: Annotated[
+        ContractLifecycleEventV1Fragment20 | None,
+        Field(alias='ContractLifecycleEventV1Fragment20'),
+    ] = None
+    ContractLifecycleEventV1Fragment21_1: Annotated[
+        ContractLifecycleEventV1Fragment21 | None,
+        Field(alias='ContractLifecycleEventV1Fragment21'),
+    ] = None
+    ContractLifecycleEventV1Fragment22_1: Annotated[
+        ContractLifecycleEventV1Fragment22 | None,
+        Field(alias='ContractLifecycleEventV1Fragment22'),
+    ] = None
+    ContractLifecycleEventV1Fragment23_1: Annotated[
+        ContractLifecycleEventV1Fragment23 | None,
+        Field(alias='ContractLifecycleEventV1Fragment23'),
+    ] = None
+    ContractLifecycleEventV1Fragment24_1: Annotated[
+        ContractLifecycleEventV1Fragment24 | None,
+        Field(alias='ContractLifecycleEventV1Fragment24'),
+    ] = None
+    ContractLifecycleEventV1Fragment25_1: Annotated[
+        ContractLifecycleEventV1Fragment25 | None,
+        Field(alias='ContractLifecycleEventV1Fragment25'),
+    ] = None
+    ContractLifecycleEventV1Fragment26_1: Annotated[
+        ContractLifecycleEventV1Fragment26 | None,
+        Field(alias='ContractLifecycleEventV1Fragment26'),
+    ] = None
+    ContractLifecycleEventV1Fragment27_1: Annotated[
+        ContractLifecycleEventV1Fragment27 | None,
+        Field(alias='ContractLifecycleEventV1Fragment27'),
+    ] = None
+    ContractLifecycleEventV1Fragment28_1: Annotated[
+        ContractLifecycleEventV1Fragment28 | None,
+        Field(alias='ContractLifecycleEventV1Fragment28'),
+    ] = None
+    ContractLifecycleEventV1Fragment29_1: Annotated[
+        ContractLifecycleEventV1Fragment29 | None,
+        Field(alias='ContractLifecycleEventV1Fragment29'),
+    ] = None
+    ContractLifecycleEventV1Fragment3_1: Annotated[
+        ContractLifecycleEventV1Fragment3 | None,
+        Field(alias='ContractLifecycleEventV1Fragment3'),
+    ] = None
+    ContractLifecycleEventV1Fragment30_1: Annotated[
+        ContractLifecycleEventV1Fragment30 | None,
+        Field(alias='ContractLifecycleEventV1Fragment30'),
+    ] = None
+    ContractLifecycleEventV1Fragment31_1: Annotated[
+        ContractLifecycleEventV1Fragment31 | None,
+        Field(alias='ContractLifecycleEventV1Fragment31'),
+    ] = None
+    ContractLifecycleEventV1Fragment32_1: Annotated[
+        ContractLifecycleEventV1Fragment32 | None,
+        Field(alias='ContractLifecycleEventV1Fragment32'),
+    ] = None
+    ContractLifecycleEventV1Fragment33_1: Annotated[
+        ContractLifecycleEventV1Fragment33 | None,
+        Field(alias='ContractLifecycleEventV1Fragment33'),
+    ] = None
+    ContractLifecycleEventV1Fragment34_1: Annotated[
+        ContractLifecycleEventV1Fragment34 | None,
+        Field(alias='ContractLifecycleEventV1Fragment34'),
+    ] = None
+    ContractLifecycleEventV1Fragment35_1: Annotated[
+        ContractLifecycleEventV1Fragment35 | None,
+        Field(alias='ContractLifecycleEventV1Fragment35'),
+    ] = None
+    ContractLifecycleEventV1Fragment36_1: Annotated[
+        ContractLifecycleEventV1Fragment36 | None,
+        Field(alias='ContractLifecycleEventV1Fragment36'),
+    ] = None
+    ContractLifecycleEventV1Fragment37_1: Annotated[
+        ContractLifecycleEventV1Fragment37 | None,
+        Field(alias='ContractLifecycleEventV1Fragment37'),
+    ] = None
+    ContractLifecycleEventV1Fragment38_1: Annotated[
+        ContractLifecycleEventV1Fragment38 | None,
+        Field(alias='ContractLifecycleEventV1Fragment38'),
+    ] = None
+    ContractLifecycleEventV1Fragment39_1: Annotated[
+        ContractLifecycleEventV1Fragment39 | None,
+        Field(alias='ContractLifecycleEventV1Fragment39'),
+    ] = None
+    ContractLifecycleEventV1Fragment4_1: Annotated[
+        ContractLifecycleEventV1Fragment4 | None,
+        Field(alias='ContractLifecycleEventV1Fragment4'),
+    ] = None
+    ContractLifecycleEventV1Fragment40_1: Annotated[
+        ContractLifecycleEventV1Fragment40 | None,
+        Field(alias='ContractLifecycleEventV1Fragment40'),
+    ] = None
+    ContractLifecycleEventV1Fragment41_1: Annotated[
+        ContractLifecycleEventV1Fragment41 | None,
+        Field(alias='ContractLifecycleEventV1Fragment41'),
+    ] = None
+    ContractLifecycleEventV1Fragment42_1: Annotated[
+        ContractLifecycleEventV1Fragment42 | None,
+        Field(alias='ContractLifecycleEventV1Fragment42'),
+    ] = None
+    ContractLifecycleEventV1Fragment43_1: Annotated[
+        ContractLifecycleEventV1Fragment43 | None,
+        Field(alias='ContractLifecycleEventV1Fragment43'),
+    ] = None
+    ContractLifecycleEventV1Fragment44_1: Annotated[
+        ContractLifecycleEventV1Fragment44 | None,
+        Field(alias='ContractLifecycleEventV1Fragment44'),
+    ] = None
+    ContractLifecycleEventV1Fragment45_1: Annotated[
+        ContractLifecycleEventV1Fragment45 | None,
+        Field(alias='ContractLifecycleEventV1Fragment45'),
+    ] = None
+    ContractLifecycleEventV1Fragment46_1: Annotated[
+        ContractLifecycleEventV1Fragment46 | None,
+        Field(alias='ContractLifecycleEventV1Fragment46'),
+    ] = None
+    ContractLifecycleEventV1Fragment47_1: Annotated[
+        ContractLifecycleEventV1Fragment47 | None,
+        Field(alias='ContractLifecycleEventV1Fragment47'),
+    ] = None
+    ContractLifecycleEventV1Fragment48_1: Annotated[
+        ContractLifecycleEventV1Fragment48 | None,
+        Field(alias='ContractLifecycleEventV1Fragment48'),
+    ] = None
+    ContractLifecycleEventV1Fragment49_1: Annotated[
+        ContractLifecycleEventV1Fragment49 | None,
+        Field(alias='ContractLifecycleEventV1Fragment49'),
+    ] = None
+    ContractLifecycleEventV1Fragment5_1: Annotated[
+        ContractLifecycleEventV1Fragment5 | None,
+        Field(alias='ContractLifecycleEventV1Fragment5'),
+    ] = None
+    ContractLifecycleEventV1Fragment50_1: Annotated[
+        ContractLifecycleEventV1Fragment50 | None,
+        Field(alias='ContractLifecycleEventV1Fragment50'),
+    ] = None
+    ContractLifecycleEventV1Fragment51_1: Annotated[
+        ContractLifecycleEventV1Fragment51 | None,
+        Field(alias='ContractLifecycleEventV1Fragment51'),
+    ] = None
+    ContractLifecycleEventV1Fragment52_1: Annotated[
+        ContractLifecycleEventV1Fragment52 | None,
+        Field(alias='ContractLifecycleEventV1Fragment52'),
+    ] = None
+    ContractLifecycleEventV1Fragment53_1: Annotated[
+        ContractLifecycleEventV1Fragment53 | None,
+        Field(alias='ContractLifecycleEventV1Fragment53'),
+    ] = None
+    ContractLifecycleEventV1Fragment54_1: Annotated[
+        ContractLifecycleEventV1Fragment54 | None,
+        Field(alias='ContractLifecycleEventV1Fragment54'),
+    ] = None
+    ContractLifecycleEventV1Fragment55_1: Annotated[
+        ContractLifecycleEventV1Fragment55 | None,
+        Field(alias='ContractLifecycleEventV1Fragment55'),
+    ] = None
+    ContractLifecycleEventV1Fragment56_1: Annotated[
+        ContractLifecycleEventV1Fragment56 | None,
+        Field(alias='ContractLifecycleEventV1Fragment56'),
+    ] = None
+    ContractLifecycleEventV1Fragment57_1: Annotated[
+        ContractLifecycleEventV1Fragment57 | None,
+        Field(alias='ContractLifecycleEventV1Fragment57'),
+    ] = None
+    ContractLifecycleEventV1Fragment58_1: Annotated[
+        ContractLifecycleEventV1Fragment58 | None,
+        Field(alias='ContractLifecycleEventV1Fragment58'),
+    ] = None
+    ContractLifecycleEventV1Fragment59_1: Annotated[
+        ContractLifecycleEventV1Fragment59 | None,
+        Field(alias='ContractLifecycleEventV1Fragment59'),
+    ] = None
+    ContractLifecycleEventV1Fragment6_1: Annotated[
+        ContractLifecycleEventV1Fragment6 | None,
+        Field(alias='ContractLifecycleEventV1Fragment6'),
+    ] = None
+    ContractLifecycleEventV1Fragment60_1: Annotated[
+        ContractLifecycleEventV1Fragment60 | None,
+        Field(alias='ContractLifecycleEventV1Fragment60'),
+    ] = None
+    ContractLifecycleEventV1Fragment61_1: Annotated[
+        ContractLifecycleEventV1Fragment61 | None,
+        Field(alias='ContractLifecycleEventV1Fragment61'),
+    ] = None
+    ContractLifecycleEventV1Fragment62_1: Annotated[
+        ContractLifecycleEventV1Fragment62 | None,
+        Field(alias='ContractLifecycleEventV1Fragment62'),
+    ] = None
+    ContractLifecycleEventV1Fragment63_1: Annotated[
+        ContractLifecycleEventV1Fragment63 | None,
+        Field(alias='ContractLifecycleEventV1Fragment63'),
+    ] = None
+    ContractLifecycleEventV1Fragment64_1: Annotated[
+        ContractLifecycleEventV1Fragment64 | None,
+        Field(alias='ContractLifecycleEventV1Fragment64'),
+    ] = None
+    ContractLifecycleEventV1Fragment65_1: Annotated[
+        ContractLifecycleEventV1Fragment65 | None,
+        Field(alias='ContractLifecycleEventV1Fragment65'),
+    ] = None
+    ContractLifecycleEventV1Fragment66_1: Annotated[
+        ContractLifecycleEventV1Fragment66 | None,
+        Field(alias='ContractLifecycleEventV1Fragment66'),
+    ] = None
+    ContractLifecycleEventV1Fragment7_1: Annotated[
+        ContractLifecycleEventV1Fragment7 | None,
+        Field(alias='ContractLifecycleEventV1Fragment7'),
+    ] = None
+    ContractLifecycleEventV1Fragment8_1: Annotated[
+        ContractLifecycleEventV1Fragment8 | None,
+        Field(alias='ContractLifecycleEventV1Fragment8'),
+    ] = None
+    ContractLifecycleEventV1Fragment9_1: Annotated[
+        ContractLifecycleEventV1Fragment9 | None,
+        Field(alias='ContractLifecycleEventV1Fragment9'),
+    ] = None
     ContractLogoutResultV1_1: Annotated[
         ContractLogoutResultV1 | None, Field(alias='ContractLogoutResultV1')
     ] = None
@@ -26961,6 +29325,97 @@ MODEL_INDEX = {
     ('canonical-commit-response', '/properties/versions/items/additionalProperties'): 'ContractCanonicalCommitResponseFragment8',
     ('canonical-commit-response', '/properties/versions/items/properties/fact_version_id'): 'ContractCanonicalCommitResponseFragment9',
     ('canonical-commit-response', '/properties/versions/items/properties/temporal'): 'ContractCanonicalCommitResponseFragment10',
+    ('change-history-result-v1', ''): 'ContractChangeHistoryResultV1',
+    ('change-history-result-v1', '/additionalProperties'): 'ContractChangeHistoryResultV1Fragment1',
+    ('change-history-result-v1', '/allOf/0'): 'ContractChangeHistoryResultV1Fragment31',
+    ('change-history-result-v1', '/allOf/0/if'): 'ContractChangeHistoryResultV1Fragment32',
+    ('change-history-result-v1', '/allOf/0/if/properties/completeness'): 'ContractChangeHistoryResultV1Fragment33',
+    ('change-history-result-v1', '/allOf/0/then'): 'ContractChangeHistoryResultV1Fragment34',
+    ('change-history-result-v1', '/allOf/0/then/properties/incomplete_reasons'): 'ContractChangeHistoryResultV1Fragment35',
+    ('change-history-result-v1', '/properties/changes'): 'ContractChangeHistoryResultV1Fragment13',
+    ('change-history-result-v1', '/properties/changes/items'): 'ContractChangeHistoryResultV1Fragment14',
+    ('change-history-result-v1', '/properties/changes/items/additionalProperties'): 'ContractChangeHistoryResultV1Fragment15',
+    ('change-history-result-v1', '/properties/changes/items/properties/actor_kind'): 'ContractChangeHistoryResultV1Fragment23',
+    ('change-history-result-v1', '/properties/changes/items/properties/change_id'): 'ContractChangeHistoryResultV1Fragment16',
+    ('change-history-result-v1', '/properties/changes/items/properties/evidence_refs'): 'ContractChangeHistoryResultV1Fragment27',
+    ('change-history-result-v1', '/properties/changes/items/properties/evidence_refs/items'): 'ContractChangeHistoryResultV1Fragment28',
+    ('change-history-result-v1', '/properties/changes/items/properties/from_version_id'): 'ContractChangeHistoryResultV1Fragment18',
+    ('change-history-result-v1', '/properties/changes/items/properties/from_version_id/anyOf/0'): 'ContractChangeHistoryResultV1Fragment19',
+    ('change-history-result-v1', '/properties/changes/items/properties/from_version_id/anyOf/1'): 'ContractChangeHistoryResultV1Fragment20',
+    ('change-history-result-v1', '/properties/changes/items/properties/reason'): 'ContractChangeHistoryResultV1Fragment17',
+    ('change-history-result-v1', '/properties/changes/items/properties/recorded_at'): 'ContractChangeHistoryResultV1Fragment22',
+    ('change-history-result-v1', '/properties/changes/items/properties/retracted_evidence_refs'): 'ContractChangeHistoryResultV1Fragment29',
+    ('change-history-result-v1', '/properties/changes/items/properties/retracted_evidence_refs/items'): 'ContractChangeHistoryResultV1Fragment30',
+    ('change-history-result-v1', '/properties/changes/items/properties/review_decision_id'): 'ContractChangeHistoryResultV1Fragment24',
+    ('change-history-result-v1', '/properties/changes/items/properties/review_decision_id/anyOf/0'): 'ContractChangeHistoryResultV1Fragment25',
+    ('change-history-result-v1', '/properties/changes/items/properties/review_decision_id/anyOf/1'): 'ContractChangeHistoryResultV1Fragment26',
+    ('change-history-result-v1', '/properties/changes/items/properties/to_version_id'): 'ContractChangeHistoryResultV1Fragment21',
+    ('change-history-result-v1', '/properties/completeness'): 'ContractChangeHistoryResultV1Fragment10',
+    ('change-history-result-v1', '/properties/contract'): 'ContractChangeHistoryResultV1Fragment2',
+    ('change-history-result-v1', '/properties/incomplete_reasons'): 'ContractChangeHistoryResultV1Fragment11',
+    ('change-history-result-v1', '/properties/incomplete_reasons/items'): 'ContractChangeHistoryResultV1Fragment12',
+    ('change-history-result-v1', '/properties/recorded_as_of'): 'ContractChangeHistoryResultV1Fragment7',
+    ('change-history-result-v1', '/properties/recorded_as_of/anyOf/0'): 'ContractChangeHistoryResultV1Fragment8',
+    ('change-history-result-v1', '/properties/recorded_as_of/anyOf/1'): 'ContractChangeHistoryResultV1Fragment9',
+    ('change-history-result-v1', '/properties/root'): 'ContractChangeHistoryResultV1Fragment3',
+    ('change-history-result-v1', '/properties/root/additionalProperties'): 'ContractChangeHistoryResultV1Fragment4',
+    ('change-history-result-v1', '/properties/root/properties/id'): 'ContractChangeHistoryResultV1Fragment6',
+    ('change-history-result-v1', '/properties/root/properties/kind'): 'ContractChangeHistoryResultV1Fragment5',
+    ('change-reason-policy-v1', ''): 'ContractChangeReasonPolicyV1',
+    ('change-reason-policy-v1', '/$defs/evaluation_case'): 'ContractChangeReasonPolicyV1Fragment28',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/additionalProperties'): 'ContractChangeReasonPolicyV1Fragment29',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/answer_changed'): 'ContractChangeReasonPolicyV1Fragment53',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/caller_supplied'): 'ContractChangeReasonPolicyV1Fragment32',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/decision_action'): 'ContractChangeReasonPolicyV1Fragment39',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/end_revision'): 'ContractChangeReasonPolicyV1Fragment38',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/expected'): 'ContractChangeReasonPolicyV1Fragment40',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/expected/additionalProperties'): 'ContractChangeReasonPolicyV1Fragment41',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/expected/allOf/0'): 'ContractChangeReasonPolicyV1Fragment44',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/expected/allOf/0/if'): 'ContractChangeReasonPolicyV1Fragment45',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/expected/allOf/0/if/properties/outcome'): 'ContractChangeReasonPolicyV1Fragment46',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/expected/allOf/0/then'): 'ContractChangeReasonPolicyV1Fragment47',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/expected/allOf/1'): 'ContractChangeReasonPolicyV1Fragment48',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/expected/allOf/1/if'): 'ContractChangeReasonPolicyV1Fragment49',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/expected/allOf/1/if/properties/outcome'): 'ContractChangeReasonPolicyV1Fragment50',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/expected/allOf/1/then'): 'ContractChangeReasonPolicyV1Fragment51',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/expected/allOf/1/then/not'): 'ContractChangeReasonPolicyV1Fragment52',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/expected/properties/code'): 'ContractChangeReasonPolicyV1Fragment43',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/expected/properties/outcome'): 'ContractChangeReasonPolicyV1Fragment42',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/id'): 'ContractChangeReasonPolicyV1Fragment30',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/identity_v1'): 'ContractChangeReasonPolicyV1Fragment34',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/predecessor_state'): 'ContractChangeReasonPolicyV1Fragment35',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/reason'): 'ContractChangeReasonPolicyV1Fragment31',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/reviewed_answer_matches'): 'ContractChangeReasonPolicyV1Fragment54',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/same_range'): 'ContractChangeReasonPolicyV1Fragment37',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/successor_state'): 'ContractChangeReasonPolicyV1Fragment36',
+    ('change-reason-policy-v1', '/$defs/evaluation_case/properties/temporal_kind'): 'ContractChangeReasonPolicyV1Fragment33',
+    ('change-reason-policy-v1', '/$defs/rule'): 'ContractChangeReasonPolicyV1Fragment8',
+    ('change-reason-policy-v1', '/$defs/rule/additionalProperties'): 'ContractChangeReasonPolicyV1Fragment9',
+    ('change-reason-policy-v1', '/$defs/rule/allOf/0'): 'ContractChangeReasonPolicyV1Fragment19',
+    ('change-reason-policy-v1', '/$defs/rule/allOf/0/if'): 'ContractChangeReasonPolicyV1Fragment20',
+    ('change-reason-policy-v1', '/$defs/rule/allOf/0/if/properties/status'): 'ContractChangeReasonPolicyV1Fragment21',
+    ('change-reason-policy-v1', '/$defs/rule/allOf/0/then'): 'ContractChangeReasonPolicyV1Fragment22',
+    ('change-reason-policy-v1', '/$defs/rule/allOf/1'): 'ContractChangeReasonPolicyV1Fragment23',
+    ('change-reason-policy-v1', '/$defs/rule/allOf/1/if'): 'ContractChangeReasonPolicyV1Fragment24',
+    ('change-reason-policy-v1', '/$defs/rule/allOf/1/if/properties/status'): 'ContractChangeReasonPolicyV1Fragment25',
+    ('change-reason-policy-v1', '/$defs/rule/allOf/1/then'): 'ContractChangeReasonPolicyV1Fragment26',
+    ('change-reason-policy-v1', '/$defs/rule/allOf/1/then/properties/successor_states'): 'ContractChangeReasonPolicyV1Fragment27',
+    ('change-reason-policy-v1', '/$defs/rule/properties/owner_feature'): 'ContractChangeReasonPolicyV1Fragment12',
+    ('change-reason-policy-v1', '/$defs/rule/properties/predecessor_state'): 'ContractChangeReasonPolicyV1Fragment14',
+    ('change-reason-policy-v1', '/$defs/rule/properties/reason'): 'ContractChangeReasonPolicyV1Fragment10',
+    ('change-reason-policy-v1', '/$defs/rule/properties/required_decision_action'): 'ContractChangeReasonPolicyV1Fragment13',
+    ('change-reason-policy-v1', '/$defs/rule/properties/requires_reviewed_answer_match'): 'ContractChangeReasonPolicyV1Fragment18',
+    ('change-reason-policy-v1', '/$defs/rule/properties/same_range_required_for_missing'): 'ContractChangeReasonPolicyV1Fragment17',
+    ('change-reason-policy-v1', '/$defs/rule/properties/status'): 'ContractChangeReasonPolicyV1Fragment11',
+    ('change-reason-policy-v1', '/$defs/rule/properties/successor_states'): 'ContractChangeReasonPolicyV1Fragment15',
+    ('change-reason-policy-v1', '/$defs/rule/properties/successor_states/items'): 'ContractChangeReasonPolicyV1Fragment16',
+    ('change-reason-policy-v1', '/$defs/state'): 'ContractChangeReasonPolicyV1Fragment7',
+    ('change-reason-policy-v1', '/additionalProperties'): 'ContractChangeReasonPolicyV1Fragment1',
+    ('change-reason-policy-v1', '/properties/contract'): 'ContractChangeReasonPolicyV1Fragment2',
+    ('change-reason-policy-v1', '/properties/refusal_codes'): 'ContractChangeReasonPolicyV1Fragment5',
+    ('change-reason-policy-v1', '/properties/refusal_codes/items'): 'ContractChangeReasonPolicyV1Fragment6',
+    ('change-reason-policy-v1', '/properties/rules'): 'ContractChangeReasonPolicyV1Fragment3',
+    ('change-reason-policy-v1', '/properties/rules/items'): 'ContractChangeReasonPolicyV1Fragment4',
     ('content-artifact-manifest', ''): 'ContractContentArtifactManifest',
     ('content-artifact-manifest', '/$defs/sha256'): 'ContractContentArtifactManifestFragment54',
     ('content-artifact-manifest', '/additionalProperties'): 'ContractContentArtifactManifestFragment1',
@@ -27829,6 +30284,73 @@ MODEL_INDEX = {
     ('learning-candidate-reservation-v1', '/properties/review_decision_id'): 'ContractLearningCandidateReservationV1Fragment6',
     ('learning-candidate-reservation-v1', '/properties/reviewer_principal_id'): 'ContractLearningCandidateReservationV1Fragment9',
     ('learning-candidate-reservation-v1', '/properties/tenant_id'): 'ContractLearningCandidateReservationV1Fragment4',
+    ('lifecycle-event-v1', ''): 'ContractLifecycleEventV1',
+    ('lifecycle-event-v1', '/oneOf/0'): 'ContractLifecycleEventV1Fragment1',
+    ('lifecycle-event-v1', '/oneOf/0/additionalProperties'): 'ContractLifecycleEventV1Fragment2',
+    ('lifecycle-event-v1', '/oneOf/0/properties/affected_version_ids'): 'ContractLifecycleEventV1Fragment15',
+    ('lifecycle-event-v1', '/oneOf/0/properties/affected_version_ids/items'): 'ContractLifecycleEventV1Fragment16',
+    ('lifecycle-event-v1', '/oneOf/0/properties/contract'): 'ContractLifecycleEventV1Fragment3',
+    ('lifecycle-event-v1', '/oneOf/0/properties/document_version_id'): 'ContractLifecycleEventV1Fragment14',
+    ('lifecycle-event-v1', '/oneOf/0/properties/effects'): 'ContractLifecycleEventV1Fragment9',
+    ('lifecycle-event-v1', '/oneOf/0/properties/effects/additionalProperties'): 'ContractLifecycleEventV1Fragment10',
+    ('lifecycle-event-v1', '/oneOf/0/properties/effects/properties/canonical_versions'): 'ContractLifecycleEventV1Fragment12',
+    ('lifecycle-event-v1', '/oneOf/0/properties/effects/properties/derived_results'): 'ContractLifecycleEventV1Fragment13',
+    ('lifecycle-event-v1', '/oneOf/0/properties/effects/properties/evidence_content'): 'ContractLifecycleEventV1Fragment11',
+    ('lifecycle-event-v1', '/oneOf/0/properties/event_type'): 'ContractLifecycleEventV1Fragment4',
+    ('lifecycle-event-v1', '/oneOf/0/properties/initiator_kind'): 'ContractLifecycleEventV1Fragment8',
+    ('lifecycle-event-v1', '/oneOf/0/properties/knowledge_base_id'): 'ContractLifecycleEventV1Fragment6',
+    ('lifecycle-event-v1', '/oneOf/0/properties/occurred_at'): 'ContractLifecycleEventV1Fragment7',
+    ('lifecycle-event-v1', '/oneOf/0/properties/tenant_id'): 'ContractLifecycleEventV1Fragment5',
+    ('lifecycle-event-v1', '/oneOf/1'): 'ContractLifecycleEventV1Fragment17',
+    ('lifecycle-event-v1', '/oneOf/1/additionalProperties'): 'ContractLifecycleEventV1Fragment18',
+    ('lifecycle-event-v1', '/oneOf/1/properties/affected_derived_ids'): 'ContractLifecycleEventV1Fragment34',
+    ('lifecycle-event-v1', '/oneOf/1/properties/affected_derived_ids/items'): 'ContractLifecycleEventV1Fragment35',
+    ('lifecycle-event-v1', '/oneOf/1/properties/change_id'): 'ContractLifecycleEventV1Fragment32',
+    ('lifecycle-event-v1', '/oneOf/1/properties/contract'): 'ContractLifecycleEventV1Fragment19',
+    ('lifecycle-event-v1', '/oneOf/1/properties/effects'): 'ContractLifecycleEventV1Fragment25',
+    ('lifecycle-event-v1', '/oneOf/1/properties/effects/additionalProperties'): 'ContractLifecycleEventV1Fragment26',
+    ('lifecycle-event-v1', '/oneOf/1/properties/effects/properties/canonical_versions'): 'ContractLifecycleEventV1Fragment28',
+    ('lifecycle-event-v1', '/oneOf/1/properties/effects/properties/derived_results'): 'ContractLifecycleEventV1Fragment29',
+    ('lifecycle-event-v1', '/oneOf/1/properties/effects/properties/evidence_content'): 'ContractLifecycleEventV1Fragment27',
+    ('lifecycle-event-v1', '/oneOf/1/properties/event_type'): 'ContractLifecycleEventV1Fragment20',
+    ('lifecycle-event-v1', '/oneOf/1/properties/initiator_kind'): 'ContractLifecycleEventV1Fragment24',
+    ('lifecycle-event-v1', '/oneOf/1/properties/knowledge_base_id'): 'ContractLifecycleEventV1Fragment22',
+    ('lifecycle-event-v1', '/oneOf/1/properties/occurred_at'): 'ContractLifecycleEventV1Fragment23',
+    ('lifecycle-event-v1', '/oneOf/1/properties/retracted_version_id'): 'ContractLifecycleEventV1Fragment30',
+    ('lifecycle-event-v1', '/oneOf/1/properties/review_decision_id'): 'ContractLifecycleEventV1Fragment33',
+    ('lifecycle-event-v1', '/oneOf/1/properties/successor_version_id'): 'ContractLifecycleEventV1Fragment31',
+    ('lifecycle-event-v1', '/oneOf/1/properties/tenant_id'): 'ContractLifecycleEventV1Fragment21',
+    ('lifecycle-event-v1', '/oneOf/2'): 'ContractLifecycleEventV1Fragment36',
+    ('lifecycle-event-v1', '/oneOf/2/additionalProperties'): 'ContractLifecycleEventV1Fragment37',
+    ('lifecycle-event-v1', '/oneOf/2/properties/contract'): 'ContractLifecycleEventV1Fragment38',
+    ('lifecycle-event-v1', '/oneOf/2/properties/effects'): 'ContractLifecycleEventV1Fragment44',
+    ('lifecycle-event-v1', '/oneOf/2/properties/effects/additionalProperties'): 'ContractLifecycleEventV1Fragment45',
+    ('lifecycle-event-v1', '/oneOf/2/properties/effects/properties/canonical_versions'): 'ContractLifecycleEventV1Fragment47',
+    ('lifecycle-event-v1', '/oneOf/2/properties/effects/properties/evidence_content'): 'ContractLifecycleEventV1Fragment46',
+    ('lifecycle-event-v1', '/oneOf/2/properties/effects/properties/reads'): 'ContractLifecycleEventV1Fragment48',
+    ('lifecycle-event-v1', '/oneOf/2/properties/event_type'): 'ContractLifecycleEventV1Fragment39',
+    ('lifecycle-event-v1', '/oneOf/2/properties/grant_id'): 'ContractLifecycleEventV1Fragment50',
+    ('lifecycle-event-v1', '/oneOf/2/properties/initiator_kind'): 'ContractLifecycleEventV1Fragment43',
+    ('lifecycle-event-v1', '/oneOf/2/properties/knowledge_base_id'): 'ContractLifecycleEventV1Fragment41',
+    ('lifecycle-event-v1', '/oneOf/2/properties/occurred_at'): 'ContractLifecycleEventV1Fragment42',
+    ('lifecycle-event-v1', '/oneOf/2/properties/principal_id'): 'ContractLifecycleEventV1Fragment49',
+    ('lifecycle-event-v1', '/oneOf/2/properties/tenant_id'): 'ContractLifecycleEventV1Fragment40',
+    ('lifecycle-event-v1', '/oneOf/3'): 'ContractLifecycleEventV1Fragment51',
+    ('lifecycle-event-v1', '/oneOf/3/additionalProperties'): 'ContractLifecycleEventV1Fragment52',
+    ('lifecycle-event-v1', '/oneOf/3/properties/contract'): 'ContractLifecycleEventV1Fragment53',
+    ('lifecycle-event-v1', '/oneOf/3/properties/deletion_record_id'): 'ContractLifecycleEventV1Fragment64',
+    ('lifecycle-event-v1', '/oneOf/3/properties/effects'): 'ContractLifecycleEventV1Fragment59',
+    ('lifecycle-event-v1', '/oneOf/3/properties/effects/additionalProperties'): 'ContractLifecycleEventV1Fragment60',
+    ('lifecycle-event-v1', '/oneOf/3/properties/effects/properties/canonical_versions'): 'ContractLifecycleEventV1Fragment62',
+    ('lifecycle-event-v1', '/oneOf/3/properties/effects/properties/evidence_content'): 'ContractLifecycleEventV1Fragment61',
+    ('lifecycle-event-v1', '/oneOf/3/properties/effects/properties/retraction_substitute'): 'ContractLifecycleEventV1Fragment63',
+    ('lifecycle-event-v1', '/oneOf/3/properties/event_type'): 'ContractLifecycleEventV1Fragment54',
+    ('lifecycle-event-v1', '/oneOf/3/properties/initiator_kind'): 'ContractLifecycleEventV1Fragment58',
+    ('lifecycle-event-v1', '/oneOf/3/properties/knowledge_base_id'): 'ContractLifecycleEventV1Fragment56',
+    ('lifecycle-event-v1', '/oneOf/3/properties/occurred_at'): 'ContractLifecycleEventV1Fragment57',
+    ('lifecycle-event-v1', '/oneOf/3/properties/tenant_id'): 'ContractLifecycleEventV1Fragment55',
+    ('lifecycle-event-v1', '/oneOf/3/properties/tombstone_ids'): 'ContractLifecycleEventV1Fragment65',
+    ('lifecycle-event-v1', '/oneOf/3/properties/tombstone_ids/items'): 'ContractLifecycleEventV1Fragment66',
     ('logout-result-v1', ''): 'ContractLogoutResultV1',
     ('logout-result-v1', '/additionalProperties'): 'ContractLogoutResultV1Fragment1',
     ('logout-result-v1', '/properties/contract'): 'ContractLogoutResultV1Fragment2',
@@ -28513,7 +31035,7 @@ MODEL_INDEX = {
     ('scoped-identifier-v1', ''): 'ContractScopedIdentifierV1',
 }
 
-SOURCE_METADATA = {'https://nebula.local/schemas/active-knowledge-base-update-v1.schema.json': {'': {'title': 'Active knowledge-base update v1', 'description': 'PUT /session/active-knowledge-base request (ADR-0082 D10, F0021-S0006 AC4). The pair must be a current membership of the session principal; null clears the selection. The value only narrows what the shell requests and never authorizes.'}}, 'https://nebula.local/schemas/assertion-admission-result-v1.schema.json': {'': {'title': 'AssertionAdmissionResultV1', 'description': 'F0006 server-computed protected result. F0016 must durably persist outcomes before marking a run complete. This internal result is not an HTTP endpoint or general log payload. No field grants permission.'}}, 'https://nebula.local/schemas/assertion-record-v2.schema.json': {'': {'title': 'AssertionCandidateV2', 'description': 'F0006 design contract, Phase B approved by operator 2026-11-01. Untrusted source claim; structural schema validation does not establish admission, authorization or canonical eligibility.'}}, 'https://nebula.local/schemas/browser-session-v1.schema.json': {'': {'title': 'Browser session v1', 'description': 'GET /session response for the same-origin BFF (ADR-0082 D10, F0021-S0006). Carries the CSRF token for state-changing calls; never carries an access, refresh or ID token.'}, '/properties/principal/properties/display_name': {'description': 'ID-token name, then preferred_username, else null; never the subject.'}, '/properties/csrf_token': {'description': '256-bit synchronizer token, base64url without padding; the same value on every read of the same session (decrypted from the session row), new for each new session; held in page memory only.'}, '/properties/grant_revision': {'description': "Opaque digest of the principal's current memberships; changes on any grant, revocation or revision change."}}, 'https://nebula.local/schemas/canonical-commit-request.schema.json': {'': {'title': 'CanonicalCommitRequest', 'description': 'Proposal for one canonical fact commit (master blueprint section 109.2; F0001-S0005). F0008 design: exactly one of valid_from (legacy pilot slots) or temporal (identity-v1 slots) is present.'}, '/properties/temporal': {'description': 'F0008 (ADR-0078, Accepted): required for identity-v1 slots (rejected as temporal_fields_required when absent); omitted for legacy pilot slots, which keep valid_from/valid_to semantics. When present, valid_from/valid_to above must be omitted and are derived from this block.'}}, 'https://nebula.local/schemas/canonical-commit-response.schema.json': {'': {'title': 'CanonicalCommitResponse', 'description': 'Result of a canonical fact commit: the semantic commit id and the fact versions it produced (F0001-S0005). F0008 (S0002 AC7, remediation run 2026-11-18-bce4909b): a fact-temporal/v1 commit adds `versions`, one entry per written version in `fact_version_ids` order, carrying its temporal block; a legacy pilot commit omits it.'}, '/properties/versions/items/properties/temporal': {'description': 'Absent for a legacy remainder on an identity-v1 slot.'}}, 'https://nebula.local/schemas/content-artifact-manifest-read.schema.json': {'': {'title': 'ContentArtifactManifestRead'}}, 'https://nebula.local/schemas/content-artifact-manifest-v2.schema.json': {'': {'title': 'ContentArtifactManifestV2', 'description': 'F0004 proposed v2 parse bundle. Date metadata and interpretation outputs are external, append-only records. Cross-file hashes, identity, duplicate paths and native asset closure require service validation.'}, '/properties/extraction_quality/properties/ocr': {'description': 'F0005-S0001-AC2 (ADR-0073 amendment 2026-10-27): OCR observed during this conversion. Absent or null means not observed (historical producers); never inferred.'}}, 'https://nebula.local/schemas/content-artifact-manifest.schema.json': {'': {'title': 'ContentArtifactManifest', 'description': 'Manifest of one accepted parse-once content artifact bundle (master blueprint sections 80, 81, 108.1; F0001-S0003). F0004 compatibility clarification: source.pdf is the observed retained-PDF filename; no v2 metadata is synthesized for legacy artifacts.'}, '/properties/extraction_quality/properties/ocr': {'description': 'F0005-S0001-AC2 (ADR-0073 amendment 2026-10-27): OCR observed during this conversion. Absent or null means not observed (historical producers); never inferred.'}}, 'https://nebula.local/schemas/content-records-v2.schema.json': {'': {'title': 'ContentRecordsV2', 'description': 'One JSONL record. Relational uniqueness, bounds, native references and geometry consistency are service checks. Positions refer to exact block.text in Unicode code points; identity normalization never rewrites source text.'}}, 'https://nebula.local/schemas/document-date-record.schema.json': {'': {'title': 'DocumentDateRecord', 'description': 'Append-only candidates and explicit selections; no automatic precedence. HUMAN provenance needs a trusted verifier, not schema validity alone. In v0.1 every selection, including a clear, carries a verified human selection decision; a service principal may record candidates but cannot select. A null candidate explicitly clears the selected date; no selection means undated. YEAR/MONTH/DAY preserve supplied precision.'}, '/oneOf/1/properties/human_decision': {'description': "Verified human selection decision (F0022 producer). actor_principal_id here is the deciding human; the record's top-level actor_principal_id is the calling principal. Schema validity is not authority: the trusted verifier binds decision, document version, candidate (or clear) and expected previous selection."}}, 'https://nebula.local/schemas/fact-answer-v1.schema.json': {'': {'title': 'FactAnswerV1', 'description': 'F0007 answer carrier (ADR-0039 D1-D5, ADR-0077 D5). Stored as the canonical_fact_version.value of an identity-v1 slot; legacy pilot slots keep their unwrapped values. Only PRESENT carries a value. There is no access-denied state: authorization is decided before any answer is produced. Server canonicalization (decimal form, identifier and name normalization) happens before storage.'}, '/$defs/absence_scope': {'description': "Exact interpretation scope searched (ADR-0039 D2). Never implies global absence. The artifact must be readable by the caller and owned by the slot's tenant/KB."}, '/$defs/absence_scope/properties/profile_release_ref': {'description': 'Pinned ontology-release (or system-predicate registry) reference recorded at creation; never part of slot identity.'}}, 'https://nebula.local/schemas/fact-slot-key-v1.schema.json': {'': {'title': 'FactSlotKeyV1', 'description': 'F0007 internal slot-resolution request (ADR-0077). Not an HTTP route. Tenant comes from the authorized scope, never from this payload. Qualifier names are declared by the predicate contract; ordering of the input object is irrelevant to identity.'}, '/properties/predicate_key': {'description': 'Opaque namespaced predicate key with its major contract version (ADR-0077 D2). Identity uses the key, not the release reference.'}, '/properties/predicate_release_ref': {'description': 'Pinned ontology-release (or system-predicate registry) reference recorded at creation; never part of slot identity.'}, '/properties/object_entity_id': {'description': 'Required for RELATIONSHIP predicates, forbidden otherwise.'}, '/properties/member': {'description': 'Required to address a member of a MULTI slot; forbidden otherwise.'}, '/$defs/decimal_value': {'description': 'Input and canonical value have at most 64 total characters including sign/point. Server semantic validation rejects exponent forms whose canonical expansion exceeds that bound before allocating it; every emitted canonical form is a valid reload input.'}, '/$defs/money_value': {'description': 'ADR-0039 D4. Amount is an exact decimal string; a JSON number is rejected (MONEY_FLOAT_REJECTED). Input and canonical amount are bounded to 64 total characters including sign/point; oversized canonical expansions reject DECIMAL_INVALID before allocation. Original currency only in F0007: any conversion marker is rejected (CONVERTED_MONEY_UNSUPPORTED) at the domain validator, so the schema does not admit one.'}, '/$defs/identifier_value': {'description': 'ADR-0039 D5 scoped identifier. normalized_value is server-computed from the identifier-type normalization table; a supplied value that differs is rejected.'}, '/$defs/name_value': {'description': "ADR-0066 name value. normalized is server-computed (NFC, casefold, whitespace collapse); evidence must name an admitted F0006 v2 assertion in the slot's tenant/KB."}, '/$defs/qualifier_value': {'description': 'Qualifiers use the scalar typed values only (no name values). Explicit null is rejected with QUALIFIER_NULL_REJECTED; an omitted qualifier contributes nothing to identity.'}}, 'https://nebula.local/schemas/fact-slot-resolution-result-v1.schema.json': {'': {'title': 'FactSlotResolutionResultV1', 'description': "F0007 server-computed resolution outcome (ADR-0077). Internal service result, not an HTTP payload. A rejection writes no slot, qualifier or member row. Authorization denial is not an outcome here: the caller receives the facade's non-disclosing denial before any validation detail."}, '/properties/predicate_key': {'description': 'Opaque namespaced predicate key with its major contract version (ADR-0077 D2). Identity uses the key, not the release reference.'}}, 'https://nebula.local/schemas/fact-temporal-v1.schema.json': {'': {'title': 'FactTemporalV1', 'description': 'F0008 contract (ADR-0078, Accepted): the valid-time block of a canonical commit for identity-v1 slots, and the temporal block returned for a temporal-v1 version. Structural checks only; truncation in zone, attestation derivation from F0004 document-date selections, succession and state guards run in the commit service and database triggers.'}, '/$defs/iana_zone': {'description': "IANA time-zone name, for example America/Chicago or the fixed-offset Etc/GMT+6. Existence is validated against the server's zone database, not by this schema."}, '/$defs/start_basis': {'description': 'How the start was obtained. TEMPLATE_FIELD and HUMAN count as grade A (G1 decision 1). ATTESTATION_FLOOR is server-assigned when the start is unknown and is never accepted from a caller.'}, '/$defs/document_date': {'description': 'An F0004 document-date value at its own precision (YYYY, YYYY-MM or YYYY-MM-DD).'}, '/$defs/commit_temporal/properties/valid_from': {'description': 'Known start. Omit or null for an unknown start: the server floors it at attested_from or rejects START_UNATTESTED.'}, '/$defs/commit_temporal/properties/attestation_zone': {'description': 'Zone used to place bounds derived from document dates (an attestation-floor start or an UNKNOWN end).'}, '/$defs/commit_temporal/properties/ending_evidence_refs': {'description': 'Assertions whose documents state that the fact ended (UNKNOWN end only). attested_to is the earliest selected date among their documents.'}, '/$defs/commit_temporal/properties/expected_attestation': {'description': 'Optional echo. If present it must equal the server-derived values, otherwise ATTESTATION_MISMATCH.'}, '/$defs/version_temporal/properties/valid_to': {'description': 'BOUNDED: the stated end. UNKNOWN: the integrity bound placed at the end of the attested_to period. OPEN: null.'}, '/$defs/version_temporal/properties/validity_unknown_from': {'description': 'UNKNOWN end only: valid-time reads at or after this instant and before valid_to return validity-unknown.'}, '/$defs/validity_unknown_read/properties/version_id': {'description': 'The version whose unknown end or floored start produced the result. No value is returned.'}}, 'https://nebula.local/schemas/fact-version-read-v1.schema.json': {'': {'title': 'FactVersionReadV1', 'description': 'F0011 documents the existing FactVersionOut wire shape (flat timestamps), including the F0008 additive metadata. It changes no runtime response. Legacy pilot values remain unwrapped; temporal is omitted for legacy versions.'}, '/properties/valid_start': {'description': 'F0012 (ADR-0081 D7): null only for an ETERNAL version, whose valid time is unbounded below and above; temporal.temporal_kind is ETERNAL.'}}, 'https://nebula.local/schemas/information-state-v1.schema.json': {'': {'title': 'InformationStateV1', 'description': 'F0011 publication alias for the shipped definition. This adds no field, normalization rule or domain acceptance. ADR-0079 design; implementation proof pending.', 'x-nebula-concept': 'information-state', 'x-nebula-display-name': 'InformationStateV1'}}, 'https://nebula.local/schemas/interpretation-output-manifest.schema.json': {'': {'title': 'InterpretationOutputManifest', 'description': 'Run-owned outputs stay outside the parse bundle. V1 reflects the existing checkpoint marker; proposed v2 adds pipeline identity and exact date-basis selection. The selected output schema is independent of content artifact version.'}}, 'https://nebula.local/schemas/interpretation-result-v2.schema.json': {'': {'title': 'InterpretationResultV2', 'description': 'F0006 additive result version. No live producer is activated; the existing importer continues to accept only legacy v1. Candidate entities are document-local references, never canonical entities. Complete items may be checked independently; F0016 owns durable drops and run lifecycle.'}}, 'https://nebula.local/schemas/interpretation-result.schema.json': {'': {'title': 'InterpretationResult', 'description': 'Provider-neutral output of one semantic interpretation run over a persisted content artifact (master blueprint section 108.3; F0001-S0003).'}}, 'https://nebula.local/schemas/learning-candidate-reservation-v1.schema.json': {'': {'title': 'Reserved future learning identity v1'}}, 'https://nebula.local/schemas/logout-result-v1.schema.json': {'': {'title': 'Logout result v1', 'description': 'POST /auth/logout response (ADR-0082 D7, F0021-S0005). Reports the upstream revocation outcome truthfully; a failed revocation is never reported as success. end_session reports how the IdP end-session started: `pending` with the URL (client_id only; no id_token_hint, state or post_logout_redirect_uri, which authentik 2026.2 does not implement) and the __Host-nebula_logout cookie set on the same response, or `failed` when no end-session endpoint is available. The final outcome (completed, failed or unconfirmed) is recorded server-side by GET /auth/end-session/return (bound by that cookie) or the 2-minute sweep and shown on the signed-out page.'}, '/properties/signed_out': {'description': 'The server session is ended and its tokens discarded in every case.'}}, 'https://nebula.local/schemas/ontology-impact-report-v1.schema.json': {'': {'title': 'Ontology release impact report v1', 'description': 'Predecessor-to-candidate impact report (ADR-0081 D8, ADR-0045). Separates structural reach, inference change, constraint change and unexamined populations.'}}, 'https://nebula.local/schemas/ontology-module-authoring-v1.schema.json': {'': {'title': 'Ontology module authoring v1', 'description': 'Design schema for one authored ontology module file (ADR-0081 D1/D2). Singular `parent` is intentionally absent; the validator reports it as AUTHORING_FIELD_RETIRED before schema validation.'}, '/$defs/constraint/properties/expression': {'description': 'Natural-language statement of a custom constraint; executed only by its named consumer.'}}, 'https://nebula.local/schemas/ontology-release-manifest-v1.schema.json': {'': {'title': 'Ontology release manifest v1', 'description': 'Compiled, content-addressed composed release (ADR-0081 D3). release_ref is ontrel:sha256-<manifest_digest>.'}}, 'https://nebula.local/schemas/problem-details.schema.json': {'': {'title': 'ProblemDetails', 'description': 'RFC 9457 problem details with a stable machine `code` and a `traceId` extension member (camelCase to match the framework API contract validator; every other payload is snake_case). F0001-S0001.'}}, 'https://nebula.local/schemas/provenance-query-v1.schema.json': {'': {'title': 'Provenance query v1'}}, 'https://nebula.local/schemas/provenance-result-v1.schema.json': {'': {'title': 'Bounded authorized provenance result v1'}, '/properties/records/items/oneOf/10/properties/data/properties/from_version_id': {'description': "Null for a slot's creation change (no predecessor); then no changed_from edge exists. Amended at feature G2 (run 2026-11-24-08701e37): the shipped commit writes from_version_id NULL for a first version."}, '/properties/edges': {'description': "Every edge reads '<source> <kind> <target>'. Each kind admits only the endpoint record kinds listed in its branch. Edges are unique by (kind, source, target); domain checks additionally require both endpoints in records and every non-root record to be connected to the root (ignoring direction). Directional ancestry kinds (corrected_from, split_of) must be acyclic."}, '/properties/edges/items/oneOf/0': {'description': 'HUMAN_REVIEW child assertion -> its stored original (assertion.original_assertion_id).'}, '/properties/edges/items/oneOf/1': {'description': 'Assertion -> its assertion_evidence row; or fact_version -> an evidence.refs entry.'}, '/properties/edges/items/oneOf/2': {'description': 'fact_version -> an evidence.ending_refs entry; never relabelled as support.'}, '/properties/edges/items/oneOf/3': {'description': 'Evidence row -> the immutable artifact it cites (assertion_evidence.artifact_id).'}, '/properties/edges/items/oneOf/4': {'description': 'Assertion -> its producing interpretation run (assertion.run_id).'}, '/properties/edges/items/oneOf/5': {'description': 'Interpretation run -> the artifact it read (semantic_interpretation_run.artifact_id).'}, '/properties/edges/items/oneOf/6': {'description': 'Artifact -> its document version (content_artifact.document_version_id).'}, '/properties/edges/items/oneOf/7': {'description': 'Document version -> its source document (document_version.source_document_id).'}, '/properties/edges/items/oneOf/8': {'description': 'Decision (via its review item) or refused attempt (original_assertion_id) -> the assertion under review.'}, '/properties/edges/items/oneOf/9': {'description': 'Effective CORRECT decision -> its HUMAN_REVIEW child (corrected_assertion_id).'}, '/properties/edges/items/oneOf/10': {'description': 'Effective CORRECT decision -> its reserved future-learning identity.'}, '/properties/edges/items/oneOf/11': {'description': 'Canonical version -> the review decision stored on it (review_decision_id); implies no acceptance by review.'}, '/properties/edges/items/oneOf/12': {'description': 'Remainder -> its same-slot predecessor (split_of_version_id).'}, '/properties/edges/items/oneOf/13': {'description': 'canonical_fact_change -> from_version_id.'}, '/properties/edges/items/oneOf/14': {'description': 'canonical_fact_change -> to_version_id.'}, '/properties/edges/items/oneOf/15': {'description': 'Version with an exposed attested_* document date -> each artifact behind its refs/ending_refs (the current_attesting_artifact_keys join).'}, '/properties/edges/items/oneOf/16': {'description': 'Record -> a stored derivation/input reference; never a fabricated document locator.'}}, 'https://nebula.local/schemas/qualified-money-v1.schema.json': {'': {'title': 'QualifiedMoneyV1', 'description': 'F0011 publication alias for the shipped definition. This adds no field, normalization rule or domain acceptance. ADR-0079 design; implementation proof pending.', 'x-nebula-concept': 'qualified-money', 'x-nebula-display-name': 'QualifiedMoneyV1'}}, 'https://nebula.local/schemas/review-decision.schema.json': {'': {'title': 'ReviewDecision', 'description': 'Governed outcome of one human review submitted from the Nebula Review Panel; corrections append and never rewrite the original assertion (master blueprint sections 75 and 125, ADR-0037, ADR-0057, ADR-0058; F0001-S0004).'}, '/properties/action': {'description': 'ACCEPT, CORRECT, and REJECT are adjudications. BLOCKED is not: it records that the evidence could not be anchored, produces no assertion, and leaves the review item open (ADR-0058).'}, '/properties/reason_code': {'description': 'Required for CORRECT, REJECT, and BLOCKED. EVIDENCE_UNRESOLVED is the only reason code valid with BLOCKED.'}, '/properties/evidence': {'description': 'The locator the reviewer actually saw, at the precision it was shown, carried onto any assertion this decision creates.'}, '/properties/evidence/oneOf/1/properties/selector': {'description': 'W3C Web Annotation selectors, plus nebula:TableCellSelector as a declared local extension; character offsets are Unicode code points.'}, '/properties/reviewer_principal_id': {'description': 'Resolved from the authenticated session, never from the request payload (ADR-0049, ADR-0057).'}, '/properties/event_sha256': {'description': 'Hash of the submitted decision event; the idempotency key for resubmission of a batch.'}}, 'https://nebula.local/schemas/review-submission-attempt-v1.schema.json': {'': {'title': 'Non-applied review submission v1'}}, 'https://nebula.local/schemas/scoped-identifier-v1.schema.json': {'': {'title': 'ScopedIdentifierV1', 'description': 'F0011 publication alias for the shipped definition. This adds no field, normalization rule or domain acceptance. ADR-0079 design; implementation proof pending.', 'x-nebula-concept': 'scoped-identifier', 'x-nebula-display-name': 'ScopedIdentifierV1'}}}
+SOURCE_METADATA = {'https://nebula.local/schemas/active-knowledge-base-update-v1.schema.json': {'': {'title': 'Active knowledge-base update v1', 'description': 'PUT /session/active-knowledge-base request (ADR-0082 D10, F0021-S0006 AC4). The pair must be a current membership of the session principal; null clears the selection. The value only narrows what the shell requests and never authorizes.'}}, 'https://nebula.local/schemas/assertion-admission-result-v1.schema.json': {'': {'title': 'AssertionAdmissionResultV1', 'description': 'F0006 server-computed protected result. F0016 must durably persist outcomes before marking a run complete. This internal result is not an HTTP endpoint or general log payload. No field grants permission.'}}, 'https://nebula.local/schemas/assertion-record-v2.schema.json': {'': {'title': 'AssertionCandidateV2', 'description': 'F0006 design contract, Phase B approved by operator 2026-11-01. Untrusted source claim; structural schema validation does not establish admission, authorization or canonical eligibility.'}}, 'https://nebula.local/schemas/browser-session-v1.schema.json': {'': {'title': 'Browser session v1', 'description': 'GET /session response for the same-origin BFF (ADR-0082 D10, F0021-S0006). Carries the CSRF token for state-changing calls; never carries an access, refresh or ID token.'}, '/properties/principal/properties/display_name': {'description': 'ID-token name, then preferred_username, else null; never the subject.'}, '/properties/csrf_token': {'description': '256-bit synchronizer token, base64url without padding; the same value on every read of the same session (decrypted from the session row), new for each new session; held in page memory only.'}, '/properties/grant_revision': {'description': "Opaque digest of the principal's current memberships; changes on any grant, revocation or revision change."}}, 'https://nebula.local/schemas/canonical-commit-request.schema.json': {'': {'title': 'CanonicalCommitRequest', 'description': 'Proposal for one canonical fact commit (master blueprint section 109.2; F0001-S0005). F0008 design: exactly one of valid_from (legacy pilot slots) or temporal (identity-v1 slots) is present.'}, '/properties/temporal': {'description': 'F0008 (ADR-0078, Accepted): required for identity-v1 slots (rejected as temporal_fields_required when absent); omitted for legacy pilot slots, which keep valid_from/valid_to semantics. When present, valid_from/valid_to above must be omitted and are derived from this block.'}}, 'https://nebula.local/schemas/canonical-commit-response.schema.json': {'': {'title': 'CanonicalCommitResponse', 'description': 'Result of a canonical fact commit: the semantic commit id and the fact versions it produced (F0001-S0005). F0008 (S0002 AC7, remediation run 2026-11-18-bce4909b): a fact-temporal/v1 commit adds `versions`, one entry per written version in `fact_version_ids` order, carrying its temporal block; a legacy pilot commit omits it.'}, '/properties/versions/items/properties/temporal': {'description': 'Absent for a legacy remainder on an identity-v1 slot.'}}, 'https://nebula.local/schemas/change-history-result-v1.schema.json': {'': {'title': 'Authorized change history result v1 (ADR-0083 D5)'}}, 'https://nebula.local/schemas/change-reason-policy-v1.schema.json': {'': {'title': 'Change reason policy v1 (ADR-0083 D1-D3)', 'description': 'Data form of the reason eligibility table plus the closed refusal-code set, and the evaluation-case shape used by shared Python/TypeScript fixtures. The policy function stays internal; this contract lets the table, the codes and the cases be validated and conformance-tested.'}, '/$defs/evaluation_case/properties/answer_changed': {'description': "Server-derived: the proposal's normalized typed answer (value, state and searched scope) differs from every overlapping current version under the existing _same_answer semantics."}, '/$defs/evaluation_case/properties/reviewed_answer_matches': {'description': 'Server-derived when the decision action is CORRECT: the normalized proposal equals the normalized corrected value of the resolved corrected assertion (value, state and searched scope). Null when no CORRECT decision applies.'}}, 'https://nebula.local/schemas/content-artifact-manifest-read.schema.json': {'': {'title': 'ContentArtifactManifestRead'}}, 'https://nebula.local/schemas/content-artifact-manifest-v2.schema.json': {'': {'title': 'ContentArtifactManifestV2', 'description': 'F0004 proposed v2 parse bundle. Date metadata and interpretation outputs are external, append-only records. Cross-file hashes, identity, duplicate paths and native asset closure require service validation.'}, '/properties/extraction_quality/properties/ocr': {'description': 'F0005-S0001-AC2 (ADR-0073 amendment 2026-10-27): OCR observed during this conversion. Absent or null means not observed (historical producers); never inferred.'}}, 'https://nebula.local/schemas/content-artifact-manifest.schema.json': {'': {'title': 'ContentArtifactManifest', 'description': 'Manifest of one accepted parse-once content artifact bundle (master blueprint sections 80, 81, 108.1; F0001-S0003). F0004 compatibility clarification: source.pdf is the observed retained-PDF filename; no v2 metadata is synthesized for legacy artifacts.'}, '/properties/extraction_quality/properties/ocr': {'description': 'F0005-S0001-AC2 (ADR-0073 amendment 2026-10-27): OCR observed during this conversion. Absent or null means not observed (historical producers); never inferred.'}}, 'https://nebula.local/schemas/content-records-v2.schema.json': {'': {'title': 'ContentRecordsV2', 'description': 'One JSONL record. Relational uniqueness, bounds, native references and geometry consistency are service checks. Positions refer to exact block.text in Unicode code points; identity normalization never rewrites source text.'}}, 'https://nebula.local/schemas/document-date-record.schema.json': {'': {'title': 'DocumentDateRecord', 'description': 'Append-only candidates and explicit selections; no automatic precedence. HUMAN provenance needs a trusted verifier, not schema validity alone. In v0.1 every selection, including a clear, carries a verified human selection decision; a service principal may record candidates but cannot select. A null candidate explicitly clears the selected date; no selection means undated. YEAR/MONTH/DAY preserve supplied precision.'}, '/oneOf/1/properties/human_decision': {'description': "Verified human selection decision (F0022 producer). actor_principal_id here is the deciding human; the record's top-level actor_principal_id is the calling principal. Schema validity is not authority: the trusted verifier binds decision, document version, candidate (or clear) and expected previous selection."}}, 'https://nebula.local/schemas/fact-answer-v1.schema.json': {'': {'title': 'FactAnswerV1', 'description': 'F0007 answer carrier (ADR-0039 D1-D5, ADR-0077 D5). Stored as the canonical_fact_version.value of an identity-v1 slot; legacy pilot slots keep their unwrapped values. Only PRESENT carries a value. There is no access-denied state: authorization is decided before any answer is produced. Server canonicalization (decimal form, identifier and name normalization) happens before storage.'}, '/$defs/absence_scope': {'description': "Exact interpretation scope searched (ADR-0039 D2). Never implies global absence. The artifact must be readable by the caller and owned by the slot's tenant/KB."}, '/$defs/absence_scope/properties/profile_release_ref': {'description': 'Pinned ontology-release (or system-predicate registry) reference recorded at creation; never part of slot identity.'}}, 'https://nebula.local/schemas/fact-slot-key-v1.schema.json': {'': {'title': 'FactSlotKeyV1', 'description': 'F0007 internal slot-resolution request (ADR-0077). Not an HTTP route. Tenant comes from the authorized scope, never from this payload. Qualifier names are declared by the predicate contract; ordering of the input object is irrelevant to identity.'}, '/properties/predicate_key': {'description': 'Opaque namespaced predicate key with its major contract version (ADR-0077 D2). Identity uses the key, not the release reference.'}, '/properties/predicate_release_ref': {'description': 'Pinned ontology-release (or system-predicate registry) reference recorded at creation; never part of slot identity.'}, '/properties/object_entity_id': {'description': 'Required for RELATIONSHIP predicates, forbidden otherwise.'}, '/properties/member': {'description': 'Required to address a member of a MULTI slot; forbidden otherwise.'}, '/$defs/decimal_value': {'description': 'Input and canonical value have at most 64 total characters including sign/point. Server semantic validation rejects exponent forms whose canonical expansion exceeds that bound before allocating it; every emitted canonical form is a valid reload input.'}, '/$defs/money_value': {'description': 'ADR-0039 D4. Amount is an exact decimal string; a JSON number is rejected (MONEY_FLOAT_REJECTED). Input and canonical amount are bounded to 64 total characters including sign/point; oversized canonical expansions reject DECIMAL_INVALID before allocation. Original currency only in F0007: any conversion marker is rejected (CONVERTED_MONEY_UNSUPPORTED) at the domain validator, so the schema does not admit one.'}, '/$defs/identifier_value': {'description': 'ADR-0039 D5 scoped identifier. normalized_value is server-computed from the identifier-type normalization table; a supplied value that differs is rejected.'}, '/$defs/name_value': {'description': "ADR-0066 name value. normalized is server-computed (NFC, casefold, whitespace collapse); evidence must name an admitted F0006 v2 assertion in the slot's tenant/KB."}, '/$defs/qualifier_value': {'description': 'Qualifiers use the scalar typed values only (no name values). Explicit null is rejected with QUALIFIER_NULL_REJECTED; an omitted qualifier contributes nothing to identity.'}}, 'https://nebula.local/schemas/fact-slot-resolution-result-v1.schema.json': {'': {'title': 'FactSlotResolutionResultV1', 'description': "F0007 server-computed resolution outcome (ADR-0077). Internal service result, not an HTTP payload. A rejection writes no slot, qualifier or member row. Authorization denial is not an outcome here: the caller receives the facade's non-disclosing denial before any validation detail."}, '/properties/predicate_key': {'description': 'Opaque namespaced predicate key with its major contract version (ADR-0077 D2). Identity uses the key, not the release reference.'}}, 'https://nebula.local/schemas/fact-temporal-v1.schema.json': {'': {'title': 'FactTemporalV1', 'description': 'F0008 contract (ADR-0078, Accepted): the valid-time block of a canonical commit for identity-v1 slots, and the temporal block returned for a temporal-v1 version. Structural checks only; truncation in zone, attestation derivation from F0004 document-date selections, succession and state guards run in the commit service and database triggers.'}, '/$defs/iana_zone': {'description': "IANA time-zone name, for example America/Chicago or the fixed-offset Etc/GMT+6. Existence is validated against the server's zone database, not by this schema."}, '/$defs/start_basis': {'description': 'How the start was obtained. TEMPLATE_FIELD and HUMAN count as grade A (G1 decision 1). ATTESTATION_FLOOR is server-assigned when the start is unknown and is never accepted from a caller.'}, '/$defs/document_date': {'description': 'An F0004 document-date value at its own precision (YYYY, YYYY-MM or YYYY-MM-DD).'}, '/$defs/commit_temporal/properties/valid_from': {'description': 'Known start. Omit or null for an unknown start: the server floors it at attested_from or rejects START_UNATTESTED.'}, '/$defs/commit_temporal/properties/attestation_zone': {'description': 'Zone used to place bounds derived from document dates (an attestation-floor start or an UNKNOWN end).'}, '/$defs/commit_temporal/properties/ending_evidence_refs': {'description': 'Assertions whose documents state that the fact ended (UNKNOWN end only). attested_to is the earliest selected date among their documents.'}, '/$defs/commit_temporal/properties/expected_attestation': {'description': 'Optional echo. If present it must equal the server-derived values, otherwise ATTESTATION_MISMATCH.'}, '/$defs/version_temporal/properties/valid_to': {'description': 'BOUNDED: the stated end. UNKNOWN: the integrity bound placed at the end of the attested_to period. OPEN: null.'}, '/$defs/version_temporal/properties/validity_unknown_from': {'description': 'UNKNOWN end only: valid-time reads at or after this instant and before valid_to return validity-unknown.'}, '/$defs/validity_unknown_read/properties/version_id': {'description': 'The version whose unknown end or floored start produced the result. No value is returned.'}}, 'https://nebula.local/schemas/fact-version-read-v1.schema.json': {'': {'title': 'FactVersionReadV1', 'description': 'F0011 documents the existing FactVersionOut wire shape (flat timestamps), including the F0008 additive metadata. It changes no runtime response. Legacy pilot values remain unwrapped; temporal is omitted for legacy versions.'}, '/properties/valid_start': {'description': 'F0012 (ADR-0081 D7): null only for an ETERNAL version, whose valid time is unbounded below and above; temporal.temporal_kind is ETERNAL.'}}, 'https://nebula.local/schemas/information-state-v1.schema.json': {'': {'title': 'InformationStateV1', 'description': 'F0011 publication alias for the shipped definition. This adds no field, normalization rule or domain acceptance. ADR-0079 design; implementation proof pending.', 'x-nebula-concept': 'information-state', 'x-nebula-display-name': 'InformationStateV1'}}, 'https://nebula.local/schemas/interpretation-output-manifest.schema.json': {'': {'title': 'InterpretationOutputManifest', 'description': 'Run-owned outputs stay outside the parse bundle. V1 reflects the existing checkpoint marker; proposed v2 adds pipeline identity and exact date-basis selection. The selected output schema is independent of content artifact version.'}}, 'https://nebula.local/schemas/interpretation-result-v2.schema.json': {'': {'title': 'InterpretationResultV2', 'description': 'F0006 additive result version. No live producer is activated; the existing importer continues to accept only legacy v1. Candidate entities are document-local references, never canonical entities. Complete items may be checked independently; F0016 owns durable drops and run lifecycle.'}}, 'https://nebula.local/schemas/interpretation-result.schema.json': {'': {'title': 'InterpretationResult', 'description': 'Provider-neutral output of one semantic interpretation run over a persisted content artifact (master blueprint section 108.3; F0001-S0003).'}}, 'https://nebula.local/schemas/learning-candidate-reservation-v1.schema.json': {'': {'title': 'Reserved future learning identity v1'}}, 'https://nebula.local/schemas/lifecycle-event-v1.schema.json': {'': {'title': 'Lifecycle event vocabulary v1 (ADR-0083 D7)', 'description': 'Four distinct events (ADR-0043 rule 2). The per-type effects constants make substitution one for another a schema violation. Definition only: F0018 records withdrawal, revocation and deletion; F0010 commits only CANONICAL_RETRACTED.'}}, 'https://nebula.local/schemas/logout-result-v1.schema.json': {'': {'title': 'Logout result v1', 'description': 'POST /auth/logout response (ADR-0082 D7, F0021-S0005). Reports the upstream revocation outcome truthfully; a failed revocation is never reported as success. end_session reports how the IdP end-session started: `pending` with the URL (client_id only; no id_token_hint, state or post_logout_redirect_uri, which authentik 2026.2 does not implement) and the __Host-nebula_logout cookie set on the same response, or `failed` when no end-session endpoint is available. The final outcome (completed, failed or unconfirmed) is recorded server-side by GET /auth/end-session/return (bound by that cookie) or the 2-minute sweep and shown on the signed-out page.'}, '/properties/signed_out': {'description': 'The server session is ended and its tokens discarded in every case.'}}, 'https://nebula.local/schemas/ontology-impact-report-v1.schema.json': {'': {'title': 'Ontology release impact report v1', 'description': 'Predecessor-to-candidate impact report (ADR-0081 D8, ADR-0045). Separates structural reach, inference change, constraint change and unexamined populations.'}}, 'https://nebula.local/schemas/ontology-module-authoring-v1.schema.json': {'': {'title': 'Ontology module authoring v1', 'description': 'Design schema for one authored ontology module file (ADR-0081 D1/D2). Singular `parent` is intentionally absent; the validator reports it as AUTHORING_FIELD_RETIRED before schema validation.'}, '/$defs/constraint/properties/expression': {'description': 'Natural-language statement of a custom constraint; executed only by its named consumer.'}}, 'https://nebula.local/schemas/ontology-release-manifest-v1.schema.json': {'': {'title': 'Ontology release manifest v1', 'description': 'Compiled, content-addressed composed release (ADR-0081 D3). release_ref is ontrel:sha256-<manifest_digest>.'}}, 'https://nebula.local/schemas/problem-details.schema.json': {'': {'title': 'ProblemDetails', 'description': 'RFC 9457 problem details with a stable machine `code` and a `traceId` extension member (camelCase to match the framework API contract validator; every other payload is snake_case). F0001-S0001.'}}, 'https://nebula.local/schemas/provenance-query-v1.schema.json': {'': {'title': 'Provenance query v1'}}, 'https://nebula.local/schemas/provenance-result-v1.schema.json': {'': {'title': 'Bounded authorized provenance result v1'}, '/properties/records/items/oneOf/10/properties/data/properties/from_version_id': {'description': "Null for a slot's creation change (no predecessor); then no changed_from edge exists. Amended at feature G2 (run 2026-11-24-08701e37): the shipped commit writes from_version_id NULL for a first version."}, '/properties/edges': {'description': "Every edge reads '<source> <kind> <target>'. Each kind admits only the endpoint record kinds listed in its branch. Edges are unique by (kind, source, target); domain checks additionally require both endpoints in records and every non-root record to be connected to the root (ignoring direction). Directional ancestry kinds (corrected_from, split_of) must be acyclic."}, '/properties/edges/items/oneOf/0': {'description': 'HUMAN_REVIEW child assertion -> its stored original (assertion.original_assertion_id).'}, '/properties/edges/items/oneOf/1': {'description': 'Assertion -> its assertion_evidence row; or fact_version -> an evidence.refs entry.'}, '/properties/edges/items/oneOf/2': {'description': 'fact_version -> an evidence.ending_refs entry; never relabelled as support.'}, '/properties/edges/items/oneOf/3': {'description': 'Evidence row -> the immutable artifact it cites (assertion_evidence.artifact_id).'}, '/properties/edges/items/oneOf/4': {'description': 'Assertion -> its producing interpretation run (assertion.run_id).'}, '/properties/edges/items/oneOf/5': {'description': 'Interpretation run -> the artifact it read (semantic_interpretation_run.artifact_id).'}, '/properties/edges/items/oneOf/6': {'description': 'Artifact -> its document version (content_artifact.document_version_id).'}, '/properties/edges/items/oneOf/7': {'description': 'Document version -> its source document (document_version.source_document_id).'}, '/properties/edges/items/oneOf/8': {'description': 'Decision (via its review item) or refused attempt (original_assertion_id) -> the assertion under review.'}, '/properties/edges/items/oneOf/9': {'description': 'Effective CORRECT decision -> its HUMAN_REVIEW child (corrected_assertion_id).'}, '/properties/edges/items/oneOf/10': {'description': 'Effective CORRECT decision -> its reserved future-learning identity.'}, '/properties/edges/items/oneOf/11': {'description': 'Canonical version -> the review decision stored on it (review_decision_id); implies no acceptance by review.'}, '/properties/edges/items/oneOf/12': {'description': 'Remainder -> its same-slot predecessor (split_of_version_id).'}, '/properties/edges/items/oneOf/13': {'description': 'canonical_fact_change -> from_version_id.'}, '/properties/edges/items/oneOf/14': {'description': 'canonical_fact_change -> to_version_id.'}, '/properties/edges/items/oneOf/15': {'description': 'Version with an exposed attested_* document date -> each artifact behind its refs/ending_refs (the current_attesting_artifact_keys join).'}, '/properties/edges/items/oneOf/16': {'description': 'Record -> a stored derivation/input reference; never a fabricated document locator.'}}, 'https://nebula.local/schemas/qualified-money-v1.schema.json': {'': {'title': 'QualifiedMoneyV1', 'description': 'F0011 publication alias for the shipped definition. This adds no field, normalization rule or domain acceptance. ADR-0079 design; implementation proof pending.', 'x-nebula-concept': 'qualified-money', 'x-nebula-display-name': 'QualifiedMoneyV1'}}, 'https://nebula.local/schemas/review-decision.schema.json': {'': {'title': 'ReviewDecision', 'description': 'Governed outcome of one human review submitted from the Nebula Review Panel; corrections append and never rewrite the original assertion (master blueprint sections 75 and 125, ADR-0037, ADR-0057, ADR-0058; F0001-S0004).'}, '/properties/action': {'description': 'ACCEPT, CORRECT, and REJECT are adjudications. BLOCKED is not: it records that the evidence could not be anchored, produces no assertion, and leaves the review item open (ADR-0058).'}, '/properties/reason_code': {'description': 'Required for CORRECT, REJECT, and BLOCKED. EVIDENCE_UNRESOLVED is the only reason code valid with BLOCKED.'}, '/properties/evidence': {'description': 'The locator the reviewer actually saw, at the precision it was shown, carried onto any assertion this decision creates.'}, '/properties/evidence/oneOf/1/properties/selector': {'description': 'W3C Web Annotation selectors, plus nebula:TableCellSelector as a declared local extension; character offsets are Unicode code points.'}, '/properties/reviewer_principal_id': {'description': 'Resolved from the authenticated session, never from the request payload (ADR-0049, ADR-0057).'}, '/properties/event_sha256': {'description': 'Hash of the submitted decision event; the idempotency key for resubmission of a batch.'}}, 'https://nebula.local/schemas/review-submission-attempt-v1.schema.json': {'': {'title': 'Non-applied review submission v1'}}, 'https://nebula.local/schemas/scoped-identifier-v1.schema.json': {'': {'title': 'ScopedIdentifierV1', 'description': 'F0011 publication alias for the shipped definition. This adds no field, normalization rule or domain acceptance. ADR-0079 design; implementation proof pending.', 'x-nebula-concept': 'scoped-identifier', 'x-nebula-display-name': 'ScopedIdentifierV1'}}}
 
 for _ref, _class_name in MODEL_INDEX.items():
     _class = globals()[_class_name]

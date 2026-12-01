@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "feature_id": "F0010",
+  "feature_slug": "change-and-retraction-semantics",
+  "run_id": "2026-11-30-119eb5ab",
+  "status": "approved",
+  "recorded_on": "2026-11-30",
+  "contract_version": "2026-07-11",
+  "contract_effective_date": "2026-07-11",
+  "feature_path_at_run_start": "planning-mds/features/F0010-change-and-retraction-semantics",
+  "feature_path_at_closeout": "planning-mds/features/archive/F0010-change-and-retraction-semantics",
+  "feature_state": "Done",
+  "rerun_of": null,
+  "changed_paths": [
+    "engine/apps/api/src/brain_api/deps.py",
+    "engine/apps/api/src/brain_api/routes/facts.py",
+    "engine/migrations/versions/0019_f0010_change_reason_check.py",
+    "engine/packages/brain-contracts/src/brain_contracts/generated/contracts_v1.py",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/brain-api.openapi.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/change-history-result-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/change-reason-policy-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/lifecycle-event-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/manifest.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/ui-metadata.json",
+    "engine/packages/brain-contracts/tests/test_schema_runtime.py",
+    "engine/packages/brain-domain/src/brain_domain/facts.py",
+    "engine/packages/brain-domain/src/brain_domain/lifecycle.py",
+    "engine/packages/brain-domain/src/brain_domain/temporal.py",
+    "engine/packages/brain-domain/tests/test_lifecycle.py",
+    "engine/packages/brain-persistence/src/brain_persistence/change_history.py",
+    "engine/packages/brain-persistence/src/brain_persistence/repositories.py",
+    "engine/packages/brain-provenance/src/brain_provenance/change_history.py",
+    "engine/packages/brain-temporal/src/brain_temporal/change_policy.py",
+    "engine/packages/brain-temporal/src/brain_temporal/commit.py",
+    "engine/packages/brain-temporal/tests/conftest.py",
+    "engine/packages/brain-temporal/tests/test_change_commit.py",
+    "engine/packages/brain-temporal/tests/test_change_policy.py",
+    "engine/packages/brain-temporal/tests/test_temporal_service.py",
+    "engine/tests/fixtures/temporal/harness.py",
+    "engine/tests/integration/test_f0010_change_history.py",
+    "engine/tests/integration/test_f0010_migration.py",
+    "engine/tests/integration/test_f0010_retraction.py",
+    "engine/tests/integration/test_temporal_v1_commit.py",
+    "experience/src/generated/contracts/v1/brain-api.openapi.json",
+    "experience/src/generated/contracts/v1/change-history-result-v1.schema.json",
+    "experience/src/generated/contracts/v1/change-reason-policy-v1.schema.json",
+    "experience/src/generated/contracts/v1/lifecycle-event-v1.schema.json",
+    "experience/src/generated/contracts/v1/manifest.json",
+    "experience/src/generated/contracts/v1/ui-metadata.json",
+    "planning-mds/features/F0010-change-and-retraction-semantics/contract-examples.json",
+    "schemas/contracts/v1/brain-api.openapi.json",
+    "schemas/contracts/v1/change-history-result-v1.schema.json",
+    "schemas/contracts/v1/change-reason-policy-v1.schema.json",
+    "schemas/contracts/v1/lifecycle-event-v1.schema.json",
+    "schemas/contracts/v1/manifest.json",
+    "schemas/contracts/v1/ui-metadata.json",
+    "scripts/contracts/case-behavior-map.json",
+    "scripts/contracts/case-provenance.json",
+    "scripts/contracts/cases.json",
+    "scripts/contracts/sources.yaml"
+  ],
+  "scm": {
+    "base_ref": "main",
+    "head_ref": "feature/F0010-change-and-retraction-semantics",
+    "diff_artifact": "artifacts/diffs/changed-files.txt"
+  },
+  "runtime_bearing": true,
+  "deployment_config_changed": true,
+  "frontend_in_scope": true,
+  "security_sensitive_scope": true,
+  "required_roles": [
+    "Quality Engineer",
+    "Code Reviewer",
+    "Security Reviewer",
+    "DevOps",
+    "Architect"
+  ],
+  "gate_results": {
+    "assembly_plan_validation": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "g0-assembly-plan-validation.md"
+    },
+    "runtime_preflight": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "g1-runtime-preflight.md"
+    },
+    "self_review": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "g2-self-review.md"
+    },
+    "deployability": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "g2-deployability-check.md"
+    },
+    "code_review": {
+      "required": true,
+      "result": "APPROVED WITH RECOMMENDATIONS",
+      "artifact": "code-review-report.md"
+    },
+    "security_review": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "security-review-report.md"
+    },
+    "approval": {
+      "required": true,
+      "result": "APPROVED",
+      "artifact": "gate-decisions.md",
+      "policy_artifact": "artifacts/g4-gate-policy.json"
+    },
+    "signoff": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "signoff-ledger.md"
+    },
+    "candidate_validation": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "feature-action-execution.md"
+    },
+    "kg_reconciliation": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "kg-reconciliation.md"
+    },
+    "pm_closeout": {
+      "required": true,
+      "result": "APPROVED",
+      "artifact": "pm-closeout.md"
+    },
+    "tracker_sync": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "lifecycle-gates.log"
+    }
+  },
+  "files": {
+    "readme": "README.md",
+    "action_context": "action-context.md",
+    "artifact_trace": "artifact-trace.md",
+    "gate_decisions": "gate-decisions.md",
+    "commands_log": "commands.log",
+    "lifecycle_gates_log": "lifecycle-gates.log",
+    "assembly_plan_validation": "g0-assembly-plan-validation.md",
+    "runtime_preflight": "g1-runtime-preflight.md",
+    "self_review": "g2-self-review.md",
+    "test_plan": "test-plan.md",
+    "test_execution_report": "test-execution-report.md",
+    "coverage_report": "coverage-report.md",
+    "deployability_check": "deployability-check.md",
+    "code_review": "code-review-report.md",
+    "security_review": "security-review-report.md",
+    "signoff_ledger": "signoff-ledger.md",
+    "feature_action_execution": "feature-action-execution.md",
+    "kg_reconciliation": "kg-reconciliation.md",
+    "pm_closeout": "pm-closeout.md",
+    "token_usage": "token-usage.json"
+  },
+  "role_results": {
+    "Architect": {
+      "required": true,
+      "result": "PASS",
+      "required_artifacts": [
+        "g0-assembly-plan-validation.md"
+      ],
+      "verdict_artifact": "g0-assembly-plan-validation.md"
+    },
+    "DevOps": {
+      "required": true,
+      "result": "PASS",
+      "required_artifacts": [
+        "g1-runtime-preflight.md",
+        "deployability-check.md"
+      ],
+      "verdict_artifact": "deployability-check.md"
+    },
+    "Quality Engineer": {
+      "required": true,
+      "result": "PASS",
+      "required_artifacts": [
+        "test-plan.md",
+        "test-execution-report.md",
+        "coverage-report.md"
+      ],
+      "verdict_artifact": "test-execution-report.md"
+    },
+    "Code Reviewer": {
+      "required": true,
+      "result": "APPROVED WITH RECOMMENDATIONS",
+      "required_artifacts": [
+        "code-review-report.md"
+      ],
+      "verdict_artifact": "code-review-report.md"
+    },
+    "Security Reviewer": {
+      "required": true,
+      "result": "PASS",
+      "required_artifacts": [
+        "security-review-report.md"
+      ],
+      "verdict_artifact": "security-review-report.md"
+    }
+  },
+  "token_usage": {
+    "artifact": "token-usage.json",
+    "agent_tool": "claude-code",
+    "turns": 228,
+    "context_tokens": 71847877,
+    "uncached_input_tokens": 468,
+    "cached_input_tokens": 71391008,
+    "cache_creation_input_tokens": 456401,
+    "cache_creation_1h_input_tokens": 456401,
+    "cache_creation_5m_input_tokens": 0,
+    "output_tokens": 203765,
+    "cache_hit_ratio": 0.9936,
+    "compactions": 0
+  },
+  "security_scans": {
+    "dependency": {
+      "ran": true,
+      "result": "clean",
+      "artifact": "artifacts/security/dependency/pip-audit.json",
+      "waiver": null,
+      "note": "pip-audit over the frozen engine export (175 pins, --no-deps): no known vulnerabilities"
+    },
+    "secrets": {
+      "ran": true,
+      "result": "clean",
+      "artifact": "artifacts/security/secrets/gitleaks.json",
+      "waiver": null,
+      "note": "gitleaks filesystem mode over the changed files: no leaks"
+    },
+    "sast": {
+      "ran": true,
+      "result": "findings-triaged",
+      "artifact": "artifacts/security/sast/semgrep.json",
+      "waiver": null,
+      "note": "semgrep p/python over changed engine files: 2 avoid-sqlalchemy-text in migration 0019 (constant table name and frozen constant reason literals, no input); benign"
+    },
+    "dast": {
+      "ran": true,
+      "result": "clean",
+      "artifact": "artifacts/security/dast/api-scan.json",
+      "waiver": null,
+      "note": "ZAP 2.17 API scan of the candidate API (migration 0019 database, OpenAPI from the running app): 0 fail, 0 warn, 119 pass"
+    }
+  },
+  "omissions": [],
+  "waivers": {},
+  "global_evidence_refs": {},
+  "action": "feature",
+  "run_scope": "feature-completion"
+}

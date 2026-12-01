@@ -8,7 +8,7 @@ from brain_content.store import ContentArtifactStore
 from brain_domain.assertions import SourceAccessProof
 from brain_domain.audit import AuditEvent
 from brain_domain.authx import AuthorizationDecision, ResourceKey, ResourceType
-from brain_domain.facts import ChangeReason, FactVersion
+from brain_domain.facts import ChangeReason, FactVersion, ReviewDecisionFacts
 from brain_domain.provenance import LearningCandidateReservation, ReviewSubmissionAttempt
 from brain_domain.review import (
     EvidenceLocator,
@@ -637,6 +637,11 @@ def _fact_version_from_row(row: CanonicalFactVersionRow) -> FactVersion:
     )
 
 
+class AttestationClosureRefused(Exception):
+    """The D4a attestation-source closure exceeded depth 8 or revisited a version. The
+    API turns it into the non-disclosing not found; it carries no detail."""
+
+
 class SqlAlchemyFactCommitRepository:
     """`brain_temporal.commit.FactCommitRepository` over SQLAlchemy/Postgres
     (F0001-S0005). The `EEXCLUDE USING gist` constraint on `canonical_fact_version`
@@ -682,6 +687,155 @@ class SqlAlchemyFactCommitRepository:
             closes_existing=closes_existing,
             source_access=source_access,
         )
+
+    async def resolve_review_decision(
+        self,
+        decision_id: UUID,
+        *,
+        slot_id: UUID,
+        authorized_scope: tuple[UUID, UUID],
+    ) -> ReviewDecisionFacts | None:
+        """ADR-0083 D2 steps 1-3 inside the commit's unit of work. The decision must
+        sit in the authorized tenant and knowledge base, record a reviewer, not be a
+        stale submission, and target this slot: its review item's assertion must be
+        cited by one of the slot's versions (through a version's evidence refs or its
+        own review decision's item or corrected assertion). The corrected value is the
+        immutable value of the decision's corrected assertion."""
+        row = (
+            await self._session.execute(
+                select(ReviewDecisionRow, ReviewItemRow.assertion_id)
+                .join(ReviewItemRow, ReviewItemRow.id == ReviewDecisionRow.review_item_id)
+                .where(
+                    ReviewDecisionRow.id == decision_id,
+                    ReviewDecisionRow.tenant_id == authorized_scope[0],
+                    ReviewDecisionRow.knowledge_base_id == authorized_scope[1],
+                )
+            )
+        ).first()
+        if row is None:
+            return None
+        decision, item_assertion = row
+        if decision.stale or decision.reviewer_principal_id is None:
+            return None
+        # D2 step 1: the reviewer's authority was decided when the review route recorded
+        # the decision; that route's durable audit event is the proof it ran under it.
+        recorded = await self._session.scalar(
+            select(func.count())
+            .select_from(AuditEventRow)
+            .where(
+                AuditEventRow.event_type == "review_decision_recorded",
+                AuditEventRow.actor_principal_id == decision.reviewer_principal_id,
+                AuditEventRow.decision.is_(True),
+                AuditEventRow.payload["review_decision_id"].as_string() == str(decision.id),
+            )
+        )
+        if not recorded:
+            return None
+        versions = (
+            (
+                await self._session.execute(
+                    select(CanonicalFactVersionRow).where(
+                        CanonicalFactVersionRow.slot_id == slot_id
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        evidence_ids = {UUID(e) for v in versions for e in v.evidence.get("refs", [])}
+        decision_ids = {v.review_decision_id for v in versions if v.review_decision_id}
+        linked: set[UUID] = set()
+        if evidence_ids:
+            linked.update(
+                (
+                    await self._session.execute(
+                        select(AssertionEvidence.assertion_id).where(
+                            AssertionEvidence.id.in_(evidence_ids)
+                        )
+                    )
+                ).scalars()
+            )
+        if decision_ids:
+            for item_id, corrected_id in (
+                await self._session.execute(
+                    select(ReviewItemRow.assertion_id, ReviewDecisionRow.corrected_assertion_id)
+                    .join(ReviewDecisionRow, ReviewDecisionRow.review_item_id == ReviewItemRow.id)
+                    .where(ReviewDecisionRow.id.in_(decision_ids))
+                )
+            ).all():
+                linked.add(item_id)
+                if corrected_id is not None:
+                    linked.add(corrected_id)
+        if item_assertion not in linked:
+            return None
+        return ReviewDecisionFacts(
+            action=decision.action,
+            corrected_value=decision.corrected_value
+            if decision.corrected_assertion_id is not None
+            else None,
+        )
+
+    async def attestation_source_keys(
+        self, version_id: UUID, *, scope: tuple[UUID, UUID], max_depth: int = 8
+    ) -> tuple[ResourceKey, ...]:
+        """ADR-0083 D4a. For a version that discloses copied attestation while holding no
+        evidence of its own, the content artifacts behind the evidence and ending
+        evidence of every version reached through `split_of_version_id` and through
+        a `retracted`/`corrected` change link (the from-version), repeating up to
+        `max_depth` and cycle-safe. Exceeding the depth or revisiting a version
+        raises `AttestationClosureRefused`, which refuses the whole read
+        non-disclosingly."""
+        seen: set[UUID] = set()
+        frontier = [version_id]
+        refs: list[UUID] = []
+        for _ in range(max_depth + 1):
+            if not frontier:
+                break
+            rows = (
+                (
+                    await self._session.execute(
+                        select(CanonicalFactVersionRow).where(
+                            CanonicalFactVersionRow.id.in_(frontier)
+                        )
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            nxt: list[UUID] = []
+            expandable: list[UUID] = []
+            for row in rows:
+                if row.id in seen:
+                    raise AttestationClosureRefused("cycle")
+                seen.add(row.id)
+                if row.id != version_id:
+                    refs.extend(UUID(e) for e in row.evidence.get("refs", []))
+                    refs.extend(UUID(e) for e in row.evidence.get("ending_refs", []))
+                # A version holding its own evidence attests by it; only an evidence-less
+                # (copied-attestation) version continues the walk.
+                if row.id == version_id or not row.evidence.get("refs"):
+                    expandable.append(row.id)
+                    if row.split_of_version_id is not None:
+                        nxt.append(row.split_of_version_id)
+            links = (
+                (
+                    await self._session.execute(
+                        select(CanonicalFactChangeRow.from_version_id).where(
+                            CanonicalFactChangeRow.to_version_id.in_(expandable),
+                            CanonicalFactChangeRow.reason.in_(("retracted", "corrected")),
+                            CanonicalFactChangeRow.from_version_id.is_not(None),
+                        )
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            nxt.extend(v for v in links if v is not None)
+            frontier = sorted(set(nxt), key=str)
+        else:
+            if frontier:
+                raise AttestationClosureRefused("depth")
+        return await self.evidence_artifact_keys(tuple(dict.fromkeys(refs)), scope=scope)
 
     async def lock_slot(self, slot_id: UUID) -> tuple[UUID, UUID] | None:
         row = (
@@ -818,6 +972,7 @@ class SqlAlchemyFactCommitRepository:
         )
         rows = (await self._session.execute(query)).scalars().all()
         refs: list[UUID] = []
+        closure: list[ResourceKey] = []
         for row in rows:
             version = _fact_version_from_row(row)
             temporal = version.temporal
@@ -835,7 +990,12 @@ class SqlAlchemyFactCommitRepository:
             if valid_from is not None and end is not None and end <= valid_from:
                 continue
             refs.extend((*version.evidence_refs, *version.ending_evidence_refs))
-        return await self.evidence_artifact_keys(tuple(dict.fromkeys(refs)), scope=scope)
+            if not version.evidence_refs:
+                # ADR-0083 D4a: copied attestation of an evidence-less version (a
+                # retraction successor or its remainder) needs its source closure.
+                closure.extend(await self.attestation_source_keys(version.id, scope=scope))
+        direct = await self.evidence_artifact_keys(tuple(dict.fromkeys(refs)), scope=scope)
+        return tuple(sorted({*direct, *closure}, key=lambda k: (k.type.value, str(k.id))))
 
     async def next_version_after(
         self, slot_id: UUID, *, valid_after: datetime, known_as_of: datetime

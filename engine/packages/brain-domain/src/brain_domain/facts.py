@@ -20,6 +20,36 @@ class ChangeReason(StrEnum):
     SPLIT = "split"
 
 
+class ChangeReasonStatus(StrEnum):
+    """Whether a caller may commit a reason in v0.1 (ADR-0083 D1)."""
+
+    ACTIVE = "ACTIVE"
+    SERVER_ONLY = "SERVER_ONLY"
+    RESERVED = "RESERVED"
+
+
+# F0010: the seven stored values never change here (a superseding ADR is needed).
+CHANGE_REASON_STATUS: dict[ChangeReason, ChangeReasonStatus] = {
+    ChangeReason.SUPERSEDED: ChangeReasonStatus.ACTIVE,
+    ChangeReason.CORRECTED: ChangeReasonStatus.ACTIVE,
+    ChangeReason.RETRACTED: ChangeReasonStatus.ACTIVE,
+    ChangeReason.SPLIT: ChangeReasonStatus.SERVER_ONLY,
+    ChangeReason.EXPIRED: ChangeReasonStatus.RESERVED,
+    ChangeReason.INVALIDATED: ChangeReasonStatus.RESERVED,
+    ChangeReason.MERGED: ChangeReasonStatus.RESERVED,
+}
+
+
+@dataclass(frozen=True, slots=True)
+class ReviewDecisionFacts:
+    """A resolved review decision for a reviewed change (ADR-0083 D2 steps 1-3).
+    `corrected_value` is the immutable value of the decision's corrected assertion,
+    None when the decision created none."""
+
+    action: str
+    corrected_value: Mapping[str, Any] | None
+
+
 @dataclass(frozen=True, slots=True)
 class FactSlot:
     id: UUID

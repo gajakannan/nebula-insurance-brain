@@ -1,14 +1,14 @@
 version: 0
-generated_at: '2026-11-29T22:36:04+00:00'
+generated_at: '2026-11-30T06:31:19+00:00'
 summary:
-  total_decisions: 33
+  total_decisions: 35
   by_kind:
     DECISION: 0
     SUPERSEDES: 0
     TRADEOFF: 0
-    WHY: 33
-  resolved_node_count: 16
-  resolved_symbol_count: 29
+    WHY: 35
+  resolved_node_count: 17
+  resolved_symbol_count: 30
   ambiguous_count: 0
 decisions:
 - id: decision:engine-apps-api-src-brain-api-contract-openapi-l12-why
@@ -18,9 +18,9 @@ decisions:
   text: bundle corruption must refuse startup, even before a route validates
   resolved_node: capability:offline-contract-bundle
   resolved_symbol: symbol:capability-offline-contract-bundle:contract-openapi.install-contract-openapi
-- id: decision:engine-apps-api-src-brain-api-routes-facts-l118-why
+- id: decision:engine-apps-api-src-brain-api-routes-facts-l121-why
   file: engine/apps/api/src/brain_api/routes/facts.py
-  line: 118
+  line: 121
   kind: WHY
   text: authorize the scope of this exact payload in the slot read's UoW.
   resolved_node: capability:durable-authorization-decisions
@@ -80,6 +80,21 @@ decisions:
   text: ACCESS EXCLUSIVE in a fixed order makes the emptiness check and the
   resolved_node: migration:f0012-ontology-releases
   resolved_symbol: symbol:migration-f0012-ontology-releases:0017-f0012-ontology-releases.downgrade
+- id: decision:engine-migrations-versions-0019-f0010-change-reason-check-l26-why
+  file: engine/migrations/versions/0019_f0010_change_reason_check.py
+  line: 26
+  kind: WHY
+  text: migration history is immutable; the seven values are frozen here (ADR-0083
+    D1).
+  resolved_node: capability:change-reason-governance
+- id: decision:engine-migrations-versions-0019-f0010-change-reason-check-l34-why
+  file: engine/migrations/versions/0019_f0010_change_reason_check.py
+  line: 34
+  kind: WHY
+  text: hold the lock through the scan and the constraint so no writer can insert
+    an
+  resolved_node: capability:change-reason-governance
+  resolved_symbol: symbol:capability-change-reason-governance:0019-f0010-change-reason-check.upgrade
 - id: decision:engine-packages-brain-contracts-src-brain-contracts-assertions-l155-why
   file: engine/packages/brain-contracts/src/brain_contracts/assertions.py
   line: 155

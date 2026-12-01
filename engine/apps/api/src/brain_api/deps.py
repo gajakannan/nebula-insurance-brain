@@ -20,6 +20,7 @@ from brain_persistence.browser_sessions import (
     BrowserSessionStore,
     SessionRecord,
 )
+from brain_persistence.change_history import SqlAlchemyChangeHistoryRepository
 from brain_persistence.credential_throttle import CredentialThrottle
 from brain_persistence.identity import (
     SqlAlchemyAuthenticationEventSink,
@@ -29,6 +30,7 @@ from brain_persistence.ontology_releases import OntologyReleaseStore
 from brain_persistence.provenance import SqlAlchemyProvenanceRepository
 from brain_persistence.session import make_engine, make_session_factory
 from brain_provenance import ProvenanceReader
+from brain_provenance.change_history import ChangeHistoryReader
 from brain_security.audit import AuthenticationEventSink
 from brain_security.bff import cookies
 from brain_security.bff.client_key import resolve_client_key
@@ -496,6 +498,16 @@ async def get_provenance_reader(
     repository and the authorization facade share one session; no route
     registers this factory yet (F0020 owns public exposure)."""
     return ProvenanceReader(SqlAlchemyProvenanceRepository(session), execution)
+
+
+async def get_change_history_reader(
+    session: AsyncSession = Depends(get_db_session),
+    execution: AuthorizationExecution = Depends(get_authorization_execution),
+) -> ChangeHistoryReader:
+    """F0010: the internal change-history reader over the request's unit of work. Like
+    the F0009 reader it is an exported factory only; no route registers it (F0020
+    owns public exposure)."""
+    return ChangeHistoryReader(SqlAlchemyChangeHistoryRepository(session), execution)
 
 
 def get_content_store() -> ContentArtifactStore:

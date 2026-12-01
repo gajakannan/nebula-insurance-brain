@@ -42,6 +42,9 @@ class FakeFactCommitRepository:
     async def slot_identity_version(self, slot_id: UUID) -> int | None:
         return 1 if slot_id in self.v1_slots else None
 
+    async def resolve_review_decision(self, decision_id, *, slot_id, authorized_scope):  # type: ignore[no-untyped-def]
+        return getattr(self, "decisions", {}).get(decision_id)
+
     async def evidence_document_dates(self, refs, *, authorized_scope):  # type: ignore[no-untyped-def]
         return {ref: self.document_dates.get(ref) for ref in refs}
 

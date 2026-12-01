@@ -1384,6 +1384,101 @@
       },
       "note": "",
       "source_sha256": "78d37ff0da135bdc6d99818a37a2dcac907e4dcf76512bb2957e5763af19d492"
+    },
+    {
+      "contract_id": "https://nebula.local/schemas/change-history-result-v1.schema.json",
+      "source": "planning-mds/schemas/change-history-result-v1.schema.json",
+      "source_sha256": "c09cfb02efa9c7f0d5fa744f92ff18c5149f40f81a3306c7c182955e0bc5c5fa",
+      "schema_pointer": "/allOf/0",
+      "behavior": "if/then complete history has no incomplete reasons",
+      "witnesses": {
+        "then_accept": [
+          "F0011-C1374"
+        ],
+        "then_reject": [
+          "F0011-C1376"
+        ],
+        "false_accept": [
+          "F0011-C1375"
+        ]
+      },
+      "note": ""
+    },
+    {
+      "contract_id": "https://nebula.local/schemas/change-reason-policy-v1.schema.json",
+      "source": "planning-mds/schemas/change-reason-policy-v1.schema.json",
+      "source_sha256": "e8f42dbd2012dca1b4e04b29afeb9cff9a13a904f96dc156b933ae3be60c7a81",
+      "schema_pointer": "/$defs/rule/allOf/0",
+      "behavior": "if/then reserved reason names its owner feature",
+      "witnesses": {
+        "then_accept": [
+          "F0011-C1380"
+        ],
+        "then_reject": [
+          "F0011-C1381"
+        ],
+        "false_accept": [
+          "F0011-C1379"
+        ]
+      },
+      "note": ""
+    },
+    {
+      "contract_id": "https://nebula.local/schemas/change-reason-policy-v1.schema.json",
+      "source": "planning-mds/schemas/change-reason-policy-v1.schema.json",
+      "source_sha256": "e8f42dbd2012dca1b4e04b29afeb9cff9a13a904f96dc156b933ae3be60c7a81",
+      "schema_pointer": "/$defs/rule/allOf/1",
+      "behavior": "if/then server-only and reserved reasons admit no successor state",
+      "witnesses": {
+        "then_accept": [
+          "F0011-C1382"
+        ],
+        "then_reject": [
+          "F0011-C1383"
+        ],
+        "false_accept": [
+          "F0011-C1379"
+        ]
+      },
+      "note": ""
+    },
+    {
+      "contract_id": "https://nebula.local/schemas/change-reason-policy-v1.schema.json",
+      "source": "planning-mds/schemas/change-reason-policy-v1.schema.json",
+      "source_sha256": "e8f42dbd2012dca1b4e04b29afeb9cff9a13a904f96dc156b933ae3be60c7a81",
+      "schema_pointer": "/$defs/evaluation_case/properties/expected/allOf/0",
+      "behavior": "if/then refusal names its code",
+      "witnesses": {
+        "then_accept": [
+          "F0011-C1384"
+        ],
+        "then_reject": [
+          "F0011-C1385"
+        ],
+        "false_accept": [
+          "F0011-C1386"
+        ]
+      },
+      "note": ""
+    },
+    {
+      "contract_id": "https://nebula.local/schemas/change-reason-policy-v1.schema.json",
+      "source": "planning-mds/schemas/change-reason-policy-v1.schema.json",
+      "source_sha256": "e8f42dbd2012dca1b4e04b29afeb9cff9a13a904f96dc156b933ae3be60c7a81",
+      "schema_pointer": "/$defs/evaluation_case/properties/expected/allOf/1",
+      "behavior": "if/then allow carries no code",
+      "witnesses": {
+        "then_accept": [
+          "F0011-C1386"
+        ],
+        "then_reject": [
+          "F0011-C1387"
+        ],
+        "false_accept": [
+          "F0011-C1384"
+        ]
+      },
+      "note": ""
     }
   ],
   "execution_status": "pass:363 cases across JSON Schema/Pydantic/AJV;79 exact branch witnesses; see feature run2026-11-22-885e8734 artifacts/test-results/conformance.json",

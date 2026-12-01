@@ -1,0 +1,935 @@
+{
+	"@programName": "ZAP",
+	"@version": "2.17.0",
+	"@generated": "Mon, 30 Nov 2026 06:27:35",
+	"created": "2026-11-30T06:27:35.715420986Z",
+	"insights":[
+		{
+			"level": "Medium",
+			"reason": "Exceeded High",
+			"site": "http://f0010-api:8000",
+			"key": "insight.code.4xx",
+			"description": "Percentage of responses with status code 4xx",
+			"statistic": "99"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://f0010-api:8000",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://f0010-api:8000",
+			"key": "insight.endpoint.ctype.application/json",
+			"description": "Percentage of endpoints with content type application/json",
+			"statistic": "68"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://f0010-api:8000",
+			"key": "insight.endpoint.ctype.application/problem+json",
+			"description": "Percentage of endpoints with content type application/problem+json",
+			"statistic": "31"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://f0010-api:8000",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "76"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://f0010-api:8000",
+			"key": "insight.endpoint.method.POST",
+			"description": "Percentage of endpoints with method POST",
+			"statistic": "20"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://f0010-api:8000",
+			"key": "insight.endpoint.method.PUT",
+			"description": "Percentage of endpoints with method PUT",
+			"statistic": "3"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://f0010-api:8000",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "63"
+		}
+	],
+	"site":[ 
+		{
+			"@name": "http://f0010-api:8000",
+			"@host": "f0010-api",
+			"@port": "8000",
+			"@ssl": "false",
+			"alerts": [ 
+				{
+					"pluginid": "100000",
+					"alertRef": "100000-1",
+					"alert": "A Client Error response code was returned by the server",
+					"name": "A Client Error response code was returned by the server",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>A response code of 404 was returned by the server.</p><p>This may indicate that the application is failing to handle unexpected input correctly.</p><p>Raised by the 'Alert on HTTP Response Code Error' script</p>",
+					"instances":[ 
+						{
+							"id": "24",
+							"uri": "http://f0010-api:8000",
+							"nodeName": "http:\/\/f0010-api:8000",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3782",
+							"uri": "http://f0010-api:8000/",
+							"nodeName": "http:\/\/f0010-api:8000\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "12",
+							"uri": "http://f0010-api:8000/8903119107261048568",
+							"nodeName": "http:\/\/f0010-api:8000\/8903119107261048568",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "25",
+							"uri": "http://f0010-api:8000/auth",
+							"nodeName": "http:\/\/f0010-api:8000\/auth",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3783",
+							"uri": "http://f0010-api:8000/auth/",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "13",
+							"uri": "http://f0010-api:8000/auth/3399151835101026498",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/3399151835101026498",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "4284",
+							"uri": "http://f0010-api:8000/auth/actuator/health",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/actuator\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "0",
+							"uri": "http://f0010-api:8000/auth/callback?code=code&state=Oklahoma&error=error",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/callback (code,error,state)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3784",
+							"uri": "http://f0010-api:8000/auth/callback/",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/callback\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "26",
+							"uri": "http://f0010-api:8000/auth/end-session",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/end-session",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3792",
+							"uri": "http://f0010-api:8000/auth/end-session/",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/end-session\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "14",
+							"uri": "http://f0010-api:8000/auth/end-session/6175071273721331250",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/end-session\/6175071273721331250",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "1",
+							"uri": "http://f0010-api:8000/auth/end-session/return",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/end-session\/return",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3791",
+							"uri": "http://f0010-api:8000/auth/end-session/return/",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/end-session\/return\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "2",
+							"uri": "http://f0010-api:8000/auth/login?return_to=return_to&mode=redirect&reauth=reauth&prompt=login",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/login (mode,prompt,reauth,return_to)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3794",
+							"uri": "http://f0010-api:8000/auth/login/",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/login\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "31",
+							"uri": "http://f0010-api:8000/content",
+							"nodeName": "http:\/\/f0010-api:8000\/content",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3793",
+							"uri": "http://f0010-api:8000/content/",
+							"nodeName": "http:\/\/f0010-api:8000\/content\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "15",
+							"uri": "http://f0010-api:8000/content/6363359647859363283",
+							"nodeName": "http:\/\/f0010-api:8000\/content\/6363359647859363283",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "4",
+							"uri": "http://f0010-api:8000/content/artifactId",
+							"nodeName": "http:\/\/f0010-api:8000\/content\/artifactId",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "3798",
+							"uri": "http://f0010-api:8000/content/artifactId",
+							"nodeName": "http:\/\/f0010-api:8000\/content\/artifactId",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "3799",
+							"uri": "http://f0010-api:8000/content/artifactId/",
+							"nodeName": "http:\/\/f0010-api:8000\/content\/artifactId\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "16",
+							"uri": "http://f0010-api:8000/content/artifactId/2720446343811190435",
+							"nodeName": "http:\/\/f0010-api:8000\/content\/artifactId\/2720446343811190435",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3797",
+							"uri": "http://f0010-api:8000/content/artifactId/files/",
+							"nodeName": "http:\/\/f0010-api:8000\/content\/artifactId\/files\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "17",
+							"uri": "http://f0010-api:8000/content/artifactId/files/8677657767887326476",
+							"nodeName": "http:\/\/f0010-api:8000\/content\/artifactId\/files\/8677657767887326476",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "5",
+							"uri": "http://f0010-api:8000/content/artifactId/files/path",
+							"nodeName": "http:\/\/f0010-api:8000\/content\/artifactId\/files\/path",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "3800",
+							"uri": "http://f0010-api:8000/content/artifactId/files/path/",
+							"nodeName": "http:\/\/f0010-api:8000\/content\/artifactId\/files\/path\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "39",
+							"uri": "http://f0010-api:8000/facts",
+							"nodeName": "http:\/\/f0010-api:8000\/facts",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3796",
+							"uri": "http://f0010-api:8000/facts/",
+							"nodeName": "http:\/\/f0010-api:8000\/facts\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "18",
+							"uri": "http://f0010-api:8000/facts/8516056845446691058",
+							"nodeName": "http:\/\/f0010-api:8000\/facts\/8516056845446691058",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "57",
+							"uri": "http://f0010-api:8000/facts/factSlotId",
+							"nodeName": "http:\/\/f0010-api:8000\/facts\/factSlotId",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "443",
+							"uri": "http://f0010-api:8000/facts/factSlotId",
+							"nodeName": "http:\/\/f0010-api:8000\/facts\/factSlotId",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "6",
+							"uri": "http://f0010-api:8000/facts/factSlotId?validAsOf=validAsOf&knownAsOf=knownAsOf",
+							"nodeName": "http:\/\/f0010-api:8000\/facts\/factSlotId (knownAsOf,validAsOf)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "111",
+							"uri": "http://f0010-api:8000/facts/factSlotId?validAsOf=http%3A%2F%2Fwww.google.com&knownAsOf=knownAsOf",
+							"nodeName": "http:\/\/f0010-api:8000\/facts\/factSlotId (knownAsOf,validAsOf)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "3807",
+							"uri": "http://f0010-api:8000/facts/factSlotId/",
+							"nodeName": "http:\/\/f0010-api:8000\/facts\/factSlotId\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "19",
+							"uri": "http://f0010-api:8000/facts/factSlotId/9069292172980324213",
+							"nodeName": "http:\/\/f0010-api:8000\/facts\/factSlotId\/9069292172980324213",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "63",
+							"uri": "http://f0010-api:8000/reviews",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3803",
+							"uri": "http://f0010-api:8000/reviews/",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "20",
+							"uri": "http://f0010-api:8000/reviews/728600326242877943",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews\/728600326242877943",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "97",
+							"uri": "http://f0010-api:8000/reviews/batches",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews\/batches",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "476",
+							"uri": "http://f0010-api:8000/reviews/batches",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews\/batches",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "3813",
+							"uri": "http://f0010-api:8000/reviews/batches/",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews\/batches\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "21",
+							"uri": "http://f0010-api:8000/reviews/batches/3618893875306171172",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews\/batches\/3618893875306171172",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "100",
+							"uri": "http://f0010-api:8000/reviews/batches/reviewBatchId",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews\/batches\/reviewBatchId",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3810",
+							"uri": "http://f0010-api:8000/reviews/batches/reviewBatchId/",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews\/batches\/reviewBatchId\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "22",
+							"uri": "http://f0010-api:8000/reviews/batches/reviewBatchId/7847484877784725401",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews\/batches\/reviewBatchId\/7847484877784725401",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "9",
+							"uri": "http://f0010-api:8000/reviews/reviewItemId",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews\/reviewItemId",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "3814",
+							"uri": "http://f0010-api:8000/reviews/reviewItemId",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews\/reviewItemId",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "3815",
+							"uri": "http://f0010-api:8000/reviews/reviewItemId/",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews\/reviewItemId\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "10",
+							"uri": "http://f0010-api:8000/session",
+							"nodeName": "http:\/\/f0010-api:8000\/session",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3811",
+							"uri": "http://f0010-api:8000/session/",
+							"nodeName": "http:\/\/f0010-api:8000\/session\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "23",
+							"uri": "http://f0010-api:8000/session/5926941359526677067",
+							"nodeName": "http:\/\/f0010-api:8000\/session\/5926941359526677067",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3",
+							"uri": "http://f0010-api:8000/auth/logout",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/logout",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3778",
+							"uri": "http://f0010-api:8000/auth/logout/",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/logout\/",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "2815",
+							"uri": "http://f0010-api:8000/computeMetadata/v1/",
+							"nodeName": "http:\/\/f0010-api:8000\/computeMetadata\/v1\/",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "7",
+							"uri": "http://f0010-api:8000/facts/factSlotId/commits",
+							"nodeName": "http:\/\/f0010-api:8000\/facts\/factSlotId\/commits ()({artifact_created_at,assertion_created_at,change_reason,evidence_refs:[],expected_current_version_id,idempotency_key,review_decision_id,source_received_at,temporal:{John Doe},valid_from,valid_to,value})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "102",
+							"uri": "http://f0010-api:8000/facts/factSlotId/commits",
+							"nodeName": "http:\/\/f0010-api:8000\/facts\/factSlotId\/commits ()({artifact_created_at,assertion_created_at,change_reason,evidence_refs:[],expected_current_version_id,idempotency_key,review_decision_id,source_received_at,temporal:{John Doe},valid_from,valid_to,value})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "3790",
+							"uri": "http://f0010-api:8000/facts/factSlotId/commits/",
+							"nodeName": "http:\/\/f0010-api:8000\/facts\/factSlotId\/commits\/ ()({artifact_created_at,assertion_created_at,change_reason,evidence_refs:[],expected_current_version_id,idempotency_key,review_decision_id,source_received_at,temporal:{John Doe},valid_from,valid_to,value})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "2811",
+							"uri": "http://f0010-api:8000/latest/meta-data/",
+							"nodeName": "http:\/\/f0010-api:8000\/latest\/meta-data\/",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "2852",
+							"uri": "http://f0010-api:8000/metadata/instance",
+							"nodeName": "http:\/\/f0010-api:8000\/metadata\/instance",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "2856",
+							"uri": "http://f0010-api:8000/metadata/v1",
+							"nodeName": "http:\/\/f0010-api:8000\/metadata\/v1",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "2823",
+							"uri": "http://f0010-api:8000/opc/v1/instance/",
+							"nodeName": "http:\/\/f0010-api:8000\/opc\/v1\/instance\/",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "2832",
+							"uri": "http://f0010-api:8000/opc/v2/instance/",
+							"nodeName": "http:\/\/f0010-api:8000\/opc\/v2\/instance\/",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "2862",
+							"uri": "http://f0010-api:8000/openstack/latest/meta_data.json",
+							"nodeName": "http:\/\/f0010-api:8000\/openstack\/latest\/meta_data.json",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "8",
+							"uri": "http://f0010-api:8000/reviews/batches/reviewBatchId/decisions",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews\/batches\/reviewBatchId\/decisions ()({decisions:[{action,assertion_version,corrected_assertion_id,corrected_value,decided_at,event_sha256,evidence,id,reason_code,review_batch_id,review_item_id,reviewer_comment,reviewer_principal_id,stale}]})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "112",
+							"uri": "http://f0010-api:8000/reviews/batches/reviewBatchId/decisions",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews\/batches\/reviewBatchId\/decisions ()({decisions:[{action,assertion_version,corrected_assertion_id,corrected_value,decided_at,event_sha256,evidence,id,reason_code,review_batch_id,review_item_id,reviewer_comment,reviewer_principal_id,stale}]})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "3788",
+							"uri": "http://f0010-api:8000/reviews/batches/reviewBatchId/decisions/",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews\/batches\/reviewBatchId\/decisions\/ ()({decisions:[{action,assertion_version,corrected_assertion_id,corrected_value,decided_at,event_sha256,evidence,id,reason_code,review_batch_id,review_item_id,reviewer_comment,reviewer_principal_id,stale}]})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "11",
+							"uri": "http://f0010-api:8000/session/active-knowledge-base",
+							"nodeName": "http:\/\/f0010-api:8000\/session\/active-knowledge-base ()({active_knowledge_base,contract})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3780",
+							"uri": "http://f0010-api:8000/session/active-knowledge-base/",
+							"nodeName": "http:\/\/f0010-api:8000\/session\/active-knowledge-base\/ ()({active_knowledge_base,contract})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						}
+					],
+					"count": "69",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "388",
+					"wascid": "20",
+					"sourceid": "51"
+				},
+				{
+					"pluginid": "10049",
+					"alertRef": "10049-1",
+					"alert": "Non-Storable Content",
+					"name": "Non-Storable Content",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The response contents are not storable by caching components such as proxy servers. If the response does not contain sensitive, personal or user-specific information, it may benefit from being stored and cached, to improve performance.</p>",
+					"instances":[ 
+						{
+							"id": "180",
+							"uri": "http://f0010-api:8000/content/artifactId",
+							"nodeName": "http:\/\/f0010-api:8000\/content\/artifactId",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "188",
+							"uri": "http://f0010-api:8000/content/artifactId/files/path",
+							"nodeName": "http:\/\/f0010-api:8000\/content\/artifactId\/files\/path",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "190",
+							"uri": "http://f0010-api:8000/facts/factSlotId?validAsOf=validAsOf&knownAsOf=knownAsOf",
+							"nodeName": "http:\/\/f0010-api:8000\/facts\/factSlotId (knownAsOf,validAsOf)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "177",
+							"uri": "http://f0010-api:8000/reviews/reviewItemId",
+							"nodeName": "http:\/\/f0010-api:8000\/reviews\/reviewItemId",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "179",
+							"uri": "http://f0010-api:8000/session/active-knowledge-base",
+							"nodeName": "http:\/\/f0010-api:8000\/session\/active-knowledge-base ()({active_knowledge_base,contract})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "PUT ",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>The content may be marked as storable by ensuring that the following conditions are satisfied:</p><p>The request method must be understood by the cache and defined as being cacheable (\"GET\", \"HEAD\", and \"POST\" are currently defined as cacheable)</p><p>The response status code must be understood by the cache (one of the 1XX, 2XX, 3XX, 4XX, or 5XX response classes are generally understood)</p><p>The \"no-store\" cache directive must not appear in the request or response header fields</p><p>For caching by \"shared\" caches such as \"proxy\" caches, the \"private\" response directive must not appear in the response</p><p>For caching by \"shared\" caches such as \"proxy\" caches, the \"Authorization\" header field must not appear in the request, unless the response explicitly allows it (using one of the \"must-revalidate\", \"public\", or \"s-maxage\" Cache-Control response directives)</p><p>In addition to the conditions above, at least one of the following conditions must also be satisfied by the response:</p><p>It must contain an \"Expires\" header field</p><p>It must contain a \"max-age\" response directive</p><p>For \"shared\" caches such as \"proxy\" caches, it must contain a \"s-maxage\" response directive</p><p>It must contain a \"Cache Control Extension\" that allows it to be cached</p><p>It must have a status code that is defined as cacheable by default (200, 203, 204, 206, 300, 301, 404, 405, 410, 414, 501).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://datatracker.ietf.org/doc/html/rfc7234</p><p>https://datatracker.ietf.org/doc/html/rfc7231</p><p>https://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html</p>",
+					"cweid": "524",
+					"wascid": "13",
+					"sourceid": "9"
+				},
+				{
+					"pluginid": "10049",
+					"alertRef": "10049-3",
+					"alert": "Storable and Cacheable Content",
+					"name": "Storable and Cacheable Content",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The response contents are storable by caching components such as proxy servers, and may be retrieved directly from the cache, rather than from the origin server by the caching servers, in response to similar requests from other users. If the response data is sensitive, personal or user-specific, this may result in sensitive information being leaked. In some cases, this may even result in a user gaining complete control of the session of another user, depending on the configuration of the caching components in use in their environment. This is primarily an issue where \"shared\" caching servers such as \"proxy\" caches are configured on the local network. This configuration is typically found in corporate or educational environments, for instance.</p>",
+					"instances":[ 
+						{
+							"id": "187",
+							"uri": "http://f0010-api:8000/auth/callback?code=code&state=Oklahoma&error=error",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/callback (code,error,state)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "In the absence of an explicitly specified caching lifetime directive in the response, a liberal lifetime heuristic of 1 year was assumed. This is permitted by rfc7234."
+						},
+						{
+							"id": "182",
+							"uri": "http://f0010-api:8000/auth/end-session/return",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/end-session\/return",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "In the absence of an explicitly specified caching lifetime directive in the response, a liberal lifetime heuristic of 1 year was assumed. This is permitted by rfc7234."
+						},
+						{
+							"id": "185",
+							"uri": "http://f0010-api:8000/auth/login?return_to=return_to&mode=redirect&reauth=reauth&prompt=login",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/login (mode,prompt,reauth,return_to)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "In the absence of an explicitly specified caching lifetime directive in the response, a liberal lifetime heuristic of 1 year was assumed. This is permitted by rfc7234."
+						},
+						{
+							"id": "184",
+							"uri": "http://f0010-api:8000/session",
+							"nodeName": "http:\/\/f0010-api:8000\/session",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "In the absence of an explicitly specified caching lifetime directive in the response, a liberal lifetime heuristic of 1 year was assumed. This is permitted by rfc7234."
+						},
+						{
+							"id": "191",
+							"uri": "http://f0010-api:8000/auth/logout",
+							"nodeName": "http:\/\/f0010-api:8000\/auth\/logout",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "In the absence of an explicitly specified caching lifetime directive in the response, a liberal lifetime heuristic of 1 year was assumed. This is permitted by rfc7234."
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>Validate that the response does not contain sensitive, personal or user-specific information. If it does, consider the use of the following HTTP response headers, to limit, or prevent the content being stored and retrieved from the cache by another user:</p><p>Cache-Control: no-cache, no-store, must-revalidate, private</p><p>Pragma: no-cache</p><p>Expires: 0</p><p>This configuration directs both HTTP 1.0 and HTTP 1.1 compliant caching servers to not store the response, and to not retrieve the response (without validation) from the cache, in response to a similar request.</p>",
+					"otherinfo": "<p>In the absence of an explicitly specified caching lifetime directive in the response, a liberal lifetime heuristic of 1 year was assumed. This is permitted by rfc7234.</p>",
+					"reference": "<p>https://datatracker.ietf.org/doc/html/rfc7234</p><p>https://datatracker.ietf.org/doc/html/rfc7231</p><p>https://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html</p>",
+					"cweid": "524",
+					"wascid": "13",
+					"sourceid": "3"
+				}
+			]
+		}
+	],
+	"sequences":[
+	]
+
+}

@@ -139,6 +139,35 @@ node_bindings:
         - planning-mds/architecture/governed-evidence-retrieval-design.md
       examples:
         - planning-mds/examples/governed-evidence-retrieval.md
+  - id: capability:change-history-reader
+    paths:
+      architecture:
+        - planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md
+      backend:
+        - engine/packages/brain-persistence/src/brain_persistence/change_history.py
+        - engine/packages/brain-provenance/src/brain_provenance/change_history.py
+      schemas:
+        - planning-mds/schemas/change-history-result-v1.schema.json
+      tests:
+        - engine/tests/integration/test_f0010_change_history.py
+  - id: capability:change-reason-governance
+    paths:
+      architecture:
+        - planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md
+      backend:
+        - engine/migrations/versions/0019_f0010_change_reason_check.py
+        - engine/packages/brain-domain/src/brain_domain/facts.py
+        - engine/packages/brain-domain/src/brain_domain/temporal.py
+        - engine/packages/brain-temporal/src/brain_temporal/change_policy.py
+        - engine/packages/brain-temporal/src/brain_temporal/commit.py
+      schemas:
+        - planning-mds/schemas/change-reason-policy-v1.schema.json
+      tests:
+        - engine/packages/brain-temporal/tests/test_change_commit.py
+        - engine/packages/brain-temporal/tests/test_change_policy.py
+        - engine/tests/integration/test_f0010_eternal.py
+        - engine/tests/integration/test_f0010_migration.py
+        - engine/tests/integration/test_f0010_retraction.py
   - id: capability:credential-rejection-throttle
     paths:
       backend:
@@ -330,6 +359,16 @@ node_bindings:
       tests:
         - engine/packages/brain-review/tests/test_f0009_decisions.py
         - engine/tests/integration/test_f0009_corrections.py
+  - id: capability:lifecycle-event-vocabulary
+    paths:
+      architecture:
+        - planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md
+      backend:
+        - engine/packages/brain-domain/src/brain_domain/lifecycle.py
+      schemas:
+        - planning-mds/schemas/lifecycle-event-v1.schema.json
+      tests:
+        - engine/packages/brain-domain/tests/test_lifecycle.py
   - id: capability:local-dependency-stack
     paths:
       infra:

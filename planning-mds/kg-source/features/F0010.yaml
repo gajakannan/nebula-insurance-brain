@@ -1,16 +1,14 @@
 id: feature:F0010
 name: Change/retraction semantics
-path: planning-mds/features/F0010-change-and-retraction-semantics
-status: planned
-registry_section: Planned
+path: planning-mds/features/archive/F0010-change-and-retraction-semantics
+status: archived-done
+registry_section: Archived
+archived_date: "2026-11-30"
 phase: v0.1A
-roadmap_section: Now
+roadmap_section: Completed
 roadmap_order: 1
-rationale: 'Now (2026-11-29 roadmap review, after F0021): dependency-ready (F0008, F0009 done) and heads the temporal/commit
-  path F0010 -> F0018 -> F0019/F0020. Explicit change semantics distinguish a legitimate endorsement from a bad extraction
-  correction (section 16).'
-validation_gate: Plan action Phase A and Phase B approved, then plan-review READY (or High findings accepted with owner and
-  date), before the feature action.
+rationale: 'Completed 2026-11-30 in feature run 2026-11-30-119eb5ab: pure change-reason policy at the commit boundary, reviewed retraction and ETERNAL reviewed replacement, decision resolution with audit proof, attestation source closure, four-event lifecycle vocabulary, internal change-history reader, migration 0019 CHECK, three F0011 contracts adopted. All six stories Done; ADR-0083 Proposed.'
+validation_gate: Met in feature run 2026-11-30-119eb5ab (G0-G8) - 42 ACs with observed PostgreSQL, contract and authorization proof; plan-review did not precede the run (operator-ordered).
 depends_on:
 - feature:F0008
 - feature:F0009
@@ -32,7 +30,7 @@ notes:
 - 'Phase A approved 2026-11-29 with exact operator token approve-phase-a (plan run 2026-11-29-010bdb00), assumptions A1-A5
   accepted without amendment; Phase B approved 2026-11-29 with exact operator token approve-phase-b. Phase B design: proposed
   ADR-0083 (reason-aware amendment of the ADR-0078 D8 guard, four-event vocabulary, change-history reader), migration 0019
-  CHECK only, no new route/role/table. No implementation or feature evidence index.'
+  CHECK only, no new route/role/table. Implemented in feature run 2026-11-30-119eb5ab.'
 - 'Plan-review 2026-11-29-af9f9bb4 (CONDITIONALLY READY, 5 High) rework run 2026-11-29-e0dafb48: S0001 AC7 decision-action
   reason selection; S0003 AC9 ETERNAL and AC10 attestation source closure; S0005 audit wording; change-reason-policy-v1 schema
   and fixtures; ADR-0083 D3a/D4a/D8. Phase A rework approved 2026-11-29 with exact operator token approve-phase-a; Phase B
@@ -57,7 +55,7 @@ uses_schema:
 - schema:fact-version-read-v1
 story_mappings:
 - id: story:F0010-S0001
-  path: planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0001-define-governed-change-reasons.md
+  path: planning-mds/features/archive/F0010-change-and-retraction-semantics/F0010-S0001-define-governed-change-reasons.md
   affects:
   - capability:change-reason-governance
   governed_by:
@@ -69,7 +67,7 @@ story_mappings:
   - schema:change-reason-policy-v1
   uses_api_contract: []
 - id: story:F0010-S0002
-  path: planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0002-separate-endorsement-supersession-from-correction.md
+  path: planning-mds/features/archive/F0010-change-and-retraction-semantics/F0010-S0002-separate-endorsement-supersession-from-correction.md
   affects:
   - capability:change-reason-governance
   - capability:bitemporal-canonical-commit
@@ -83,7 +81,7 @@ story_mappings:
   - schema:fact-temporal-v1
   uses_api_contract: []
 - id: story:F0010-S0003
-  path: planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0003-retract-wrongly-extracted-values.md
+  path: planning-mds/features/archive/F0010-change-and-retraction-semantics/F0010-S0003-retract-wrongly-extracted-values.md
   affects:
   - capability:change-reason-governance
   - capability:bitemporal-canonical-commit
@@ -99,7 +97,7 @@ story_mappings:
   - schema:fact-temporal-v1
   uses_api_contract: []
 - id: story:F0010-S0004
-  path: planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0004-keep-lifecycle-events-distinct.md
+  path: planning-mds/features/archive/F0010-change-and-retraction-semantics/F0010-S0004-keep-lifecycle-events-distinct.md
   affects:
   - capability:lifecycle-event-vocabulary
   governed_by:
@@ -110,7 +108,7 @@ story_mappings:
   - schema:lifecycle-event-v1
   uses_api_contract: []
 - id: story:F0010-S0005
-  path: planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0005-read-change-history-under-current-authority.md
+  path: planning-mds/features/archive/F0010-change-and-retraction-semantics/F0010-S0005-read-change-history-under-current-authority.md
   affects:
   - capability:change-history-reader
   - capability:provenance-lineage
@@ -124,7 +122,7 @@ story_mappings:
   - schema:fact-version-read-v1
   uses_api_contract: []
 - id: story:F0010-S0006
-  path: planning-mds/features/F0010-change-and-retraction-semantics/F0010-S0006-prove-compatible-change-semantics-delivery.md
+  path: planning-mds/features/archive/F0010-change-and-retraction-semantics/F0010-S0006-prove-compatible-change-semantics-delivery.md
   affects:
   - capability:change-reason-governance
   - capability:change-history-reader
