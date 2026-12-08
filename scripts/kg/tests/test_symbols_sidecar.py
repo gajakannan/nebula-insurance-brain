@@ -115,7 +115,7 @@ def handler(validator, payload):
     print(payload)                     # unbound builtin: skipped
 """
     found = symbols._resolved_bound_calls(ast.parse(source), "brain_api.routes", modules)
-    assert sorted((name, container) for _, name, container in found) == [
+    assert sorted((name, container) for _, name, container, _module in found) == [
         ("NotFoundError", None),
         ("NotFoundError", None),
         ("get", "Store"),
