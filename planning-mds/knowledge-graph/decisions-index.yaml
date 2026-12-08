@@ -1,14 +1,14 @@
 version: 0
-generated_at: '2026-11-30T06:31:19+00:00'
+generated_at: '2026-12-07T21:29:25+00:00'
 summary:
-  total_decisions: 35
+  total_decisions: 38
   by_kind:
     DECISION: 0
     SUPERSEDES: 0
     TRADEOFF: 0
-    WHY: 35
-  resolved_node_count: 17
-  resolved_symbol_count: 30
+    WHY: 38
+  resolved_node_count: 19
+  resolved_symbol_count: 33
   ambiguous_count: 0
 decisions:
 - id: decision:engine-apps-api-src-brain-api-contract-openapi-l12-why
@@ -158,6 +158,13 @@ decisions:
   text: failed name ownership must roll back its references without losing
   resolved_node: capability:assertion-eligibility-guards
   resolved_symbol: symbol:capability-assertion-eligibility-guards:sql-alchemy-assertion-repository.persist
+- id: decision:engine-packages-brain-persistence-src-brain-persistence-change-history-l99-why
+  file: engine/packages/brain-persistence/src/brain_persistence/change_history.py
+  line: 99
+  kind: WHY
+  text: old commits may have no AuthX link or payload. Explicitly unknown
+  resolved_node: capability:change-history-reader
+  resolved_symbol: symbol:capability-change-history-reader:sql-alchemy-change-history-repository.actor-kinds
 - id: decision:engine-packages-brain-persistence-src-brain-persistence-document-dates-l496-why
   file: engine/packages/brain-persistence/src/brain_persistence/document_dates.py
   line: 496
@@ -165,6 +172,13 @@ decisions:
   text: READ COMMITTED candidate/selection queries need one stable
   resolved_node: capability:document-date-provenance
   resolved_symbol: symbol:capability-document-date-provenance:document-date-service.read
+- id: decision:engine-packages-brain-persistence-src-brain-persistence-repositories-l734-why
+  file: engine/packages/brain-persistence/src/brain_persistence/repositories.py
+  line: 734
+  kind: WHY
+  text: decision binding is existential. Keep the complete history eligible,
+  resolved_node: capability:assertion-eligibility-guards
+  resolved_symbol: symbol:capability-assertion-eligibility-guards:sql-alchemy-fact-commit-repository.resolve-review-decision
 - id: decision:engine-packages-brain-persistence-src-brain-persistence-tenancy-l333-why
   file: engine/packages/brain-persistence/src/brain_persistence/tenancy.py
   line: 333
@@ -193,6 +207,13 @@ decisions:
   text: source access joins this mutation's UoW. Calling the read
   resolved_node: capability:durable-authorization-decisions
   resolved_symbol: symbol:capability-durable-authorization-decisions:authorization-execution.mutate
+- id: decision:engine-packages-brain-temporal-src-brain-temporal-commit-l587-why
+  file: engine/packages/brain-temporal/src/brain_temporal/commit.py
+  line: 587
+  kind: WHY
+  text: ADR-0083 D3 Rule R applies equally to a reviewed correction to a
+  resolved_node: capability:bitemporal-canonical-commit
+  resolved_symbol: symbol:capability-bitemporal-canonical-commit:canonical-commit-service.commit-v1
 - id: decision:neuron-packages-brain-extraction-src-brain-extraction-vllm-graph-client-l63-why
   file: neuron/packages/brain-extraction/src/brain_extraction/vllm_graph_client.py
   line: 63

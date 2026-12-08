@@ -8,7 +8,13 @@ from uuid import uuid4
 
 import pytest
 from brain_domain.facts import ChangeReason, ReviewDecisionFacts
-from brain_domain.temporal import TemporalKind, TemporalReason, TemporalRejected
+from brain_domain.temporal import (
+    DatePrecision,
+    DocumentDate,
+    TemporalKind,
+    TemporalReason,
+    TemporalRejected,
+)
 from brain_temporal.commit import CanonicalCommitService
 
 from .test_temporal_service import block, current, money, proposal, utc  # noqa: TID252
@@ -251,6 +257,86 @@ async def test_corrected_to_missing_needs_the_decisions_missing_answer(repositor
         ),
         TemporalReason.CORRECTION_CONTENT_MISMATCH,
     )
+
+
+@pytest.mark.parametrize("kind", list(TemporalKind))
+@pytest.mark.parametrize("state", ["NOT_STATED", "NOT_FOUND"])
+async def test_corrected_missing_answer_copies_predecessor_temporal(repository, clock, kind, state):  # type: ignore[no-untyped-def]
+    slot = uuid4()
+    repository.seed_slot(slot, identity_v1=True)
+    service = CanonicalCommitService(repository, clock=lambda: clock[0], answer_policy=Policy(kind))
+    temporal = (
+        ETERNAL
+        if kind is TemporalKind.ETERNAL
+        else block(end_state="BOUNDED", end="2026-01-02T06:00:00Z")
+    )
+    evidence = uuid4()
+    repository.document_dates[evidence] = DocumentDate("2026-01-01", DatePrecision.DAY)
+    await run(
+        service,
+        repository,
+        slot,
+        money("2"),
+        temporal,
+        clock,
+        "2026-01-10T00:00:00Z",
+        evidence=(evidence,),
+    )
+    (original,) = current(repository, slot)
+    corrected = absent(state)
+    decision = decide(repository, "CORRECT", corrected)
+    requested = dict(temporal)
+    if kind is not TemporalKind.ETERNAL:
+        requested["valid_from_basis"] = "HUMAN"
+    await run(
+        service,
+        repository,
+        slot,
+        corrected,
+        requested,
+        clock,
+        "2026-02-01T00:00:00Z",
+        reason=ChangeReason.CORRECTED,
+        decision=decision,
+    )
+    (successor,) = current(repository, slot)
+    assert successor.temporal == original.temporal
+    assert successor.value == corrected and successor.evidence_refs == ()
+    assert successor.change_reason is ChangeReason.CORRECTED
+    assert repository.changes[-1]["reason"] is ChangeReason.CORRECTED
+    assert repository.versions[original.id].recorded_end == utc("2026-02-01T00:00:00Z")
+
+
+@pytest.mark.parametrize("bound_name", ["valid_from", "valid_to"])
+async def test_corrected_missing_answer_refuses_changed_bound_metadata(
+    repository, clock, bound_name
+):  # type: ignore[no-untyped-def]
+    slot = uuid4()
+    repository.seed_slot(slot, identity_v1=True)
+    service = CanonicalCommitService(
+        repository, clock=lambda: clock[0], answer_policy=Policy(TemporalKind.STATE)
+    )
+    temporal = block(end_state="BOUNDED", end="2026-01-02T06:00:00Z")
+    await run(service, repository, slot, money("2"), temporal, clock, "2026-01-10T00:00:00Z")
+    corrected = absent()
+    decision = decide(repository, "CORRECT", corrected)
+    requested = {**temporal, bound_name: {**temporal[bound_name], "zone": "America/Winnipeg"}}
+    before = (dict(repository.versions), list(repository.changes), list(repository.outbox))
+    await refused(
+        run(
+            service,
+            repository,
+            slot,
+            corrected,
+            requested,
+            clock,
+            "2026-02-01T00:00:00Z",
+            reason=ChangeReason.CORRECTED,
+            decision=decision,
+        ),
+        TemporalReason.RETRACTION_RANGE_MISMATCH,
+    )
+    assert (repository.versions, repository.changes, repository.outbox) == before
 
 
 async def test_legacy_slot_cannot_be_retracted(repository, clock):  # type: ignore[no-untyped-def]

@@ -33,7 +33,7 @@ from brain_domain.temporal import (
 from brain_security.audit import AuditEventRepository
 from brain_temporal.outbox import OutboxEvent
 from brain_temporal.ranges import TimeRange
-from sqlalchemy import func, select
+from sqlalchemy import String, cast, func, or_, select
 from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -731,42 +731,44 @@ class SqlAlchemyFactCommitRepository:
         )
         if not recorded:
             return None
-        versions = (
-            (
-                await self._session.execute(
-                    select(CanonicalFactVersionRow).where(
-                        CanonicalFactVersionRow.slot_id == slot_id
-                    )
-                )
+        # WHY: decision binding is existential. Keep the complete history eligible,
+        # but let PostgreSQL find one match instead of loading every version and
+        # building unbounded evidence/decision IN lists in application memory.
+        evidence_link = (
+            select(AssertionEvidence.id)
+            .where(
+                AssertionEvidence.assertion_id == item_assertion,
+                CanonicalFactVersionRow.evidence["refs"].op("@>")(
+                    func.jsonb_build_array(cast(AssertionEvidence.id, String))
+                ),
             )
-            .scalars()
-            .all()
+            .correlate(CanonicalFactVersionRow)
+            .exists()
         )
-        evidence_ids = {UUID(e) for v in versions for e in v.evidence.get("refs", [])}
-        decision_ids = {v.review_decision_id for v in versions if v.review_decision_id}
-        linked: set[UUID] = set()
-        if evidence_ids:
-            linked.update(
-                (
-                    await self._session.execute(
-                        select(AssertionEvidence.assertion_id).where(
-                            AssertionEvidence.id.in_(evidence_ids)
-                        )
-                    )
-                ).scalars()
+        review_link = (
+            select(ReviewDecisionRow.id)
+            .join(ReviewItemRow, ReviewItemRow.id == ReviewDecisionRow.review_item_id)
+            .where(
+                ReviewDecisionRow.id == CanonicalFactVersionRow.review_decision_id,
+                or_(
+                    ReviewItemRow.assertion_id == item_assertion,
+                    ReviewDecisionRow.corrected_assertion_id == item_assertion,
+                ),
             )
-        if decision_ids:
-            for item_id, corrected_id in (
-                await self._session.execute(
-                    select(ReviewItemRow.assertion_id, ReviewDecisionRow.corrected_assertion_id)
-                    .join(ReviewDecisionRow, ReviewDecisionRow.review_item_id == ReviewItemRow.id)
-                    .where(ReviewDecisionRow.id.in_(decision_ids))
-                )
-            ).all():
-                linked.add(item_id)
-                if corrected_id is not None:
-                    linked.add(corrected_id)
-        if item_assertion not in linked:
+            .correlate(CanonicalFactVersionRow)
+            .exists()
+        )
+        linked = await self._session.scalar(
+            select(CanonicalFactVersionRow.id)
+            .where(
+                CanonicalFactVersionRow.slot_id == slot_id,
+                CanonicalFactVersionRow.tenant_id == authorized_scope[0],
+                CanonicalFactVersionRow.knowledge_base_id == authorized_scope[1],
+                or_(evidence_link, review_link),
+            )
+            .limit(1)
+        )
+        if linked is None:
             return None
         return ReviewDecisionFacts(
             action=decision.action,

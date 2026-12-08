@@ -55,6 +55,14 @@
       "title": "Authorized change history result v1 (ADR-0083 D5)"
     }
   },
+  "https://nebula.local/schemas/change-history-result-v2.schema.json": {
+    "": {
+      "title": "Authorized change history result v2 (F0010 actor attribution)"
+    },
+    "/properties/changes/items/properties/actor_kind": {
+      "description": "Actor kind from the canonical commit authorization audit. Null means historical attribution is unavailable; the result must declare METADATA_UNAVAILABLE."
+    }
+  },
   "https://nebula.local/schemas/change-reason-policy-v1.schema.json": {
     "": {
       "description": "Data form of the reason eligibility table plus the closed refusal-code set, and the evaluation-case shape used by shared Python/TypeScript fixtures. The policy function stays internal; this contract lets the table, the codes and the cases be validated and conformance-tested.",

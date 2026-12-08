@@ -18,6 +18,7 @@ node_bindings:
     - engine/packages/brain-temporal/tests/test_change_policy.py
     - engine/packages/brain-temporal/tests/test_change_commit.py
     - engine/tests/integration/test_f0010_retraction.py
+    - engine/tests/integration/test_f0010_review_linkage.py
     - engine/tests/integration/test_f0010_eternal.py
     - engine/tests/integration/test_f0010_migration.py
 - id: capability:lifecycle-event-vocabulary
@@ -28,16 +29,20 @@ node_bindings:
     - planning-mds/schemas/lifecycle-event-v1.schema.json
     backend:
     - engine/packages/brain-domain/src/brain_domain/lifecycle.py
+    - engine/packages/brain-contracts/src/brain_contracts/lifecycle.py
     tests:
     - engine/packages/brain-domain/tests/test_lifecycle.py
+    - engine/packages/brain-contracts/tests/test_lifecycle.py
 - id: capability:change-history-reader
   paths:
     architecture:
     - planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md
     schemas:
     - planning-mds/schemas/change-history-result-v1.schema.json
+    - planning-mds/schemas/change-history-result-v2.schema.json
     backend:
     - engine/packages/brain-provenance/src/brain_provenance/change_history.py
     - engine/packages/brain-persistence/src/brain_persistence/change_history.py
     tests:
     - engine/tests/integration/test_f0010_change_history.py
+    - engine/packages/brain-provenance/tests/test_change_history.py

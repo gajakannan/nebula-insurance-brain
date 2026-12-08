@@ -1,7 +1,7 @@
 # Feature Assembly Plan — F0010: Change/retraction semantics
 
-**Status:** Phase B approved 2026-11-29 (`approve-phase-b`, run `2026-11-29-010bdb00`); rework run `2026-11-29-e0dafb48` (plan-review `2026-11-29-af9f9bb4`) approved 2026-11-29 (`approve-phase-b`); second rework run `2026-11-29-ca0d0b42` (plan-review `2026-11-29-ef72e359`) approved 2026-11-29 (`approve-phase-b`); not implemented.
-**Governing decision:** proposed [ADR-0083](../../../architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md) (amends ADR-0078 D8; refines ADR-0009 and ADR-0043 rule 2).
+**Status:** Phase B approved 2026-11-29 (`approve-phase-b`, run `2026-11-29-010bdb00`); rework run `2026-11-29-e0dafb48` (plan-review `2026-11-29-af9f9bb4`) approved 2026-11-29 (`approve-phase-b`); second rework run `2026-11-29-ca0d0b42` (plan-review `2026-11-29-ef72e359`) approved 2026-11-29 (`approve-phase-b`); implemented 2026-11-30 and reconciled in operator-approved remediation `2026-12-07-f3dec3e8` on 2026-12-07.
+**Governing decision:** [ADR-0083](../../../architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md) (Accepted 2026-12-07; amends ADR-0078 D8; refines ADR-0009 and ADR-0043 rule 2).
 
 ## Overview
 
@@ -9,7 +9,7 @@ F0010 adds a pure change-reason policy at the existing temporal commit boundary,
 
 ## G0 Reconciliation
 
-Reserved for the feature action's G0. It must re-verify: the current migration head (0018 at plan time), `brain_temporal/commit.py` guard location, and the F0009 `prepare_reads` hook. Planning reconciliations are in the run's gate-decisions.
+G0 verification is recorded in the current run's g0-assembly-plan-validation.md. The original plan verification points were: the current migration head (0018 at plan time), `brain_temporal/commit.py` guard location, and the F0009 `prepare_reads` hook. Planning reconciliations are in the run's gate-decisions.
 
 ## Build Order
 
@@ -42,7 +42,7 @@ Reserved for the feature action's G0. It must re-verify: the current migration h
 | `planning-mds/schemas/lifecycle-event-v1.schema.json`, `change-history-result-v1.schema.json` | Design schemas (adopted into F0011 `sources.yaml` at feature time) |
 | Tests under the packages above and `engine/tests/integration/test_f0010_*.py` | Unit and PostgreSQL proof |
 
-Paths are proposed; verify at G0.
+The tables above preserve the original Phase B design. As-built paths are recorded in contract-inventory.yaml, kg-source/bindings/f0010.yaml and the remediation reconciliation below.
 
 ## Step 1 — Policy and vocabulary (S0001, S0002 AC3–AC6)
 
@@ -155,7 +155,7 @@ Migration `0019_f0010_change_reason_check`: preflight counts rows with a reason 
 - **Guard amendment regression:** existing F0008 tests assert refusal of `PRESENT` to missing for any reason. List each amended assertion at G0; `superseded` assertions must not change.
 - **Review-decision linkage:** the D2 slot linkage depends on how F0009 stores decisions against assertions and versions; verify at G0 before coding.
 - **Scope of retraction successor value:** the caller supplies the F0007 scope searched; F0018 must supply it. Missing scope is refused by the existing F0007 validator.
-- **ADR-0083 and ADR-0043 stay Proposed** until operator acceptance and F0026 respectively.
+- **ADR-0083 Accepted 2026-12-07** after explicit operator approval and fresh remediation proof; ADR-0043 stays Proposed until F0026.
 - **Migration number** may need rebasing at G0.
 - **Decision port:** the F0009 review-decision repository must expose `corrected_value`; verify the port at G0 (`ReviewDecisionRow.corrected_value` exists).
 - **Source closure depth:** depth 8 and the three integration points are design choices (ADR-0083 D4a); verify the `evidence_artifact_keys` signature at G0.
@@ -167,4 +167,14 @@ None. The reader is an exported factory like the F0009 reader. No deployable, en
 
 ## Planning Status and Follow-ups
 
-Phase B design drafted 2026-11-29. Follow-ups: plan-review before the feature action; operator acceptance of ADR-0083.
+Phase B design drafted 2026-11-29. Original follow-ups were plan-review before implementation and operator ADR acceptance. ADR-0083 was accepted 2026-12-07; F0018’s README retains the future process obligations.
+
+## Remediation design reconciliation — 2026-12-07
+
+Audit `2026-12-07-bd6422fb` is addressed by run `2026-12-07-f3dec3e8`. Preserve the approved feature scope and the original evidence; this amendment documents the concrete repair.
+
+- Rule R applies to both reviewed retractions and corrected missing answers. Match complete bound instants, granularity, zone and end state; copy predecessor bounds, basis, attestation and unknown-validity metadata on every missing successor. Positive corrections retain ordinary placement. Corrected missing answers retain reviewed-source authorization.
+- S0005 AC1 actor kind comes only from the version commit’s linked successful COMMIT authorization audit, using a bounded batch query. Never derive it from the current history reader. Missing/ambiguous legacy attribution is explicit with incomplete metadata. Publish `change-history-result/v2` with required actor attribution and incompleteness constraints; keep the released v1 schema and identity byte-identical. No HTTP route changes.
+- Move lifecycle schema validation to `brain_contracts.lifecycle.validate_event`; domain retains pure event enum and rejection types. All original schema/substitution fixtures remain. Bound review-decision linkage through SQL EXISTS rather than materializing every version in a slot.
+- CI selects all four F0010 PostgreSQL modules, including ETERNAL, under the migration-admin environment. Final regression, coverage, conformance and security artifacts capture exact commands and environment in the remediation run.
+- F0018’s README carries pre-action plan-review and pre-edit KG obligations; no F0018 functionality is implemented. Formal ADR-0083 acceptance was explicitly approved by the operator on 2026-12-07 after fresh proof/review.

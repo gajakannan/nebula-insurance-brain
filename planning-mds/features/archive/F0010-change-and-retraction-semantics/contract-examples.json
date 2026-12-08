@@ -1140,5 +1140,325 @@
         "code": "eternal_conflict"
       }
     }
+  ],
+  "history_v2_cases": [
+    {
+      "id": "history-v2-complete",
+      "valid": true,
+      "input": {
+        "contract": "change-history-result/v2",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "retracted",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ],
+            "actor_kind": "service"
+          }
+        ]
+      }
+    },
+    {
+      "id": "history-v2-incomplete-legacy",
+      "valid": true,
+      "input": {
+        "contract": "change-history-result/v2",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "INCOMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "retracted",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ],
+            "actor_kind": "service"
+          }
+        ],
+        "incomplete_reasons": [
+          "LEGACY_REASON_UNSPECIFIED"
+        ]
+      }
+    },
+    {
+      "id": "history-v2-complete-with-reasons",
+      "valid": false,
+      "input": {
+        "contract": "change-history-result/v2",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "retracted",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ],
+            "actor_kind": "service"
+          }
+        ],
+        "incomplete_reasons": [
+          "TRAVERSAL_LIMIT"
+        ]
+      }
+    },
+    {
+      "id": "history-v2-unknown-reason",
+      "valid": false,
+      "input": {
+        "contract": "change-history-result/v2",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "annulled",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ],
+            "actor_kind": "service"
+          }
+        ]
+      }
+    },
+    {
+      "id": "history-v2-missing-changes",
+      "valid": false,
+      "input": {
+        "contract": "change-history-result/v2",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE"
+      }
+    },
+    {
+      "id": "history-v2-actor-metadata-gap",
+      "valid": true,
+      "input": {
+        "contract": "change-history-result/v2",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "INCOMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "retracted",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ],
+            "actor_kind": null
+          }
+        ],
+        "incomplete_reasons": [
+          "METADATA_UNAVAILABLE"
+        ]
+      }
+    },
+    {
+      "id": "history-v2-actor-gap-complete",
+      "valid": false,
+      "input": {
+        "contract": "change-history-result/v2",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "retracted",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ],
+            "actor_kind": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "history-v2-actor-gap-without-note",
+      "valid": false,
+      "input": {
+        "contract": "change-history-result/v2",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "INCOMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "retracted",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ],
+            "actor_kind": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "history-v2-actor-unknown-kind",
+      "valid": false,
+      "input": {
+        "contract": "change-history-result/v2",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "retracted",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ],
+            "actor_kind": "invented"
+          }
+        ]
+      }
+    },
+    {
+      "id": "history-v2-actor-user",
+      "valid": true,
+      "input": {
+        "contract": "change-history-result/v2",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "retracted",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ],
+            "actor_kind": "user"
+          }
+        ]
+      }
+    },
+    {
+      "id": "history-v2-actor-agent",
+      "valid": true,
+      "input": {
+        "contract": "change-history-result/v2",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "retracted",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ],
+            "actor_kind": "agent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "history-v2-actor-omitted",
+      "valid": false,
+      "input": {
+        "contract": "change-history-result/v2",
+        "root": {
+          "kind": "fact_slot",
+          "id": "00000000-0000-4000-8000-000000000020"
+        },
+        "recorded_as_of": null,
+        "completeness": "COMPLETE",
+        "changes": [
+          {
+            "change_id": "00000000-0000-4000-8000-000000000021",
+            "reason": "retracted",
+            "from_version_id": "00000000-0000-4000-8000-000000000011",
+            "to_version_id": "00000000-0000-4000-8000-000000000012",
+            "recorded_at": "2026-11-30T12:00:00Z",
+            "review_decision_id": "00000000-0000-4000-8000-000000000014",
+            "retracted_evidence_refs": [
+              "00000000-0000-4000-8000-000000000022"
+            ]
+          }
+        ]
+      }
+    }
   ]
 }

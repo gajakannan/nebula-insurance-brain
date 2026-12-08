@@ -257,9 +257,9 @@ All of these run on PostgreSQL 18 in the F0008 feature action.
 5. **Envelope backstop and guards:** direct-insert negatives, the basis and state refusals, and per-member independence.
 6. **Migration:** the pilot and F0007 snapshot is byte-identical across upgrade, downgrade and upgrade, and the downgrade guard reports blocking rows.
 
-## Amendment pointer (2026-11-29, proposed)
+## Amendment pointer (proposed 2026-11-29; accepted 2026-12-07)
 
-[ADR-0083](ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md) D3 proposes a reason-aware amendment of the D8 information-state guard for reviewed `corrected`/`retracted` commits. The D8 text above remains the accepted behavior until ADR-0083 is accepted and implemented.
+[ADR-0083](ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md) D3 is the accepted, implemented reason-aware amendment of the D8 information-state guard for reviewed `corrected`/`retracted` commits. Operator acceptance was recorded on 2026-12-07 in remediation run `2026-12-07-f3dec3e8`; its Rule R applies to missing-answer corrections and retractions. The original D8 text above is retained as the prior decision; ADR-0083 governs this amended behavior.
 
 ## References
 

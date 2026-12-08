@@ -1642,6 +1642,213 @@
         "title": "Authorized change history result v1 (ADR-0083 D5)",
         "type": "object"
       },
+      "ContractChangeHistoryResultV2": {
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "completeness": {
+                  "const": "COMPLETE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "incomplete_reasons": {
+                  "maxItems": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "changes": {
+                  "contains": {
+                    "properties": {
+                      "actor_kind": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "actor_kind"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "changes"
+              ]
+            },
+            "then": {
+              "properties": {
+                "completeness": {
+                  "const": "INCOMPLETE"
+                },
+                "incomplete_reasons": {
+                  "contains": {
+                    "const": "METADATA_UNAVAILABLE"
+                  }
+                }
+              },
+              "required": [
+                "incomplete_reasons"
+              ]
+            }
+          }
+        ],
+        "properties": {
+          "changes": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "actor_kind": {
+                  "description": "Actor kind from the canonical commit authorization audit. Null means historical attribution is unavailable; the result must declare METADATA_UNAVAILABLE.",
+                  "enum": [
+                    "user",
+                    "service",
+                    "agent",
+                    null
+                  ]
+                },
+                "change_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "evidence_refs": {
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "uniqueItems": true
+                },
+                "from_version_id": {
+                  "anyOf": [
+                    {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "enum": [
+                    "superseded",
+                    "corrected",
+                    "retracted",
+                    "expired",
+                    "invalidated",
+                    "merged",
+                    "split",
+                    "unspecified"
+                  ]
+                },
+                "recorded_at": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "retracted_evidence_refs": {
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "uniqueItems": true
+                },
+                "review_decision_id": {
+                  "anyOf": [
+                    {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "to_version_id": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "change_id",
+                "reason",
+                "to_version_id",
+                "recorded_at",
+                "actor_kind"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "completeness": {
+            "enum": [
+              "COMPLETE",
+              "INCOMPLETE"
+            ]
+          },
+          "contract": {
+            "const": "change-history-result/v2"
+          },
+          "incomplete_reasons": {
+            "items": {
+              "enum": [
+                "LEGACY_REASON_UNSPECIFIED",
+                "TRAVERSAL_LIMIT",
+                "CYCLE_DETECTED",
+                "MISSING_REFERENCE",
+                "METADATA_UNAVAILABLE"
+              ]
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "recorded_as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "root": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "fact_slot",
+                  "fact_version"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "id"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "contract",
+          "root",
+          "completeness",
+          "changes"
+        ],
+        "title": "Authorized change history result v2 (F0010 actor attribution)",
+        "type": "object"
+      },
       "ContractChangeReasonPolicyV1": {
         "$defs": {
           "evaluation_case": {
@@ -10594,6 +10801,7 @@
     "ContractCanonicalCommitRequest": "https://nebula.local/schemas/canonical-commit-request.schema.json",
     "ContractCanonicalCommitResponse": "https://nebula.local/schemas/canonical-commit-response.schema.json",
     "ContractChangeHistoryResultV1": "https://nebula.local/schemas/change-history-result-v1.schema.json",
+    "ContractChangeHistoryResultV2": "https://nebula.local/schemas/change-history-result-v2.schema.json",
     "ContractChangeReasonPolicyV1": "https://nebula.local/schemas/change-reason-policy-v1.schema.json",
     "ContractContentArtifactManifest": "https://nebula.local/schemas/content-artifact-manifest.schema.json",
     "ContractContentArtifactManifestRead": "https://nebula.local/schemas/content-artifact-manifest-read.schema.json",

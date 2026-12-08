@@ -2,13 +2,14 @@
 
 ## Status
 
-- [x] Proposed
-- [ ] Accepted
+- [ ] Proposed
+- [x] Accepted
 - [ ] Superseded
 - [ ] Rejected
 
 **Date:** 2026-11-29
 **Owner:** Architect
+**Accepted:** 2026-12-07 — operator reply “yes i approve” explicitly approved final remediation closeout and separate ADR acceptance; evidence: [operator approval](../../operations/evidence/runs/2026-12-07-f3dec3e8/operator-approval.md).
 **Plan run:** 2026-11-29-010bdb00; rework 2026-11-29-e0dafb48; second rework 2026-11-29-ca0d0b42 (plan-review 2026-11-29-ef72e359 H-PM3/H-AR3/BC-02) (plan-review 2026-11-29-af9f9bb4 H-PM1/H-PM2/H-AR1/H-AR2, BC-01)
 **Requirements:** F0010 Phase A approved with operator token `approve-phase-a`, 2026-11-29, including assumptions A1–A5. Phase B approved 2026-11-29 by operator token `approve-phase-b`; the rework (D1 selection rule, D2, D3a ETERNAL, D4a source closure, D5 audit, D8 policy contract) was approved 2026-11-29 in run 2026-11-29-e0dafb48 (operator tokens `approve-phase-a`, `approve-phase-b`); the second rework (D1 inputs, D2 step 4 content binding, D3a `answer_changed`, D8 14 codes) was approved 2026-11-29 in run 2026-11-29-ca0d0b42 (operator token `approve-phase-b`). Plan approval does not formally accept this ADR; the proofs below and explicit operator acceptance are required.
 **Amends:** [ADR-0078](ADR-0078-bitemporal-version-contract-and-close-only-immutability.md) D8 (information-state guard), by the rule in D3. ADR-0078's decision text is not edited in place; it carries a pointer to this record.
@@ -55,7 +56,7 @@ The proposal's existing `review_decision_id` must resolve, inside the commit's u
 2. has action `REJECT` for `retracted` or `CORRECT` for `corrected` (never `ACCEPT` or `BLOCKED`; a wrong action is `change_reason_decision_mismatch`); for `corrected`, the corrected assertion created by the decision states the successor's information state (otherwise `review_decision_invalid`);
 3. targets the slot being changed through its recorded assertion or version linkage.
 
-4. **Content binding (plan-review H-AR3).** For `corrected` the service resolves the decision's corrected assertion and its immutable `corrected_value` (`ReviewDecisionRow.corrected_assertion_id`/`corrected_value`), normalizes it through the same answer policy that canonicalizes the proposal (`TemporalCommitService._canonical_value`), and compares the whole normalized answer — typed value, information state and searched scope — to the proposal's under the existing `_same_answer` semantics. The result is `reviewed_answer_matches`. A mismatch (same action, same slot and same state but a different value or a different searched scope) is refused `correction_content_mismatch` and writes nothing. An unresolvable or valueless corrected assertion is `review_decision_invalid`. The caller never supplies the reviewed value; the server derives it. For `retracted` there is no reviewed replacement: the successor's `NOT_STATED`/`NOT_FOUND` state and searched scope are the caller's, validated by the F0007 scope rules, and are not review-bound (F0018 supplies the scope in its orchestration).
+4. **Content binding (plan-review H-AR3).** For `corrected` the service resolves the decision's corrected assertion and its immutable `corrected_value` (`ReviewDecisionRow.corrected_assertion_id`/`corrected_value`), normalizes it through the same answer policy that canonicalizes the proposal (`CanonicalCommitService._canonical_value`), and compares the whole normalized answer — typed value, information state and searched scope — to the proposal's under the existing `_same_answer` semantics. The result is `reviewed_answer_matches`. A mismatch (same action, same slot and same state but a different value or a different searched scope) is refused `correction_content_mismatch` and writes nothing. An unresolvable or valueless corrected assertion is `review_decision_invalid`. The caller never supplies the reviewed value; the server derives it. For `retracted` there is no reviewed replacement: the successor's `NOT_STATED`/`NOT_FOUND` state and searched scope are the caller's, validated by the F0007 scope rules, and are not review-bound (F0018 supplies the scope in its orchestration).
 
 Otherwise: `review_decision_required` (absent) or `review_decision_invalid` (present but failing 1–3 or unresolvable in 4). Refusal precedence inside the decision stage: required, invalid, action mismatch (`change_reason_decision_mismatch`), content mismatch (`correction_content_mismatch`). The service never creates the decision; review-to-commit orchestration is F0018. The review decision does not confer commit authority; the caller still needs `fact_slot:commit`.
 
@@ -77,7 +78,7 @@ The unchanged valid range means the exclusion constraint sees the new row at the
 
 ### D3a. Temporal kinds, ETERNAL included (plan-review BC-01)
 
-`change_policy.evaluate` runs in `TemporalCommitService.commit` after slot lock and current-version load and **before** dispatch to `_commit_v1` or `_commit_eternal`, so no kind bypasses it. Refusal precedence is fixed: kind-shape mismatch (`KIND_SHAPE_MISMATCH`), then reason and decision (`change_reason_*`, `review_decision_*`), then state and range (`retraction_*`, `state_supersession_refused`), then placement guards.
+`change_policy.evaluate` runs in `CanonicalCommitService.commit` after slot lock and current-version load and **before** dispatch to `_commit_v1` or `_commit_eternal`, so no kind bypasses it. Refusal precedence is fixed: kind-shape mismatch (`KIND_SHAPE_MISMATCH`), then reason and decision (`change_reason_*`, `review_decision_*`), then state and range (`retraction_*`, `state_supersession_refused`), then placement guards.
 
 For a current `PRESENT` ETERNAL version (ADR-0081 D7, valid `(,)`, NULL bound columns) a reviewed `corrected` or `retracted` commit that passes the policy replaces it whole in recorded time: the predecessor's recorded interval closes and the successor is inserted with the same `(,)` valid range, kind `ETERNAL`, NULL bounds and the new state, so `ck_cfv_v1_kind_shape` and the exclusion constraint hold. Rule R is trivially satisfied because the range is fixed. A changed answer without a reviewed `corrected`/`retracted` reason keeps `eternal_conflict`. "Changed" is the server-derived `answer_changed` input (D1), computed with the existing `_same_answer` semantics against every overlapping current version; it is distinct from the `end_revision` flag, which is false for ETERNAL (no end changes). An unchanged ETERNAL answer replaces the current version whole exactly as shipped (ADR-0081 D7), with any reason. Fixtures C17 (changed, refused) and C21 (otherwise identical, unchanged, allowed) prove the pair. STATE and EVENT versions follow D3 unchanged; an EVENT retraction copies its single bounded period. Per-member MULTI slots remain independent.
 
@@ -143,3 +144,11 @@ On PostgreSQL 18 in the F0010 feature action:
 ## References
 
 Master blueprint §§16, 76, 106.3, 110.3; ADR-0009, ADR-0043, ADR-0044, ADR-0052, ADR-0053, ADR-0077, ADR-0078, ADR-0079, ADR-0080; F0010 PRD A1–A5.
+
+## Implementation proof refresh — 2026-12-07 (accepted)
+
+Run `2026-12-07-f3dec3e8` repairs independent audit `2026-12-07-bd6422fb`. The implementation preserves full Rule R bound metadata and copied attestation for both reviewed missing correction and retraction. The history output is versioned as `change-history-result/v2` for required durable actor attribution and explicit legacy metadata gaps; immutable v1 remains installed unchanged. Lifecycle schema validation is in `brain_contracts.lifecycle`; pure vocabulary is in domain. No new route, grant, persisted shape or migration is introduced.
+
+Proofs 1–8 are backed by the fresh [test results](../../operations/evidence/runs/2026-12-07-f3dec3e8/test-execution-report.md): policy kind/state/action/content cases; EX-CHG temporal reads; eight-writer race/rollback/replay; migration round trip and refusal; lifecycle substitution conformance; authorized history/audit failure; source closure depth/cycle and ETERNAL; enum agreement and 576 shared cases/1728 results/zero mismatches. Final changed handwritten coverage is 90.62–100%. Independent [code review](../../operations/evidence/runs/2026-12-07-f3dec3e8/code-review-report.md) and [security review](../../operations/evidence/runs/2026-12-07-f3dec3e8/security-review-report.md) pass. The reports disclose runtime recovery, host-only restore retries and five unrelated jobs skips.
+
+The operator explicitly accepted this ADR on 2026-12-07 with the reply “yes i approve” to the separate closeout/ADR acceptance question. The Accepted checkbox records that decision; implementation permission and reviewer verdicts alone were not treated as acceptance.

@@ -7,8 +7,8 @@ archived_date: "2026-11-30"
 phase: v0.1A
 roadmap_section: Completed
 roadmap_order: 1
-rationale: 'Completed 2026-11-30 in feature run 2026-11-30-119eb5ab: pure change-reason policy at the commit boundary, reviewed retraction and ETERNAL reviewed replacement, decision resolution with audit proof, attestation source closure, four-event lifecycle vocabulary, internal change-history reader, migration 0019 CHECK, three F0011 contracts adopted. All six stories Done; ADR-0083 Proposed.'
-validation_gate: Met in feature run 2026-11-30-119eb5ab (G0-G8) - 42 ACs with observed PostgreSQL, contract and authorization proof; plan-review did not precede the run (operator-ordered).
+rationale: 'Reclosed 2026-12-07 in approved remediation 2026-12-07-f3dec3e8 after independent audit repairs; ADR-0083 accepted 2026-12-07. Original delivery completed 2026-11-30 in feature run 2026-11-30-119eb5ab: pure change-reason policy at the commit boundary, reviewed retraction and ETERNAL reviewed replacement, decision resolution with audit proof, attestation source closure, four-event lifecycle vocabulary, internal change-history reader, migration 0019 CHECK, three F0011 contracts adopted. All six stories Done; original Proposed ADR status is superseded by the acceptance above.'
+validation_gate: Approved remediation 2026-12-07-f3dec3e8 - 2330 passing tests after documented runtime retries, 41 F0010 cases pass, 576 shared cases with zero mismatches, changed handwritten coverage above 80%, independent code/security approval and explicit operator acceptance.
 depends_on:
 - feature:F0008
 - feature:F0009
@@ -24,6 +24,7 @@ governed_by:
 - adr:0079
 - adr:0080
 notes:
+- 'Remediation run 2026-12-07-f3dec3e8 addresses independent audit 2026-12-07-bd6422fb; operator approved 2026-12-07. Scope: durable history actor attribution in compatible new v2 contract, full Rule R copying, all F0010 PostgreSQL CI suites, CR-L1/L2/L3 and fresh evidence/docs. Original completion becomes superseded history; ADR-0083 Accepted 2026-12-07.'
 - 'Requirement-ownership amendment 2026-11-08 - Carry ADR-0043 rule 2: source withdrawal, canonical retraction, access revocation
   and authorized deletion are four distinct event types with distinct effects. F0018 records them; F0026 proves deletion and
   restore.'
@@ -49,6 +50,7 @@ uses_api_contract:
 uses_schema:
 - schema:lifecycle-event-v1
 - schema:change-history-result-v1
+- schema:change-history-result-v2
 - schema:change-reason-policy-v1
 - schema:fact-answer-v1
 - schema:fact-temporal-v1

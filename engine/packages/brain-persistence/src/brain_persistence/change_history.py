@@ -8,6 +8,7 @@ from typing import Any
 from uuid import UUID
 
 from brain_domain.authx import ResourceKey, ResourceType
+from brain_domain.principal import PrincipalKind
 from brain_domain.provenance import LineageNotFound, LineageUnavailable
 from brain_provenance.change_history import MAX_CHANGES, ChangeHistoryPlan
 from sqlalchemy import func, or_, select
@@ -16,6 +17,8 @@ from sqlalchemy.orm import aliased
 
 from brain_persistence.models import (
     AssertionEvidence,
+    AuditEventRow,
+    CanonicalCommitRow,
     CanonicalFactChangeRow,
     CanonicalFactVersionRow,
     FactSlotRow,
@@ -62,6 +65,42 @@ class SqlAlchemyChangeHistoryRepository:
             query = query.where(recorded <= recorded_as_of)
         return list((await self._session.execute(query)).all())
 
+    async def _actor_kinds(self, rows: list[Any]) -> dict[UUID, str | None]:
+        """Use the commit's durable AuthX attribution, never the history reader's actor."""
+        commit_ids = {to_v.commit_id for _change, to_v, _from_v, _at in rows}
+        if not commit_ids:
+            return {}
+        actors: dict[UUID, set[tuple[UUID, str | None]]] = {}
+        for commit_id, actor_id, kind in (
+            await self._session.execute(
+                select(
+                    CanonicalCommitRow.id,
+                    AuditEventRow.actor_principal_id,
+                    AuditEventRow.payload["actor_kind"].as_string(),
+                )
+                .join(
+                    AuditEventRow,
+                    AuditEventRow.decision_id == CanonicalCommitRow.authorization_decision_id,
+                )
+                .where(
+                    CanonicalCommitRow.id.in_(commit_ids),
+                    AuditEventRow.event_type == "authorization_decision",
+                    AuditEventRow.decision.is_(True),
+                    AuditEventRow.action == "commit",
+                    AuditEventRow.operation_outcome == "succeeded",
+                )
+            )
+        ).all():
+            actors.setdefault(commit_id, set()).add((actor_id, kind))
+        result: dict[UUID, str | None] = {}
+        for commit_id in commit_ids:
+            candidates = actors.get(commit_id, set())
+            kind = next(iter(candidates))[1] if len(candidates) == 1 else None
+            # WHY: old commits may have no AuthX link or payload. Explicitly unknown
+            # attribution matches provenance metadata gaps; a current principal is no proof.
+            result[commit_id] = kind if kind in {k.value for k in PrincipalKind} else None
+        return result
+
     async def discover(
         self, slot_id: UUID, version_id: UUID | None, recorded_as_of: datetime | None
     ) -> ChangeHistoryPlan:
@@ -87,6 +126,8 @@ class SqlAlchemyChangeHistoryRepository:
         if len(rows) > MAX_CHANGES:
             rows = rows[:MAX_CHANGES]
             incomplete.append("TRAVERSAL_LIMIT")
+        if any(kind is None for kind in (await self._actor_kinds(rows)).values()):
+            incomplete.append("METADATA_UNAVAILABLE")
         refs: set[UUID] = set()
         for change, to_v, from_v, _at in rows:
             refs.update(UUID(r) for r in _refs(to_v))
@@ -142,6 +183,7 @@ class SqlAlchemyChangeHistoryRepository:
         rows = (await self._rows(plan.slot_id, plan.version_id, recorded_as_of))[:MAX_CHANGES]
         if tuple(change.id for change, *_ in rows) != plan.change_ids:
             raise LineageUnavailable()
+        actors = await self._actor_kinds(rows)
         changes: list[dict[str, Any]] = []
         for change, to_v, from_v, at in rows:
             reason = change.reason if change.reason in _REASONS else "unspecified"
@@ -151,6 +193,7 @@ class SqlAlchemyChangeHistoryRepository:
                 "from_version_id": str(change.from_version_id) if change.from_version_id else None,
                 "to_version_id": str(change.to_version_id),
                 "recorded_at": _utc(at),
+                "actor_kind": actors[to_v.commit_id],
                 "review_decision_id": str(to_v.review_decision_id)
                 if to_v.review_decision_id
                 else None,
