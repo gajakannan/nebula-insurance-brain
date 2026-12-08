@@ -62,9 +62,13 @@ async def test_history_lists_the_retraction_in_deterministic_order(world):
     w = world
     slot, evidence, original, decision, successor = await retracted_slot(w)
     result = await read(w, w.service, slot)
-    assert result["contract"] == "change-history-result/v1" and result["completeness"] == "COMPLETE"
+    assert result["contract"] == "change-history-result/v2"
+    # Direct service fixtures intentionally have no linked authorization decision.
+    assert result["completeness"] == "INCOMPLETE"
+    assert result["incomplete_reasons"] == ["METADATA_UNAVAILABLE"]
     assert [c["reason"] for c in result["changes"]] == ["superseded", "retracted"]
     first, last = result["changes"]
+    assert first["actor_kind"] is None and last["actor_kind"] is None
     assert first["from_version_id"] is None and first["evidence_refs"] == [str(evidence)]
     assert (last["from_version_id"], last["to_version_id"]) == (str(original), str(successor))
     assert last["review_decision_id"] == str(decision)
@@ -76,6 +80,26 @@ async def test_history_lists_the_retraction_in_deterministic_order(world):
         slot,
     )
     assert [c["change_id"] for c in result["changes"]] == [r[0] for r in expected]
+
+
+async def test_history_actor_kind_is_from_commit_audit_not_current_reader(world):
+    """S0005 AC1: current user READ authority never changes the original service actor."""
+    w = world
+    slot = await w.slot()
+    evidence = w.evidence(("2026-01-01", "DAY"))
+    committed = await w.post(slot, w.body(money("2000000"), start=START, evidence=[evidence]))
+    assert committed.status_code == 201, committed.text
+    result = await read(w, limited_reader(w), slot)
+    assert result["completeness"] == "COMPLETE"
+    assert [row["actor_kind"] for row in result["changes"]] == ["service"]
+    expected = w.rows(
+        "SELECT a.payload->>'actor_kind' FROM canonical_fact_version v "
+        "JOIN canonical_commit c ON c.id = v.commit_id "
+        "JOIN audit_event a ON a.decision_id = c.authorization_decision_id "
+        "WHERE v.slot_id = %s AND a.event_type = 'authorization_decision'",
+        slot,
+    )
+    assert [row["actor_kind"] for row in result["changes"]] == [r[0] for r in expected]
 
 
 async def test_recorded_as_of_bounds_the_history(world):
@@ -101,7 +125,7 @@ async def test_version_root_lists_only_its_changes(world):
         await read(w, w.service, slot, version_id=uuid4())
 
 
-async def test_one_denied_source_refuses_the_whole_history_non_disclosingly(world):
+async def test_one_denied_source_refuses_the_whole_history_non_disclosingly(world, monkeypatch):
     """S0005 AC4: a retracted version's source the reader cannot READ refuses everything,
     like a missing slot, though the slot grant itself is held."""
     w = world
@@ -113,12 +137,18 @@ async def test_one_denied_source_refuses_the_whole_history_non_disclosingly(worl
     decision = w.seed_decision(secret, "REJECT")
     await w.commit_at(slot, retraction(w, slot, decision), "2026-03-01T12:00:00Z")
     limited = limited_reader(w)
-    with pytest.raises(NOT_FOUND) as refused:
-        await read(w, limited, slot)
+
+    async def forbidden_materialize(*args):
+        pytest.fail("Denied history must not materialize actor or evidence metadata")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(SqlAlchemyChangeHistoryRepository, "materialize", forbidden_materialize)
+        with pytest.raises(NOT_FOUND) as refused:
+            await read(w, limited, slot)
     assert str(secret) not in str(refused.value)
     with pytest.raises(NOT_FOUND):
         await read(w, limited, uuid4())  # an absent slot is indistinguishable
-    assert (await read(w, w.service, slot))["completeness"] == "COMPLETE"
+    assert (await read(w, w.service, slot))["incomplete_reasons"] == ["METADATA_UNAVAILABLE"]
 
 
 async def test_cross_tenant_reader_cannot_read_the_history(world):

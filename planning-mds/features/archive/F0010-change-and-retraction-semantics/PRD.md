@@ -4,7 +4,7 @@
 **Feature Name:** Change/retraction semantics
 **Priority:** Critical
 **Phase:** MVP — v0.1A
-**Status:** Phase A and B approved 2026-11-29 in run `2026-11-29-010bdb00`; plan-review `2026-11-29-af9f9bb4` was CONDITIONALLY READY (5 High); rework run `2026-11-29-e0dafb48` (A+B) approved 2026-11-29 (`approve-phase-a`, `approve-phase-b`); second plan-review `2026-11-29-ef72e359` (3 High) repaired in Phase B rework run `2026-11-29-ca0d0b42`, approved 2026-11-29 (`approve-phase-b`); implemented in feature run `2026-11-30-119eb5ab` (Done 2026-11-30)
+**Status:** Done / Archived; remediation `2026-12-07-f3dec3e8` approved 2026-12-07; ADR-0083 Accepted. Original planning history: Phase A and B approved 2026-11-29 in run `2026-11-29-010bdb00`; plan-review `2026-11-29-af9f9bb4` was CONDITIONALLY READY (5 High); rework run `2026-11-29-e0dafb48` (A+B) approved 2026-11-29 (`approve-phase-a`, `approve-phase-b`); second plan-review `2026-11-29-ef72e359` (3 High) repaired in Phase B rework run `2026-11-29-ca0d0b42`, approved 2026-11-29 (`approve-phase-b`); implemented in feature run `2026-11-30-119eb5ab` (Done 2026-11-30)
 **Plan Run:** `2026-11-29-ca0d0b42` (Phase B rework; earlier `2026-11-29-e0dafb48`, original `2026-11-29-010bdb00`)
 
 ## Feature Statement

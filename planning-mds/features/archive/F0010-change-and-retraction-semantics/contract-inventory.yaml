@@ -1,8 +1,33 @@
 feature: F0010
-status: Phase B design 2026-11-29 (plan run 2026-11-29-010bdb00; reworks 2026-11-29-e0dafb48, 2026-11-29-ca0d0b42)
+status: As built; remediation 2026-12-07-f3dec3e8 approved 2026-12-07
 existing_bundle: brain-contracts/v1
-runtime_policy: The feature action copies each resource below into scripts/contracts/sources.yaml and regenerates the root snapshot, installed bundle, generated Pydantic, AJV assets and OpenAPI snapshot with the shipped F0011 toolchain. A planned state marks a path the feature run creates.
+runtime_policy: Authored resources feed scripts/contracts/sources.yaml and the F0011 generator. Released identities
+  remain byte-identical; v2 tightens history actor attribution while v1 is retained for compatibility. Consumers
+  and tests below are existing paths, not planned stubs.
 resources:
+- name: canonical-commit-request
+  version: '1'
+  id: https://nebula.local/schemas/canonical-commit-request.schema.json
+  source: planning-mds/schemas/canonical-commit-request.schema.json
+  source_sha256_at_design: fd45ed9285848950b0043db87e719803967beb22bbc6b4eb0b066b9c4fa73285
+  owner: facts
+  disposition: retain-versioned-boundary
+  consumer_entry_points:
+  - entry_point: brain_api.schemas.facts.CommitProposalIn / brain_api.routes.facts.commit_fact
+    path: engine/apps/api/src/brain_api/schemas/facts.py
+    state: existing
+  compatibility_tests:
+  - path: engine/apps/api/tests/test_facts.py
+    state: existing
+  - path: engine/tests/integration/test_temporal_v1_commit.py
+    state: existing
+  - path: engine/tests/integration/test_f0011_consumer_contracts.py
+    state: existing
+  version_selector: Existing native CommitProposalIn; slot identity_version selects pilot valid_from/valid_to
+    versus identity-v1 temporal shape.
+  wire_profile: native-compat/v1
+  integration_notes: Source remains published/documented; retain the HTTP DTO and domain validation/reason
+    precedence. No new raw-request schema gate before authorization.
 - name: lifecycle-event-v1
   version: '1'
   id: https://nebula.local/schemas/lifecycle-event-v1.schema.json
@@ -11,15 +36,16 @@ resources:
   owner: temporal
   disposition: adopt
   consumer_entry_points:
-  - entry_point: brain_domain.lifecycle.validate_event
-    path: engine/packages/brain-domain/src/brain_domain/lifecycle.py
-    state: planned
+  - entry_point: brain_contracts.lifecycle.validate_event
+    path: engine/packages/brain-contracts/src/brain_contracts/lifecycle.py
+    state: existing
   compatibility_tests:
-  - path: engine/packages/brain-domain/tests/test_lifecycle.py
-    state: planned
+  - path: engine/packages/brain-contracts/tests/test_lifecycle.py
+    state: existing
   version_selector: contract is the constant lifecycle-event/v1; event_type selects the variant.
   wire_profile: portable-json/v1
-  integration_notes: Definition only in F0010. F0018 is the future recording consumer and is not inventoried until it exists.
+  integration_notes: Definition only in F0010. F0018 is the future recording consumer and is not inventoried
+    until it exists.
 - name: change-history-result-v1
   version: '1'
   id: https://nebula.local/schemas/change-history-result-v1.schema.json
@@ -27,18 +53,35 @@ resources:
   source_sha256_at_design: c09cfb02efa9c7f0d5fa744f92ff18c5149f40f81a3306c7c182955e0bc5c5fa
   owner: provenance
   disposition: adopt
+  consumer_entry_points: []
+  compatibility_tests:
+  - path: engine/packages/brain-contracts/tests/test_schema_runtime.py
+    state: existing
+  version_selector: Retained immutable change-history-result/v1 for compatibility validation; the internal
+    reader emits v2.
+  wire_profile: portable-json/v1
+  integration_notes: No active reader emits v1; retain its installed schema and historical conformance cases
+    unchanged.
+- name: change-history-result-v2
+  version: '2'
+  id: https://nebula.local/schemas/change-history-result-v2.schema.json
+  source: planning-mds/schemas/change-history-result-v2.schema.json
+  source_sha256_at_design: 1e79d08ea5b146e39c02a505d6eb1ebaa5508ad67e413e12967e75917fe83b6e
+  owner: provenance
+  disposition: adopt
   consumer_entry_points:
   - entry_point: brain_provenance.change_history.ChangeHistoryReader.read (output guard before audit commit)
     path: engine/packages/brain-provenance/src/brain_provenance/change_history.py
-    state: planned
+    state: existing
   compatibility_tests:
   - path: engine/packages/brain-provenance/tests/test_change_history.py
-    state: planned
+    state: existing
   - path: engine/tests/integration/test_f0010_change_history.py
-    state: planned
-  version_selector: contract is the constant change-history-result/v1.
+    state: existing
+  version_selector: contract is the constant change-history-result/v2.
   wire_profile: portable-json/v1
-  integration_notes: Internal reader; F0020/F0022/F0023 are future consumers and are not inventoried until they exist.
+  integration_notes: Internal reader; F0020/F0022/F0023 are future consumers and are not inventoried until
+    they exist.
 - name: change-reason-policy-v1
   version: '1'
   id: https://nebula.local/schemas/change-reason-policy-v1.schema.json
@@ -47,29 +90,18 @@ resources:
   owner: temporal
   disposition: adopt
   consumer_entry_points:
-  - entry_point: brain_temporal.change_policy.evaluate (fixture-driven conformance; policy table validated against the contract)
+  - entry_point: brain_temporal.change_policy.evaluate (fixture-driven conformance; policy table validated
+      against the contract)
     path: engine/packages/brain-temporal/src/brain_temporal/change_policy.py
-    state: planned
-  compatibility_tests:
-  - path: engine/packages/brain-temporal/tests/test_change_policy.py
-    state: planned
-  - path: engine/tests/integration/test_f0010_change_matrix.py
-    state: planned
-  version_selector: contract is the constant change-reason-policy/v1; evaluation cases use the evaluation_case definition.
-  wire_profile: portable-json/v1
-  integration_notes: Positive and negative fixtures are in the feature's contract-examples.json (22 evaluation cases, 1 positive policy document). The policy function stays internal; the contract validates the table, the 14 refusal codes and the shared cases.
-- name: canonical-commit-request
-  version: existing
-  source: engine/packages/brain-contracts/src/brain_contracts/resources/v1/canonical-commit-request.schema.json
-  owner: temporal
-  disposition: unchanged
-  consumer_entry_points:
-  - entry_point: brain_temporal.commit.TemporalCommitService.commit
-    path: engine/packages/brain-temporal/src/brain_temporal/commit.py
     state: existing
   compatibility_tests:
   - path: engine/packages/brain-temporal/tests/test_change_policy.py
-    state: planned
-  version_selector: unchanged
+    state: existing
+  - path: engine/tests/integration/test_f0010_change_matrix.py
+    state: existing
+  version_selector: contract is the constant change-reason-policy/v1; evaluation cases use the evaluation_case
+    definition.
   wire_profile: portable-json/v1
-  integration_notes: The reason enum is unchanged; the three-way enum agreement test is added. New refusal codes are problem codes, not schema changes.
+  integration_notes: Positive and negative fixtures are in the feature's contract-examples.json (22 evaluation
+    cases, 1 positive policy document). The policy function stays internal; the contract validates the table,
+    the 14 refusal codes and the shared cases.

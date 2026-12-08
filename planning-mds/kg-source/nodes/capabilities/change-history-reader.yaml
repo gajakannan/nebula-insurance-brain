@@ -1,6 +1,6 @@
 id: capability:change-history-reader
 label: Authorized change-history reader
-notes: "Implemented in F0010 (feature run 2026-11-30-119eb5ab): internal unrouted ChangeHistoryReader over the F0009 prepare_reads hook. ADR-0083 remains Proposed; HTTP exposure is F0020."
+notes: "Implemented in F0010 (feature run 2026-11-30-119eb5ab): internal unrouted ChangeHistoryReader over the F0009 prepare_reads hook. Remediation 2026-12-07-f3dec3e8 adds required durable actor attribution via change-history-result/v2; released v1 is retained unchanged. ADR-0083 accepted 2026-12-07 (operator approval in remediation 2026-12-07-f3dec3e8); HTTP exposure is F0020."
 source_docs:
 - F0010/feature-assembly-plan.md
 - F0010/PRD.md
@@ -14,3 +14,4 @@ related_nodes:
 - capability:provenance-lineage
 - capability:authorization-enforcement
 - schema:change-history-result-v1
+- schema:change-history-result-v2

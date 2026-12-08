@@ -52,3 +52,11 @@ The PRD, STATUS, GETTING-STARTED, and story files are authored by the `plan` act
 [ADR-0060](../../architecture/decisions/ADR-0060-docling-graph-document-pipeline-orchestration.md) governed this planned work until the operator Rejected it on 2026-11-08; see the withdrawal note above.
 
 - Exercise duplicate upstream outputs and activity/job retries through canonical commit idempotency. Extraction graph writes, local deduplication, and upstream schema validation cannot bypass review, authorization, or bitemporal integrity.
+
+## F0010 receiving obligations (2026-12-07 remediation)
+
+Before F0018's feature action, PM runs a fresh plan-review of its approved plan; Architect runs `hint.py` and `blast.py` before the first code edit. These correct the F0010 process deviations recorded in original closeout `2026-11-30-119eb5ab`. Owner: PM + Architect; gate: F0018 G0.
+
+Consume the shipped reason policy and decision-action/content binding, including copied full temporal metadata for reviewed missing answers; do not redefine the change/lifecycle vocabulary. History actor attribution comes from durable original commit audit metadata. `brain_contracts.lifecycle.validate_event` validates lifecycle payloads above the domain; `brain_domain.lifecycle` holds pure vocabulary only.
+
+The original low recommendations CR-L1 (unused retraction source access), CR-L2 (unbounded review-decision scan) and CR-L3 (reverse schema dependency) are addressed in F0010 remediation `2026-12-07-f3dec3e8`; the operator approved that remediation and accepted ADR-0083 on 2026-12-07. They are not additional F0018 implementation scope. Review-to-commit orchestration, source authority, RLS, event recording and tombstones remain F0018 scope.

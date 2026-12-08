@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/change-history-result-v2.schema.json",
+  "title": "Authorized change history result v2 (F0010 actor attribution)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "root",
+    "completeness",
+    "changes"
+  ],
+  "properties": {
+    "contract": {
+      "const": "change-history-result/v2"
+    },
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "fact_slot",
+            "fact_version"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "recorded_as_of": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "completeness": {
+      "enum": [
+        "COMPLETE",
+        "INCOMPLETE"
+      ]
+    },
+    "incomplete_reasons": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "LEGACY_REASON_UNSPECIFIED",
+          "TRAVERSAL_LIMIT",
+          "CYCLE_DETECTED",
+          "MISSING_REFERENCE",
+          "METADATA_UNAVAILABLE"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "change_id",
+          "reason",
+          "to_version_id",
+          "recorded_at",
+          "actor_kind"
+        ],
+        "properties": {
+          "change_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "enum": [
+              "superseded",
+              "corrected",
+              "retracted",
+              "expired",
+              "invalidated",
+              "merged",
+              "split",
+              "unspecified"
+            ]
+          },
+          "from_version_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor_kind": {
+            "enum": [
+              "user",
+              "service",
+              "agent",
+              null
+            ],
+            "description": "Actor kind from the canonical commit authorization audit. Null means historical attribution is unavailable; the result must declare METADATA_UNAVAILABLE."
+          },
+          "review_decision_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "retracted_evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "completeness": {
+            "const": "COMPLETE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "incomplete_reasons": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "changes": {
+            "contains": {
+              "properties": {
+                "actor_kind": {
+                  "type": "null"
+                }
+              },
+              "required": [
+                "actor_kind"
+              ]
+            }
+          }
+        },
+        "required": [
+          "changes"
+        ]
+      },
+      "then": {
+        "properties": {
+          "completeness": {
+            "const": "INCOMPLETE"
+          },
+          "incomplete_reasons": {
+            "contains": {
+              "const": "METADATA_UNAVAILABLE"
+            }
+          }
+        },
+        "required": [
+          "incomplete_reasons"
+        ]
+      }
+    }
+  ]
+}

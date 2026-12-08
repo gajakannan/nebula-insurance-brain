@@ -1479,6 +1479,45 @@
         ]
       },
       "note": ""
+    },
+    {
+      "contract_id": "https://nebula.local/schemas/change-history-result-v2.schema.json",
+      "source": "planning-mds/schemas/change-history-result-v2.schema.json",
+      "source_sha256": "1e79d08ea5b146e39c02a505d6eb1ebaa5508ad67e413e12967e75917fe83b6e",
+      "schema_pointer": "/allOf/0",
+      "behavior": "if/then complete history has no incomplete reasons",
+      "witnesses": {
+        "then_accept": [
+          "F0011-C1388"
+        ],
+        "then_reject": [
+          "F0011-C1390"
+        ],
+        "false_accept": [
+          "F0011-C1389"
+        ]
+      },
+      "note": ""
+    },
+    {
+      "contract_id": "https://nebula.local/schemas/change-history-result-v2.schema.json",
+      "source": "planning-mds/schemas/change-history-result-v2.schema.json",
+      "source_sha256": "1e79d08ea5b146e39c02a505d6eb1ebaa5508ad67e413e12967e75917fe83b6e",
+      "schema_pointer": "/allOf/1",
+      "behavior": "if/then unknown actor kind requires explicit metadata incompleteness",
+      "witnesses": {
+        "then_accept": [
+          "F0011-C1393"
+        ],
+        "then_reject": [
+          "F0011-C1394",
+          "F0011-C1395"
+        ],
+        "false_accept": [
+          "F0011-C1388"
+        ]
+      },
+      "note": ""
     }
   ],
   "execution_status": "pass:363 cases across JSON Schema/Pydantic/AJV;79 exact branch witnesses; see feature run2026-11-22-885e8734 artifacts/test-results/conformance.json",

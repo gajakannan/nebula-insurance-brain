@@ -135,8 +135,11 @@ def evaluate(i: PolicyInput) -> Allow | Refuse:
     if not i.identity_v1:
         return Allow(reason)
     if reason is ChangeReason.CORRECTED:
-        if i.successor_state in MISSING_STATES and not i.same_range:
-            return Refuse(RefusalCode.RETRACTION_RANGE_MISMATCH)
+        if i.successor_state in MISSING_STATES:
+            if i.predecessor_state != "PRESENT":
+                return Refuse(RefusalCode.RETRACTION_PREDECESSOR_NOT_PRESENT)
+            if not i.same_range:
+                return Refuse(RefusalCode.RETRACTION_RANGE_MISMATCH)
         return Allow(reason)
     # superseded
     if i.temporal_kind is TemporalKind.ETERNAL:

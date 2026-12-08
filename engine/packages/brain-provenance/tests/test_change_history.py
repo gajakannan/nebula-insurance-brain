@@ -28,6 +28,7 @@ def _change(reason: str = "retracted", change_id=CHANGE_ID) -> dict:  # type: ig
         "from_version_id": str(uuid4()),
         "to_version_id": str(uuid4()),
         "recorded_at": NOW.isoformat(),
+        "actor_kind": "service",
     }
 
 
@@ -89,6 +90,7 @@ async def test_complete_history_for_a_slot_root() -> None:
     assert result["root"] == {"kind": "fact_slot", "id": str(SLOT_ID)}
     assert result["recorded_as_of"] is None
     assert "incomplete_reasons" not in result
+    assert result["changes"][0]["actor_kind"] == "service"
 
 
 async def test_version_root_and_recorded_as_of_are_echoed() -> None:
@@ -147,3 +149,32 @@ async def test_output_contract_violation_returns_no_partial_history() -> None:
     events: list[str] = []
     with pytest.raises(LineageUnavailable):
         await _read(FakeRepository(events, [_change("not-a-reason")]))
+
+
+@pytest.mark.parametrize("actor", ["user", "service", "agent"])
+async def test_actor_kind_is_preserved_from_the_repository(actor) -> None:
+    change = {**_change(), "actor_kind": actor}
+    result = await _read(FakeRepository([], [change]))
+    assert result["changes"][0]["actor_kind"] == actor
+
+
+async def test_missing_actor_kind_is_an_explicit_metadata_gap() -> None:
+    repository = FakeRepository([], [{**_change(), "actor_kind": None}])
+    repository.plan = replace(repository.plan, incomplete=("METADATA_UNAVAILABLE",))
+    result = await _read(repository)
+    assert result["changes"][0]["actor_kind"] is None
+    assert result["completeness"] == "INCOMPLETE"
+    assert result["incomplete_reasons"] == ["METADATA_UNAVAILABLE"]
+
+
+@pytest.mark.parametrize("actor", [None, "invented"])
+async def test_unknown_actor_cannot_be_returned_as_complete_history(actor) -> None:
+    with pytest.raises(LineageUnavailable):
+        await _read(FakeRepository([], [{**_change(), "actor_kind": actor}]))
+
+
+async def test_actor_kind_cannot_be_silently_omitted() -> None:
+    change = _change()
+    del change["actor_kind"]
+    with pytest.raises(LineageUnavailable):
+        await _read(FakeRepository([], [change]))

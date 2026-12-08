@@ -148,7 +148,9 @@ node_bindings:
         - engine/packages/brain-provenance/src/brain_provenance/change_history.py
       schemas:
         - planning-mds/schemas/change-history-result-v1.schema.json
+        - planning-mds/schemas/change-history-result-v2.schema.json
       tests:
+        - engine/packages/brain-provenance/tests/test_change_history.py
         - engine/tests/integration/test_f0010_change_history.py
   - id: capability:change-reason-governance
     paths:
@@ -168,6 +170,7 @@ node_bindings:
         - engine/tests/integration/test_f0010_eternal.py
         - engine/tests/integration/test_f0010_migration.py
         - engine/tests/integration/test_f0010_retraction.py
+        - engine/tests/integration/test_f0010_review_linkage.py
   - id: capability:credential-rejection-throttle
     paths:
       backend:
@@ -364,10 +367,12 @@ node_bindings:
       architecture:
         - planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md
       backend:
+        - engine/packages/brain-contracts/src/brain_contracts/lifecycle.py
         - engine/packages/brain-domain/src/brain_domain/lifecycle.py
       schemas:
         - planning-mds/schemas/lifecycle-event-v1.schema.json
       tests:
+        - engine/packages/brain-contracts/tests/test_lifecycle.py
         - engine/packages/brain-domain/tests/test_lifecycle.py
   - id: capability:local-dependency-stack
     paths:

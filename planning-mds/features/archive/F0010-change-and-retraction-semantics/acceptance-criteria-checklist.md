@@ -1,6 +1,6 @@
 # F0010 acceptance criteria checklist
 
-42 independently reviewable ACs. Observed evidence from feature run `2026-11-30-119eb5ab` (G0–G8).
+42 independently reviewable ACs. Baseline evidence: feature run `2026-11-30-119eb5ab` (G0–G8). Fresh remediation proof is in `2026-12-07-f3dec3e8` test-execution-report.md and coverage-report.md; all 41 F0010 cases pass and shared conformance has 576 cases/zero mismatches. The operator approved closeout and ADR-0083 on 2026-12-07; current completion evidence is the remediation run, with original history retained.
 
 | Story / AC | Required observed proof | Status |
 |---|---|---|
