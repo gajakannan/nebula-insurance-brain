@@ -298,8 +298,8 @@ def test_installed_bundle_resource_count_and_identity():
     # attempt carriers, and review-decision as their closed $ref dependency.
     # F0012 adds the ontology module authoring, release manifest and impact report.
     assert (
-        len(bundle._manifest["resources"]) == 35
-    )  # F0010 adds lifecycle-event, change-history-result, change-reason-policy
+        len(bundle._manifest["resources"]) == 36
+    )  # F0010 adds lifecycle-event, history v1/v2 and change-reason-policy.
     for name in (
         "ontology-module-authoring-v1",
         "ontology-release-manifest-v1",
@@ -315,6 +315,35 @@ def test_installed_bundle_resource_count_and_identity():
     assert bundle.openapi()["openapi"] == "3.1.0"
     with pytest.raises(ContractError):
         ContractBundle.from_directory("/does-not-exist")
+
+
+def test_history_v1_compatibility_and_v2_actor_attribution_contract():
+    """The released v1 remains readable; v2 makes actor attribution explicit."""
+    bundle = ContractBundle.installed()
+    row = {
+        "change_id": "00000000-0000-4000-8000-000000000001",
+        "to_version_id": "00000000-0000-4000-8000-000000000002",
+        "reason": "superseded",
+        "recorded_at": "2026-11-30T00:00:00Z",
+    }
+    history = {
+        "contract": "change-history-result/v1",
+        "root": {"kind": "fact_slot", "id": "00000000-0000-4000-8000-000000000003"},
+        "completeness": "COMPLETE",
+        "changes": [row],
+    }
+    bundle.validate(
+        ContractRef("change-history-result-v1", "1"), history, profile="portable-json/v1"
+    )
+    history["contract"] = "change-history-result/v2"
+    with pytest.raises(ContractError):
+        bundle.validate(
+            ContractRef("change-history-result-v2", "2"), history, profile="portable-json/v1"
+        )
+    row["actor_kind"] = "service"
+    bundle.validate(
+        ContractRef("change-history-result-v2", "2"), history, profile="portable-json/v1"
+    )
 
 
 def test_portable_exact_end_pattern_preserves_native_reader_policy():

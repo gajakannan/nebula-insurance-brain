@@ -1,0 +1,43 @@
+I001 [*] Import block is un-sorted or un-formatted
+  --> packages/brain-persistence/src/brain_persistence/change_history.py:4:1
+   |
+ 2 |   (ADR-0083 D5). Neither method writes or commits."""
+ 3 |
+ 4 | / from __future__ import annotations
+ 5 | |
+ 6 | | from datetime import UTC, datetime
+ 7 | | from typing import Any
+ 8 | | from uuid import UUID
+ 9 | |
+10 | | from brain_domain.authx import ResourceKey, ResourceType
+11 | | from brain_domain.principal import PrincipalKind
+12 | | from brain_domain.provenance import LineageNotFound, LineageUnavailable
+13 | | from brain_provenance.change_history import MAX_CHANGES, ChangeHistoryPlan
+14 | | from sqlalchemy import func, or_, select
+15 | | from sqlalchemy.ext.asyncio import AsyncSession
+16 | | from sqlalchemy.orm import aliased
+17 | |
+18 | | from brain_persistence.models import (
+19 | |     AssertionEvidence,
+20 | |     AuditEventRow,
+21 | |     CanonicalFactChangeRow,
+22 | |     CanonicalFactVersionRow,
+23 | |     CanonicalCommitRow,
+24 | |     FactSlotRow,
+25 | | )
+   | |_^
+26 |
+27 |   _REASONS = {"superseded", "corrected", "retracted", "expired", "invalidated", "merged", "split"}
+   |
+help: Organize imports
+   |
+20 |     AuditEventRow,
+21 +     CanonicalCommitRow,
+22 |     CanonicalFactChangeRow,
+23 |     CanonicalFactVersionRow,
+   -     CanonicalCommitRow,
+24 |     FactSlotRow,
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

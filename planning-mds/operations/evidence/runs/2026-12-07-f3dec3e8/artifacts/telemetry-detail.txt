@@ -1,0 +1,11 @@
+[product-root] /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain (source: --product-root)
+Traceback (most recent call last):
+  File "/tmp/f0010-pinned-framework/agents/scripts/capture-run-telemetry.py", line 560, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/tmp/f0010-pinned-framework/agents/scripts/capture-run-telemetry.py", line 533, in main
+    phases = [] if args.no_gate_phases else gate_phases(run_folder, session.turns)
+                                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/f0010-pinned-framework/agents/scripts/capture-run-telemetry.py", line 314, in gate_phases
+    match = GATE_STAGE_RE.search(command)
+TypeError: expected string or bytes-like object, got 'list'

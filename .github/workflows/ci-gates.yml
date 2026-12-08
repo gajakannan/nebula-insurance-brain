@@ -246,7 +246,9 @@ jobs:
       # F0012 ontology releases (ADR-0081): migration 0017, install/immutability/concurrency,
       # gated activation and rollback, and ETERNAL/EVENT commits are the only exercise of
       # brain_persistence.ontology_releases.
-      - name: Prove F0004/F0006/F0009/F0012 persistence, lineage and restore (>=80% persistence coverage)
+      # F0010 history/retraction/migration tests require owned PostgreSQL databases;
+      # the runtime-suites job deliberately skips these without an admin URL.
+      - name: Prove F0004/F0006/F0009/F0010/F0012 persistence, lineage and restore (>=80% persistence coverage)
         timeout-minutes: 10
         env:
           BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
@@ -264,6 +266,7 @@ jobs:
           engine/tests/integration/test_f0009_corrections.py
           engine/tests/integration/test_f0009_provenance.py
           engine/tests/integration/test_f0009_temporal_lineage.py
+          engine/tests/integration/test_f0010_*.py
           engine/tests/integration/test_ontology_release_install.py
           engine/tests/integration/test_ontology_activation.py
           engine/tests/integration/test_temporal_kind_activation.py

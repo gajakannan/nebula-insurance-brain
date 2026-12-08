@@ -1,0 +1,7 @@
+# F0010 remediation approved and closed
+
+Audit findings C1/C2/H1/H2/H3 and accepted CR-L1/L2/L3 are implemented. History now carries original commit actor attribution under result v2; immutable v1 remains compatible. Reviewed missing corrections preserve full temporal metadata. PostgreSQL CI selects every F0010 suite. The bounded review lookup retains old links, and lifecycle validation no longer reverses the domain dependency. Feature docs, receiving handoffs and as-built graph are reconciled. The local development database is backed up and upgraded to 0019.
+
+Validation: 2330 passed after exact runtime/host restore retries, 5 unchanged jobs skips, zero unresolved failed; all 41 F0010 cases pass. Handwritten changed-module coverage 90.62–100%. Conformance 576 cases/1728 results/zero mismatches. Type/lint/format/generator checks pass; four fresh security scans have no unresolved vulnerability finding. Independent reviewers approve substantive fixes. See test-execution-report.md, coverage-report.md, code-review-report.md, security-review-report.md and artifacts/review/.
+
+The operator explicitly approved final closeout and separately accepted ADR-0083 on 2026-12-07 (exact reply “yes i approve”; operator-approval.md). G0–G8 completion and the published superseding run are recorded in lifecycle-gates.log, gate-decisions.md and pm-closeout.md. No commit, push, merge or deployment has been performed.

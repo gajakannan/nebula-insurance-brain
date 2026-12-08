@@ -1,0 +1,275 @@
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+...............................................sssss.................... [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 74%]
+.................................................................FF..... [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+...................................................F.................... [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+...............................                                          [100%]
+=================================== FAILURES ===================================
+__ test_dump_and_isolated_restore_preserve_bytes_indexes_and_date_lineage[1] ___
+
+date_services = (<function date_services.<locals>.service at 0x74cdd76c0bf0>, Principal(id=UUID('077fc893-9097-47a6-92e7-40cd4d90bfec'...ocks=(), tables=(), layout=()), <brain_worker.content_publication.AuthorizedContentPublisher object at 0x74cdd8d6bc40>)
+database = 'postgresql://brain:brain@brain-postgres:5432/f0004_8a6cc79f_migration_abc7b491bd4c'
+tmp_path = PosixPath('/tmp/pytest-of-app/pytest-28/test_dump_and_isolated_restore0')
+
+>   ???
+E   AssertionError: {"database_revision": "0019", "verified_artifacts": 1, "verified_runs": 1, "unreferenced_objects": 1, "status": "verified"}
+E     /app/brain/scripts/ops/backup.sh: line 27: docker: command not found
+E     
+E   assert 127 == 0
+E    +  where 127 = CompletedProcess(args=['bash', '/app/brain/scripts/ops/backup.sh'], returncode=127, stdout='{"database_revision": "001...objects": 1, "status": "verified"}\n', stderr='/app/brain/scripts/ops/backup.sh: line 27: docker: command not found\n').returncode
+
+/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/engine/tests/integration/test_content_restore_v2.py:135: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, content and interpretation
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, principals audit and review
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, fact slots and commits
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Fenced document jobs and a completion outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, F0002 tenancy and AuthX substrate — expand (ADR-0061/0062).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, F0002 tenancy and AuthX — validate and constrain (ADR-0061).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, F0002 database safeguards (BLUEPRINT §4.11; operator scope amendment at G4, 2026-09-28).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, F0004 additive content contracts, indexes and append-only date history.
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, F0005 expand-only failure reason on document job events.
+INFO  [alembic.runtime.migration] Running upgrade 0009 -> 0010, F0005 expand-only: four more job failure reasons (Code Review H1/M1, 2026-10-27).
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, F0006 additive versioned assertion semantics and immutable evidence.
+INFO  [alembic.runtime.migration] Running upgrade 0011 -> 0012, F0007 FactSlot identity: additive identity columns and qualifier rows (ADR-0077 D8).
+INFO  [alembic.runtime.migration] 0012 preflight: uq_fact_slot_owner present; 0 legacy fact_slot rows kept
+INFO  [alembic.runtime.migration] Running upgrade 0012 -> 0013, Require a complete legacy/v1 FactSlot identity shape (F0007 review FR-H2).
+INFO  [alembic.runtime.migration] 0013 identity guard installed; existing FactSlot rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0013 -> 0014, F0008 fact-temporal/v1 contract and close-only immutability (ADR-0078).
+INFO  [alembic.runtime.migration] 0014 fact-temporal/v1 contract installed; 0 existing versions kept legacy
+INFO  [alembic.runtime.migration] Running upgrade 0014 -> 0015, F0008 review remediation: split lineage stays within one slot (FR-ARCH-L2).
+INFO  [alembic.runtime.migration] 0015 split-lineage same-slot guard installed
+INFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, F0009 provenance hooks: learning reservations and refused review submissions.
+INFO  [alembic.runtime.migration] 0016 F0009 provenance hooks installed; existing decisions keep a NULL marker
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, F0012 ontology releases: immutable release records and append-only selection.
+INFO  [alembic.runtime.migration] 0017 F0012 ontology release tables installed; no existing row touched
+INFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, F0021 browser sessions: login attempts, sessions, session events and the rejection throttle.
+INFO  [alembic.runtime.migration] Running upgrade 0018 -> 0019, F0010 change reasons: a CHECK guards the stored vocabulary (Proposed ADR-0083 D6).
+INFO  [alembic.runtime.migration] 0019 change-reason CHECK installed; existing rows preserved
+__ test_dump_and_isolated_restore_preserve_bytes_indexes_and_date_lineage[2] ___
+
+date_services = (<function date_services.<locals>.service at 0x74cde4365b10>, Principal(id=UUID('5d52bdc1-76cb-4bf8-b33e-2cc4e6bf519f'...], unavailable_reason=None),)), <brain_worker.content_publication.AuthorizedContentPublisher object at 0x74cddd498600>)
+database = 'postgresql://brain:brain@brain-postgres:5432/f0004_8a6cc79f_migration_5d23bed13041'
+tmp_path = PosixPath('/tmp/pytest-of-app/pytest-28/test_dump_and_isolated_restore1')
+
+>   ???
+E   AssertionError: {"database_revision": "0019", "verified_artifacts": 1, "verified_runs": 1, "unreferenced_objects": 1, "status": "verified"}
+E     /app/brain/scripts/ops/backup.sh: line 27: docker: command not found
+E     
+E   assert 127 == 0
+E    +  where 127 = CompletedProcess(args=['bash', '/app/brain/scripts/ops/backup.sh'], returncode=127, stdout='{"database_revision": "001...objects": 1, "status": "verified"}\n', stderr='/app/brain/scripts/ops/backup.sh: line 27: docker: command not found\n').returncode
+
+/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/engine/tests/integration/test_content_restore_v2.py:135: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, content and interpretation
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, principals audit and review
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, fact slots and commits
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Fenced document jobs and a completion outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, F0002 tenancy and AuthX substrate — expand (ADR-0061/0062).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, F0002 tenancy and AuthX — validate and constrain (ADR-0061).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, F0002 database safeguards (BLUEPRINT §4.11; operator scope amendment at G4, 2026-09-28).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, F0004 additive content contracts, indexes and append-only date history.
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, F0005 expand-only failure reason on document job events.
+INFO  [alembic.runtime.migration] Running upgrade 0009 -> 0010, F0005 expand-only: four more job failure reasons (Code Review H1/M1, 2026-10-27).
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, F0006 additive versioned assertion semantics and immutable evidence.
+INFO  [alembic.runtime.migration] Running upgrade 0011 -> 0012, F0007 FactSlot identity: additive identity columns and qualifier rows (ADR-0077 D8).
+INFO  [alembic.runtime.migration] 0012 preflight: uq_fact_slot_owner present; 0 legacy fact_slot rows kept
+INFO  [alembic.runtime.migration] Running upgrade 0012 -> 0013, Require a complete legacy/v1 FactSlot identity shape (F0007 review FR-H2).
+INFO  [alembic.runtime.migration] 0013 identity guard installed; existing FactSlot rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0013 -> 0014, F0008 fact-temporal/v1 contract and close-only immutability (ADR-0078).
+INFO  [alembic.runtime.migration] 0014 fact-temporal/v1 contract installed; 0 existing versions kept legacy
+INFO  [alembic.runtime.migration] Running upgrade 0014 -> 0015, F0008 review remediation: split lineage stays within one slot (FR-ARCH-L2).
+INFO  [alembic.runtime.migration] 0015 split-lineage same-slot guard installed
+INFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, F0009 provenance hooks: learning reservations and refused review submissions.
+INFO  [alembic.runtime.migration] 0016 F0009 provenance hooks installed; existing decisions keep a NULL marker
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, F0012 ontology releases: immutable release records and append-only selection.
+INFO  [alembic.runtime.migration] 0017 F0012 ontology release tables installed; no existing row touched
+INFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, F0021 browser sessions: login attempts, sessions, session events and the rejection throttle.
+INFO  [alembic.runtime.migration] Running upgrade 0018 -> 0019, F0010 change reasons: a CHECK guards the stored vocabulary (Proposed ADR-0083 D6).
+INFO  [alembic.runtime.migration] 0019 change-reason CHECK installed; existing rows preserved
+_______ test_backup_and_isolated_restore_preserve_reason_column_and_rows _______
+
+database = 'postgresql://brain:brain@brain-postgres:5432/f0004_8a6cc79f_migration_645c3e2aa94e'
+tmp_path = PosixPath('/tmp/pytest-of-app/pytest-28/test_backup_and_isolated_resto0')
+
+>   ???
+E   AssertionError: {"database_revision": "0009", "verified_artifacts": 0, "verified_runs": 0, "unreferenced_objects": 0, "status": "verified"}
+E     /app/brain/scripts/ops/backup.sh: line 27: docker: command not found
+E     
+E   assert 127 == 0
+E    +  where 127 = CompletedProcess(args=['bash', '/app/brain/scripts/ops/backup.sh'], returncode=127, stdout='{"database_revision": "000...objects": 0, "status": "verified"}\n', stderr='/app/brain/scripts/ops/backup.sh: line 27: docker: command not found\n').returncode
+
+/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/engine/tests/integration/test_job_event_reason_migration.py:179: AssertionError
+----------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, content and interpretation
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, principals audit and review
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, fact slots and commits
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Fenced document jobs and a completion outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, F0002 tenancy and AuthX substrate — expand (ADR-0061/0062).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, F0002 tenancy and AuthX — validate and constrain (ADR-0061).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, F0002 database safeguards (BLUEPRINT §4.11; operator scope amendment at G4, 2026-09-28).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, F0004 additive content contracts, indexes and append-only date history.
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, F0005 expand-only failure reason on document job events.
+=============================== warnings summary ===============================
+../../../tmp/f0021-engine-venv/lib/python3.14/site-packages/starlette/testclient.py:53
+  /tmp/f0021-engine-venv/lib/python3.14/site-packages/starlette/testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+packages/brain-security/tests/test_verification.py::test_symmetric_algorithm_confusion_is_rejected
+  /tmp/f0021-engine-venv/lib/python3.14/site-packages/jwt/api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 19 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+    return self._jws.encode(
+
+tests/integration/test_assertion_admission.py: 25 warnings
+tests/integration/test_assertion_authority_projection.py: 9 warnings
+tests/integration/test_assertion_consumers.py: 16 warnings
+tests/integration/test_assertion_migration.py: 21 warnings
+tests/integration/test_assertion_ownership.py: 15 warnings
+tests/integration/test_authx_migration.py: 13 warnings
+tests/integration/test_browser_session_migration.py: 10 warnings
+tests/integration/test_browser_session_store.py: 17 warnings
+tests/integration/test_content_migration_states.py: 37 warnings
+tests/integration/test_content_restore_v2.py: 3 warnings
+tests/integration/test_credential_throttle_store.py: 4 warnings
+tests/integration/test_f0009_corrections.py: 14 warnings
+tests/integration/test_f0009_migration.py: 23 warnings
+tests/integration/test_f0009_provenance.py: 9 warnings
+tests/integration/test_f0009_temporal_lineage.py: 7 warnings
+tests/integration/test_f0010_change_history.py: 8 warnings
+tests/integration/test_f0010_eternal.py: 3 warnings
+tests/integration/test_f0010_migration.py: 6 warnings
+tests/integration/test_f0010_retraction.py: 25 warnings
+tests/integration/test_f0010_review_linkage.py: 1 warning
+tests/integration/test_f0011_consumer_contracts.py: 11 warnings
+tests/integration/test_factslot_answers.py: 39 warnings
+tests/integration/test_factslot_authorized_reads.py: 2 warnings
+tests/integration/test_factslot_identity_guard_migration.py: 24 warnings
+tests/integration/test_factslot_migration.py: 8 warnings
+tests/integration/test_factslot_names.py: 7 warnings
+tests/integration/test_factslot_ownership.py: 5 warnings
+tests/integration/test_factslot_resolution.py: 19 warnings
+tests/integration/test_job_event_reason_migration.py: 22 warnings
+tests/integration/test_ontology_activation.py: 10 warnings
+tests/integration/test_ontology_migration.py: 4 warnings
+tests/integration/test_ontology_release_install.py: 27 warnings
+tests/integration/test_temporal_concurrency.py: 6 warnings
+tests/integration/test_temporal_immutability.py: 36 warnings
+tests/integration/test_temporal_kind_activation.py: 8 warnings
+tests/integration/test_temporal_migration.py: 19 warnings
+tests/integration/test_temporal_reads.py: 14 warnings
+tests/integration/test_temporal_v1_commit.py: 51 warnings
+  /tmp/f0021-engine-venv/lib/python3.14/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+
+tests/security/test_bff_login_callback.py: 28 warnings
+  /tmp/f0021-engine-venv/lib/python3.14/site-packages/httpx2/_client.py:1951: DeprecationWarning: Setting per-request cookies=<...> is being deprecated, because the expected behaviour on cookie persistence is ambiguous. Set cookies directly on the client instance instead.
+    return await self.request(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Name                                                                         Stmts   Miss  Cover   Missing
+----------------------------------------------------------------------------------------------------------
+packages/brain-contracts/src/brain_contracts/__init__.py                         0      0   100%
+packages/brain-contracts/src/brain_contracts/assertions.py                     220     11    95%   128, 148, 150-151, 184, 207, 234-239, 298, 345-346
+packages/brain-contracts/src/brain_contracts/dispatch.py                        52      2    96%   78, 82
+packages/brain-contracts/src/brain_contracts/generated/__init__.py               0      0   100%
+packages/brain-contracts/src/brain_contracts/generated/contracts_v1.py       11397      0   100%
+packages/brain-contracts/src/brain_contracts/lifecycle.py                       32      3    91%   45, 68-69
+packages/brain-contracts/src/brain_contracts/model_adapter.py                   30      2    93%   27-28
+packages/brain-contracts/src/brain_contracts/result.py                          78      0   100%
+packages/brain-contracts/src/brain_contracts/schema_runtime.py                 368     19    95%   203, 230-231, 318, 323-325, 367, 409, 449, 534-537, 547, 574-575, 613-614
+packages/brain-domain/src/brain_domain/__init__.py                               0      0   100%
+packages/brain-domain/src/brain_domain/assertions.py                            85      0   100%
+packages/brain-domain/src/brain_domain/audit.py                                 22      0   100%
+packages/brain-domain/src/brain_domain/authx.py                                365      0   100%
+packages/brain-domain/src/brain_domain/fact_answers.py                         136      1    99%   169
+packages/brain-domain/src/brain_domain/fact_slots.py                           155      0   100%
+packages/brain-domain/src/brain_domain/fact_values.py                          306      3    99%   126, 154, 371
+packages/brain-domain/src/brain_domain/facts.py                                 77      1    99%   127
+packages/brain-domain/src/brain_domain/lifecycle.py                             11      0   100%
+packages/brain-domain/src/brain_domain/ontology.py                              69      2    97%   100, 111
+packages/brain-domain/src/brain_domain/principal.py                             27      0   100%
+packages/brain-domain/src/brain_domain/provenance.py                           257     16    94%   132, 134, 152, 161, 163, 222, 224, 333, 335, 337, 339, 349, 358, 393, 440, 452
+packages/brain-domain/src/brain_domain/review.py                                71      0   100%
+packages/brain-domain/src/brain_domain/temporal.py                             130      1    99%   114
+packages/brain-domain/src/brain_domain/tenancy.py                               63      0   100%
+packages/brain-persistence/src/brain_persistence/__init__.py                     0      0   100%
+packages/brain-persistence/src/brain_persistence/assertion_models.py            50      0   100%
+packages/brain-persistence/src/brain_persistence/assertions.py                 408     59    86%   68-70, 119, 121, 139, 175, 187, 203-204, 211-212, 229-241, 254, 291, 303, 323, 366, 394, 498-499, 505, 525-527, 529, 622, 706, 710, 717, 729-730, 734-735, 741, 759, 763-765, 779, 800, 848-849, 880, 884, 897-898, 907, 910-911, 913, 932, 935
+packages/brain-persistence/src/brain_persistence/authx.py                      123      5    96%   173, 248, 251, 265-266
+packages/brain-persistence/src/brain_persistence/base.py                         8      0   100%
+packages/brain-persistence/src/brain_persistence/browser_session_models.py      68      0   100%
+packages/brain-persistence/src/brain_persistence/browser_sessions.py           319     18    94%   265-266, 465-466, 471, 481-482, 516, 520-522, 601-605, 791, 808, 832, 848
+packages/brain-persistence/src/brain_persistence/change_history.py              83      6    93%   72, 115, 127-128, 163, 185
+packages/brain-persistence/src/brain_persistence/content_models.py              22      0   100%
+packages/brain-persistence/src/brain_persistence/content_operations.py         190     20    89%   87, 138, 154-155, 168, 172, 178, 223, 229, 242, 244, 338, 409, 428, 453, 459, 463-466
+packages/brain-persistence/src/brain_persistence/content_repository.py         170     22    87%   31, 79, 92, 119, 163, 166, 191, 238, 242, 244, 260, 276, 283-289, 391-393, 421, 435, 449, 472
+packages/brain-persistence/src/brain_persistence/credential_throttle.py         55      1    98%   35
+packages/brain-persistence/src/brain_persistence/document_dates.py             163     15    91%   176, 178, 197, 203, 220, 237, 243, 266, 279, 352, 367, 398, 425, 432, 525
+packages/brain-persistence/src/brain_persistence/fact_slot_models.py            17      0   100%
+packages/brain-persistence/src/brain_persistence/fact_slots.py                  98      1    99%   119
+packages/brain-persistence/src/brain_persistence/grants.py                      99      1    99%   255
+packages/brain-persistence/src/brain_persistence/identity.py                    95      3    97%   86, 101, 258
+packages/brain-persistence/src/brain_persistence/lineage_contracts.py           10      0   100%
+packages/brain-persistence/src/brain_persistence/models.py                     367      0   100%
+packages/brain-persistence/src/brain_persistence/ontology_models.py            108      0   100%
+packages/brain-persistence/src/brain_persistence/ontology_releases.py          219      8    96%   121, 127, 137, 139, 141, 236-237, 382
+packages/brain-persistence/src/brain_persistence/provenance.py                 414     32    92%   105, 112, 118, 135, 225, 268, 309, 324, 335, 432, 436-444, 491, 509, 517, 530-533, 538, 563-565, 647, 664, 670, 838, 847, 849, 877, 922
+packages/brain-persistence/src/brain_persistence/provenance_models.py           38      0   100%
+packages/brain-persistence/src/brain_persistence/repositories.py               319      8    97%   296, 299, 355, 447, 477, 535, 821, 990
+packages/brain-persistence/src/brain_persistence/session.py                     17      0   100%
+packages/brain-persistence/src/brain_persistence/tenancy.py                    148      6    96%   234-238, 387
+packages/brain-provenance/src/brain_provenance/__init__.py                       3      0   100%
+packages/brain-provenance/src/brain_provenance/change_history.py                56      0   100%
+packages/brain-provenance/src/brain_provenance/ports.py                         18      0   100%
+packages/brain-provenance/src/brain_provenance/service.py                       36      0   100%
+packages/brain-temporal/src/brain_temporal/__init__.py                           0      0   100%
+packages/brain-temporal/src/brain_temporal/attestation.py                       65      0   100%
+packages/brain-temporal/src/brain_temporal/bounds.py                           174      9    95%   46-47, 151, 180, 207, 262, 265-266, 268
+packages/brain-temporal/src/brain_temporal/change_policy.py                     93      1    99%   94
+packages/brain-temporal/src/brain_temporal/commit.py                           324     16    95%   407, 417, 419, 427-428, 876, 987, 989-990, 1000-1006, 1029, 1032, 1034
+packages/brain-temporal/src/brain_temporal/outbox.py                            21      0   100%
+packages/brain-temporal/src/brain_temporal/ranges.py                            27      1    96%   37
+packages/brain-temporal/src/brain_temporal/reader.py                            42      0   100%
+----------------------------------------------------------------------------------------------------------
+TOTAL                                                                        18418    293    98%
+Coverage JSON written to file /app/brain/planning-mds/operations/evidence/runs/2026-12-07-f3dec3e8/artifacts/coverage/final-engine.json
+=========================== short test summary info ============================
+FAILED tests/integration/test_content_restore_v2.py::test_dump_and_isolated_restore_preserve_bytes_indexes_and_date_lineage[1]
+FAILED tests/integration/test_content_restore_v2.py::test_dump_and_isolated_restore_preserve_bytes_indexes_and_date_lineage[2]
+FAILED tests/integration/test_job_event_reason_migration.py::test_backup_and_isolated_restore_preserve_reason_column_and_rows
+3 failed, 2327 passed, 5 skipped, 608 warnings in 413.58s (0:06:53)

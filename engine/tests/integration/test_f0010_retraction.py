@@ -306,6 +306,48 @@ async def test_correction_with_a_different_value_than_reviewed_is_refused(world)
     assert (w.versions(slot), w.changes(slot)) == before
 
 
+@pytest.mark.parametrize("state", ["NOT_STATED", "NOT_FOUND"])
+async def test_corrected_missing_answer_preserves_temporal_metadata(world, state):
+    """Rule R: a reviewed missing answer copies bounds, basis and attestation."""
+    w = world
+    slot, evidence, original = await seeded(w)
+    answer = missing(w, state)
+    decision = w.seed_decision(evidence, "CORRECT", corrected_value=answer)
+    body = retraction(w, slot, decision, value=answer, reason="corrected", basis="HUMAN")
+    result = await w.commit_at(slot, body, "2026-03-01T12:00:00Z")
+    (successor,) = result.fact_version_ids
+    rows = {row["id"]: row for row in w.versions(slot)}
+    old, new = rows[str(original)], rows[str(successor)]
+    temporal_fields = [
+        key for key in old if key == "valid" or key.startswith(("valid_", "attested_"))
+    ]
+    assert {key: new[key] for key in temporal_fields} == {key: old[key] for key in temporal_fields}
+    assert new["value"] == answer and not new["evidence"].get("refs")
+    assert new["change_reason"] == "corrected"
+    assert w.changes(slot)[-1] == ("corrected", original, successor)
+    before = await w.read(slot, "2026-01-15T12:00:00Z", "2026-02-15T00:00:00Z")
+    after = await w.read(slot, "2026-01-15T12:00:00Z", "2026-03-02T00:00:00Z")
+    assert before.json()["value"]["state"] == "PRESENT"
+    assert after.json()["value"]["state"] == state
+    assert before.json()["temporal"] == after.json()["temporal"]
+
+
+@pytest.mark.parametrize("change", [{"granularity": "MONTH"}, {"zone": "America/Winnipeg"}])
+async def test_corrected_missing_answer_refuses_same_instant_with_changed_bound(world, change):
+    w = world
+    slot, evidence, _ = await seeded(w)
+    answer = missing(w)
+    decision = w.seed_decision(evidence, "CORRECT", corrected_value=answer)
+    body = retraction(
+        w, slot, decision, value=answer, reason="corrected", start={**START, **change}
+    )
+    before = (w.versions(slot), w.changes(slot))
+    with pytest.raises(Exception) as refused:
+        await w.commit_at(slot, body, "2026-03-01T12:00:00Z")
+    assert refused.value.code is TemporalReason.RETRACTION_RANGE_MISMATCH
+    assert (w.versions(slot), w.changes(slot)) == before
+
+
 async def test_decision_without_its_review_audit_is_invalid(world):
     """ADR-0083 D2 step 1: a decision row alone is not proof of reviewer authority."""
     w = world

@@ -1,0 +1,111 @@
+[
+  {
+    "schema_version": 1,
+    "timestamp": "2026-12-07T06:08:34.875255+00:00",
+    "cwd": "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain",
+    "command": [
+      "docker",
+      "exec",
+      "brain-f0021-47f4da29-engine-validation-1",
+      "uv",
+      "export",
+      "--locked",
+      "--project",
+      "engine",
+      "--no-emit-workspace",
+      "--no-hashes",
+      "--format",
+      "requirements-txt"
+    ],
+    "exit_code": 0,
+    "artifacts": [
+      "planning-mds/operations/evidence/runs/2026-12-07-f3dec3e8/artifacts/security/dependency/export.stdout",
+      "planning-mds/operations/evidence/runs/2026-12-07-f3dec3e8/artifacts/security/dependency/export.stderr"
+    ],
+    "redactions": []
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2026-12-07T06:08:34.992361+00:00",
+    "cwd": "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain",
+    "command": [
+      "/tmp/f0010-security-venv/bin/pip-audit",
+      "--no-deps",
+      "--disable-pip",
+      "--progress-spinner",
+      "off",
+      "-r",
+      "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/operations/evidence/runs/2026-12-07-f3dec3e8/artifacts/security/dependency/requirements.txt",
+      "-f",
+      "json",
+      "-o",
+      "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/operations/evidence/runs/2026-12-07-f3dec3e8/artifacts/security/dependency/pip-audit.json"
+    ],
+    "exit_code": 0,
+    "artifacts": [
+      "planning-mds/operations/evidence/runs/2026-12-07-f3dec3e8/artifacts/security/dependency/pip-audit.stdout",
+      "planning-mds/operations/evidence/runs/2026-12-07-f3dec3e8/artifacts/security/dependency/pip-audit.stderr"
+    ],
+    "redactions": []
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2026-12-07T06:08:36.815061+00:00",
+    "cwd": "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain",
+    "command": [
+      "docker",
+      "run",
+      "--rm",
+      "-v",
+      "/tmp/f0010-remediation-scan-scope:/scan:ro",
+      "-v",
+      "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/operations/evidence/runs/2026-12-07-f3dec3e8/artifacts/security/secrets:/output",
+      "zricethezav/gitleaks:latest",
+      "dir",
+      "/scan",
+      "--no-banner",
+      "--redact",
+      "--report-format",
+      "json",
+      "--report-path",
+      "/output/gitleaks.json"
+    ],
+    "exit_code": 0,
+    "artifacts": [
+      "planning-mds/operations/evidence/runs/2026-12-07-f3dec3e8/artifacts/security/secrets/gitleaks.stdout",
+      "planning-mds/operations/evidence/runs/2026-12-07-f3dec3e8/artifacts/security/secrets/gitleaks.stderr"
+    ],
+    "redactions": []
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2026-12-07T06:08:39.511065+00:00",
+    "cwd": "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain",
+    "command": [
+      "docker",
+      "run",
+      "--rm",
+      "-v",
+      "/tmp/f0010-remediation-scan-scope:/src:ro",
+      "-v",
+      "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/operations/evidence/runs/2026-12-07-f3dec3e8/artifacts/security/sast:/output",
+      "semgrep/semgrep:latest",
+      "semgrep",
+      "scan",
+      "--config",
+      "p/python",
+      "--metrics",
+      "off",
+      "--json",
+      "--output",
+      "/output/semgrep.json",
+      "/src/engine"
+    ],
+    "exit_code": 0,
+    "artifacts": [
+      "planning-mds/operations/evidence/runs/2026-12-07-f3dec3e8/artifacts/security/sast/semgrep.stdout",
+      "planning-mds/operations/evidence/runs/2026-12-07-f3dec3e8/artifacts/security/sast/semgrep.stderr"
+    ],
+    "redactions": []
+  }
+]

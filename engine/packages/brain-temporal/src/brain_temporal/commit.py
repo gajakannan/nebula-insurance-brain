@@ -584,7 +584,12 @@ class CanonicalCommitService:
                 source_access=source_access,
                 disclosure_check=disclosure_check,
             )
-        if proposal.change_reason is ChangeReason.RETRACTED:
+        # WHY: ADR-0083 D3 Rule R applies equally to a reviewed correction to a
+        # missing answer: it changes recorded time and copies the whole temporal block.
+        if proposal.change_reason is ChangeReason.RETRACTED or (
+            proposal.change_reason is ChangeReason.CORRECTED
+            and _state(value) in ("NOT_STATED", "NOT_FOUND")
+        ):
             return await self._commit_retraction(
                 proposal,
                 value,
@@ -812,7 +817,7 @@ class CanonicalCommitService:
         source_access: SourceAccessProof | None,
         disclosure_check: DisclosureCheck | None,
     ) -> CommitResult:
-        """ADR-0083 D3: a reviewed retraction closes exactly the named current version in
+        """ADR-0083 D3: a reviewed missing answer closes exactly the named current version in
         recorded time and inserts a same-range successor holding a missing state. The
         server copies the predecessor's valid bounds, start basis and attestation; the
         caller supplies the state and searched scope. No positive evidence is written,
@@ -833,6 +838,16 @@ class CanonicalCommitService:
             overlapping[0] if overlapping else None,
         )
         before = predecessor.temporal if predecessor is not None else None
+        if proposal.change_reason is ChangeReason.CORRECTED:
+            # Corrections retain the ordinary reviewed-source check; retractions
+            # assert no replacement and use the predecessor disclosure check below.
+            await self._repository.require_commit_sources(
+                evidence_refs=ordered_refs(proposal.evidence_refs, declared.ending_evidence_refs),
+                review_decision_id=proposal.review_decision_id,
+                authorized_scope=scope,
+                closes_existing=bool(overlapping),
+                source_access=source_access,
+            )
         same_range = (
             before is not None
             and before.valid_from == start
@@ -917,7 +932,7 @@ class CanonicalCommitService:
             value=dict(value),
             valid=_range(predecessor),
             recorded=TimeRange(now, None),
-            change_reason=ChangeReason.RETRACTED,
+            change_reason=proposal.change_reason,
             evidence_refs=(),
             review_decision_id=proposal.review_decision_id,
             commit_id=commit_id,
@@ -974,10 +989,14 @@ class CanonicalCommitService:
             except TemporalRejected as refused:
                 pending = refused
         retracting = proposal.change_reason is ChangeReason.RETRACTED
+        missing_answer = retracting or (
+            proposal.change_reason is ChangeReason.CORRECTED
+            and _state(value) in ("NOT_STATED", "NOT_FOUND")
+        )
         refs = ordered_refs(proposal.evidence_refs)
         dates = await self._repository.evidence_document_dates(refs, authorized_scope=scope)
         attestation = derive_attestation((dates.get(r) for r in proposal.evidence_refs), ())
-        if pending is None and expected is not None and not retracting:
+        if pending is None and expected is not None and not missing_answer:
             try:
                 check_expected(
                     TemporalProposal(None, None, EndState.OPEN, None, None, (), expected),
@@ -1008,7 +1027,7 @@ class CanonicalCommitService:
         )
         if pending is not None:
             raise pending
-        if retracting:
+        if missing_answer:
             if len(current) != 1 or current[0].temporal is None or refs:
                 raise TemporalRejected(TemporalReason.RETRACTION_RANGE_MISMATCH)
             if disclosure_check is not None and returns_attestation(current[0].temporal):

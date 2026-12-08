@@ -73,6 +73,26 @@ def test_invalid_decision_is_refused_before_action_mismatch() -> None:
     assert refused == Refuse(RefusalCode.REVIEW_DECISION_INVALID)
 
 
+@pytest.mark.parametrize("predecessor", [None, "NOT_STATED", "NOT_FOUND", "EXPLICIT_NEGATIVE"])
+def test_corrected_missing_answer_requires_present_predecessor(predecessor: str | None) -> None:
+    result = evaluate(
+        PolicyInput(
+            reason=ChangeReason.CORRECTED,
+            caller_supplied=True,
+            temporal_kind=TemporalKind.STATE,
+            identity_v1=True,
+            predecessor_state=predecessor,
+            successor_state="NOT_FOUND",
+            same_range=True,
+            end_revision=False,
+            answer_changed=True,
+            decision_action="CORRECT",
+            reviewed_answer_matches=True,
+        )
+    )
+    assert result == Refuse(RefusalCode.RETRACTION_PREDECESSOR_NOT_PRESENT)
+
+
 def _with(i: PolicyInput, **changes: object) -> PolicyInput:
     from dataclasses import replace
 

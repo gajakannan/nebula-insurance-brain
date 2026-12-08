@@ -9,7 +9,7 @@ authorization unit of work:
 3. all of them are authorized before `load`; any denial refuses the whole history
    with the same non-disclosing not found as a missing slot;
 4. `load` materializes exactly the planned changes, refusing a changed topology; the
-   output is validated against `change-history-result/v1` before the facade commits
+   output is validated against `change-history-result/v2` before the facade commits
    the existing AuthX read audit once.
 
 The read writes no canonical, domain or learning row. HTTP exposure is F0020.
@@ -36,7 +36,7 @@ from brain_domain.principal import Principal
 from brain_domain.provenance import LineageUnavailable
 from brain_security.execution import AuthorizationExecution
 
-RESULT_CONTRACT = ContractRef("change-history-result-v1", "1")
+RESULT_CONTRACT = ContractRef("change-history-result-v2", "2")
 MAX_CHANGES = 500
 
 
@@ -103,7 +103,7 @@ class ChangeHistoryReader:
                 reasons.append("LEGACY_REASON_UNSPECIFIED")
             reasons = sorted(set(reasons))
             result: dict[str, Any] = {
-                "contract": "change-history-result/v1",
+                "contract": "change-history-result/v2",
                 "root": (
                     {"kind": "fact_version", "id": str(version_id)}
                     if version_id is not None

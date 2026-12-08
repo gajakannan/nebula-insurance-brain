@@ -1,6 +1,8 @@
 # F0010 — Change/retraction semantics
 
-**Status:** Done / Archived 2026-11-30 (feature run `2026-11-30-119eb5ab`)
+**Status:** Done / Archived — remediation approved 2026-12-07 (feature run `2026-12-07-f3dec3e8`; original archive 2026-11-30)
+**Archived:** 2026-11-30
+**Remediation:** `2026-12-07-f3dec3e8` approved after resolving audit `2026-12-07-bd6422fb`; ADR-0083 Accepted 2026-12-07.
 **Phase:** v0.1A
 **Roadmap:** Completed
 **Plan Run:** `2026-11-29-010bdb00` (Phase A and Phase B approved 2026-11-29)
@@ -38,18 +40,18 @@ F0007 and F0008 shipped [ADR-0077](../../../architecture/decisions/ADR-0077-fact
 | [Contract inventory](contract-inventory.yaml) | F0011 schema consumers |
 | [Worked examples](worked-examples.md) | Synthetic EX-CHG-001–007 |
 | [Contract examples](contract-examples.json) | change-reason-policy/v1 positive document and 22 evaluation cases |
-| [ADR-0083](../../../architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md) | Proposed design; amends ADR-0078 D8 |
+| [ADR-0083](../../../architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md) | Accepted 2026-12-07; amends ADR-0078 D8 |
 | [GETTING-STARTED](GETTING-STARTED.md) | Planning resume and carry-ins |
 
 ## Stories
 
 | ID | Title | Status |
 |----|-------|--------|
-| [F0010-S0001](F0010-S0001-define-governed-change-reasons.md) | Define governed change reasons | Draft |
-| [F0010-S0002](F0010-S0002-separate-endorsement-supersession-from-correction.md) | Separate endorsement supersession from erroneous-extraction correction | Draft |
-| [F0010-S0003](F0010-S0003-retract-wrongly-extracted-values.md) | Retract wrongly extracted values without rewriting history | Draft |
-| [F0010-S0004](F0010-S0004-keep-lifecycle-events-distinct.md) | Keep source withdrawal, retraction, revocation and deletion distinct | Draft |
-| [F0010-S0005](F0010-S0005-read-change-history-under-current-authority.md) | Read change history under current authority | Draft |
-| [F0010-S0006](F0010-S0006-prove-compatible-change-semantics-delivery.md) | Prove compatible change-semantics delivery | Draft |
+| [F0010-S0001](F0010-S0001-define-governed-change-reasons.md) | Define governed change reasons | Done |
+| [F0010-S0002](F0010-S0002-separate-endorsement-supersession-from-correction.md) | Separate endorsement supersession from erroneous-extraction correction | Done |
+| [F0010-S0003](F0010-S0003-retract-wrongly-extracted-values.md) | Retract wrongly extracted values without rewriting history | Done |
+| [F0010-S0004](F0010-S0004-keep-lifecycle-events-distinct.md) | Keep source withdrawal, retraction, revocation and deletion distinct | Done |
+| [F0010-S0005](F0010-S0005-read-change-history-under-current-authority.md) | Read change history under current authority | Done |
+| [F0010-S0006](F0010-S0006-prove-compatible-change-semantics-delivery.md) | Prove compatible change-semantics delivery | Done |
 
 **Total Stories:** 6
