@@ -169,7 +169,7 @@ def render_file(basename: str, specs: dict[str, dict[str, Any]], features: list[
         text = _replace_region(text, name, render_table(spec, features), basename)
     # Next Available Feature Number = max(existing F####) + 1
     if basename == "REGISTRY.md":
-        # nebula-insurance-brain: tolerate an empty feature set (fresh init) — upstream candidate.
+        # nebula-insurance-brain: tolerate an empty feature set (fresh init).
         nxt = f"F{max((_id_num(f) for f in features), default=0) + 1:04d}"
         text = re.sub(r"(\*\*Next Available Feature Number:\*\*\s*)F\d{4}", rf"\g<1>{nxt}", text, count=1)
     return text
