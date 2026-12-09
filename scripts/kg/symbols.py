@@ -203,6 +203,10 @@ def _py_signature(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str:
     return f"{prefix} {node.name}({args})"
 
 
+# nebula-insurance-brain: import resolution for the Python sidecar (_py_module,
+# _module_match, _resolved_bound_calls, PythonExtractor.collect_sidecar). The seeded
+# collector matched modules by file stem, which finds no callers through brain's
+# engine/packages/*/src/<pkg> layout. See docs/framework-adoption.md.
 def _py_module(rel: str) -> str:
     """Dotted import path for a repo-relative file: after the last `src/`, else from the repo root."""
     parts = rel.removesuffix(".py").split("/")
@@ -333,7 +337,7 @@ class PythonAstExtractor(BaseExtractor):
     def collect_sidecar(self, bound_records: list[SymbolRecord]) -> None:
         """Record calls from unbound files under compilation_roots into bound symbols.
 
-        nebula-insurance-brain patch (upstream candidate): runs on every
+        nebula-insurance-brain patch: runs on every
         invocation with the full bound record set (cached and parsed), so the
         result no longer depends on which files missed the cache. A call is
         recorded only when the caller's imports resolve it to a bound module,

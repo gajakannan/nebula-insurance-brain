@@ -202,6 +202,8 @@ def glob_paths(root: Path, pattern: str) -> list[Path]:
     return [found[key] for key in sorted(found)]
 
 
+# nebula-insurance-brain: git-visible file set per root, used to filter wildcard
+# bindings below. See docs/framework-adoption.md, "KG tooling adoption".
 _VISIBLE_FILES_CACHE: dict[Path, set[str] | None] = {}
 
 
@@ -216,9 +218,9 @@ def _visible_files(root: Path) -> set[str] | None:
 def expand_declared_pattern(pattern: str) -> list[str]:
     normalized = normalize_repo_path(pattern)
     if has_wildcards(normalized):
-        # Brain keeps its long-standing rule that ignored local artifacts (egg-info,
-        # __pycache__, build output) never resolve from a wildcard binding, using
-        # the framework's own git-visibility definition so the two cannot drift.
+        # nebula-insurance-brain: ignored local artifacts (egg-info, __pycache__,
+        # build/lib copies) and directories never resolve from a wildcard binding.
+        # Uses the framework's git-visibility definition from extraction_contract.
         from extraction_contract import is_visible
 
         visible = _visible_files(REPO_ROOT)
