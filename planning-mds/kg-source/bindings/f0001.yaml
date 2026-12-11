@@ -11,6 +11,9 @@ bindings:
     - engine/apps/api/src/brain_api/deps.py
     - engine/pyproject.toml
     - neuron/pyproject.toml
+    - engine/apps/api/src/brain_api/config.py
+    tests:
+    - engine/packages/brain-testing/src/brain_testing/fixtures.py
 - id: capability:local-dependency-stack
   paths:
     infra:
@@ -94,6 +97,7 @@ bindings:
     - engine/packages/brain-temporal/src/brain_temporal/bounds.py
     - engine/packages/brain-temporal/src/brain_temporal/attestation.py
     - engine/packages/brain-temporal/src/brain_temporal/commit.py
+    - engine/apps/worker/src/brain_worker/outbox_projector.py
     tests:
     - engine/packages/brain-temporal/tests/**
     - engine/apps/api/tests/test_facts.py

@@ -1,6 +1,6 @@
 # `kg-source/` — Authored Knowledge-Graph Source Shards
 
-> **Status:** adopted in Nebula Agents during F0001 G7 remediation completed on 2026-07-15. These shards are
+> **Status:** active authored source for this product. These shards are
 > authoritative; `scripts/kg/compile.py` produces `planning-mds/knowledge-graph/*.yaml` and the
 > generated tracker regions.
 
@@ -13,6 +13,11 @@
 2. **Shards reference other concepts by ID only, and reference docs by *logical* ref only.** No shard
    ever embeds a path to another shard, and no shard embeds a physical `planning-mds/features/...`
    doc path (those move; use the logical `F####/rel-path` form — see §5).
+
+The sibling [`knowledge-graph/`](../knowledge-graph/README.md) directory is the generated
+query projection of these shards, not a second authoring location. See the
+[2026-12-11 maintenance record](../operations/evidence/kg-maintenance-2026-12-11/README.md)
+for the current cleanup scope and verification.
 
 ---
 
@@ -48,9 +53,8 @@ block. `STORY-INDEX.md` is independently generated from story files, and `covera
 stays a `validate.py --write-coverage-report` regeneration.
 
 > This taxonomy is the **corrected** layout. PRD §3 sketched only `nodes/{entities,capabilities,`
-> `workflows,endpoints}/`; the real `canonical-nodes.yaml` carries 15 node sections / ~631 nodes and
-> `solution-ontology.yaml` enumerates 19 `node_types`. The four-subdir sketch was an illustration, not
-> the census — see the S0004 implementation plan §1.
+> `workflows,endpoints}/`; the table above covers the supported node families. The four-subdir
+> sketch was an illustration, not a product census. Run `scripts/kg/validate.py` for current counts.
 
 Ownership is also encoded as write-scopes in `agents/agent-map.yaml` (architect →
 `nodes/`,`bindings/`,`policies/`,`ontology/`; PM → `features/`), with co-sign as a secondary-approver
@@ -155,8 +159,7 @@ feature-shard field is a schema gap, not a table edit.
 **Canonical `status` vocabulary** (lowercase-kebab; display strings are derived at render time):
 `active`, `in-progress`, `planned`, `planned-provisional`, `superseded`, `done`, `archived-done`,
 `retired`, `architecture-complete`, and `archived`. The tracker-display mapping (e.g. `archived-done` → REGISTRY "Archived" table + ROADMAP
-"Completed") is documented in §4.1; **normalization of today's mixed vocabulary happens during the
-S0006 decompile**, not here.
+"Completed") is documented in §4.1; the migration normalized legacy vocabulary during the completed S0006 cutover.
 
 ### 4.1 REGISTRY / ROADMAP column↔field mapping (shared by S0006 decompile & S0007 generate)
 
