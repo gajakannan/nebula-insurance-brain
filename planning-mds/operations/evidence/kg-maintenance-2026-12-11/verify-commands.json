@@ -1,0 +1,41 @@
+[
+  {
+    "command": [
+      "python3",
+      "scripts/kg/shard_validate.py"
+    ],
+    "cwd": "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain",
+    "started_at": "2026-12-11T16:24:39.897456+00:00",
+    "exit_code": 0,
+    "log": "verify-1.log",
+    "sha256": "adb5788dff7c78f59a0729f36d670824230294e8c8534aa2d22b7abd8b6f8293"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/kg/validate.py",
+      "--check-reproducible"
+    ],
+    "cwd": "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain",
+    "started_at": "2026-12-11T16:24:40.227857+00:00",
+    "exit_code": 0,
+    "log": "verify-2.log",
+    "sha256": "f60033996a3767bfbed1953bf79b465164d3a87479b1a2d4a937b319870ff228"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/kg/validate.py",
+      "--check-symbols",
+      "--check-decisions",
+      "--check-drift",
+      "--orphans-as-errors",
+      "--coverage-gaps-as-errors"
+    ],
+    "cwd": "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain",
+    "started_at": "2026-12-11T16:24:41.292731+00:00",
+    "exit_code": 0,
+    "log": "verify-3.log",
+    "sha256": "723b8f5674013309f24adb58a6fee422130317f44caebce9d6f9b05e63bf5bbe"
+  }
+]

@@ -1,0 +1,63 @@
+[
+  {
+    "check": "tracker-structure",
+    "command": [
+      "python3",
+      "/home/gajap/uSandbox/repos/nebula/nebula-agents/agents/product-manager/scripts/validate-trackers.py",
+      "--product-root",
+      "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain",
+      "--skip-feature-evidence"
+    ],
+    "exit_code": 0,
+    "log": "tracker-structure.log"
+  },
+  {
+    "check": "adr:0048",
+    "command": [
+      "python3",
+      "scripts/kg/lookup.py",
+      "adr:0048",
+      "--view",
+      "routing"
+    ],
+    "exit_code": 0,
+    "bytes": 622,
+    "index_completeness": "complete",
+    "response_complete": true,
+    "expected_file": "planning-mds/architecture/decisions/ADR-0048-pilot-evidence-and-operational-readiness.md",
+    "log": "route-adr-0048.json"
+  },
+  {
+    "check": "F0005",
+    "command": [
+      "python3",
+      "scripts/kg/lookup.py",
+      "F0005",
+      "--view",
+      "routing"
+    ],
+    "exit_code": 0,
+    "bytes": 13728,
+    "index_completeness": "complete",
+    "response_complete": false,
+    "expected_file": null,
+    "log": "route-F0005.json"
+  },
+  {
+    "check": "runtime-and-contracts-unchanged",
+    "command": [
+      "git",
+      "diff",
+      "--exit-code",
+      "HEAD",
+      "--",
+      "engine",
+      "experience",
+      "neuron",
+      "planning-mds/security",
+      "planning-mds/api",
+      "planning-mds/architecture"
+    ],
+    "exit_code": 0
+  }
+]

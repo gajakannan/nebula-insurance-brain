@@ -1,7 +1,7 @@
 version: 0
-generated_at: '2026-12-09T03:01:58+00:00'
+generated_at: '2026-12-11T16:23:52+00:00'
 summary:
-  total_symbols: 7430
+  total_symbols: 7462
   extraction_contract_version: 1
   extraction_status: complete
   file_hashes:
@@ -23,6 +23,7 @@ summary:
     scripts/ops/verify_citations.py: f00939defd677246a3804b70ab1fd5c8b0a64211f5f0bc67a894fe458290221e
     scripts/ops/verify_content.py: ae26569fcae6d66199a7a98189d5bf19ca458648f38da9d832961f987bbf1a20
     engine/tests/integration/test_content_restore_v2.py: 734163d6a80db5df1c9ad979077a22a0f273786c1a857f4303ca089c0e4f7721
+    engine/apps/worker/src/brain_worker/outbox_projector.py: 09ede67077f997ad086507be1a76f6bdf911f0c594f2ff3f372d45f3917ea109
     engine/migrations/versions/0003_fact_slots_and_commits.py: 19f60215e24a8bd824fda1dbab625b8767c855ccfd1f04be73295c83a8ab793d
     engine/packages/brain-domain/src/brain_domain/temporal.py: f8386a031a4d6278495428071996bacc3a573daad8434331778fe68e58f7b218
     engine/packages/brain-temporal/src/brain_temporal/__init__.py: b22d4bd3e32dc0c72f2df2922c6c47af023eba74fd228a2d575f125129976517
@@ -262,9 +263,11 @@ summary:
     engine/apps/api/src/brain_api/schemas/review.py: e617f4fd31cccae2867521ee1f0e5f6877e653a3248e75b42adbf7ac3fdc8a95
     engine/apps/api/tests/test_f0009_review_compatibility.py: 91aa0de980da82fb3adccd7035ac9973f6b8a565076c55fd08c73a6398161a34
     engine/apps/api/src/brain_api/app.py: 348adbdbcf81ef498378978200667b16ed47a160ed8d4e71f77c1bf43ce474ea
+    engine/apps/api/src/brain_api/config.py: 6646cd97a4e1c89ef612c531a57bc09b027a5316cb71b906c2ce81c8693100fd
     engine/apps/api/src/brain_api/deps.py: 2a7a001cdfa455464325abda361d70366570a843e6e4d3ff5520dce4267e9bc1
     engine/apps/api/src/brain_api/errors.py: 5c687549f2346ad6a57054e82340f10b731cb059a2fe42b39b20a9e26f6c31b7
     engine/apps/api/src/brain_api/health.py: 44f02ac758aa2faa13f632774ddab9dc49addcd1e396e68395fe32d556ef0509
+    engine/packages/brain-testing/src/brain_testing/fixtures.py: f028a193709a8ed8bdacded1a8875cd9eb590fd3c6dba9b50cf12515a9643ab7
     scripts/validation/tests/test_semantic_examples.py: 202d7525c70ae276237d494b839d7a2d5c1a43691b6f61504254c19c4ff7069f
     scripts/validation/build_commercial_pc_snapshot.py: a84c44f100e726d108c5754ce537b3e87ead91f142db7cc6abe4db100ddf5913
     scripts/validation/validate_semantic_examples.py: eab5b66b06249615a62a6c120aad0f4db64eb3abba7352efb67df2ba95b96c33
@@ -372,6 +375,7 @@ summary:
     experience/src/shell/__tests__/app.test.tsx: 071556295076887fa168c9acd1f0813654b97972bf3a45c8e215767f71dc71cf
     experience/src/shell/__tests__/hygiene.test.ts: a6adade668323614e541ac49685df8817213f53573e910339ffd9202fcf9d8b1
     experience/src/shell/__tests__/reauth.test.tsx: b928a617809d7823adcabb66b44e7dd56dc0f0cc7dcc8e39f30701536bd0215d
+    experience/src/shell/__tests__/support.tsx: ebf6c0ce3735283ae66f8669100aaa3b0bdc7e17cc52ee245d9f63d2953a8e0b
     experience/src/features/review-panel/FieldList.tsx: de392aed09a7846d97f9a00835b391ee4aa0bf4d9b4ef20a793658f82aa10217
     experience/src/features/review-panel/ReviewPanel.tsx: f7bec1cf7ee0cd2262e8dbc147549e0d1d3a2858a5c290a13fecca718595d832
     experience/src/features/review-panel/ReviewPanelRoute.tsx: aedb5e2257e70aec0d5c368052fdaf4d6d075a8860e6e87116bb6e66b275d732
@@ -393,12 +397,12 @@ summary:
     experience/playwright.config.ts: d90df713329022706d5e26a832b4c3df7fb508cb5fd484170e4620778ada4e17
   by_language:
     python:
-      files: 340
-      parsed: 340
+      files: 343
+      parsed: 343
       cached: 0
     typescript:
-      files: 46
-      parsed: 46
+      files: 47
+      parsed: 47
       cached: 0
   disambiguated_ids: 17
   compilation_roots_by_language:
@@ -4916,6 +4920,7 @@ symbols:
   container: CanonicalCommitService
   end_line: 274
   callers:
+  - symbol:capability-bitemporal-canonical-commit:outbox-projector.run-forever
   - symbol:capability-bitemporal-canonical-commit:temporal-world.commit-at
   - symbol:capability-bitemporal-canonical-commit:test-change-commit.run
   - symbol:capability-bitemporal-canonical-commit:test-change-commit.test-legacy-slot-cannot-be-retracted
@@ -6460,6 +6465,7 @@ symbols:
   callers:
   - symbol:capability-bitemporal-canonical-commit:canonical-commit-service.init
   - symbol:capability-bitemporal-canonical-commit:fake-outbox-reader.seed
+  - symbol:capability-bitemporal-canonical-commit:outbox-projector.run-forever
   - symbol:capability-bitemporal-canonical-commit:test-contract-examples.test-runtime-commit-response-validates-for-v1-and-legacy
   - symbol:capability-bitemporal-canonical-commit:test-facts.make-token
   - symbol:capability-bitemporal-canonical-commit:test-outbox.test-replay-after-a-partial-run-only-processes-what-remains-unprocessed
@@ -6512,6 +6518,20 @@ symbols:
   - symbol:capability-bitemporal-canonical-commit:0003-fact-slots-and-commits.upgrade
   - symbol:capability-bitemporal-canonical-commit:harness.temporal-world
   - symbol:capability-bitemporal-canonical-commit:time-range.close
+- id: symbol:capability-bitemporal-canonical-commit:outbox-projector.database-url
+  node: capability:bitemporal-canonical-commit
+  kind: function
+  name: _database_url
+  file: engine/apps/worker/src/brain_worker/outbox_projector.py
+  line: 15
+  signature: def _database_url()
+  visibility: private
+  language: python
+  end_line: 18
+  callers:
+  - symbol:capability-bitemporal-canonical-commit:outbox-projector.run-forever
+  - symbol:capability-bitemporal-canonical-commit:test-facts.client
+  callees: []
 - id: symbol:capability-bitemporal-canonical-commit:outbox-projector.init
   node: capability:bitemporal-canonical-commit
   kind: method
@@ -6527,6 +6547,41 @@ symbols:
   - symbol:capability-bitemporal-canonical-commit:temporal-rejected.init
   - symbol:capability-bitemporal-canonical-commit:temporal-world.init
   callees: []
+- id: symbol:capability-bitemporal-canonical-commit:outbox-projector.main
+  node: capability:bitemporal-canonical-commit
+  kind: function
+  name: main
+  file: engine/apps/worker/src/brain_worker/outbox_projector.py
+  line: 40
+  signature: def main()
+  visibility: public
+  language: python
+  end_line: 42
+  callers: []
+  callees:
+  - symbol:capability-bitemporal-canonical-commit:outbox-projector.run-forever
+  - symbol:capability-bitemporal-canonical-commit:test-change-commit.run
+- id: symbol:capability-bitemporal-canonical-commit:outbox-projector.run-forever
+  node: capability:bitemporal-canonical-commit
+  kind: function
+  name: run_forever
+  file: engine/apps/worker/src/brain_worker/outbox_projector.py
+  line: 21
+  signature: 'async def run_forever(*, poll_interval_seconds: float=1.0, batch_limit:
+    int=100)'
+  visibility: public
+  language: python
+  end_line: 37
+  callers:
+  - symbol:capability-bitemporal-canonical-commit:outbox-projector.main
+  callees:
+  - symbol:capability-bitemporal-canonical-commit:canonical-commit-service.commit
+  - symbol:capability-bitemporal-canonical-commit:harness.now
+  - symbol:capability-bitemporal-canonical-commit:outbox-projector.database-url
+  - symbol:capability-bitemporal-canonical-commit:outbox-projector.run-once
+  - symbol:capability-bitemporal-canonical-commit:outbox.outbox-projector
+  - symbol:capability-bitemporal-canonical-commit:test-facts.database-url
+  - symbol:capability-bitemporal-canonical-commit:test-temporal-service.commit
 - id: symbol:capability-bitemporal-canonical-commit:outbox-projector.run-once
   node: capability:bitemporal-canonical-commit
   kind: method
@@ -6539,6 +6594,7 @@ symbols:
   container: OutboxProjector
   end_line: 41
   callers:
+  - symbol:capability-bitemporal-canonical-commit:outbox-projector.run-forever
   - symbol:capability-bitemporal-canonical-commit:test-outbox.test-replay-after-a-partial-run-only-processes-what-remains-unprocessed
   - symbol:capability-bitemporal-canonical-commit:test-outbox.test-run-once-processes-all-unprocessed-events
   - symbol:capability-bitemporal-canonical-commit:test-outbox.test-run-once-respects-the-limit
@@ -6600,6 +6656,7 @@ symbols:
   language: python
   end_line: 41
   callers:
+  - symbol:capability-bitemporal-canonical-commit:outbox-projector.run-forever
   - symbol:capability-bitemporal-canonical-commit:test-outbox.test-replay-after-a-partial-run-only-processes-what-remains-unprocessed
   - symbol:capability-bitemporal-canonical-commit:test-outbox.test-run-once-processes-all-unprocessed-events
   - symbol:capability-bitemporal-canonical-commit:test-outbox.test-run-once-respects-the-limit
@@ -8138,6 +8195,7 @@ symbols:
   end_line: 71
   is_test: true
   callers:
+  - symbol:capability-bitemporal-canonical-commit:outbox-projector.main
   - symbol:capability-bitemporal-canonical-commit:test-change-commit.seed
   - symbol:capability-bitemporal-canonical-commit:test-change-commit.test-c15-reviewed-retraction-keeps-eternal-valid-time
   - symbol:capability-bitemporal-canonical-commit:test-change-commit.test-c16-reviewed-correction-replaces-eternal-whole
@@ -8869,6 +8927,7 @@ symbols:
   - symbol:capability-bitemporal-canonical-commit:temporal-world.read
   callees:
   - symbol:capability-bitemporal-canonical-commit:canonical-commit-service.commit
+  - symbol:capability-bitemporal-canonical-commit:outbox-projector.database-url
   - symbol:capability-bitemporal-canonical-commit:test-facts.database-url
   - symbol:capability-bitemporal-canonical-commit:test-facts.fake-verifier
   - symbol:capability-bitemporal-canonical-commit:test-temporal-service.commit
@@ -8884,6 +8943,7 @@ symbols:
   end_line: 48
   is_test: true
   callers:
+  - symbol:capability-bitemporal-canonical-commit:outbox-projector.run-forever
   - symbol:capability-bitemporal-canonical-commit:test-facts.client
   callees: []
 - id: symbol:capability-bitemporal-canonical-commit:test-facts.fake-verifier
@@ -9542,6 +9602,7 @@ symbols:
   end_line: 118
   is_test: true
   callers:
+  - symbol:capability-bitemporal-canonical-commit:outbox-projector.run-forever
   - symbol:capability-bitemporal-canonical-commit:temporal-world.commit-at
   - symbol:capability-bitemporal-canonical-commit:test-change-commit.run
   - symbol:capability-bitemporal-canonical-commit:test-change-commit.test-legacy-slot-cannot-be-retracted
@@ -10859,6 +10920,7 @@ symbols:
   - symbol:capability-browser-session-bff:api-client.problem-code
   - symbol:capability-browser-session-bff:hygiene.register-request
   - symbol:capability-browser-session-bff:session-service.refresh-session
+  - symbol:capability-browser-session-bff:support.json
   instantiates:
   - symbol:capability-browser-session-bff:api-client.api-error
   - symbol:capability-browser-session-bff:api-client.unauthenticated-error
@@ -10924,7 +10986,8 @@ symbols:
   end_line: 62
   callers:
   - symbol:capability-browser-session-bff:api-client.api-request
-  callees: []
+  callees:
+  - symbol:capability-browser-session-bff:support.json
 - id: symbol:capability-browser-session-bff:api-client.request-options
   node: capability:browser-session-bff
   kind: interface
@@ -11589,6 +11652,7 @@ symbols:
   - symbol:capability-browser-session-bff:stack.finish
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.start
+  - symbol:capability-browser-session-bff:support.stub-fetch
   - symbol:capability-browser-session-bff:test-bff-cookie-path.bad
   - symbol:capability-browser-session-bff:test-bff-cookie-path.test-a-disabled-principal-ends-the-session
   - symbol:capability-browser-session-bff:test-bff-cookie-path.test-a-session-past-a-deadline-is-session-expired-and-stays-so
@@ -12490,7 +12554,9 @@ symbols:
   visibility: export
   language: typescript
   end_line: 17
-  callers: []
+  callers:
+  - symbol:capability-browser-session-bff:support.render-shell
+  - symbol:capability-browser-session-bff:support.reset-shell
   callees: []
 - id: symbol:capability-browser-session-bff:hygiene.register-request
   node: capability:browser-session-bff
@@ -12531,6 +12597,7 @@ symbols:
   callers:
   - symbol:capability-browser-session-bff:session-service.apply-session
   - symbol:capability-browser-session-bff:sign-out.sign-out
+  - symbol:capability-browser-session-bff:support.reset-shell
   callees: []
 - id: symbol:capability-browser-session-bff:id-token.display-name
   node: capability:browser-session-bff
@@ -12708,6 +12775,7 @@ symbols:
   callers:
   - symbol:capability-browser-session-bff:idle-warning.idle-warning
   - symbol:capability-browser-session-bff:signed-out-record.read-signed-out-record
+  - symbol:capability-browser-session-bff:support.stub-fetch
   - symbol:capability-browser-session-bff:test-bff-cookie-path.stack-2
   - symbol:capability-browser-session-bff:test-bff-login-callback.stack-2
   - symbol:capability-browser-session-bff:test-bff-token-crypto.ring
@@ -12937,6 +13005,7 @@ symbols:
   - symbol:capability-browser-session-bff:oidc-client.origin-swap
   - symbol:capability-browser-session-bff:oidc-client.server-headers
   - symbol:capability-browser-session-bff:stack.get
+  - symbol:capability-browser-session-bff:support.json
 - id: symbol:capability-browser-session-bff:oidc-client.end-session-url
   node: capability:browser-session-bff
   kind: method
@@ -13172,6 +13241,7 @@ symbols:
   - symbol:capability-browser-session-bff:oidc-client.token-set
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.post
+  - symbol:capability-browser-session-bff:support.json
 - id: symbol:capability-browser-session-bff:oidc-client.token-set
   node: capability:browser-session-bff
   kind: class
@@ -13357,7 +13427,8 @@ symbols:
   visibility: export
   language: typescript
   end_line: 45
-  callers: []
+  callers:
+  - symbol:capability-browser-session-bff:support.reset-shell
   callees:
   - symbol:capability-browser-session-bff:reauth.stop-watching
 - id: symbol:capability-browser-session-bff:reauth.cancel-blocked
@@ -13620,7 +13691,8 @@ symbols:
   end_line: 14
   is_test: true
   callers: []
-  callees: []
+  callees:
+  - symbol:capability-browser-session-bff:support.json
 - id: symbol:capability-browser-session-bff:renewal.bundle
   node: capability:browser-session-bff
   kind: function
@@ -14369,6 +14441,7 @@ symbols:
   - symbol:capability-browser-session-bff:session.snapshot
   - symbol:capability-browser-session-bff:stack.finish
   - symbol:capability-browser-session-bff:stack.start
+  - symbol:capability-browser-session-bff:support.stub-fetch
   - symbol:capability-browser-session-bff:test-bff-cookie-path.bad
   - symbol:capability-browser-session-bff:test-bff-cookie-path.test-a-disabled-principal-ends-the-session
   - symbol:capability-browser-session-bff:test-bff-cookie-path.test-a-session-past-a-deadline-is-session-expired-and-stays-so
@@ -14674,6 +14747,164 @@ symbols:
   callees:
   - symbol:capability-browser-session-bff:browser-session-store.get
   - symbol:capability-browser-session-bff:stack.get
+- id: symbol:capability-browser-session-bff:support.call
+  node: capability:browser-session-bff
+  kind: interface
+  name: Call
+  file: experience/src/shell/__tests__/support.tsx
+  line: 47
+  signature: export interface Call
+  visibility: export
+  language: typescript
+  end_line: 53
+  is_test: true
+  callers: []
+  callees: []
+- id: symbol:capability-browser-session-bff:support.json
+  node: capability:browser-session-bff
+  kind: function
+  name: json
+  file: experience/src/shell/__tests__/support.tsx
+  line: 57
+  signature: 'export function json(body: unknown, status = 200): Response'
+  visibility: export
+  language: typescript
+  end_line: 62
+  is_test: true
+  callers:
+  - symbol:capability-browser-session-bff:api-client.api-request
+  - symbol:capability-browser-session-bff:api-client.problem-code
+  - symbol:capability-browser-session-bff:oidc-client.discovery-2
+  - symbol:capability-browser-session-bff:oidc-client.token-request
+  - symbol:capability-browser-session-bff:refresh.spec.refresh-grant
+  - symbol:capability-browser-session-bff:support.problem
+  - symbol:capability-browser-session-bff:test-bff-cookie-path.test-a-csrf-token-from-an-earlier-session-is-refused-after-re-authentication
+  - symbol:capability-browser-session-bff:test-bff-cookie-path.test-a-session-past-a-deadline-is-session-expired-and-stays-so
+  - symbol:capability-browser-session-bff:test-bff-cookie-path.test-a-token-for-a-different-principal-ends-the-session
+  - symbol:capability-browser-session-bff:test-bff-cookie-path.test-an-ended-session-maps-by-its-stored-end-reason
+  - symbol:capability-browser-session-bff:test-bff-cookie-path.test-authorization-denial-is-the-existing-404-and-keeps-the-session
+  - symbol:capability-browser-session-bff:test-bff-cookie-path.test-cookie-plus-authorization-is-refused-and-no-route-runs
+  - symbol:capability-browser-session-bff:test-bff-cookie-path.test-every-csrf-refusal-cause-stops-before-any-handler
+  - symbol:capability-browser-session-bff:test-bff-cookie-path.test-the-limit-then-one-rate-limited-event-then-silence
+  - symbol:capability-browser-session-bff:test-bff-cookie-path.test-the-real-decisions-route-is-refused-before-it-writes
+  - symbol:capability-browser-session-bff:test-bff-cookie-path.test-unknown-session-is-unauthenticated
+  - symbol:capability-browser-session-bff:test-bff-login-callback.test-idp-down-is-503-and-writes-no-attempt
+  - symbol:capability-browser-session-bff:test-bff-login-callback.test-login-options-and-validation
+  - symbol:capability-browser-session-bff:test-bff-logout-session.test-a-double-submit-revokes-once
+  - symbol:capability-browser-session-bff:test-bff-logout-session.test-a-failed-revocation-still-ends-the-session-and-is-never-reported-as-success
+  - symbol:capability-browser-session-bff:test-bff-logout-session.test-a-revision-bump-changes-the-grant-revision
+  - symbol:capability-browser-session-bff:test-bff-logout-session.test-a-revoked-membership-changes-the-revision-and-resets-the-active-choice
+  - symbol:capability-browser-session-bff:test-bff-logout-session.test-changing-the-active-knowledge-base-needs-csrf
+  - symbol:capability-browser-session-bff:test-bff-logout-session.test-choosing-a-knowledge-base-persists-and-is-checked-against-memberships
+  - symbol:capability-browser-session-bff:test-bff-logout-session.test-logout-needs-the-csrf-token-and-a-same-origin-request-for-a-live-session
+  - symbol:capability-browser-session-bff:test-bff-logout-session.test-logout-of-an-expired-session-needs-origin-checks-but-not-a-token
+  - symbol:capability-browser-session-bff:test-bff-logout-session.test-logout-revokes-the-held-token-ends-the-session-and-clears-the-cookie
+  - symbol:capability-browser-session-bff:test-bff-logout-session.test-logout-with-cookie-and-bearer-is-ambiguous
+  - symbol:capability-browser-session-bff:test-bff-logout-session.test-logout-without-a-session-still-clears-and-starts-end-session
+  - symbol:capability-browser-session-bff:test-bff-logout-session.test-no-end-session-endpoint-is-reported-as-failed
+  - symbol:capability-browser-session-bff:test-bff-logout-session.test-session-endpoint-is-cookie-only
+  - symbol:capability-browser-session-bff:test-bff-logout-session.test-the-session-endpoint-returns-the-schema-shape-and-no-token
+  - symbol:capability-browser-session-bff:test-bff-logout-session.test-unnamed-memberships-and-no-memberships
+  - symbol:capability-browser-session-bff:test-bff-renewal.test-a-failed-renewal-ends-the-session-without-retry
+  - symbol:capability-browser-session-bff:test-bff-renewal.test-a-lock-timeout-is-a-503-and-never-unauthenticated
+  - symbol:capability-browser-session-bff:test-bff-renewal.test-a-waiter-that-finds-the-session-ended-gets-session-expired
+  - symbol:capability-browser-session-bff:test-bff-renewal.test-an-exhausted-retry-ends-the-session
+  - symbol:capability-browser-session-bff:test-bff-renewal.test-no-renewal-is-attempted-after-the-absolute-deadline
+  callees: []
+- id: symbol:capability-browser-session-bff:support.make-session
+  node: capability:browser-session-bff
+  kind: function
+  name: makeSession
+  file: experience/src/shell/__tests__/support.tsx
+  line: 17
+  signature: 'export function makeSession(overrides: Partial<BrowserSession> ='
+  visibility: export
+  language: typescript
+  end_line: 43
+  is_test: true
+  callers:
+  - symbol:capability-browser-session-bff:support.render-shell
+  callees: []
+- id: symbol:capability-browser-session-bff:support.problem
+  node: capability:browser-session-bff
+  kind: function
+  name: problem
+  file: experience/src/shell/__tests__/support.tsx
+  line: 64
+  signature: 'export function problem(status: number, code: string): Response'
+  visibility: export
+  language: typescript
+  end_line: 66
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-browser-session-bff:support.json
+- id: symbol:capability-browser-session-bff:support.render-shell
+  node: capability:browser-session-bff
+  kind: function
+  name: renderShell
+  file: experience/src/shell/__tests__/support.tsx
+  line: 120
+  signature: 'export function renderShell(path = "/", session: BrowserSession | null
+    = makeSession())'
+  visibility: export
+  language: typescript
+  end_line: 131
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-browser-session-bff:hygiene.bind-query-client
+  - symbol:capability-browser-session-bff:support.make-session
+- id: symbol:capability-browser-session-bff:support.reply
+  node: capability:browser-session-bff
+  kind: type
+  name: Reply
+  file: experience/src/shell/__tests__/support.tsx
+  line: 55
+  signature: 'type Reply = Response | ((call: Call) => Response | Promise<Response>);'
+  visibility: local
+  language: typescript
+  end_line: 55
+  is_test: true
+  callers: []
+  callees: []
+  type_refs:
+  - symbol:capability-browser-session-bff:support.call
+- id: symbol:capability-browser-session-bff:support.reset-shell
+  node: capability:browser-session-bff
+  kind: function
+  name: resetShell
+  file: experience/src/shell/__tests__/support.tsx
+  line: 105
+  signature: 'export async function resetShell(): Promise<void>'
+  visibility: export
+  language: typescript
+  end_line: 113
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-browser-session-bff:hygiene.bind-query-client
+  - symbol:capability-browser-session-bff:hygiene.reset-hygiene
+  - symbol:capability-browser-session-bff:reauth.abandon-reauth
+- id: symbol:capability-browser-session-bff:support.stub-fetch
+  node: capability:browser-session-bff
+  kind: function
+  name: stubFetch
+  file: experience/src/shell/__tests__/support.tsx
+  line: 69
+  signature: 'export function stubFetch(routes: Record<string, Reply | Reply[]>)'
+  visibility: export
+  language: typescript
+  end_line: 103
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-browser-session-bff:browser-session-store.get
+  - symbol:capability-browser-session-bff:key-ring.parse
+  - symbol:capability-browser-session-bff:stack.get
+  type_refs:
+  - symbol:capability-browser-session-bff:support.call
+  - symbol:capability-browser-session-bff:support.reply
 - id: symbol:capability-browser-session-bff:test-bff-cookie-path.age
   node: capability:browser-session-bff
   kind: function
@@ -14856,6 +15087,7 @@ symbols:
   - symbol:capability-browser-session-bff:browser-session-store.create-session
   - symbol:capability-browser-session-bff:stack.make-session
   - symbol:capability-browser-session-bff:stack.post
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-cookie-path.unsafe
 - id: symbol:capability-browser-session-bff:test-bff-cookie-path.test-a-disabled-principal-ends-the-session
   node: capability:browser-session-bff
@@ -14911,6 +15143,7 @@ symbols:
   - symbol:capability-browser-session-bff:stack.make-session
   - symbol:capability-browser-session-bff:stack.reasons
   - symbol:capability-browser-session-bff:stack.reasons-2
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-cookie-path.age
 - id: symbol:capability-browser-session-bff:test-bff-cookie-path.test-a-throttled-client-triggers-no-jwks-refetch
   node: capability:browser-session-bff
@@ -14965,6 +15198,7 @@ symbols:
   - symbol:capability-browser-session-bff:stack.make-session
   - symbol:capability-browser-session-bff:stack.reasons
   - symbol:capability-browser-session-bff:stack.reasons-2
+  - symbol:capability-browser-session-bff:support.json
 - id: symbol:capability-browser-session-bff:test-bff-cookie-path.test-an-ended-session-maps-by-its-stored-end-reason
   node: capability:browser-session-bff
   kind: function
@@ -14984,6 +15218,7 @@ symbols:
   - symbol:capability-browser-session-bff:locked-session.end
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.make-session
+  - symbol:capability-browser-session-bff:support.json
 - id: symbol:capability-browser-session-bff:test-bff-cookie-path.test-authorization-denial-is-the-existing-404-and-keeps-the-session
   node: capability:browser-session-bff
   kind: function
@@ -15004,6 +15239,7 @@ symbols:
   - symbol:capability-browser-session-bff:stack.make-session
   - symbol:capability-browser-session-bff:stack.reasons
   - symbol:capability-browser-session-bff:stack.reasons-2
+  - symbol:capability-browser-session-bff:support.json
 - id: symbol:capability-browser-session-bff:test-bff-cookie-path.test-background-requests-do-not-extend-the-idle-deadline
   node: capability:browser-session-bff
   kind: function
@@ -15059,6 +15295,7 @@ symbols:
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.reasons
   - symbol:capability-browser-session-bff:stack.reasons-2
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-cookie-path.artifact
 - id: symbol:capability-browser-session-bff:test-bff-cookie-path.test-cookie-responses-are-never-stored-or-shared
   node: capability:browser-session-bff
@@ -15112,6 +15349,7 @@ symbols:
   - symbol:capability-browser-session-bff:stack.make-session
   - symbol:capability-browser-session-bff:stack.rows
   - symbol:capability-browser-session-bff:stack.rows-2
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-cookie-path.cookie
   - symbol:capability-browser-session-bff:test-bff-cookie-path.unsafe
   - symbol:capability-browser-session-bff:world.events
@@ -15207,6 +15445,7 @@ symbols:
   - symbol:capability-browser-session-bff:stack.reasons-2
   - symbol:capability-browser-session-bff:stack.rows
   - symbol:capability-browser-session-bff:stack.rows-2
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-cookie-path.bad
   - symbol:capability-browser-session-bff:world.events
 - id: symbol:capability-browser-session-bff:test-bff-cookie-path.test-the-real-decisions-route-is-refused-before-it-writes
@@ -15227,6 +15466,7 @@ symbols:
   - symbol:capability-browser-session-bff:stack.post
   - symbol:capability-browser-session-bff:stack.rows
   - symbol:capability-browser-session-bff:stack.rows-2
+  - symbol:capability-browser-session-bff:support.json
 - id: symbol:capability-browser-session-bff:test-bff-cookie-path.test-unknown-cookies-and-callback-failures-count-like-bearer-failures
   node: capability:browser-session-bff
   kind: function
@@ -15260,6 +15500,7 @@ symbols:
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.reasons
   - symbol:capability-browser-session-bff:stack.reasons-2
+  - symbol:capability-browser-session-bff:support.json
 - id: symbol:capability-browser-session-bff:test-bff-cookie-path.unsafe
   node: capability:browser-session-bff
   kind: function
@@ -15463,6 +15704,7 @@ symbols:
   - symbol:capability-browser-session-bff:browser-session-store.get
   - symbol:capability-browser-session-bff:stack.count
   - symbol:capability-browser-session-bff:stack.get
+  - symbol:capability-browser-session-bff:support.json
 - id: symbol:capability-browser-session-bff:test-bff-login-callback.test-login-options-and-validation
   node: capability:browser-session-bff
   kind: function
@@ -15479,6 +15721,7 @@ symbols:
   - symbol:capability-browser-session-bff:stack.rows
   - symbol:capability-browser-session-bff:stack.rows-2
   - symbol:capability-browser-session-bff:stack.start
+  - symbol:capability-browser-session-bff:support.json
 - id: symbol:capability-browser-session-bff:test-bff-login-callback.test-login-redirect-carries-pkce-state-nonce-and-a-binding-cookie
   node: capability:browser-session-bff
   kind: function
@@ -15773,6 +16016,7 @@ symbols:
   callees:
   - symbol:capability-browser-session-bff:stack.make-session
   - symbol:capability-browser-session-bff:stack.post
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-cookie-path.cookie
   - symbol:capability-browser-session-bff:test-bff-logout-session.logout
   - symbol:capability-browser-session-bff:test-bff-logout-session.session-events
@@ -15794,6 +16038,7 @@ symbols:
   - symbol:capability-browser-session-bff:browser-session-store.get
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.make-session
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-logout-session.logout
   - symbol:capability-browser-session-bff:test-bff-logout-session.schema
   - symbol:capability-browser-session-bff:test-bff-logout-session.session-events
@@ -15848,6 +16093,7 @@ symbols:
   - symbol:capability-browser-session-bff:browser-session-store.get
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.make-session
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-logout-session.member
 - id: symbol:capability-browser-session-bff:test-bff-logout-session.test-a-revoked-membership-changes-the-revision-and-resets-the-active-choice
   node: capability:browser-session-bff
@@ -15866,6 +16112,7 @@ symbols:
   - symbol:capability-browser-session-bff:browser-session-store.get
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.make-session
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-cookie-path.cookie
   - symbol:capability-browser-session-bff:test-bff-cookie-path.unsafe
   - symbol:capability-browser-session-bff:test-bff-logout-session.member
@@ -15887,6 +16134,7 @@ symbols:
   - symbol:capability-browser-session-bff:browser-session-store.get
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.make-session
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-cookie-path.cookie
   - symbol:capability-browser-session-bff:test-bff-logout-session.member
 - id: symbol:capability-browser-session-bff:test-bff-logout-session.test-choosing-a-knowledge-base-persists-and-is-checked-against-memberships
@@ -15906,6 +16154,7 @@ symbols:
   - symbol:capability-browser-session-bff:browser-session-store.get
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.make-session
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-cookie-path.cookie
   - symbol:capability-browser-session-bff:test-bff-cookie-path.unsafe
   - symbol:capability-browser-session-bff:test-bff-logout-session.member
@@ -15942,6 +16191,7 @@ symbols:
   - symbol:capability-browser-session-bff:browser-session-store.get
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.make-session
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-logout-session.logout
 - id: symbol:capability-browser-session-bff:test-bff-logout-session.test-logout-of-an-expired-session-needs-origin-checks-but-not-a-token
   node: capability:browser-session-bff
@@ -15959,6 +16209,7 @@ symbols:
   callees:
   - symbol:capability-browser-session-bff:stack.make-session
   - symbol:capability-browser-session-bff:stack.post
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-cookie-path.age
   - symbol:capability-browser-session-bff:test-bff-cookie-path.cookie
   - symbol:capability-browser-session-bff:test-bff-logout-session.logout
@@ -15980,6 +16231,7 @@ symbols:
   - symbol:capability-browser-session-bff:browser-session-store.get
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.make-session
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-cookie-path.cookie
   - symbol:capability-browser-session-bff:test-bff-logout-session.logout
   - symbol:capability-browser-session-bff:test-bff-logout-session.schema
@@ -16002,6 +16254,7 @@ symbols:
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.make-session
   - symbol:capability-browser-session-bff:stack.post
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-cookie-path.cookie
   - symbol:capability-browser-session-bff:test-bff-cookie-path.unsafe
 - id: symbol:capability-browser-session-bff:test-bff-logout-session.test-logout-without-a-session-still-clears-and-starts-end-session
@@ -16019,6 +16272,7 @@ symbols:
   callers: []
   callees:
   - symbol:capability-browser-session-bff:stack.post
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-logout-session.set-cookies
 - id: symbol:capability-browser-session-bff:test-bff-logout-session.test-no-end-session-endpoint-is-reported-as-failed
   node: capability:browser-session-bff
@@ -16037,6 +16291,7 @@ symbols:
   - symbol:capability-browser-session-bff:stack.make-session
   - symbol:capability-browser-session-bff:stack.rows
   - symbol:capability-browser-session-bff:stack.rows-2
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-logout-session.logout
   - symbol:capability-browser-session-bff:test-bff-logout-session.schema
   - symbol:capability-browser-session-bff:test-bff-logout-session.set-cookies
@@ -16076,6 +16331,7 @@ symbols:
   - symbol:capability-browser-session-bff:browser-session-store.get
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.make-session
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-cookie-path.age
 - id: symbol:capability-browser-session-bff:test-bff-logout-session.test-the-session-endpoint-returns-the-schema-shape-and-no-token
   node: capability:browser-session-bff
@@ -16094,6 +16350,7 @@ symbols:
   - symbol:capability-browser-session-bff:browser-session-store.get
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.make-session
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-logout-session.member
   - symbol:capability-browser-session-bff:test-bff-logout-session.schema
 - id: symbol:capability-browser-session-bff:test-bff-logout-session.test-the-token-revoked-is-the-one-held-after-rotation
@@ -16130,6 +16387,7 @@ symbols:
   - symbol:capability-browser-session-bff:browser-session-store.get
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.make-session
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-logout-session.member
 - id: symbol:capability-browser-session-bff:test-bff-oidc.client
   node: capability:browser-session-bff
@@ -16523,6 +16781,7 @@ symbols:
   - symbol:capability-browser-session-bff:stack.events
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.make-session
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-renewal.near-expiry
   - symbol:capability-browser-session-bff:test-bff-renewal.row
   - symbol:capability-browser-session-bff:world.events
@@ -16546,6 +16805,7 @@ symbols:
   - symbol:capability-browser-session-bff:stack.make-session
   - symbol:capability-browser-session-bff:stack.reasons
   - symbol:capability-browser-session-bff:stack.reasons-2
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-renewal.near-expiry
 - id: symbol:capability-browser-session-bff:test-bff-renewal.test-a-session-with-a-fresh-token-makes-no-idp-call
   node: capability:browser-session-bff
@@ -16584,6 +16844,7 @@ symbols:
   - symbol:capability-browser-session-bff:locked-session.end
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.make-session
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-renewal.near-expiry
 - id: symbol:capability-browser-session-bff:test-bff-renewal.test-an-exhausted-retry-ends-the-session
   node: capability:browser-session-bff
@@ -16602,6 +16863,7 @@ symbols:
   - symbol:capability-browser-session-bff:browser-session-store.get
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.make-session
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-renewal.near-expiry
   - symbol:capability-browser-session-bff:test-bff-renewal.row
 - id: symbol:capability-browser-session-bff:test-bff-renewal.test-no-renewal-is-attempted-after-the-absolute-deadline
@@ -16621,6 +16883,7 @@ symbols:
   - symbol:capability-browser-session-bff:browser-session-store.get
   - symbol:capability-browser-session-bff:stack.get
   - symbol:capability-browser-session-bff:stack.make-session
+  - symbol:capability-browser-session-bff:support.json
   - symbol:capability-browser-session-bff:test-bff-cookie-path.age
   - symbol:capability-browser-session-bff:test-bff-renewal.near-expiry
   - symbol:capability-browser-session-bff:test-bff-renewal.row
@@ -96267,6 +96530,130 @@ symbols:
   - symbol:capability-runtime-roots-and-toolchain:rejector.init
   - symbol:capability-runtime-roots-and-toolchain:temporal-rejected-api-error.init
   - symbol:capability-runtime-roots-and-toolchain:unauthenticated-error.init
+- id: symbol:capability-runtime-roots-and-toolchain:config.find-upward
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: _find_upward
+  file: engine/apps/api/src/brain_api/config.py
+  line: 71
+  signature: 'def _find_upward(start: Path, relative: str)'
+  visibility: private
+  language: python
+  end_line: 76
+  callers:
+  - symbol:capability-runtime-roots-and-toolchain:config.optional-upward
+  - symbol:capability-runtime-roots-and-toolchain:settings.from-env
+  callees: []
+- id: symbol:capability-runtime-roots-and-toolchain:config.is-local-origin
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: is_local_origin
+  file: engine/apps/api/src/brain_api/config.py
+  line: 34
+  signature: 'def is_local_origin(origin: str)'
+  visibility: public
+  language: python
+  end_line: 35
+  callers: []
+  callees: []
+- id: symbol:capability-runtime-roots-and-toolchain:config.optional-upward
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: _optional_upward
+  file: engine/apps/api/src/brain_api/config.py
+  line: 79
+  signature: 'def _optional_upward(start: Path, relative: str)'
+  visibility: private
+  language: python
+  end_line: 83
+  callers:
+  - symbol:capability-runtime-roots-and-toolchain:settings.from-env
+  callees:
+  - symbol:capability-runtime-roots-and-toolchain:config.find-upward
+- id: symbol:capability-runtime-roots-and-toolchain:config.parse-api-prefix
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: parse_api_prefix
+  file: engine/apps/api/src/brain_api/config.py
+  line: 38
+  signature: 'def parse_api_prefix(value: str)'
+  visibility: public
+  language: python
+  end_line: 41
+  callers:
+  - symbol:capability-runtime-roots-and-toolchain:settings.from-env
+  callees:
+  - symbol:capability-runtime-roots-and-toolchain:config.settings-error
+- id: symbol:capability-runtime-roots-and-toolchain:config.parse-public-origin
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: parse_public_origin
+  file: engine/apps/api/src/brain_api/config.py
+  line: 18
+  signature: 'def parse_public_origin(value: str)'
+  visibility: public
+  language: python
+  end_line: 31
+  callers:
+  - symbol:capability-runtime-roots-and-toolchain:settings.from-env
+  callees:
+  - symbol:capability-runtime-roots-and-toolchain:config.settings-error
+- id: symbol:capability-runtime-roots-and-toolchain:config.parse-throttle
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: parse_throttle
+  file: engine/apps/api/src/brain_api/config.py
+  line: 58
+  signature: 'def parse_throttle(limit: str, window: str)'
+  visibility: public
+  language: python
+  end_line: 68
+  callers:
+  - symbol:capability-runtime-roots-and-toolchain:settings.from-env
+  callees:
+  - symbol:capability-runtime-roots-and-toolchain:config.settings-error
+- id: symbol:capability-runtime-roots-and-toolchain:config.parse-trusted-proxies
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: parse_trusted_proxies
+  file: engine/apps/api/src/brain_api/config.py
+  line: 44
+  signature: 'def parse_trusted_proxies(value: str)'
+  visibility: public
+  language: python
+  end_line: 55
+  callers:
+  - symbol:capability-runtime-roots-and-toolchain:settings.from-env
+  callees:
+  - symbol:capability-runtime-roots-and-toolchain:config.settings-error
+- id: symbol:capability-runtime-roots-and-toolchain:config.settings
+  node: capability:runtime-roots-and-toolchain
+  kind: class
+  name: Settings
+  file: engine/apps/api/src/brain_api/config.py
+  line: 87
+  signature: class Settings
+  visibility: public
+  language: python
+  end_line: 153
+  callers: []
+  callees: []
+- id: symbol:capability-runtime-roots-and-toolchain:config.settings-error
+  node: capability:runtime-roots-and-toolchain
+  kind: class
+  name: SettingsError
+  file: engine/apps/api/src/brain_api/config.py
+  line: 14
+  signature: class SettingsError
+  visibility: public
+  language: python
+  end_line: 15
+  callers:
+  - symbol:capability-runtime-roots-and-toolchain:config.parse-api-prefix
+  - symbol:capability-runtime-roots-and-toolchain:config.parse-public-origin
+  - symbol:capability-runtime-roots-and-toolchain:config.parse-throttle
+  - symbol:capability-runtime-roots-and-toolchain:config.parse-trusted-proxies
+  callees: []
 - id: symbol:capability-runtime-roots-and-toolchain:deps.bearer-principal
   node: capability:runtime-roots-and-toolchain
   kind: function
@@ -96967,6 +97354,180 @@ symbols:
   - symbol:capability-runtime-roots-and-toolchain:rejector.init
   - symbol:capability-runtime-roots-and-toolchain:temporal-rejected-api-error.init
   - symbol:capability-runtime-roots-and-toolchain:unauthenticated-error.init
+- id: symbol:capability-runtime-roots-and-toolchain:fixtures.activate-policy
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: activate_policy
+  file: engine/packages/brain-testing/src/brain_testing/fixtures.py
+  line: 62
+  signature: 'def activate_policy(session: Session, model_path: Path, policy_path:
+    Path)'
+  visibility: public
+  language: python
+  end_line: 70
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.utc-now
+- id: symbol:capability-runtime-roots-and-toolchain:fixtures.protect
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: protect
+  file: engine/packages/brain-testing/src/brain_testing/fixtures.py
+  line: 138
+  signature: 'def protect(session: Session, key: ResourceKey, tenant_id: UUID, knowledge_base_id:
+    UUID, *, classifications: Iterable[str]=DEFAULT_CLASSIFICATION, source_acl_ids:
+    Iterable[str]=(), parent_chain: Iterable[ScopedId]=(), dependency_keys: Iterable[ResourceKey]=(),
+    before_record: bool=False)'
+  visibility: public
+  language: python
+  end_line: 163
+  is_test: true
+  callers:
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-content-artifact
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-fact-slot
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-review-item
+  callees:
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-scope
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.utc-now
+- id: symbol:capability-runtime-roots-and-toolchain:fixtures.seed-content-artifact
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: seed_content_artifact
+  file: engine/packages/brain-testing/src/brain_testing/fixtures.py
+  line: 166
+  signature: 'def seed_content_artifact(session: Session, tenant_id: UUID, knowledge_base_id:
+    UUID, **restrictions: object)'
+  visibility: public
+  language: python
+  end_line: 194
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.protect
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-scope
+- id: symbol:capability-runtime-roots-and-toolchain:fixtures.seed-fact-slot
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: seed_fact_slot
+  file: engine/packages/brain-testing/src/brain_testing/fixtures.py
+  line: 248
+  signature: 'def seed_fact_slot(session: Session, tenant_id: UUID, knowledge_base_id:
+    UUID, *, external_key: str | None=None, **restrictions: object)'
+  visibility: public
+  language: python
+  end_line: 281
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.protect
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-scope
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.utc-now
+- id: symbol:capability-runtime-roots-and-toolchain:fixtures.seed-grant
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: seed_grant
+  file: engine/packages/brain-testing/src/brain_testing/fixtures.py
+  line: 105
+  signature: 'def seed_grant(session: Session, principal_id: UUID, tenant_id: UUID,
+    knowledge_base_id: UUID, role: PilotRole | str, *, selectors: Sequence[Selector]
+    | None=None, classifications: LabelSet | Iterable[str]=''*'', source_acl_ids:
+    LabelSet | Iterable[str]=''*'', valid_from: datetime | None=None, expires_at:
+    datetime | None=None)'
+  visibility: public
+  language: python
+  end_line: 135
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-scope
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.utc-now
+- id: symbol:capability-runtime-roots-and-toolchain:fixtures.seed-principal
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: seed_principal
+  file: engine/packages/brain-testing/src/brain_testing/fixtures.py
+  line: 91
+  signature: 'def seed_principal(session: Session, *, issuer: str, subject: str, kind:
+    PrincipalKind=PrincipalKind.USER)'
+  visibility: public
+  language: python
+  end_line: 102
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.utc-now
+- id: symbol:capability-runtime-roots-and-toolchain:fixtures.seed-review-item
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: seed_review_item
+  file: engine/packages/brain-testing/src/brain_testing/fixtures.py
+  line: 197
+  signature: 'def seed_review_item(session: Session, tenant_id: UUID, knowledge_base_id:
+    UUID, *, assembling_principal_id: UUID, batch_id: UUID | None=None, **restrictions:
+    object)'
+  visibility: public
+  language: python
+  end_line: 245
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.protect
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-scope
+- id: symbol:capability-runtime-roots-and-toolchain:fixtures.seed-scope
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: seed_scope
+  file: engine/packages/brain-testing/src/brain_testing/fixtures.py
+  line: 73
+  signature: 'def seed_scope(session: Session, tenant_id: UUID, knowledge_base_id:
+    UUID, workspace_id: UUID | None=None)'
+  visibility: public
+  language: python
+  end_line: 88
+  is_test: true
+  callers:
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.protect
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-content-artifact
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-fact-slot
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-grant
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-review-item
+  callees:
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.utc-now
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.workspace-for
+- id: symbol:capability-runtime-roots-and-toolchain:fixtures.utc-now
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: utc_now
+  file: engine/packages/brain-testing/src/brain_testing/fixtures.py
+  line: 53
+  signature: def utc_now()
+  visibility: public
+  language: python
+  end_line: 54
+  is_test: true
+  callers:
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.activate-policy
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.protect
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-fact-slot
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-grant
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-principal
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-scope
+  callees: []
+- id: symbol:capability-runtime-roots-and-toolchain:fixtures.workspace-for
+  node: capability:runtime-roots-and-toolchain
+  kind: function
+  name: workspace_for
+  file: engine/packages/brain-testing/src/brain_testing/fixtures.py
+  line: 57
+  signature: 'def workspace_for(tenant_id: UUID)'
+  visibility: public
+  language: python
+  end_line: 59
+  is_test: true
+  callers:
+  - symbol:capability-runtime-roots-and-toolchain:fixtures.seed-scope
+  callees: []
 - id: symbol:capability-runtime-roots-and-toolchain:health.check-storage-round-trip
   node: capability:runtime-roots-and-toolchain
   kind: function
@@ -97104,6 +97665,38 @@ symbols:
   - symbol:capability-runtime-roots-and-toolchain:errors.rate-limited-error
   - symbol:capability-runtime-roots-and-toolchain:errors.service-unavailable-error
   - symbol:capability-runtime-roots-and-toolchain:rejector.record
+- id: symbol:capability-runtime-roots-and-toolchain:settings.bff-enabled
+  node: capability:runtime-roots-and-toolchain
+  kind: method
+  name: bff_enabled
+  file: engine/apps/api/src/brain_api/config.py
+  line: 108
+  signature: def bff_enabled(self)
+  visibility: public
+  language: python
+  container: Settings
+  end_line: 109
+  callers: []
+  callees: []
+- id: symbol:capability-runtime-roots-and-toolchain:settings.from-env
+  node: capability:runtime-roots-and-toolchain
+  kind: method
+  name: from_env
+  file: engine/apps/api/src/brain_api/config.py
+  line: 112
+  signature: def from_env(cls)
+  visibility: public
+  language: python
+  container: Settings
+  end_line: 153
+  callers: []
+  callees:
+  - symbol:capability-runtime-roots-and-toolchain:config.find-upward
+  - symbol:capability-runtime-roots-and-toolchain:config.optional-upward
+  - symbol:capability-runtime-roots-and-toolchain:config.parse-api-prefix
+  - symbol:capability-runtime-roots-and-toolchain:config.parse-public-origin
+  - symbol:capability-runtime-roots-and-toolchain:config.parse-throttle
+  - symbol:capability-runtime-roots-and-toolchain:config.parse-trusted-proxies
 - id: symbol:capability-runtime-roots-and-toolchain:temporal-rejected-api-error.init
   node: capability:runtime-roots-and-toolchain
   kind: method
