@@ -1,0 +1,64 @@
+{
+  "action": "plan",
+  "contract_version": "2026-12-05",
+  "project_context": {
+    "action": "plan",
+    "manifest_hash": "dedbcb948fd89e3e2dce365347f322db03bcd479b5d5823095e2ef2773c3e089",
+    "product_root": "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain",
+    "scope": {
+      "plan_scope": "feature",
+      "target": "F0013"
+    }
+  },
+  "run_id": "2026-12-11-55bce0f4",
+  "schema_version": 1,
+  "stages": {
+    "G4": {
+      "attestations": [],
+      "completed_operations": [
+        "kg-compile",
+        "kg-check-drift"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    },
+    "G5": {
+      "attestations": [
+        {
+          "acknowledged_preconditions": [],
+          "actor": "operator",
+          "checkpoint_id": "approve-phase-b",
+          "evidence": [
+            {
+              "path": "gate-decisions.md",
+              "sha256": "c83bca21e908af4667356ac10c145f25834977d2ad1f9b8fbcb44fef7e37f1c0"
+            }
+          ],
+          "note": "Operator token approve-phase-b (rework re-approval) recorded in gate-decisions.md",
+          "role": "architect",
+          "timestamp": "2026-12-11T19:55:36-05:00"
+        }
+      ],
+      "completed_operations": [
+        "validate-stories",
+        "generate-story-index",
+        "validate-trackers",
+        "kg-write-coverage",
+        "kg-check-drift-exit",
+        "kg-check-reproducible",
+        "validate-templates",
+        "checkpoint:approve-phase-b",
+        "kg-compile-post-approval",
+        "kg-write-coverage-post-approval",
+        "kg-check-reproducible-post-approval",
+        "kg-validate-post-approval",
+        "validate-trackers-post-approval",
+        "approve-plan"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    }
+  }
+}

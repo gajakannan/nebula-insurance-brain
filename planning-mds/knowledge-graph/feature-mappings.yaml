@@ -921,9 +921,11 @@ features:
       - capability:factslot-identity-resolution
       - capability:foundation-ontology-release
       - capability:insurance-gl-ontology-release
+      - capability:offline-contract-bundle
       - capability:ontology-release-compatibility
       - capability:release-backed-predicate-registry
       - capability:semantic-example-validation
+      - capability:typed-fact-answer
       - entity:account
       - entity:insurance-party-role-assignment
       - entity:ontology-module-version
@@ -958,6 +960,10 @@ features:
         token approve-phase-b; story amendments R1-R3 confirmed): ADR-0084 (Proposed), assembly plan,
         insurance-core and general-liability module designs (trial compile byte-identical, 40 predicates).
         No implementation or feature evidence index; plan-review precedes the feature action.'
+      - 'Phase B rework run 2026-12-11-55bce0f4 re-approved 2026-12-12 (approve-phase-b): BASIS_QUALIFIER_MISMATCH
+        enforced in FactAnswerPolicy at commit (store loads slot qualifiers; OpenAPI answer reasons widened);
+        QUALIFIER_CODE_UNKNOWN stays at slot resolution; S0004 AC3 amended (R4); typed-fact-answer and
+        offline-contract-bundle added to scope.'
       - 'Plan run 2026-12-11-f7db6927 G1 operator decisions D1-D4: author+install+prove on foundation@1;
         all section 23 classes (predicates only for the GL slice); Occurrence/ClaimsMade and all ten section
         24 limit bases; schedule-driven expected forms executed by F0014.'
@@ -2178,10 +2184,13 @@ stories:
     path: planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0004-register-qualified-gl-money-predicates.md
     affects:
       - capability:factslot-identity-resolution
+      - capability:offline-contract-bundle
       - capability:release-backed-predicate-registry
+      - capability:typed-fact-answer
     governed_by:
       - adr:0039
       - adr:0077
+      - adr:0079
       - adr:0081
       - adr:0084
     uses_schema:
@@ -2221,6 +2230,7 @@ stories:
     feature: feature:F0013
     path: planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0007-prove-gl-cases-and-reproducible-delivery.md
     affects:
+      - capability:offline-contract-bundle
       - capability:semantic-example-validation
       - glossary_term:stable-term-iri
       - schema:commercial-pc-example

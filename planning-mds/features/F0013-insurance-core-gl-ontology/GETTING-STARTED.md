@@ -1,6 +1,6 @@
 # F0013 — Getting Started
 
-Implementation guide for the feature action. Planning state: plan run `2026-12-11-f7db6927` (A+B, new); Phase A approved 2026-12-12; Phase B approved 2026-12-12 (`approve-phase-b`).
+Implementation guide for the feature action. Planning state: plan run `2026-12-11-f7db6927` (A+B, new); Phase A approved 2026-12-12; Phase B approved 2026-12-12 (`approve-phase-b`) and re-approved in rework run `2026-12-11-55bce0f4`. Put the basis check in `FactAnswerPolicy` (ADR-0084 D3).
 
 ## Planning resume
 

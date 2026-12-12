@@ -3,7 +3,7 @@
 **Status:** Planned
 **Phase:** v0.1A
 **Roadmap:** Now (2026-11-29 roadmap review)
-**Planning:** plan run `2026-12-11-f7db6927` (A+B, new) — Phase A approved 2026-12-12 (operator reply `approve phase a`; G1 decisions D1–D4, assumptions A1–A10 as written); Phase B drafted 2026-12-12 ([assembly plan](feature-assembly-plan.md), proposed [ADR-0084](../../architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md)), approved 2026-12-12 (`approve-phase-b`; story amendments R1–R3 confirmed). See [PRD](PRD.md), [STATUS](STATUS.md) and [personas](personas.md).
+**Planning:** plan run `2026-12-11-f7db6927` (A+B, new) — Phase A approved 2026-12-12 (operator reply `approve phase a`; G1 decisions D1–D4, assumptions A1–A10 as written); Phase B drafted 2026-12-12 ([assembly plan](feature-assembly-plan.md), proposed [ADR-0084](../../architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md)), approved 2026-12-12 (`approve-phase-b`; story amendments R1–R3 confirmed) and re-approved in Phase B rework run `2026-12-11-55bce0f4` (ADR-0084 D3 answer-boundary basis check; R4). See [PRD](PRD.md), [STATUS](STATUS.md) and [personas](personas.md).
 
 ## Overview
 

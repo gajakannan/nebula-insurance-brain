@@ -3,20 +3,26 @@
   "feature_id": "F0013",
   "feature_slug": "insurance-core-gl-ontology",
   "run_id": "2026-12-11-f7db6927",
-  "status": "approved",
+  "status": "superseded",
   "recorded_on": "2026-12-11",
   "contract_version": "2026-12-05",
   "contract_effective_date": "2026-12-05",
   "feature_path_at_run_start": "planning-mds/features/F0013-insurance-core-gl-ontology",
   "feature_path_at_closeout": null,
-  "feature_state": "In Progress",
+  "feature_state": "Planned",
   "rerun_of": null,
   "changed_paths": [
-    "planning-mds/features/F0013-insurance-core-gl-ontology"
+    "planning-mds/BLUEPRINT.md",
+    "planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md",
+    "planning-mds/features/F0013-insurance-core-gl-ontology",
+    "planning-mds/features/STORY-INDEX.md",
+    "planning-mds/kg-source",
+    "planning-mds/knowledge-graph",
+    "planning-mds/operations/evidence/runs/2026-12-11-f7db6927"
   ],
   "scm": {
     "base_ref": "main",
-    "head_ref": "feature/F####-{slug}",
+    "head_ref": "plan/F0013-insurance-core-gl-ontology",
     "diff_artifact": "artifacts/diffs/changed-files.txt"
   },
   "runtime_bearing": false,
@@ -24,16 +30,10 @@
   "frontend_in_scope": false,
   "security_sensitive_scope": false,
   "required_roles": [
-    "Quality Engineer",
-    "Code Reviewer"
+    "Product Manager",
+    "Architect"
   ],
-  "gate_results": {
-    "assembly_plan_validation": {
-      "required": true,
-      "result": "PASS",
-      "artifact": "g0-assembly-plan-validation.md"
-    }
-  },
+  "gate_results": {},
   "files": {
     "readme": "README.md",
     "action_context": "action-context.md",
@@ -41,11 +41,13 @@
     "gate_decisions": "gate-decisions.md",
     "commands_log": "commands.log",
     "lifecycle_gates_log": "lifecycle-gates.log",
-    "assembly_plan_validation": "g0-assembly-plan-validation.md"
+    "diff": "artifacts/diffs/changed-files.txt",
+    "retrieval_receipt": "artifacts/retrieval/lookup-routing-F0013-original.json",
+    "trial_compile": "artifacts/test-results/phase-b-trial-compile.json"
   },
   "role_results": {},
   "token_usage": {
-    "artifact": "token-usage.json",
+    "artifact": null,
     "agent_tool": null,
     "turns": null,
     "context_tokens": null,
@@ -64,7 +66,13 @@
     "sast": {},
     "dast": {}
   },
-  "omissions": [],
+  "omissions": [
+    {
+      "artifact": "token-usage.json",
+      "reason": "Not produced: the plan session did not capture per-run token telemetry, and it cannot be reconstructed after the fact. All token_usage counters remain null (unavailable, not zero).",
+      "recorded_on": "2026-12-12"
+    }
+  ],
   "waivers": {},
   "global_evidence_refs": {},
   "action": "plan",
@@ -85,5 +93,7 @@
   "approved_phases": [
     "A",
     "B"
-  ]
+  ],
+  "superseded_by": "2026-12-11-55bce0f4",
+  "superseded_at": "2026-12-12T00:55:51.966278+00:00"
 }

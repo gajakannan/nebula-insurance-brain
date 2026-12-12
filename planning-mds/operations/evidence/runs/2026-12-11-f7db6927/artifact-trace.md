@@ -6,7 +6,7 @@ Plan action, PHASE=A+B, FEATURE_MODE=new. Product root `/home/gajap/uSandbox/rep
 
 - `planning-mds/BLUEPRINT.md` and `docs/agent-instructions.md` (via `project_context.py --action plan`)
 - `planning-mds/features/REGISTRY.md`, `planning-mds/features/ROADMAP.md`
-- `scripts/kg/lookup.py F0013 --view routing` (graph fingerprint `2c291d89…b4`, complete)
+- `scripts/kg/lookup.py F0013 --view routing --run-id 2026-12-11-f7db6927` at 2026-12-11T23:57:12Z: graph fingerprint `2c291d89f3cc37a8051c2a2da49609be836222d1798b95e62cdd22ad2406f5b4`, `complete: true`, `index_completeness: complete`, `binding_gaps: 0`, nothing omitted, no continuation, 46 routes, 22 source refs. Full receipt: `artifacts/retrieval/lookup-routing-F0013-original.json` (recovered 2026-12-12; see Evidence corrections)
 - `planning-mds/kg-source/features/F0013.yaml`
 - `planning-mds/features/F0013-insurance-core-gl-ontology/README.md` (dated amendments 2026-09-25, 2026-10-06, 2026-10-08, 2026-11-08, 2026-11-21)
 - `planning-mds/architecture/master-blueprint.md` §§21–24, 82, 106.3, 107
@@ -55,3 +55,16 @@ Dependency evidence audit (plan-time; read-only pointer checks):
 
 - No feature evidence package is created at plan (contract). No role reports. `validate-feature-evidence.py` is not run.
 - GETTING-STARTED.md and the assembly plan are Phase B outputs.
+
+## Evidence corrections (2026-12-12, after merge as PR #83)
+
+A post-merge plan audit found three evidence gaps. Rework run `2026-12-11-55bce0f4` recorded these corrections. The attested `gate-decisions.md` (sha256 `8f9e0fcc…e21e`) was not modified.
+
+1. **Retrieval receipt.** The run first recorded only an abbreviated fingerprint. The original lookup output was recovered from the plan session's Claude Code transcript (tool result of the 2026-12-11T23:57:12Z call), with the JSON object machine-extracted rather than retyped. It is stored with its recovery provenance in `artifacts/retrieval/lookup-routing-F0013-original.json`. The lookup contract has no discovery-exception field. The output reported none: complete, zero binding gaps, nothing omitted.
+2. **Manifest placeholders.** `init-run.py` seeded feature-run template values that were never replaced: `gate_results.assembly_plan_validation` PASS citing an absent `g0-assembly-plan-validation.md`, `scm.head_ref` `feature/F####-{slug}`, a missing `artifacts/diffs/changed-files.txt`, a missing `token-usage.json`, `feature_state` "In Progress", feature-run `required_roles` and a partial `changed_paths`. Corrections:
+   - The nonapplicable G0 claim was removed (G0 belongs to the feature action).
+   - `scm`, `changed_paths`, `feature_state` and `required_roles` were set to their actual plan-run values.
+   - `artifacts/diffs/changed-files.txt` was regenerated from the merged squash commit `e252b6b`.
+   - `token-usage.json` is recorded as an omission: it was never captured and cannot be reconstructed.
+   - Status, approval and approved phases are unchanged.
+3. **Design finding.** The ADR-0084 D3 basis check was placed at slot resolution, while committed values are validated by `FactAnswerPolicy`. This is fixed in rework run `2026-12-11-55bce0f4`, which supersedes this run's planning approval once approved.
