@@ -2,7 +2,7 @@
 
 Auto-generated index of all user stories across feature folders.
 
-**Total Stories:** 88
+**Total Stories:** 95
 
 ---
 
@@ -159,6 +159,20 @@ Auto-generated index of all user stories across feature folders.
 
 ---
 
+## F0013 — Insurance Core GL ontology
+
+| Story ID | Title | Priority | Phase | Persona |
+|----------|-------|----------|-------|---------|
+| [F0013-S0001](./F0013-insurance-core-gl-ontology/F0013-S0001-author-insurance-core-vocabulary.md) | Author the insurance-core vocabulary | Critical | MVP — v0.1A | domain steward (Sameer) |
+| [F0013-S0002](./F0013-insurance-core-gl-ontology/F0013-S0002-model-policies-terms-and-product-composition.md) | Model policies, terms and product composition | Critical | MVP — v0.1A | domain steward (Sameer) |
+| [F0013-S0003](./F0013-insurance-core-gl-ontology/F0013-S0003-author-gl-coverage-forms-triggers-and-bases.md) | Author GL coverage, forms, triggers and limit bases | Critical | MVP — v0.1A | domain steward (Sameer) |
+| [F0013-S0004](./F0013-insurance-core-gl-ontology/F0013-S0004-register-qualified-gl-money-predicates.md) | Register qualified GL money predicates | Critical | MVP — v0.1A | persistence engineer (Ingrid) |
+| [F0013-S0005](./F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md) | Declare GL completeness and expected forms | Critical | MVP — v0.1A | document intelligence engineer (Mateo) |
+| [F0013-S0006](./F0013-insurance-core-gl-ontology/F0013-S0006-compile-install-and-activate-gl-release.md) | Compile, install and activate the GL release | Critical | MVP — v0.1A | domain steward (Sameer) |
+| [F0013-S0007](./F0013-insurance-core-gl-ontology/F0013-S0007-prove-gl-cases-and-reproducible-delivery.md) | Prove GL cases and reproducible delivery | High | MVP — v0.1A | persistence engineer (Ingrid) |
+
+---
+
 ## F0021 — Native React semantic shell + OIDC/session contract and safe re-auth behavior
 
 | Story ID | Title | Priority | Phase | Persona |
@@ -205,7 +219,7 @@ Auto-generated index of all user stories across feature folders.
 |-------|-------|
 | Infrastructure | 11 |
 | MVP | 30 |
-| MVP — v0.1A | 28 |
+| MVP — v0.1A | 35 |
 | MVP — v0.1B | 9 |
 | v0.1A | 4 |
 | v0.1B | 6 |
@@ -216,8 +230,8 @@ Auto-generated index of all user stories across feature folders.
 
 | Priority | Count |
 |----------|-------|
-| Critical | 54 |
-| High | 30 |
+| Critical | 60 |
+| High | 31 |
 | Medium | 4 |
 
 ---

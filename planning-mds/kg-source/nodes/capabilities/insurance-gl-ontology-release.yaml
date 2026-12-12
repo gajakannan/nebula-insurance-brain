@@ -1,0 +1,28 @@
+id: capability:insurance-gl-ontology-release
+label: Insurance-core and GL ontology release with qualified money predicates
+notes: Planned in F0013 (plan run 2026-12-11-f7db6927; ADR-0084 Proposed). Authors insurance-core@1 and general-liability@1
+  on foundation@1, composed and committed as insurance-gl@1, with GL limit/deductible/retention money predicates qualified
+  by basis and location, complete-limit (F0065) and expected-forms (F0014) consumer constraints, and the HAS_LIMIT/HAS_FORM/HAS_TRIGGER
+  projection mapping. Planning-only until the feature run records runtime proof.
+source_docs:
+- F0013/feature-assembly-plan.md
+- F0013/PRD.md
+- F0013/insurance-core-module-design.yaml
+- F0013/general-liability-module-design.yaml
+- planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md
+rationale:
+- adr: adr:0084
+  section: Decision
+  summary: Insurance meaning composes on foundation@1 and GL money is stored only with currency, basis and a basis-qualified slot.
+related_nodes:
+- adr:0084
+- adr:0081
+- adr:0039
+- capability:foundation-ontology-release
+- capability:release-backed-predicate-registry
+- entity:policy-term
+- entity:account
+- entity:ontology-release
+- schema:ontology-module-authoring-v1
+- schema:ontology-release-manifest-v1
+- schema:fact-slot-resolution-result-v1
