@@ -4,7 +4,7 @@
 **Feature Name:** Insurance Core GL ontology
 **Priority:** Critical
 **Phase:** MVP — v0.1A
-**Status:** Phase A approved 2026-12-12 by operator reply `approve phase a`; Phase B approved 2026-12-12 by operator token `approve-phase-b` (plan run `2026-12-11-f7db6927`)
+**Status:** Phase A approved 2026-12-12 by operator reply `approve phase a`; Phase B approved 2026-12-12 by operator token `approve-phase-b` (plan run `2026-12-11-f7db6927`) and re-approved in rework run `2026-12-11-55bce0f4`
 **Plan Run:** `2026-12-11-f7db6927` (A+B, new)
 
 ## Feature Statement

@@ -32,3 +32,7 @@ Plan action (Phase A + B, feature mode new) for F0013 Insurance Core GL ontology
 
 - Independent plan-review for F0013 before the feature action.
 - Commit the planning changes and this run folder (not yet committed).
+
+## Post-merge corrections (2026-12-12)
+
+See artifact-trace.md, "Evidence corrections". The manifest placeholders were corrected, the original retrieval receipt was recovered into `artifacts/retrieval/`, and the changed-files list was regenerated into `artifacts/diffs/`. The design correction and re-approval are in rework run `2026-12-11-55bce0f4`.

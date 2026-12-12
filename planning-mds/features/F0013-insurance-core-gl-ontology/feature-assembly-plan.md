@@ -2,7 +2,7 @@
 
 **Created:** 2026-12-12
 **Author:** Claude / Architect
-**Status:** Phase B approved 2026-12-12 by operator token `approve-phase-b` (reconciliation R1–R3 confirmed)
+**Status:** Phase B approved 2026-12-12 by operator token `approve-phase-b` (R1–R3 confirmed); re-approved 2026-12-12 in Phase B rework run `2026-12-11-55bce0f4` by operator token `approve-phase-b` (R4, answer-boundary basis check)
 **Plan Run:** 2026-12-11-f7db6927 (A+B, new)
 **Requirements:** Phase A approved 2026-12-12 (operator reply `approve phase a`); seven stories, 46 ACs; G1 decisions D1–D4; assumptions A1–A10.
 **Governing design:** [ADR-0084](../../architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md) (Proposed), on the as-built [ADR-0081](../../architecture/decisions/ADR-0081-foundation-ontology-authoring-and-release-runtime.md) runtime.
@@ -35,12 +35,15 @@ Both compile with the shipped compiler into a byte-identical composed release on
 |---|---|
 | `planning-mds/schemas/ontology-module-authoring-v1.schema.json` (+ bundled copy under `engine/packages/brain-contracts/.../resources/v1/`) | Optional `qualifiers` array on terms: `{name, value_type: code\|entity_ref, required, code_of\|range}`; allowed only with `predicate` |
 | `planning-mds/schemas/ontology-release-manifest-v1.schema.json` (+ bundled copy) | Closed item shape for `predicates[].qualifiers` |
-| `planning-mds/schemas/fact-slot-resolution-result-v1.schema.json` (+ bundled copy, generated models, OpenAPI) | Add `BASIS_QUALIFIER_MISMATCH`, `QUALIFIER_CODE_UNKNOWN` |
+| `planning-mds/schemas/fact-slot-resolution-result-v1.schema.json` (+ bundled copy, generated models, OpenAPI) | Add `QUALIFIER_CODE_UNKNOWN` (slot resolution) |
+| `engine/packages/brain-contracts/src/brain_contracts/resources/v1/brain-api.openapi.json` (+ generated `contracts_v1.py`) | Add `BASIS_QUALIFIER_MISMATCH` to the fact-answer rejection reasons (answer canonicalization) |
 | `engine/packages/brain-ontology/src/brain_ontology/authoring.py` | Validate qualifiers: names unique, `code_of` resolves to a class, `range` resolves for `entity_ref` |
 | `engine/packages/brain-ontology/src/brain_ontology/compiler.py` | Normalize qualifiers only when present (foundation digest unchanged); emit them in manifest predicate entries |
 | `engine/packages/brain-factslots/src/brain_factslots/predicates.py` | `contract_from_row` builds `QualifierSpec`s from the row's normalized qualifiers |
 | `engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py` | `predicates()` selects `normalized->'qualifiers'` and the release's code values per `code_of` class |
-| `engine/packages/brain-factslots/src/brain_factslots/resolution.py`, `engine/packages/brain-domain/src/brain_domain/fact_slots.py` | `BASIS_QUALIFIER_MISMATCH` and `QUALIFIER_CODE_UNKNOWN` checks before any write |
+| `engine/packages/brain-factslots/src/brain_factslots/resolution.py`, `engine/packages/brain-domain/src/brain_domain/fact_slots.py` | `SlotReason.QUALIFIER_CODE_UNKNOWN` check before any slot is created |
+| `engine/packages/brain-factslots/src/brain_factslots/ports.py`, `engine/packages/brain-persistence/src/brain_persistence/fact_slots.py` | `StoredSlot.qualifiers`; `slot()` loads the slot's `fact_slot_qualifier` rows |
+| `engine/packages/brain-factslots/src/brain_factslots/answers.py`, `engine/packages/brain-domain/src/brain_domain/fact_answers.py` | `FactAnswerPolicy.canonical_value` rejects a money value whose `basis` differs from the slot's `basis` qualifier with `AnswerReason.BASIS_QUALIFIER_MISMATCH`, after `BASIS_REQUIRED` and before any write |
 | `scripts/contracts/sources.yaml` | Updated source hashes for the three widened schemas |
 | `scripts/validation/validate_semantic_examples.py`, `validate_semantic_rdf.py`, `build_commercial_pc_snapshot.py` | Re-express GL-owned Cedar Bridge rows and the GL interchange fixtures on production IRIs |
 | `planning-mds/examples/commercial-pc-account/records.json`, `planning-mds/examples/README.md` | Production IRIs for GL-owned rows; concept/example index entries |
@@ -58,7 +61,18 @@ Both compile with the shipped compiler into a byte-identical composed release on
 
 ## Step 1 — Qualifier Declarations (S0004 AC1–AC3)
 
-Add the optional field end to end. The qualifiers of `gl:limit@v1`, `gl:deductible@v1` and `gl:retention@v1` are `basis` (required, `code_of: insurance.limit-basis`) and `location` (optional, `entity_ref`, range `insurance.location`). Resolution order: existing key/contract checks, `canonical_qualifiers`, then `QUALIFIER_CODE_UNKNOWN` (code value not in the slot's release), then on commit the value's `BASIS_REQUIRED` and `BASIS_QUALIFIER_MISMATCH` (value basis ≠ qualifier). Prove `compile --check ontology/releases/foundation/1/release.yaml` is unchanged and the F0007/F0008/F0012 suites pass (S0004 AC6).
+Add the optional field end to end. The qualifiers of `gl:limit@v1`, `gl:deductible@v1` and `gl:retention@v1` are `basis` (required, `code_of: insurance.limit-basis`) and `location` (optional, `entity_ref`, range `insurance.location`). Two boundaries (rework run `2026-12-11-55bce0f4`):
+
+- **Slot resolution:** existing key/contract checks, `canonical_qualifiers`, then `QUALIFIER_CODE_UNKNOWN` (code value not in the slot's release).
+- **Commit, in `FactAnswerPolicy.canonical_value`:** `parse_answer` (including `BASIS_REQUIRED`), then `BASIS_QUALIFIER_MISMATCH` when the value's basis differs from the slot's stored `basis` qualifier. The store must load qualifiers for this check.
+
+Regression tests (unit and PostgreSQL):
+
+- an aggregate-basis value committed to an each-occurrence slot is rejected with `BASIS_QUALIFIER_MISMATCH` and no version row;
+- a matching basis commits;
+- a missing basis is still `BASIS_REQUIRED`;
+- a slot whose contract declares no `basis` qualifier (`sys`, `fnd`, legacy) is unchanged;
+- the API returns the new reason through the existing fact-answer rejection mapping. Prove `compile --check ontology/releases/foundation/1/release.yaml` is unchanged and the F0007/F0008/F0012 suites pass (S0004 AC6).
 
 ## Step 2 — Insurance-Core Content (S0001, S0002)
 
@@ -87,7 +101,7 @@ Install by ServicePrincipal. Cases: idempotent reinstall, injected-failure rollb
 - a concurrent activation (`SELECTION_CONFLICT`);
 - rollback.
 
-Then prepare the registry, resolve `gl:limit@v1` slots per basis and commit money values. Refusal cases: missing basis or currency, float, negative, mismatched basis qualifier, unknown basis code, and an uninstalled release (`PREDICATE_UNREGISTERED`).
+Then prepare the registry, resolve `gl:limit@v1` slots per basis and commit money values. Refusal cases: missing basis or currency, float, negative, unknown basis code (`QUALIFIER_CODE_UNKNOWN` at resolution), and an uninstalled release (`PREDICATE_UNREGISTERED`). At commit, a mismatched basis is rejected by `FactAnswerPolicy` (`BASIS_QUALIFIER_MISMATCH`) with no version written.
 
 ## Step 6 — Delivery Proof (S0007)
 
@@ -112,8 +126,9 @@ Run `semantic_examples` and `semantic_rdf --require` on production IRIs, then Tu
 | R1 | S0003 AC2 gave `hasLimit` a derived inverse, but under ADR-0084 D3 a limit is a qualified money value, not an entity, so it has no inverse | AC2 now names `hasForm`'s inverse as the declared-but-derived one; `hasLimit` is the qualified money predicate |
 | R2 | S0006 edge case: install "refused without foundation@1". The composed release carries foundation@1 as a locked member | Edge case amended: installing never installs different foundation content; an existing `foundation@1` module version is reused by digest |
 | R3 | S0007 AC3: "program and product names". Products are code values, and names use the `sys` name predicates | AC3 amended: name kinds are declared code values for the name carrier's `name_kind`; product names are code-value labels |
+| R4 | Rework run `2026-12-11-55bce0f4`: S0004 AC3 named only missing basis, missing currency and malformed amounts; the mismatched-basis check sat at slot resolution, so `FactAnswerPolicy` would accept it | AC3 amended: a value whose basis differs from its slot's basis qualifier is rejected by answer canonicalization with `BASIS_QUALIFIER_MISMATCH` |
 
-No AC count changes (46). The operator confirmed these amendments with Phase B approval (`approve-phase-b`, 2026-12-12).
+No AC count changes (46). The operator confirmed R1–R3 with Phase B approval and R4 with the rework re-approval (`approve-phase-b`, 2026-12-12).
 
 ## Scope Breakdown and Handoffs
 
@@ -138,7 +153,8 @@ Handoffs: F0014 (expected forms), F0015 (profiles on `insurance-gl@1`), F0016 (r
 
 - **Digest stability:** normalization must not emit an empty `qualifiers` field, or foundation@1's digest changes (mitigated by the Step 1 `--check`).
 - **Code-value lookup:** `QUALIFIER_CODE_UNKNOWN` reads code values of the slot's release in the same unit of work; it must not fall back to the active release (ADR-0081 D6).
-- **Contract widening:** three schema changes need ADR-0079 compatibility classification at G0.
+- **Contract widening:** three schema changes and the fact-answer rejection-reason list in the OpenAPI contract need ADR-0079 compatibility classification at G0.
+- **Answer boundary:** the basis check must run in `FactAnswerPolicy`; a check placed only in slot resolution lets a mismatched basis through on commit (rework finding 1).
 - **Example drift:** the Cedar Bridge snapshots are generated; edit `records.json` and refresh digests (commercial P&C handoff).
 
 ## DI Registration / Runtime Deployment

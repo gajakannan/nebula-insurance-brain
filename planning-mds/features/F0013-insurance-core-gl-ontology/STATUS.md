@@ -1,10 +1,10 @@
 # F0013 — Insurance Core GL ontology — Status
 
-**Overall Status:** Planned — plan run `2026-12-11-f7db6927` (A+B, new) complete; plan-review precedes the feature action
+**Overall Status:** Planned — plan run `2026-12-11-f7db6927` (A+B, new) complete; Phase B rework run `2026-12-11-55bce0f4` re-approved 2026-12-12 (`approve-phase-b`); plan-review precedes the feature action
 **Last Updated:** 2026-12-12
 **Plan Run:** `2026-12-11-f7db6927` (A+B, new)
 **Phase A:** Approved 2026-12-12 — operator reply `approve phase a`
-**Phase B:** Approved 2026-12-12 — operator token `approve-phase-b` ([assembly plan](feature-assembly-plan.md), proposed [ADR-0084](../../architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md); story amendments R1–R3 confirmed)
+**Phase B:** Approved 2026-12-12 — operator token `approve-phase-b` ([assembly plan](feature-assembly-plan.md), proposed [ADR-0084](../../architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md); story amendments R1–R3 confirmed); re-approved 2026-12-12 in rework run `2026-12-11-55bce0f4` (`approve-phase-b`; ADR-0084 D3 answer-boundary basis check, R4)
 **Feature Run:** Not started
 **Implementation:** Not started; 0/46 ACs with observed proof
 

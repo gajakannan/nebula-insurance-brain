@@ -10,7 +10,7 @@
 **Date:** 2026-12-12
 **Deciders:** Architect (F0013 plan run `2026-12-11-f7db6927`); operator decisions D1–D4 at G1 and Phase A approval `approve phase a` (2026-12-12)
 **Builds on:** [ADR-0081](ADR-0081-foundation-ontology-authoring-and-release-runtime.md) (Proposed; authoring, release and registry runtime, as built by F0012), [ADR-0039](ADR-0039-typed-insurance-values-and-completeness.md) (Proposed; qualified money, scoped identifiers, completeness), [ADR-0070](ADR-0070-account-party-and-role-model.md) (Proposed; account, party and role), [ADR-0077](ADR-0077-factslot-identity-and-typed-answer-carriers.md) D2/D3 (Accepted; predicate keys, qualifiers), [ADR-0064](ADR-0064-time-interpretation-and-valid-time-precision.md) and [ADR-0066](ADR-0066-names-are-time-bounded-claims.md) (Proposed).
-**Plan approval:** Phase B approved 2026-12-12 by operator token `approve-phase-b` (approves the plan, not formal ADR acceptance).
+**Plan approval:** Phase B approved 2026-12-12 by operator token `approve-phase-b` (approves the plan, not formal ADR acceptance); D3 boundary rework re-approved 2026-12-12 in run `2026-12-11-55bce0f4`.
 **Feature:** [F0013](../../features/F0013-insurance-core-gl-ontology/README.md); [assembly plan](../../features/F0013-insurance-core-gl-ontology/feature-assembly-plan.md).
 
 ## Context
@@ -45,8 +45,10 @@ Two as-built facts shape the design:
 - **Authoring:** `ontology-module-authoring/v1` gains an optional `qualifiers` array on predicate-bearing properties: `{name, value_type: code|entity_ref, required, code_of | range}`. This is an additive widening. Normalization omits an absent `qualifiers` field, so the foundation module and release digests are unchanged, and `compile --check` of `ontology/releases/foundation/1` stays green.
 - **Manifest and registry:** compiled predicate entries carry the declared qualifiers (the manifest schema already allows a `qualifiers` array; its items gain a closed shape). `contract_from_row` builds `QualifierSpec`s from `ontology_term.normalized`, so no DDL change is needed.
 - **GL predicates:** `gl:limit@v1`, `gl:deductible@v1` and `gl:retention@v1` are SINGLE, `money`, `STATE`, with subject `insurance.gl.coverage`. Each declares the qualifiers `basis` (required, `code_of: insurance.limit-basis`) and `location` (optional, `entity_ref` to `insurance.location`). Slot identity is therefore (coverage, predicate, basis[, location]). Two each-occurrence amounts conflict in one slot, and an each-occurrence limit never shares a slot with an aggregate.
-- **Resolution rules (new reasons):** when a money predicate declares a `basis` qualifier, the value's `basis` must equal it, or the commit is rejected with `BASIS_QUALIFIER_MISMATCH`. A `code` qualifier value must be a `code_value` of its `code_of` class in the slot's predicate release, or it is rejected with `QUALIFIER_CODE_UNKNOWN`. Existing `BASIS_REQUIRED`, `CURRENCY_INVALID` and `MONEY_FLOAT_REJECTED` remain unchanged. No rule restricts a basis by coverage (PRD A4).
-- `fact-slot-resolution-result-v1` widens its reason enumeration by the two values. Contract-version handling follows ADR-0079 and is confirmed at feature G0.
+- **Slot resolution (`SlotReason`):** a `code` qualifier value must be a `code_value` of its `code_of` class in the slot's predicate release, or resolution is rejected with `QUALIFIER_CODE_UNKNOWN` before any slot is created. `fact-slot-resolution-result-v1` widens its reason enumeration by this value.
+- **Answer canonicalization (`AnswerReason`, rework run `2026-12-11-55bce0f4`):** committed values are validated by `FactAnswerPolicy.canonical_value`, not by slot resolution, so the basis check belongs there. `FactSlotStore.slot()` loads the slot's authoritative `fact_slot_qualifier` rows into `StoredSlot.qualifiers`. When the slot's contract declares a `basis` qualifier, a present money value whose `basis` differs from the slot's stored `basis` qualifier is rejected with `FactAnswerRejected(BASIS_QUALIFIER_MISMATCH)` before any version is written. It is ordered after `BASIS_REQUIRED` in the value-detail precedence. Slots without a declared `basis` qualifier (every `sys`/`fnd` predicate) skip the check. `AnswerReason` gains the value, and the answer-rejection reason list in the bundled OpenAPI contract (and its generated models) widens with it.
+- Existing `BASIS_REQUIRED`, `CURRENCY_INVALID` and `MONEY_FLOAT_REJECTED` remain unchanged. No rule restricts a basis by coverage (PRD A4).
+- Contract-version handling for both widenings follows ADR-0079 and is confirmed at feature G0.
 
 ### D4. Constraints and consumers
 
@@ -79,6 +81,8 @@ No new role, resource type or grant: install, review, activation and rollback us
 
 ## Consequences
 
+- The rework (run `2026-12-11-55bce0f4`) corrected D3's enforcement boundary after a plan audit found that the as-built `FactAnswerPolicy` accepts an aggregate-basis value for an each-occurrence slot.
+
 - F0014 executes the expected-forms rule; F0015 compiles profiles against `insurance-gl@1`; F0016 records its release reference; F0017 resolves `ins:policyNumber@v1` identifiers and executes the cardinality constraints with F0018; F0065 selects `gl:limit@v1` by coverage and basis; F0034 consumes the mapping.
 - One additive authoring-schema field, one manifest item shape and two resolution reasons need F0011 conformance and review. The F0012 suites must stay green.
 - ADR-0039, ADR-0045, ADR-0070 and ADR-0081 remain Proposed; F0013 supplies GL money, completeness and role-model evidence.
@@ -98,7 +102,7 @@ No new role, resource type or grant: install, review, activation and rollback us
 Accept when the F0013 feature run records:
 
 - byte-identical compiles of `insurance-gl/1` and an unchanged `foundation/1` `--check`;
-- refusals for missing basis or currency, `BASIS_QUALIFIER_MISMATCH` and `QUALIFIER_CODE_UNKNOWN` on PostgreSQL;
+- refusals for missing basis or currency and `QUALIFIER_CODE_UNKNOWN` on PostgreSQL, and a commit of an aggregate-basis value to an each-occurrence slot rejected by `FactAnswerPolicy` with `BASIS_QUALIFIER_MISMATCH` and no version written;
 - separate slots per basis and a same-basis conflict;
 - the compiler refusing a release that puts a role class under `foundation.party`;
 - the missing-limit, missing-occurrence and incomplete-package example outcomes;
