@@ -3,6 +3,7 @@
 **Status:** Planned
 **Phase:** v0.1A
 **Roadmap:** Now (2026-11-29 roadmap review)
+**Planning:** plan run `2026-12-11-f7db6927` (A+B, new) — Phase A approved 2026-12-12 (operator reply `approve phase a`; G1 decisions D1–D4, assumptions A1–A10 as written); Phase B drafted 2026-12-12 ([assembly plan](feature-assembly-plan.md), proposed [ADR-0084](../../architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md)), approved 2026-12-12 (`approve-phase-b`; story amendments R1–R3 confirmed). See [PRD](PRD.md), [STATUS](STATUS.md) and [personas](personas.md).
 
 ## Overview
 
@@ -41,14 +42,21 @@ F0007 and F0008 shipped [ADR-0077](../../architecture/decisions/ADR-0077-factslo
 
 The [Cedar Bridge example](../../examples/commercial-pc-account/README.md) compares standalone GL with a BOP's liability and property sections, alongside auto/umbrella and unissued WC/inland-marine requests. Carry its distinction between product/package and coverage line, scoped party roles, carrier-qualified policy identity, qualified money and source lineage into the insurance-core/GL plan. The additional lines are illustrative future breadth, with runtime owners/releases still to be assigned; they do not widen F0013's GL delivery commitment or F0065's operation. See [the planning handoff](../../architecture/commercial-pc-example-handoff.md).
 
-The PRD, STATUS, GETTING-STARTED, and story files are authored by the `plan` action (Phase A and Phase B). Until then this folder is a reserved identifier; the feature shard is `planning-mds/kg-source/features/F0013.yaml`.
+Phase A of plan run `2026-12-11-f7db6927` authored the [PRD](PRD.md), [personas](personas.md), [STATUS](STATUS.md), [acceptance checklist](acceptance-criteria-checklist.md) and seven stories. Phase B added the [assembly plan](feature-assembly-plan.md), [GETTING-STARTED](GETTING-STARTED.md) and the [insurance-core](insurance-core-module-design.yaml) and [general-liability](general-liability-module-design.yaml) module designs. The feature shard is `planning-mds/kg-source/features/F0013.yaml`.
 
 ## Stories
 
 | ID | Title | Status |
 |----|-------|--------|
+| [F0013-S0001](F0013-S0001-author-insurance-core-vocabulary.md) | Author the insurance-core vocabulary | Draft |
+| [F0013-S0002](F0013-S0002-model-policies-terms-and-product-composition.md) | Model policies, terms and product composition | Draft |
+| [F0013-S0003](F0013-S0003-author-gl-coverage-forms-triggers-and-bases.md) | Author GL coverage, forms, triggers and limit bases | Draft |
+| [F0013-S0004](F0013-S0004-register-qualified-gl-money-predicates.md) | Register qualified GL money predicates | Draft |
+| [F0013-S0005](F0013-S0005-declare-gl-completeness-and-expected-forms.md) | Declare GL completeness and expected forms | Draft |
+| [F0013-S0006](F0013-S0006-compile-install-and-activate-gl-release.md) | Compile, install and activate the GL release | Draft |
+| [F0013-S0007](F0013-S0007-prove-gl-cases-and-reproducible-delivery.md) | Prove GL cases and reproducible delivery | Draft |
 
-**Total Stories:** 0
+**Total Stories:** 7
 
 ## Statements, time, and governance scope amendment (2026-09-25)
 

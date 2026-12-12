@@ -1,0 +1,1128 @@
+# F0013 insurance-core module design (plan run 2026-12-11-f7db6927, Phase B; ADR-0084).
+# Authored against ontology-module-authoring/v1 and generated from one spec. The feature run copies it to
+# ontology/modules/insurance-core/module.yaml and adds the ADR-0084 D3 `qualifiers` field to the GL money predicates
+# once the authoring schema is widened; the current validator refuses unknown fields.
+authoring_schema: ontology-module-authoring/v1
+module:
+  id: insurance-core
+  version: 1
+  predicate_namespace: ins
+  dependencies:
+  - foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020
+terms:
+- id: insurance.policy
+  kind: class
+  labels:
+    en-US: Policy
+  definition: A carrier-issued insurance contract with a stable identity across its terms; it belongs to exactly
+    one account.
+  parents:
+  - foundation.agreement
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.policy-term
+  kind: class
+  labels:
+    en-US: Policy term
+  definition: One period of a policy with its own effective and expiration dates, named insureds, product and coverages.
+  parents:
+  - foundation.agreement
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.submission
+  kind: class
+  labels:
+    en-US: Submission
+  definition: A request to a carrier or MGA for terms on an account's risks; requested terms are never issued terms.
+  parents:
+  - foundation.process
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.program
+  kind: class
+  labels:
+    en-US: Program
+  definition: An arrangement that links a master policy and local policies; it belongs to one account and never
+    owns its policies.
+  parents:
+  - foundation.agreement
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.product
+  kind: class
+  labels:
+    en-US: Insurance product
+  definition: A marketed package or monoline offering, such as a businessowners policy or standalone general liability;
+    a product label never implies a coverage.
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  - planning-mds/domain/glossary.md
+- id: insurance.endorsement
+  kind: class
+  labels:
+    en-US: Endorsement
+  definition: A document that amends one policy term by adding, replacing, deleting or amending a specified provision,
+    with its own effective date.
+  parents:
+  - foundation.agreement
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.endorsement-operation
+  kind: class
+  labels:
+    en-US: Endorsement operation
+  definition: The kind of change an endorsement makes to the provision it names.
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.renewal
+  kind: class
+  labels:
+    en-US: Renewal
+  definition: 'The event that links a policy term to the term that succeeds it. Declared vocabulary only: F0013
+    assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics.'
+  parents:
+  - foundation.event
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.coverage
+  kind: class
+  labels:
+    en-US: Coverage
+  definition: A grant of insurance within one policy term, with its own form, trigger and monetary terms.
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.coverage-form
+  kind: class
+  labels:
+    en-US: Coverage form
+  definition: A standard or manuscript form identified by issuer, form number and edition; its wording is never
+    stored.
+  parents:
+  - foundation.document
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.coverage-trigger
+  kind: class
+  labels:
+    en-US: Coverage trigger
+  definition: The event that brings a claim within a coverage's policy period, such as occurrence or claims-made.
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/examples/neurosymbolic-gl/cases.md
+- id: insurance.coverage-term
+  kind: class
+  labels:
+    en-US: Coverage term
+  definition: A monetary or conditional term of a coverage, such as a limit, deductible or retention.
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/examples/neurosymbolic-gl/cases.md
+- id: insurance.limit
+  kind: class
+  labels:
+    en-US: Limit
+  definition: The most a coverage pays for a stated basis; recorded as a qualified money value with its basis and
+    currency.
+  parents:
+  - insurance.coverage-term
+  examples:
+  - planning-mds/examples/ontology-interchange/README.md
+  regression_cases:
+  - planning-mds/examples/neurosymbolic-gl/cases.md
+- id: insurance.limit-basis
+  kind: class
+  labels:
+    en-US: Limit basis
+  definition: What a limit, deductible or retention amount is measured against, such as each occurrence or general
+    aggregate.
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/examples/neurosymbolic-gl/cases.md
+- id: insurance.deductible
+  kind: class
+  labels:
+    en-US: Deductible
+  definition: An amount the insurer pays and then recovers from the insured, or subtracts from a loss, on a stated
+    basis.
+  parents:
+  - insurance.coverage-term
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.retention
+  kind: class
+  labels:
+    en-US: Retention
+  definition: An amount the insured bears before the insurer's obligation begins, on a stated basis; distinct from
+    a deductible.
+  parents:
+  - insurance.coverage-term
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.location
+  kind: class
+  labels:
+    en-US: Insured location
+  definition: A place named by a policy or schedule as a premises or operation location.
+  parents:
+  - foundation.place
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.policy-period-convention
+  kind: class
+  labels:
+    en-US: Policy period convention
+  definition: The time-of-day and time-zone rule a document states for when its policy period starts and ends.
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.name-kind
+  kind: class
+  labels:
+    en-US: Name kind
+  definition: The kind of a name fact, qualifying a system name predicate value (ADR-0066).
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/domain/glossary.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.insured
+  kind: class
+  labels:
+    en-US: Insured
+  definition: A role played by a party through a role assignment naming it an insured on a policy term; it never
+    types the party.
+  parents:
+  - foundation.role
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.broker
+  kind: class
+  labels:
+    en-US: Broker
+  definition: A role played by an organization or person through a broker-of-record or placement-broker assignment;
+    it never types the party.
+  parents:
+  - foundation.role
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.carrier
+  kind: class
+  labels:
+    en-US: Carrier
+  definition: A role played by an organization through an issuing-carrier assignment on a policy term; it never
+    types the party.
+  parents:
+  - foundation.role
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.mga
+  kind: class
+  labels:
+    en-US: Managing general agent
+  definition: A role played by an organization through a managing-general-agent assignment; it never types the party.
+  parents:
+  - foundation.role
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.underwriter
+  kind: class
+  labels:
+    en-US: Underwriter
+  definition: A role played by a person through an underwriter assignment scoped to an account, term or coverage;
+    it never types the person.
+  parents:
+  - foundation.role
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.quote
+  kind: class
+  labels:
+    en-US: Quote
+  definition: 'An offer of terms in response to a submission. Declared vocabulary only: F0013 assigns no predicate,
+    constraint or projection; the underwriting module owns its runtime semantics.'
+  parents:
+  - foundation.decision
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.binder
+  kind: class
+  labels:
+    en-US: Binder
+  definition: 'A temporary agreement that provides coverage until a policy is issued. Declared vocabulary only:
+    F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics.'
+  parents:
+  - foundation.agreement
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.claim
+  kind: class
+  labels:
+    en-US: Claim
+  definition: 'A demand made under a policy for a loss. Declared vocabulary only: F0013 assigns no predicate, constraint
+    or projection; the claims module owns its runtime semantics.'
+  parents:
+  - foundation.event
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.loss
+  kind: class
+  labels:
+    en-US: Loss
+  definition: 'An event that causes damage or liability that may be claimed. Declared vocabulary only: F0013 assigns
+    no predicate, constraint or projection; the claims module owns its runtime semantics.'
+  parents:
+  - foundation.event
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.premium
+  kind: class
+  labels:
+    en-US: Premium
+  definition: 'The amount charged for a policy term or coverage. Declared vocabulary only: F0013 assigns no predicate,
+    constraint or projection; the underwriting module owns its runtime semantics.'
+  parents:
+  - foundation.amount
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.rate
+  kind: class
+  labels:
+    en-US: Rate
+  definition: 'A price per unit of exposure used to compute premium. Declared vocabulary only: F0013 assigns no
+    predicate, constraint or projection; the underwriting module owns its runtime semantics.'
+  parents:
+  - foundation.measurement
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.exposure
+  kind: class
+  labels:
+    en-US: Exposure
+  definition: 'A measured basis of risk, such as payroll, revenue or area, with its unit and period. Declared vocabulary
+    only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics.'
+  parents:
+  - foundation.measurement
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.risk
+  kind: class
+  labels:
+    en-US: Risk
+  definition: 'A person, property or operation exposed to loss that a coverage may insure. Declared vocabulary only:
+    F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics.'
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.underwriting-decision
+  kind: class
+  labels:
+    en-US: Underwriting decision
+  definition: 'An authorized decision on a submission, quote or term, with actor, authority and reason. Declared
+    vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime
+    semantics.'
+  parents:
+  - foundation.decision
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.endorsement-operation.add
+  kind: code_value
+  code_of: insurance.endorsement-operation
+  labels:
+    en-US: Add
+  definition: The endorsement adds a provision, coverage, location or insured to the term.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.endorsement-operation.replace
+  kind: code_value
+  code_of: insurance.endorsement-operation
+  labels:
+    en-US: Replace
+  definition: The endorsement replaces a named provision of the term with new wording or values.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.endorsement-operation.delete
+  kind: code_value
+  code_of: insurance.endorsement-operation
+  labels:
+    en-US: Delete
+  definition: The endorsement removes a named provision, coverage, location or insured from the term.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.endorsement-operation.amend
+  kind: code_value
+  code_of: insurance.endorsement-operation
+  labels:
+    en-US: Amend
+  definition: The endorsement changes part of a named provision while the rest of it stays in force.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.policy-period-convention.standard-time-at-insured-address
+  kind: code_value
+  code_of: insurance.policy-period-convention
+  labels:
+    en-US: 12:01 a.m. standard time at the named insured's address
+  definition: The period starts and ends at 12:01 a.m. standard time at the address of the named insured, as the
+    document states (ADR-0064).
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.policy-period-convention.as-stated
+  kind: code_value
+  code_of: insurance.policy-period-convention
+  labels:
+    en-US: Time and zone as stated
+  definition: The document states an explicit time of day and time zone for the period; the stated values apply.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.name-kind.legal
+  kind: code_value
+  code_of: insurance.name-kind
+  labels:
+    en-US: Legal name
+  definition: The legal name, served by sys:hasLegalName@v1; single-valued per valid time.
+  examples:
+  - planning-mds/domain/glossary.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.name-kind.trade
+  kind: code_value
+  code_of: insurance.name-kind
+  labels:
+    en-US: Trade name
+  definition: A doing-business-as name, served by sys:hasTradeName@v1.
+  examples:
+  - planning-mds/domain/glossary.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.name-kind.former
+  kind: code_value
+  code_of: insurance.name-kind
+  labels:
+    en-US: Former name
+  definition: A name that has ended, served by sys:hasFormerName@v1.
+  examples:
+  - planning-mds/domain/glossary.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.name-kind.abbreviation
+  kind: code_value
+  code_of: insurance.name-kind
+  labels:
+    en-US: Abbreviation
+  definition: An abbreviated name, served by sys:knownAs@v1.
+  examples:
+  - planning-mds/domain/glossary.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.name-kind.informal
+  kind: code_value
+  code_of: insurance.name-kind
+  labels:
+    en-US: Informal name
+  definition: An informal name, served by sys:knownAs@v1.
+  examples:
+  - planning-mds/domain/glossary.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.product.businessowners
+  kind: code_value
+  code_of: insurance.product
+  labels:
+    en-US: Businessowners policy
+  definition: A package product combining property and liability sections in one policy term.
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.product.monoline-general-liability
+  kind: code_value
+  code_of: insurance.product
+  labels:
+    en-US: Monoline general liability
+  definition: A product whose policy term carries commercial general liability coverage only.
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+- id: insurance.role-kind.issuing-carrier
+  kind: code_value
+  code_of: foundation.role-kind
+  labels:
+    en-US: Issuing carrier
+  definition: The carrier that issues a policy term; confers no access by itself.
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  external_codes:
+    PartyRoleTypeCode: null
+    PartyRoleTypeCode_status: unmapped
+- id: insurance.role-kind.managing-general-agent
+  kind: code_value
+  code_of: foundation.role-kind
+  labels:
+    en-US: Managing general agent
+  definition: An organization acting under carrier authority on submissions or terms; confers no access by itself.
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  external_codes:
+    PartyRoleTypeCode: null
+    PartyRoleTypeCode_status: unmapped
+- id: insurance.policy-term.policy
+  kind: object_property
+  labels:
+    en-US: Term of policy
+  definition: The policy this term is a period of; a term belongs to exactly one policy.
+  domain: insurance.policy-term
+  range: insurance.policy
+  temporal_kind: ETERNAL
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: termPolicy
+    major: 1
+  value_type: entity_ref
+  cardinality: SINGLE
+- id: insurance.policy.term
+  kind: object_property
+  labels:
+    en-US: Policy term
+  definition: A term of this policy; derived as the inverse of the term's policy.
+  domain: insurance.policy
+  range: insurance.policy-term
+  temporal_kind: ETERNAL
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  inverse_of: insurance.policy-term.policy
+- id: insurance.policy.account
+  kind: object_property
+  labels:
+    en-US: Policy account
+  definition: The one account a policy belongs to, normally the first named insured's (ADR-0070).
+  domain: insurance.policy
+  range: foundation.account
+  temporal_kind: STATE
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: policyAccount
+    major: 1
+  value_type: entity_ref
+  cardinality: SINGLE
+- id: insurance.policy-term.policy-number
+  kind: datatype_property
+  labels:
+    en-US: Policy number
+  definition: The scoped identifier (issuing carrier scheme, identifier type, value) of this term's policy number.
+  domain: insurance.policy-term
+  range: xsd:string
+  temporal_kind: ETERNAL
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: policyNumber
+    major: 1
+  value_type: identifier
+  cardinality: SINGLE
+- id: insurance.policy-term.effective-date
+  kind: datatype_property
+  labels:
+    en-US: Effective date
+  definition: The stated first date of the policy period, read with its period convention.
+  domain: insurance.policy-term
+  range: xsd:date
+  temporal_kind: ETERNAL
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: termEffectiveDate
+    major: 1
+  value_type: date
+  cardinality: SINGLE
+- id: insurance.policy-term.expiration-date
+  kind: datatype_property
+  labels:
+    en-US: Expiration date
+  definition: The stated last date of the policy period, read with its period convention.
+  domain: insurance.policy-term
+  range: xsd:date
+  temporal_kind: ETERNAL
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: termExpirationDate
+    major: 1
+  value_type: date
+  cardinality: SINGLE
+- id: insurance.policy-term.period-convention
+  kind: object_property
+  labels:
+    en-US: Period convention
+  definition: The time-of-day and time-zone convention the document states for the policy period.
+  domain: insurance.policy-term
+  range: insurance.policy-period-convention
+  temporal_kind: ETERNAL
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+  predicate:
+    local_name: termPeriodConvention
+    major: 1
+  value_type: code
+  cardinality: SINGLE
+- id: insurance.policy-term.product
+  kind: object_property
+  labels:
+    en-US: Term product
+  definition: The product this policy term is issued as; it implies no coverage.
+  domain: insurance.policy-term
+  range: insurance.product
+  temporal_kind: ETERNAL
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: termProduct
+    major: 1
+  value_type: code
+  cardinality: SINGLE
+- id: insurance.coverage.policy-term
+  kind: object_property
+  labels:
+    en-US: Coverage term
+  definition: The policy term this coverage is granted in; a product's composition is the set of its terms' coverages.
+  domain: insurance.coverage
+  range: insurance.policy-term
+  temporal_kind: ETERNAL
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: coveragePolicyTerm
+    major: 1
+  value_type: entity_ref
+  cardinality: SINGLE
+- id: insurance.policy.program
+  kind: object_property
+  labels:
+    en-US: Policy program
+  definition: The program this policy is linked to, at most one; the program never becomes the policy's account.
+  domain: insurance.policy
+  range: insurance.program
+  temporal_kind: STATE
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: policyProgram
+    major: 1
+  value_type: entity_ref
+  cardinality: SINGLE
+- id: insurance.program.account
+  kind: object_property
+  labels:
+    en-US: Program account
+  definition: The one account a program belongs to.
+  domain: insurance.program
+  range: foundation.account
+  temporal_kind: STATE
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: programAccount
+    major: 1
+  value_type: entity_ref
+  cardinality: SINGLE
+- id: insurance.submission.account
+  kind: object_property
+  labels:
+    en-US: Submission account
+  definition: The account a submission requests terms for.
+  domain: insurance.submission
+  range: foundation.account
+  temporal_kind: ETERNAL
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: submissionAccount
+    major: 1
+  value_type: entity_ref
+  cardinality: SINGLE
+- id: insurance.submission.requested-term
+  kind: object_property
+  labels:
+    en-US: Requested term
+  definition: A policy term a submission requests; it does not make the term issued.
+  domain: insurance.submission
+  range: insurance.policy-term
+  temporal_kind: STATE
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: submissionRequestedTerm
+    major: 1
+  value_type: entity_ref
+  cardinality: RELATIONSHIP
+- id: insurance.endorsement.amends
+  kind: object_property
+  labels:
+    en-US: Amends term
+  definition: The one policy term this endorsement amends; the term itself is never rewritten.
+  domain: insurance.endorsement
+  range: insurance.policy-term
+  temporal_kind: ETERNAL
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: endorsementAmends
+    major: 1
+  value_type: entity_ref
+  cardinality: SINGLE
+- id: insurance.endorsement.operation
+  kind: object_property
+  labels:
+    en-US: Endorsement operation
+  definition: Whether the endorsement adds, replaces, deletes or amends the provision it names.
+  domain: insurance.endorsement
+  range: insurance.endorsement-operation
+  temporal_kind: ETERNAL
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+  predicate:
+    local_name: endorsementOperation
+    major: 1
+  value_type: code
+  cardinality: SINGLE
+- id: insurance.endorsement.affected-coverage
+  kind: object_property
+  labels:
+    en-US: Affected coverage
+  definition: A coverage whose provision this endorsement changes.
+  domain: insurance.endorsement
+  range: insurance.coverage
+  temporal_kind: ETERNAL
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: endorsementAffectedCoverage
+    major: 1
+  value_type: entity_ref
+  cardinality: RELATIONSHIP
+- id: insurance.endorsement.affected-location
+  kind: object_property
+  labels:
+    en-US: Affected location
+  definition: A scheduled location the endorsement's change is limited to; other locations keep their terms.
+  domain: insurance.endorsement
+  range: insurance.location
+  temporal_kind: ETERNAL
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+  predicate:
+    local_name: endorsementAffectedLocation
+    major: 1
+  value_type: entity_ref
+  cardinality: RELATIONSHIP
+- id: insurance.endorsement.effective-date
+  kind: datatype_property
+  labels:
+    en-US: Endorsement effective date
+  definition: The date from which the endorsement's change applies, read with the term's period convention.
+  domain: insurance.endorsement
+  range: xsd:date
+  temporal_kind: ETERNAL
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: endorsementEffectiveDate
+    major: 1
+  value_type: date
+  cardinality: SINGLE
+- id: insurance.coverage.form
+  kind: object_property
+  labels:
+    en-US: Has form
+  definition: A coverage form this coverage is written on (hasForm).
+  domain: insurance.coverage
+  range: insurance.coverage-form
+  temporal_kind: STATE
+  examples:
+  - planning-mds/examples/ontology-interchange/README.md
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: coverageForm
+    major: 1
+  value_type: entity_ref
+  cardinality: RELATIONSHIP
+- id: insurance.coverage-form.coverage
+  kind: object_property
+  labels:
+    en-US: Form of coverage
+  definition: A coverage written on this form; derived as the inverse of has form.
+  domain: insurance.coverage-form
+  range: insurance.coverage
+  temporal_kind: STATE
+  examples:
+  - planning-mds/examples/ontology-interchange/README.md
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  inverse_of: insurance.coverage.form
+- id: insurance.coverage-form.form-identifier
+  kind: datatype_property
+  labels:
+    en-US: Form identifier
+  definition: 'The scoped identifier of a form: issuer scheme, form-number type and form number.'
+  domain: insurance.coverage-form
+  range: xsd:string
+  temporal_kind: ETERNAL
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: formIdentifier
+    major: 1
+  value_type: identifier
+  cardinality: SINGLE
+- id: insurance.coverage-form.edition
+  kind: datatype_property
+  labels:
+    en-US: Form edition
+  definition: The edition of the form as printed on it, kept verbatim.
+  domain: insurance.coverage-form
+  range: xsd:string
+  temporal_kind: ETERNAL
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: formEdition
+    major: 1
+  value_type: text
+  cardinality: SINGLE
+- id: insurance.coverage.trigger
+  kind: object_property
+  labels:
+    en-US: Has trigger
+  definition: The trigger that brings a claim within this coverage (hasTrigger).
+  domain: insurance.coverage
+  range: insurance.coverage-trigger
+  temporal_kind: STATE
+  examples:
+  - planning-mds/examples/ontology-interchange/README.md
+  regression_cases:
+  - planning-mds/examples/neurosymbolic-gl/cases.md
+  predicate:
+    local_name: coverageTrigger
+    major: 1
+  value_type: code
+  cardinality: SINGLE
+- id: insurance.name
+  kind: datatype_property
+  labels:
+    en-US: Name
+  definition: A name fact of a party, program or other entity, served by the system name predicates and qualified
+    by its name kind (ADR-0066); it never decides identity.
+  domain: foundation.thing
+  range: xsd:string
+  temporal_kind: STATE
+  examples:
+  - planning-mds/domain/glossary.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+constraints:
+- id: insurance.constraint.one-policy-per-term
+  construct: maxCardinality
+  subject: insurance.policy-term
+  stage: canonical-admission
+  consumer: F0017/F0018 canonical admission
+  applicability: every policy term at one valid/known coordinate
+  severity: violation
+  on_nonconformance: refuse the commit
+  data_basis: asserted
+  property: insurance.policy-term.policy
+  value: 1
+- id: insurance.constraint.one-account-per-policy
+  construct: maxCardinality
+  subject: insurance.policy
+  stage: canonical-admission
+  consumer: F0017/F0018 canonical admission
+  applicability: every policy at one valid/known coordinate
+  severity: violation
+  on_nonconformance: refuse the commit
+  data_basis: asserted
+  property: insurance.policy.account
+  value: 1
+- id: insurance.constraint.policy-has-account
+  construct: minCardinality
+  subject: insurance.policy
+  stage: example-validation
+  consumer: semantic-examples gate
+  applicability: policy snapshots in the Cedar Bridge example
+  severity: violation
+  on_nonconformance: fail the example
+  data_basis: asserted
+  property: insurance.policy.account
+  value: 1
+- id: insurance.constraint.one-program-per-policy
+  construct: maxCardinality
+  subject: insurance.policy
+  stage: canonical-admission
+  consumer: F0017/F0018 canonical admission
+  applicability: every policy at one valid/known coordinate
+  severity: violation
+  on_nonconformance: refuse the commit
+  data_basis: asserted
+  property: insurance.policy.program
+  value: 1
+- id: insurance.constraint.policy-number-scoped
+  construct: custom
+  subject: insurance.policy-term
+  stage: example-validation
+  consumer: semantic-examples gate
+  applicability: every policy number in an example snapshot
+  severity: violation
+  on_nonconformance: fail the example
+  data_basis: asserted
+  property: insurance.policy-term.policy-number
+  expression: A policy number carries its issuing carrier scheme and identifier type; a bare number is malformed.
+- id: insurance.constraint.endorsement-complete
+  construct: minCardinality
+  subject: insurance.endorsement
+  stage: example-validation
+  consumer: semantic-examples gate
+  applicability: every endorsement in an example snapshot
+  severity: violation
+  on_nonconformance: fail the example
+  data_basis: asserted
+  property: insurance.endorsement.operation
+  value: 1
+- id: insurance.constraint.endorsement-amends-term
+  construct: minCardinality
+  subject: insurance.endorsement
+  stage: example-validation
+  consumer: semantic-examples gate
+  applicability: every endorsement in an example snapshot
+  severity: violation
+  on_nonconformance: fail the example
+  data_basis: asserted
+  property: insurance.endorsement.amends
+  value: 1
+- id: insurance.constraint.role-classes-not-party-types
+  construct: disjoint
+  subject: foundation.role
+  stage: authoring
+  consumer: insurance-core compiler
+  applicability: the composed release closure
+  severity: violation
+  on_nonconformance: refuse the release
+  data_basis: asserted
+  with:
+  - foundation.party
+projection:
+- property: insurance.policy-term.policy
+  disposition: edge
+  label: TERM_OF_POLICY
+  direction: subject-to-object
+- property: insurance.policy.term
+  disposition: omitted
+  reason: Inverse of term of policy; derived, never materialized as a duplicate edge.
+- property: insurance.policy.account
+  disposition: edge
+  label: POLICY_ACCOUNT
+  direction: subject-to-object
+- property: insurance.policy-term.policy-number
+  disposition: vertex_property
+  label: policy_number
+- property: insurance.policy-term.effective-date
+  disposition: vertex_property
+  label: effective_date
+- property: insurance.policy-term.expiration-date
+  disposition: vertex_property
+  label: expiration_date
+- property: insurance.policy-term.period-convention
+  disposition: vertex_property
+  label: period_convention
+- property: insurance.policy-term.product
+  disposition: vertex_property
+  label: product
+- property: insurance.coverage.policy-term
+  disposition: edge
+  label: COVERAGE_OF_TERM
+  direction: subject-to-object
+- property: insurance.policy.program
+  disposition: edge
+  label: POLICY_PROGRAM
+  direction: subject-to-object
+- property: insurance.program.account
+  disposition: edge
+  label: PROGRAM_ACCOUNT
+  direction: subject-to-object
+- property: insurance.submission.account
+  disposition: edge
+  label: SUBMISSION_ACCOUNT
+  direction: subject-to-object
+- property: insurance.submission.requested-term
+  disposition: edge
+  label: REQUESTS_TERM
+  direction: subject-to-object
+- property: insurance.endorsement.amends
+  disposition: edge
+  label: AMENDS
+  direction: subject-to-object
+- property: insurance.endorsement.operation
+  disposition: vertex_property
+  label: operation
+- property: insurance.endorsement.affected-coverage
+  disposition: edge
+  label: AFFECTS_COVERAGE
+  direction: subject-to-object
+- property: insurance.endorsement.affected-location
+  disposition: edge
+  label: AFFECTS_LOCATION
+  direction: subject-to-object
+- property: insurance.endorsement.effective-date
+  disposition: vertex_property
+  label: effective_date
+- property: insurance.coverage.form
+  disposition: edge
+  label: HAS_FORM
+  direction: subject-to-object
+- property: insurance.coverage-form.coverage
+  disposition: omitted
+  reason: Inverse of has form; derived, never materialized as a duplicate edge.
+- property: insurance.coverage-form.form-identifier
+  disposition: vertex_property
+  label: form_identifier
+- property: insurance.coverage-form.edition
+  disposition: vertex_property
+  label: edition
+- property: insurance.coverage.trigger
+  disposition: edge
+  label: HAS_TRIGGER
+  direction: subject-to-object
+- property: insurance.name
+  disposition: omitted
+  reason: Names are served by the system name predicates and the entity_alias projection (ADR-0066), not by this
+    mapping.

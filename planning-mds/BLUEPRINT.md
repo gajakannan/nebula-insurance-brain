@@ -289,7 +289,14 @@ The runtime epic inventory is the master blueprint section 95 roadmap (original 
 
 **v0.1A (remaining — Now: F0013, F0014; Next: F0017, F0015, F0016)**
 
-- [F0013 — Insurance Core GL ontology](features/F0013-insurance-core-gl-ontology/README.md) - Planned
+- [F0013 — Insurance Core GL ontology](features/F0013-insurance-core-gl-ontology/README.md) - Planned (plan run `2026-12-11-f7db6927`; Phase A and Phase B approved 2026-12-12)
+  - [F0013-S0001 — Author the insurance-core vocabulary](features/F0013-insurance-core-gl-ontology/F0013-S0001-author-insurance-core-vocabulary.md) — Draft
+  - [F0013-S0002 — Model policies, terms and product composition](features/F0013-insurance-core-gl-ontology/F0013-S0002-model-policies-terms-and-product-composition.md) — Draft
+  - [F0013-S0003 — Author GL coverage, forms, triggers and limit bases](features/F0013-insurance-core-gl-ontology/F0013-S0003-author-gl-coverage-forms-triggers-and-bases.md) — Draft
+  - [F0013-S0004 — Register qualified GL money predicates](features/F0013-insurance-core-gl-ontology/F0013-S0004-register-qualified-gl-money-predicates.md) — Draft
+  - [F0013-S0005 — Declare GL completeness and expected forms](features/F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md) — Draft
+  - [F0013-S0006 — Compile, install and activate the GL release](features/F0013-insurance-core-gl-ontology/F0013-S0006-compile-install-and-activate-gl-release.md) — Draft
+  - [F0013-S0007 — Prove GL cases and reproducible delivery](features/F0013-insurance-core-gl-ontology/F0013-S0007-prove-gl-cases-and-reproducible-delivery.md) — Draft
 - [F0014 — Document Profile model](features/F0014-document-profile-model/README.md) - Planned
 - [F0015 — Extraction Profile compiler](features/F0015-extraction-profile-compiler/README.md) - Planned
 - [F0016 — Semantic interpretation runs](features/F0016-semantic-interpretation-runs/README.md) - Planned
@@ -675,6 +682,10 @@ The operator approved Phase B with `approve-phase-b` on 2026-11-27, confirming r
 - R2: verification stays local while a client is throttled.
 
 ADR-0051 and ADR-0082 were accepted on 2026-11-29 after S0009 passed.
+
+### 4.21 F0013 insurance core and GL ontology (Phase B approved 2026-12-12)
+
+Plan run `2026-12-11-f7db6927`; Phase A approved 2026-12-12 by operator reply `approve phase a` (seven stories, 46 ACs; G1 decisions D1–D4). The [assembly plan](features/F0013-insurance-core-gl-ontology/feature-assembly-plan.md) and proposed [ADR-0084](architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md) add `insurance-core@1` (`ins`) and `general-liability@1` (`gl`) on `foundation@1`, composed as `insurance-gl@1`. GL limits, deductibles and retentions are SINGLE money predicates qualified by a required `basis` and an optional `location`; two new resolution reasons (`BASIS_QUALIFIER_MISMATCH`, `QUALIFIER_CODE_UNKNOWN`) keep the value basis and qualifier aligned. No migration, route, screen or grant is added. Phase B approved by operator token `approve-phase-b`; plan-review precedes the feature action.
 
 ---
 

@@ -1,0 +1,296 @@
+# F0013 general-liability module design (plan run 2026-12-11-f7db6927, Phase B; ADR-0084).
+# Authored against ontology-module-authoring/v1 and generated from one spec. The feature run copies it to
+# ontology/modules/general-liability/module.yaml and adds the ADR-0084 D3 `qualifiers` field to the GL money predicates
+# once the authoring schema is widened; the current validator refuses unknown fields.
+authoring_schema: ontology-module-authoring/v1
+module:
+  id: general-liability
+  version: 1
+  predicate_namespace: gl
+  dependencies:
+  - foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020
+  - insurance-core@1#sha256:3d08e7ef6e692b4b5e761f5e152b6a636efacb0d24ef32361ecacd10156f2a5d
+terms:
+- id: insurance.gl.coverage
+  kind: class
+  labels:
+    en-US: Commercial general liability coverage
+  definition: General liability coverage for bodily injury, property damage and personal and advertising injury,
+    whether standalone or a liability section of a package.
+  parents:
+  - insurance.coverage
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  - planning-mds/examples/neurosymbolic-gl/cases.md
+- id: insurance.coverage-trigger.occurrence
+  kind: code_value
+  code_of: insurance.coverage-trigger
+  labels:
+    en-US: Occurrence
+  definition: Coverage applies to injury or damage that happens during the policy period, whenever the claim is
+    made.
+  examples:
+  - planning-mds/examples/ontology-interchange/README.md
+  regression_cases:
+  - planning-mds/examples/neurosymbolic-gl/cases.md
+- id: insurance.coverage-trigger.claims-made
+  kind: code_value
+  code_of: insurance.coverage-trigger
+  labels:
+    en-US: Claims-made
+  definition: Coverage applies to claims first made during the policy period for injury or damage after the retroactive
+    date.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.limit-basis.each-occurrence
+  kind: code_value
+  code_of: insurance.limit-basis
+  labels:
+    en-US: Each occurrence
+  definition: The most paid for all damages from one occurrence; usual in commercial general liability.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/examples/neurosymbolic-gl/cases.md
+- id: insurance.limit-basis.general-aggregate
+  kind: code_value
+  code_of: insurance.limit-basis
+  labels:
+    en-US: General aggregate
+  definition: The most paid in a policy term for all damages except those under a separate aggregate; usual in commercial
+    general liability.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/examples/neurosymbolic-gl/cases.md
+- id: insurance.limit-basis.products-completed-operations-aggregate
+  kind: code_value
+  code_of: insurance.limit-basis
+  labels:
+    en-US: Products-completed operations aggregate
+  definition: The most paid in a policy term for products-completed operations damages; usual in commercial general
+    liability.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.limit-basis.personal-advertising-injury
+  kind: code_value
+  code_of: insurance.limit-basis
+  labels:
+    en-US: Personal and advertising injury
+  definition: The most paid for personal and advertising injury to any one person or organization; usual in commercial
+    general liability.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.limit-basis.damage-to-premises-rented
+  kind: code_value
+  code_of: insurance.limit-basis
+  labels:
+    en-US: Damage to premises rented
+  definition: The most paid for damage to premises rented to the insured; usual in commercial general liability.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.limit-basis.medical-expense
+  kind: code_value
+  code_of: insurance.limit-basis
+  labels:
+    en-US: Medical expense
+  definition: The most paid for medical expenses of any one person; usual in commercial general liability.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.limit-basis.per-person
+  kind: code_value
+  code_of: insurance.limit-basis
+  labels:
+    en-US: Per person
+  definition: The most paid for one person's injury; usual in auto and medical coverages, declared for breadth.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.limit-basis.per-accident
+  kind: code_value
+  code_of: insurance.limit-basis
+  labels:
+    en-US: Per accident
+  definition: The most paid for one accident; usual in auto coverages, declared for breadth.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.limit-basis.per-claim
+  kind: code_value
+  code_of: insurance.limit-basis
+  labels:
+    en-US: Per claim
+  definition: The most paid, or the amount borne, for one claim; used by claims-made limits, deductibles and retentions.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.limit-basis.aggregate
+  kind: code_value
+  code_of: insurance.limit-basis
+  labels:
+    en-US: Aggregate
+  definition: The most paid in a policy term for all claims under a coverage without a more specific aggregate.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+- id: insurance.gl.coverage.limit
+  kind: datatype_property
+  labels:
+    en-US: Has limit
+  definition: A limit of this coverage (hasLimit). Its money value carries exact amount, ISO 4217 currency and basis;
+    the basis qualifier selects the slot (ADR-0084 D3).
+  domain: insurance.gl.coverage
+  range: xsd:string
+  temporal_kind: STATE
+  examples:
+  - planning-mds/examples/ontology-interchange/README.md
+  regression_cases:
+  - planning-mds/examples/neurosymbolic-gl/cases.md
+  predicate:
+    local_name: limit
+    major: 1
+  value_type: money
+  cardinality: SINGLE
+- id: insurance.gl.coverage.deductible
+  kind: datatype_property
+  labels:
+    en-US: Deductible
+  definition: A deductible of this coverage. Its money value carries exact amount, ISO 4217 currency and basis;
+    the basis qualifier selects the slot (ADR-0084 D3).
+  domain: insurance.gl.coverage
+  range: xsd:string
+  temporal_kind: STATE
+  examples:
+  - planning-mds/examples/commercial-pc-account/records.json
+  regression_cases:
+  - planning-mds/examples/commercial-pc-account/cases.md
+  predicate:
+    local_name: deductible
+    major: 1
+  value_type: money
+  cardinality: SINGLE
+- id: insurance.gl.coverage.retention
+  kind: datatype_property
+  labels:
+    en-US: Retention
+  definition: A self-insured retention of this coverage; never the same slot as a deductible. Its money value carries
+    exact amount, ISO 4217 currency and basis; the basis qualifier selects the slot (ADR-0084 D3).
+  domain: insurance.gl.coverage
+  range: xsd:string
+  temporal_kind: STATE
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+  predicate:
+    local_name: retention
+    major: 1
+  value_type: money
+  cardinality: SINGLE
+- id: insurance.gl.coverage.retroactive-date
+  kind: datatype_property
+  labels:
+    en-US: Retroactive date
+  definition: The date before which injury or damage is not covered under a claims-made trigger.
+  domain: insurance.gl.coverage
+  range: xsd:date
+  temporal_kind: STATE
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/architecture/master-blueprint.md
+  predicate:
+    local_name: retroactiveDate
+    major: 1
+  value_type: date
+  cardinality: SINGLE
+constraints:
+- id: insurance.gl.constraint.complete-limit
+  construct: minCardinality
+  subject: insurance.gl.coverage
+  stage: assessment-preconditions
+  consumer: F0065 guideline assessment
+  applicability: the selected GL coverage and requested basis after authorization, scope and conflict checks
+  severity: violation
+  on_nonconformance: report the missing input; the assessment outcome is UNKNOWN
+  data_basis: asserted
+  property: insurance.gl.coverage.limit
+  value: 1
+- id: insurance.gl.constraint.supplied-limit-well-formed
+  construct: custom
+  subject: insurance.gl.coverage
+  stage: example-validation
+  consumer: semantic-examples gate
+  applicability: every supplied limit, deductible and retention value in an example snapshot
+  severity: violation
+  on_nonconformance: fail the example; a malformed value is not a missing value
+  data_basis: asserted
+  property: insurance.gl.coverage.limit
+  expression: A supplied amount is an exact non-negative decimal with an ISO 4217 currency and a basis equal to
+    its basis qualifier.
+- id: insurance.gl.constraint.one-trigger
+  construct: maxCardinality
+  subject: insurance.gl.coverage
+  stage: example-validation
+  consumer: semantic-examples gate
+  applicability: every GL coverage in an example snapshot
+  severity: violation
+  on_nonconformance: fail the example
+  data_basis: asserted
+  property: insurance.coverage.trigger
+  value: 1
+- id: insurance.gl.constraint.retro-date-claims-made-only
+  construct: custom
+  subject: insurance.gl.coverage
+  stage: example-validation
+  consumer: semantic-examples gate
+  applicability: every GL coverage with a retroactive date
+  severity: violation
+  on_nonconformance: fail the example
+  data_basis: asserted
+  property: insurance.gl.coverage.retroactive-date
+  expression: A retroactive date is allowed only when the coverage trigger is claims-made.
+- id: insurance.gl.constraint.expected-forms
+  construct: custom
+  subject: insurance.gl.coverage
+  stage: consumer-defined
+  consumer: F0014 package completeness
+  applicability: a GL policy package received for one policy term
+  severity: violation
+  on_nonconformance: report each missing component as INCOMPLETE; never create a negative coverage fact
+  data_basis: asserted
+  expression: A GL package expects its declarations, the coverage form matching its trigger (CG 00 01 for occurrence,
+    CG 00 02 for claims-made) and every form or endorsement its forms schedule lists. An unknown trigger leaves
+    the coverage form undetermined, not missing.
+projection:
+- property: insurance.gl.coverage.limit
+  disposition: edge
+  label: HAS_LIMIT
+  direction: subject-to-object
+- property: insurance.gl.coverage.deductible
+  disposition: edge
+  label: HAS_DEDUCTIBLE
+  direction: subject-to-object
+- property: insurance.gl.coverage.retention
+  disposition: edge
+  label: HAS_RETENTION
+  direction: subject-to-object
+- property: insurance.gl.coverage.retroactive-date
+  disposition: vertex_property
+  label: retroactive_date
