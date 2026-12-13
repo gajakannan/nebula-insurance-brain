@@ -16,6 +16,7 @@ import hashlib
 import json
 from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
@@ -319,7 +320,9 @@ class SqlAlchemyFactSlotStore:
         row = (
             await self._session.execute(select(*_SLOT_COLUMNS).where(FactSlotRow.id == slot_id))
         ).first()
-        return _stored(row) if row is not None else None
+        if row is None:
+            return None
+        return replace(_stored(row), qualifiers=await self.qualifiers(slot_id))
 
     async def artifact_owner(self, artifact_id: UUID) -> tuple[UUID, UUID] | None:
         row = (

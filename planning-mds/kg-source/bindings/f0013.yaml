@@ -1,0 +1,15 @@
+# F0013 as-built bindings, Architect G7, run 2026-12-11-b713d54f.
+# Stable implementation and proof paths; no feature-folder paths that move at G8.
+node_bindings:
+- id: capability:insurance-gl-ontology-release
+  paths:
+    content:
+    - ontology/modules/insurance-core/**
+    - ontology/modules/general-liability/**
+    - ontology/releases/insurance-gl/**
+    tests:
+    - engine/packages/brain-ontology/tests/test_f0013_*.py
+    - engine/packages/brain-factslots/tests/test_f0013_*.py
+    - engine/tests/integration/test_f0013_*.py
+    infra:
+    - .github/workflows/ci-gates.yml

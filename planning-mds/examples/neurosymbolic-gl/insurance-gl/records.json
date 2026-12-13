@@ -1,0 +1,289 @@
+{
+  "assertions": [
+    {
+      "amount": "500000.00",
+      "basis": "insurance.limit-basis.each-occurrence",
+      "currency": "USD",
+      "evidence_ref": "EX-EV-001",
+      "id": "EX-A-001",
+      "interpretation_basis": "EXPLICIT",
+      "mode": "ASSERTED",
+      "model_confidence": 0.94,
+      "origin": "DOCUMENT_INTERPRETATION",
+      "predicate": "gl:limit@v1",
+      "run_ref": "EX-RUN-001",
+      "subject_ref": "EX-COV-001"
+    },
+    {
+      "amount": "2000000.00",
+      "basis": "insurance.limit-basis.each-occurrence",
+      "currency": "USD",
+      "evidence_ref": "EX-EV-002",
+      "id": "EX-A-002",
+      "interpretation_basis": "EXPLICIT",
+      "mode": "ASSERTED",
+      "model_confidence": 0.94,
+      "origin": "DOCUMENT_INTERPRETATION",
+      "predicate": "gl:limit@v1",
+      "run_ref": "EX-RUN-002",
+      "subject_ref": "EX-COV-001"
+    }
+  ],
+  "assessments": [
+    {
+      "actor_id": "EX-UNDERWRITER-001",
+      "audit_ref": "EX-AUDIT-001",
+      "comparison": {
+        "amount": "500000.00",
+        "currency": "USD",
+        "minimum": "1000000.00",
+        "operation": "money_gte_minimum"
+      },
+      "created_at": "2026-07-11T15:00:00Z",
+      "evaluator_version": "illustrative-bounded-evaluator/v1",
+      "fact_ref": "EX-F-001",
+      "id": "EX-ASSESS-001",
+      "knowledge_base_id": "EX-KB-001",
+      "known_as_of": "2026-02-02T00:00:00Z",
+      "ontology_release": "ontrel:sha256-ca676e33bcae4e6654dd53c2a19ad09d748e8e6a710c61e83f631a1386cfe4bd",
+      "outcome": "BELOW_GUIDELINE",
+      "rule_ref": "EX-RULE-001-v1",
+      "semantic_snapshot": "EX-SNAPSHOT-2026-02-02",
+      "subject_ref": "EX-COV-001",
+      "tenant_id": "EX-TENANT-001",
+      "valid_as_of": "2026-02-01T00:00:00Z"
+    },
+    {
+      "actor_id": "EX-UNDERWRITER-001",
+      "audit_ref": "EX-AUDIT-002",
+      "comparison": {
+        "amount": "500000.00",
+        "currency": "USD",
+        "minimum": "1000000.00",
+        "operation": "money_gte_minimum"
+      },
+      "created_at": "2026-07-11T15:00:00Z",
+      "evaluator_version": "illustrative-bounded-evaluator/v1",
+      "fact_ref": "EX-F-001",
+      "id": "EX-ASSESS-002",
+      "knowledge_base_id": "EX-KB-001",
+      "known_as_of": "2026-07-08T00:00:00Z",
+      "ontology_release": "ontrel:sha256-ca676e33bcae4e6654dd53c2a19ad09d748e8e6a710c61e83f631a1386cfe4bd",
+      "outcome": "BELOW_GUIDELINE",
+      "rule_ref": "EX-RULE-001-v1",
+      "semantic_snapshot": "EX-SNAPSHOT-2026-07-08",
+      "subject_ref": "EX-COV-001",
+      "tenant_id": "EX-TENANT-001",
+      "valid_as_of": "2026-07-05T00:00:00Z"
+    },
+    {
+      "actor_id": "EX-UNDERWRITER-001",
+      "audit_ref": "EX-AUDIT-003",
+      "comparison": {
+        "amount": "2000000.00",
+        "currency": "USD",
+        "minimum": "1000000.00",
+        "operation": "money_gte_minimum"
+      },
+      "created_at": "2026-07-11T15:00:00Z",
+      "evaluator_version": "illustrative-bounded-evaluator/v1",
+      "fact_ref": "EX-F-003",
+      "id": "EX-ASSESS-003",
+      "knowledge_base_id": "EX-KB-001",
+      "known_as_of": "2026-07-11T00:00:00Z",
+      "ontology_release": "ontrel:sha256-ca676e33bcae4e6654dd53c2a19ad09d748e8e6a710c61e83f631a1386cfe4bd",
+      "outcome": "MEETS_GUIDELINE",
+      "rule_ref": "EX-RULE-001-v1",
+      "semantic_snapshot": "EX-SNAPSHOT-2026-07-11",
+      "subject_ref": "EX-COV-001",
+      "tenant_id": "EX-TENANT-001",
+      "valid_as_of": "2026-07-05T00:00:00Z"
+    },
+    {
+      "actor_id": "EX-UNDERWRITER-001",
+      "audit_ref": "EX-AUDIT-004",
+      "comparison": {
+        "amount": "500000.00",
+        "currency": "USD",
+        "minimum": "1000000.00",
+        "operation": "money_gte_minimum"
+      },
+      "created_at": "2026-07-11T15:00:00Z",
+      "evaluator_version": "illustrative-bounded-evaluator/v1",
+      "fact_ref": "EX-F-002",
+      "id": "EX-ASSESS-004",
+      "knowledge_base_id": "EX-KB-001",
+      "known_as_of": "2026-07-11T00:00:00Z",
+      "ontology_release": "ontrel:sha256-ca676e33bcae4e6654dd53c2a19ad09d748e8e6a710c61e83f631a1386cfe4bd",
+      "outcome": "BELOW_GUIDELINE",
+      "rule_ref": "EX-RULE-001-v1",
+      "semantic_snapshot": "EX-SNAPSHOT-2026-07-11",
+      "subject_ref": "EX-COV-001",
+      "tenant_id": "EX-TENANT-001",
+      "valid_as_of": "2026-06-30T00:00:00Z"
+    }
+  ],
+  "commits": [
+    {
+      "accepted_at": "2026-01-03T12:00:00Z",
+      "actor_id": "EX-COMMITTER-001",
+      "assertion_ref": "EX-A-001",
+      "authority_ref": "example-source-resolution/v1",
+      "id": "EX-COMMIT-001",
+      "review_ref": "EX-REVIEW-001"
+    },
+    {
+      "accepted_at": "2026-07-10T12:00:00Z",
+      "actor_id": "EX-COMMITTER-001",
+      "assertion_ref": "EX-A-002",
+      "authority_ref": "example-source-resolution/v1",
+      "id": "EX-COMMIT-002",
+      "review_ref": "EX-REVIEW-002"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "urn:nebula:ont:insurance.gl.coverage",
+      "kind": "concept",
+      "label": "Coverage"
+    }
+  ],
+  "entities": [
+    {
+      "concept_ref": "urn:nebula:ont:insurance.gl.coverage",
+      "id": "EX-COV-001",
+      "label": "Example GL coverage",
+      "policy_term_id": "EX-POL-001/2026"
+    }
+  ],
+  "evidence": [
+    {
+      "artifact_id": "EX-ARTIFACT-001",
+      "id": "EX-EV-001",
+      "precision": "illustrative_excerpt",
+      "quote": "Each-occurrence limit: USD 500,000.00.",
+      "source_ref": "source-package.md#policy-declarations"
+    },
+    {
+      "artifact_id": "EX-ARTIFACT-002",
+      "id": "EX-EV-002",
+      "precision": "illustrative_excerpt",
+      "quote": "USD 2,000,000.00 effective July 1, 2026 at 00:00 UTC.",
+      "source_ref": "source-package.md#endorsement"
+    },
+    {
+      "artifact_id": "EX-ARTIFACT-003",
+      "id": "EX-EV-003",
+      "precision": "illustrative_excerpt",
+      "quote": "at least USD 1,000,000.00",
+      "source_ref": "source-package.md#fictional-guideline"
+    }
+  ],
+  "example_id": "EX-GL-001",
+  "facts": [
+    {
+      "amount": "500000.00",
+      "assertion_ref": "EX-A-001",
+      "commit_ref": "EX-COMMIT-001",
+      "id": "EX-F-001",
+      "recorded_from": "2026-01-03T12:00:00Z",
+      "recorded_to": "2026-07-10T12:00:00Z",
+      "slot_ref": "EX-SLOT-001",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_to": "2027-01-01T00:00:00Z"
+    },
+    {
+      "amount": "500000.00",
+      "assertion_ref": "EX-A-001",
+      "commit_ref": "EX-COMMIT-002",
+      "id": "EX-F-002",
+      "recorded_from": "2026-07-10T12:00:00Z",
+      "recorded_to": null,
+      "slot_ref": "EX-SLOT-001",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_to": "2026-07-01T00:00:00Z"
+    },
+    {
+      "amount": "2000000.00",
+      "assertion_ref": "EX-A-002",
+      "commit_ref": "EX-COMMIT-002",
+      "id": "EX-F-003",
+      "recorded_from": "2026-07-10T12:00:00Z",
+      "recorded_to": null,
+      "slot_ref": "EX-SLOT-001",
+      "valid_from": "2026-07-01T00:00:00Z",
+      "valid_to": "2027-01-01T00:00:00Z"
+    }
+  ],
+  "feature_ref": "../../features/F0065-grounded-gl-guideline-assessment/PRD.md",
+  "ontology_release": "ontrel:sha256-ca676e33bcae4e6654dd53c2a19ad09d748e8e6a710c61e83f631a1386cfe4bd",
+  "phase": "v0.1B",
+  "reference_base": "planning-mds/examples/neurosymbolic-gl",
+  "reviews": [
+    {
+      "actor_id": "EX-REVIEWER-001",
+      "assertion_ref": "EX-A-001",
+      "decision": "ACCEPT_SOURCE_READING",
+      "id": "EX-REVIEW-001"
+    },
+    {
+      "actor_id": "EX-REVIEWER-001",
+      "assertion_ref": "EX-A-002",
+      "decision": "ACCEPT_SOURCE_READING",
+      "id": "EX-REVIEW-002"
+    }
+  ],
+  "rules": [
+    {
+      "authority_ref": "Example GL Guideline Steward",
+      "basis": "EachOccurrence",
+      "currency": "USD",
+      "evidence_ref": "EX-EV-003",
+      "id": "EX-RULE-001-v1",
+      "knowledge_base_id": "EX-KB-001",
+      "minimum": "1000000.00",
+      "ontology_release": "example-insurance/v1",
+      "operation": "money_gte_minimum",
+      "released_at": "2026-01-02T12:00:00Z",
+      "rule_id": "EX-RULE-001",
+      "subject_ref": "EX-COV-001",
+      "tenant_id": "EX-TENANT-001",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_to": "2027-01-01T00:00:00Z",
+      "version": 1
+    }
+  ],
+  "runs": [
+    {
+      "artifact_id": "EX-ARTIFACT-001",
+      "id": "EX-RUN-001",
+      "model": "illustrative-model-output-not-executed",
+      "ontology_release": "example-insurance/v1",
+      "profile": "example-gl-limits/v1"
+    },
+    {
+      "artifact_id": "EX-ARTIFACT-002",
+      "id": "EX-RUN-002",
+      "model": "illustrative-model-output-not-executed",
+      "ontology_release": "example-insurance/v1",
+      "profile": "example-gl-limits/v1"
+    }
+  ],
+  "schema_ref": "../../schemas/semantic-example.schema.json",
+  "scope": "EX-GL-001 production-predicate teaching projection; assessment outcomes remain illustrative",
+  "slots": [
+    {
+      "basis": "insurance.limit-basis.each-occurrence",
+      "currency": "USD",
+      "id": "EX-SLOT-001",
+      "predicate": "gl:limit@v1",
+      "qualifiers": {
+        "basis": "insurance.limit-basis.each-occurrence"
+      },
+      "subject_ref": "EX-COV-001"
+    }
+  ],
+  "source_records": "planning-mds/examples/neurosymbolic-gl/records.json",
+  "status": "illustrative-not-executed",
+  "synthetic": true
+}

@@ -1,0 +1,8 @@
+PREFIX n: <urn:nebula:ont:>
+SELECT ?term ?coverage ?predicate ?basis ?amount ?currency WHERE {
+  ?coverage n:insurance.coverage.policy-term ?term ; n:insurance.gl.coverage.limit ?money .
+  BIND ("gl:limit@v1" AS ?predicate)
+  BIND (STRBEFORE(STRAFTER(STR(?money), '"basis":"'), '"') AS ?basis)
+  BIND (STRBEFORE(STRAFTER(STR(?money), '"amount":"'), '"') AS ?amount)
+  BIND (STRBEFORE(STRAFTER(STR(?money), '"currency":"'), '"') AS ?currency)
+} ORDER BY ?term ?coverage ?basis

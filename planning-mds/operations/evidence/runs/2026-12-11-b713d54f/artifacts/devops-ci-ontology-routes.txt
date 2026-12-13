@@ -1,0 +1,211 @@
+17-on:
+18-  pull_request:
+19-  push:
+20-    branches:
+21-      - main
+22-  workflow_dispatch:
+23-
+24-jobs:
+25:  contracts:
+26-    runs-on: ubuntu-latest
+27-    steps:
+28-      - uses: actions/checkout@v4
+29-      - name: Build the pinned F0011 application validation runtimes
+30-        run: |
+31:          docker build -f docker/contracts/Dockerfile --target engine-validation -t brain-contracts-engine:ci .
+32:          docker build -f docker/contracts/Dockerfile --target node-validation -t brain-contracts-node:ci .
+33:          docker build -f docker/contracts/Dockerfile --target neuron-validation -t brain-contracts-neuron:ci .
+34-      - name: Prepare shared machine-result directory
+35-        run: |
+36:          mkdir -p artifacts/contracts
+37:          chmod 0777 artifacts/contracts
+38-      - name: Refuse stale source, model, metadata, manifest and OpenAPI artifacts
+39:        run: docker run --rm brain-contracts-engine:ci
+40-      - name: Prove strict JavaScript decoding and shared AJV conformance
+41-        run: |
+42:          docker run --rm brain-contracts-node:ci
+43:          docker run --rm -v "$PWD/artifacts/contracts:/app/brain/artifacts/contracts" brain-contracts-node:ci \
+44:            corepack pnpm --dir experience contracts:check --cases ../scripts/contracts/cases.json \
+45:            --output ../artifacts/contracts/ajv-results.json
+46-      - name: Join every Python, generated-model and JavaScript case without skips
+47-        run: >
+48:          docker run --rm -v "$PWD/artifacts/contracts:/app/brain/artifacts/contracts" brain-contracts-engine:ci
+49:          uv run --no-sync --project engine --group contract-build python scripts/contracts/check.py
+50:          --cases scripts/contracts/cases.json --ajv-results artifacts/contracts/ajv-results.json
+51:          --python-output artifacts/contracts/python-results.json --output artifacts/contracts/conformance.json
+52-      - name: Prove bundle integrity, typed round trips, route parity and outside-checkout installation
+53-        run: >
+54:          docker run --rm -v "$PWD/artifacts/contracts:/app/brain/artifacts/contracts" brain-contracts-engine:ci
+55:          uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
+56:          engine/packages/brain-contracts/tests engine/apps/api/tests/test_contract_openapi.py
+57:          scripts/contracts/tests -q --junitxml=artifacts/contracts/unit-and-install.xml
+58-      - name: Build exact wheel and source archive installation inputs
+59-        run: >
+60:          docker run --rm -v "$PWD/artifacts/contracts:/app/brain/artifacts/contracts" brain-contracts-engine:ci
+61:          uv run --no-sync --project engine --group contract-build python scripts/contracts/install_smoke.py
+62:          --output artifacts/contracts/install
+63-      - name: Install and exercise both distribution formats with checkout absent and network disabled
+64-        run: >
+65-          docker run --rm --network none --tmpfs /app/brain:ro
+66:          -v "$PWD/artifacts/contracts/install:/packages:ro" -v "$PWD/artifacts/contracts:/output"
+67:          brain-contracts-engine:ci python /packages/run_installed_probe.py
+68-      - name: Prove unchanged Neuron callers use the installed common bundle
+69:        run: docker run --rm brain-contracts-neuron:ci
+70:      - name: Preserve contract results
+71-        if: always()
+72-        uses: actions/upload-artifact@v4
+73-        with:
+74:          name: contract-conformance
+75:          path: artifacts/contracts/
+76-          if-no-files-found: error
+77-
+78-  product-gates:
+79-    runs-on: ubuntu-latest
+80-    steps:
+81-      - uses: actions/checkout@v4
+82-      - uses: actions/setup-python@v5
+83-        with:
+84-          python-version: "3.12"
+85-      - run: python -m pip install -e '.[test,semantic-rdf]'
+86-      - name: Local planning validator regression tests
+87-        run: python -m pytest -q scripts/validation/tests
+88-      - name: Local planning readiness (structural checks only)
+89-        run: python scripts/validation/validate_plan_readiness.py --plan-scope project --target project
+90-      - name: Teaching RDF/OWL/SHACL expectations (strict; tools installed above)
+91:        run: python scripts/validation/validate_semantic_rdf.py --require
+92-      # F0012-S0003 AC7: the foundation-IRI Cedar Bridge fixtures are generated; fail if stale.
+93-      - name: Foundation example fixtures are current
+94-        run: python scripts/validation/build_foundation_examples.py --check
+95-      - name: Show configured lifecycle stages
+96-        run: python3 scripts/run-lifecycle-gates.py --list
+97-      - name: Run required gates for the current lifecycle stage
+98-        run: python3 scripts/run-lifecycle-gates.py
+99-
+--
+115-        working-directory: engine
+116-        run: uv run ruff format --check .
+117-      - name: engine/ — mypy
+118-        working-directory: engine
+119-        run: >
+120-          uv run mypy apps/api/src apps/worker/src packages/brain-content/src
+121-          packages/brain-persistence/src packages/brain-domain/src packages/brain-security/src
+122-          packages/brain-review/src packages/brain-temporal/src packages/brain-testing/src
+123:          packages/brain-jobs/src packages/brain-contracts/src packages/brain-factslots/src
+124:          packages/brain-provenance/src packages/brain-ontology/src
+125-      # F0012 (ADR-0081 D3): committed release locks recompile byte for byte.
+126:      - name: engine/ — ontology release locks recompile byte-identically
+127-        working-directory: engine
+128:        run: uv run python -m brain_ontology.cli --root .. compile --check ../ontology/releases/foundation/1/release.yaml
+129-      - name: engine/ — pytest, all packages (>=80% coverage each, checked per-package below)
+130-        working-directory: engine
+131-        run: uv run pytest -q
+132-      # brain_api's coverage gate runs in runtime-stack (F0021): the BFF routes, the cookie
+133-      # request path and renewal are only exercised against PostgreSQL.
+134-      - name: engine/ — pytest brain_content coverage gate (>=80%)
+135-        working-directory: engine
+136-        run: uv run pytest packages/brain-content/tests --cov=brain_content --cov-fail-under=80
+--
+149-      - name: engine/ — pytest brain_jobs coverage gate (>=80%)
+150-        working-directory: engine
+151-        run: uv run pytest packages/brain-jobs/tests --cov=brain_jobs --cov-fail-under=80
+152-      # F0009: reader orchestration with in-memory ports; PostgreSQL proof in runtime-stack.
+153-      - name: engine/ — pytest brain_provenance coverage gate (>=80%)
+154-        working-directory: engine
+155-        run: uv run pytest packages/brain-provenance/tests --cov=brain_provenance --cov-fail-under=80
+156-      # F0012: offline authoring, compile, impact and CLI; PostgreSQL proof in runtime-stack.
+157:      - name: engine/ — pytest brain_ontology coverage gate (>=80%)
+158-        working-directory: engine
+159:        run: uv run pytest packages/brain-ontology/tests --cov=brain_ontology --cov-fail-under=80
+160-      # F0007: pure and in-memory service tests; the PostgreSQL proof runs in runtime-stack.
+161-      - name: engine/ — pytest brain_factslots coverage gate (>=80%)
+162-        working-directory: engine
+163-        run: uv run pytest packages/brain-factslots/tests --cov=brain_factslots --cov-fail-under=80
+164-      - name: neuron/ — sync
+165-        working-directory: neuron
+166-        run: uv sync --locked
+167-      - name: neuron/ — ruff check
+--
+238-      # isolated DB+bytes restore, so it belongs with PostgreSQL and Docker.
+239-      # WHY repo root: the F0006 assertion suites import `engine.tests.fixtures`,
+240-      # and they are the only exercise of brain_persistence.assertions.
+241-      # F0009 provenance/correction lineage (ADR-0080) runs here too: its suites are
+242-      # the only exercise of brain_persistence.provenance and the reservation/attempt
+243-      # repository paths (owned databases per test, migration 0016 up/down/up and
+244-      # populated refusal, direct-SQL guards, the review boundary through the
+245-      # unchanged HTTP route, and the metadata-first reader).
+246:      # F0012 ontology releases (ADR-0081): migration 0017, install/immutability/concurrency,
+247-      # gated activation and rollback, and ETERNAL/EVENT commits are the only exercise of
+248:      # brain_persistence.ontology_releases.
+249-      # F0010 history/retraction/migration tests require owned PostgreSQL databases;
+250-      # the runtime-suites job deliberately skips these without an admin URL.
+251-      - name: Prove F0004/F0006/F0009/F0010/F0012 persistence, lineage and restore (>=80% persistence coverage)
+252-        timeout-minutes: 10
+253-        env:
+254-          BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
+255-        run: >
+256-          engine/.venv/bin/python -m pytest
+--
+262-          engine/tests/integration/test_assertion_consumers.py
+263-          engine/tests/integration/test_assertion_migration.py
+264-          engine/tests/integration/test_assertion_ownership.py
+265-          engine/tests/integration/test_f0009_migration.py
+266-          engine/tests/integration/test_f0009_corrections.py
+267-          engine/tests/integration/test_f0009_provenance.py
+268-          engine/tests/integration/test_f0009_temporal_lineage.py
+269-          engine/tests/integration/test_f0010_*.py
+270:          engine/tests/integration/test_ontology_release_install.py
+271:          engine/tests/integration/test_ontology_activation.py
+272-          engine/tests/integration/test_temporal_kind_activation.py
+273:          engine/tests/integration/test_ontology_migration.py
+274-          --cov=brain_persistence --cov-fail-under=80
+275-          --cov-report=term-missing --cov-report=xml:engine/coverage/persistence.xml -q
+276-      # F0007 FactSlot identity (ADR-0077): owned databases per test, real concurrency,
+277-      # ownership keys/triggers, migrations 0012/0013 on deterministic pilot rows,
+278-      # and the answer carrier through POST /facts/{id}/commits.
+279-      - name: Prove F0007 FactSlot identity, protected answers and migrations (>=80% brain_factslots)
+280-        timeout-minutes: 10
+281-        env:
+--
+288-          engine/tests/integration/test_factslot_authorized_reads.py
+289-          engine/tests/integration/test_factslot_resolution.py
+290-          engine/tests/integration/test_factslot_ownership.py
+291-          engine/tests/integration/test_factslot_answers.py
+292-          engine/tests/integration/test_factslot_names.py
+293-          engine/tests/integration/test_assertion_migration.py
+294-          engine/tests/integration/test_job_event_reason_migration.py
+295-          --cov=brain_factslots --cov-fail-under=80 --cov-report=term-missing -q
+296:      # F0008 bitemporal contract (ADR-0078): owned databases per test, migration 0014
+297-      # up/down/up on pilot and F0007 rows, close-only triggers, the concurrency grid,
+298-      # fact-temporal/v1 commits and two-coordinate reads through /facts.
+299:      - name: Prove F0008 bitemporal contract, immutability and migration (>=80% brain_temporal)
+300-        timeout-minutes: 10
+301-        env:
+302-          BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
+303-        run: >
+304-          engine/.venv/bin/python -m pytest
+305-          engine/packages/brain-temporal/tests
+306-          engine/tests/integration/test_temporal_v1_commit.py
+307-          engine/tests/integration/test_temporal_immutability.py
+308-          engine/tests/integration/test_temporal_concurrency.py
+309-          engine/tests/integration/test_temporal_reads.py
+310-          engine/tests/integration/test_temporal_migration.py
+311-          --cov=brain_temporal --cov-fail-under=80 --cov-report=term-missing -q
+312-      - name: Build the F0011 application integration runtime
+313:        run: docker build -f docker/contracts/Dockerfile --target engine-validation -t brain-contracts-engine:ci .
+314-      - name: Prove F0011 consumer guards and atomicity against PostgreSQL
+315-        timeout-minutes: 10
+316-        run: >
+317-          docker run --rm --network host
+318-          -e BRAIN_DATABASE_URL=postgresql+asyncpg://brain:brain@localhost:5432/brain
+319-          -e BRAIN_MIGRATION_ADMIN_URL=postgresql://brain:brain@localhost:5432/brain
+320:          brain-contracts-engine:ci
+321:          uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
+322:          engine/tests/integration/test_f0011_consumer_contracts.py -q
+323-      - name: Install the locked neuron dependencies for delivery recovery
+324-        run: uv sync --locked --project neuron
+325-      - name: Prove worker and importer recovery against PostgreSQL
+326-        timeout-minutes: 5
+327-        env:
+328-          BRAIN_TEST_POSTGRES_URL: postgresql+psycopg://brain:brain@localhost:5432/brain
+329-          LITELLM_LOCAL_MODEL_COST_MAP: "True"
+330-          HF_HUB_OFFLINE: "1"

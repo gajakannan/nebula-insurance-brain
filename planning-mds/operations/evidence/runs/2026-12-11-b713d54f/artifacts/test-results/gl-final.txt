@@ -1,0 +1,72 @@
+...............F.......                                                  [100%]
+=================================== FAILURES ===================================
+______ test_gl_same_basis_has_one_slot_and_competing_amount_cannot_write _______
+
+onto_world = <engine.tests.fixtures.ontology.OntologyWorld object at 0x71cc19a3ac10>
+
+    async def test_gl_same_basis_has_one_slot_and_competing_amount_cannot_write(
+        onto_world: Any,
+    ) -> None:
+        w, gl = onto_world, release()
+        await w.install(gl)
+        first = await resolve(w, gl_key(w, gl.ref))
+        same_basis = await resolve(w, gl_key(w, gl.ref))
+        assert same_basis.slot_id == first.slot_id
+        assert (await commit(w, first.slot_id, present(money("1000000")), PERIOD)).status_code == 201
+        before = w.rows(
+            "SELECT id, value::text, recorded::text FROM canonical_fact_version WHERE slot_id = %s",
+            first.slot_id,
+        )
+        competing = await commit(w, same_basis.slot_id, present(money("2000000")), PERIOD)
+>       assert competing.status_code in (409, 422), competing.text
+E       AssertionError: {"commit_id":"ca4b0275-8f10-4424-835a-88e804435ddd","fact_version_ids":["d449b471-09cb-463a-a6d9-fc8e58f867e0"],"canonical_accepted_at":"2026-12-12T18:38:12.846911Z","versions":[{"fact_version_id":"d449b471-09cb-463a-a6d9-fc8e58f867e0","temporal":{"contract":"fact-temporal/v1","temporal_kind":"STATE","valid_from":{"instant":"2026-01-01T00:00:00+00:00","granularity":"DAY","zone":"UTC"},"valid_from_basis":"TEMPLATE_FIELD","valid_to_state":"OPEN","valid_to":null,"attested_from":null,"attested_through":null,"attested_to":null,"validity_unknown_from":null,"split_of_version_id":null}}]}
+E       assert 201 in (409, 422)
+E        +  where 201 = <Response [201 Created]>.status_code
+
+engine/tests/integration/test_f0013_gl_release.py:230: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, content and interpretation
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, principals audit and review
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, fact slots and commits
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Fenced document jobs and a completion outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, F0002 tenancy and AuthX substrate — expand (ADR-0061/0062).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, F0002 tenancy and AuthX — validate and constrain (ADR-0061).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, F0002 database safeguards (BLUEPRINT §4.11; operator scope amendment at G4, 2026-09-28).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, F0004 additive content contracts, indexes and append-only date history.
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, F0005 expand-only failure reason on document job events.
+INFO  [alembic.runtime.migration] Running upgrade 0009 -> 0010, F0005 expand-only: four more job failure reasons (Code Review H1/M1, 2026-10-27).
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, F0006 additive versioned assertion semantics and immutable evidence.
+INFO  [alembic.runtime.migration] Running upgrade 0011 -> 0012, F0007 FactSlot identity: additive identity columns and qualifier rows (ADR-0077 D8).
+INFO  [alembic.runtime.migration] 0012 preflight: uq_fact_slot_owner present; 0 legacy fact_slot rows kept
+INFO  [alembic.runtime.migration] Running upgrade 0012 -> 0013, Require a complete legacy/v1 FactSlot identity shape (F0007 review FR-H2).
+INFO  [alembic.runtime.migration] 0013 identity guard installed; existing FactSlot rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0013 -> 0014, F0008 fact-temporal/v1 contract and close-only immutability (ADR-0078).
+INFO  [alembic.runtime.migration] 0014 fact-temporal/v1 contract installed; 0 existing versions kept legacy
+INFO  [alembic.runtime.migration] Running upgrade 0014 -> 0015, F0008 review remediation: split lineage stays within one slot (FR-ARCH-L2).
+INFO  [alembic.runtime.migration] 0015 split-lineage same-slot guard installed
+INFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, F0009 provenance hooks: learning reservations and refused review submissions.
+INFO  [alembic.runtime.migration] 0016 F0009 provenance hooks installed; existing decisions keep a NULL marker
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, F0012 ontology releases: immutable release records and append-only selection.
+INFO  [alembic.runtime.migration] 0017 F0012 ontology release tables installed; no existing row touched
+INFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, F0021 browser sessions: login attempts, sessions, session events and the rejection throttle.
+INFO  [alembic.runtime.migration] Running upgrade 0018 -> 0019, F0010 change reasons: a CHECK guards the stored vocabulary (Proposed ADR-0083 D6).
+INFO  [alembic.runtime.migration] 0019 change-reason CHECK installed; existing rows preserved
+=============================== warnings summary ===============================
+tests/integration/test_f0013_gl_release.py: 23 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+
+tests/integration/test_f0013_gl_release.py::test_gl_install_is_atomic_idempotent_and_reuses_foundation
+  tests/integration/test_f0013_gl_release.py:52: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Coverage XML written to file planning-mds/operations/evidence/runs/2026-12-11-b713d54f/artifacts/coverage/engine-with-restore-final.xml
+Coverage JSON written to file planning-mds/operations/evidence/runs/2026-12-11-b713d54f/artifacts/coverage/engine-with-restore-final.json
+=========================== short test summary info ============================
+FAILED engine/tests/integration/test_f0013_gl_release.py::test_gl_same_basis_has_one_slot_and_competing_amount_cannot_write
+1 failed, 22 passed, 24 warnings in 23.40s

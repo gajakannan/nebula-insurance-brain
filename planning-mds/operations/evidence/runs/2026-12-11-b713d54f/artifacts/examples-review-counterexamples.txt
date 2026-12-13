@@ -1,0 +1,4 @@
+{"case": "policy-no-account", "input": {"entity_kind": "policy", "terms": ["one"], "accounts": []}, "output": {"structural": "PASS", "errors": [], "complete_limit": "MISSING_INPUT"}}
+{"case": "program-two-accounts", "input": {"entity_kind": "program", "accounts": ["one", "two"]}, "output": {"structural": "FAIL", "errors": ["POLICY_MULTIPLE_ACCOUNTS"], "complete_limit": "INVALID_INPUT"}}
+{"case": "bare-policy-number", "input": {"entity_kind": "policy-term", "policies": ["one"], "policy_number": {"type": "identifier", "value": "P-1"}}, "output": {"structural": "PASS", "errors": [], "complete_limit": "MISSING_INPUT"}}
+{"case": "unknown-currency", "input": {"limits": [{"type": "money", "amount": "1", "currency": "ZZZ", "basis": "insurance.limit-basis.each-occurrence"}]}, "output": {"structural": "PASS", "errors": [], "complete_limit": "PRESENT"}}

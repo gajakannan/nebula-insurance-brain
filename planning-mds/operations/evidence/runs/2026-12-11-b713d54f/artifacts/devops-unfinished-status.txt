@@ -1,0 +1,92 @@
+
+test-results/examples-tests-first.txt
+ - use 'set_parse_action'
+    Collection.setParseAction(expandCollection)
+
+::test_exact_production_query_rows_and_forbidden_rows
+  /opt/venvs/engine/lib/python3.14/site-packages/rdflib/plugins/sparql/parser.py:549: PyparsingDeprecationWarning: 'setParseAction' deprecated - use 'set_parse_action'
+    CollectionPath.setParseAction(expandCollection)
+
+::test_exact_production_query_rows_and_forbidden_rows
+  /opt/venvs/engine/lib/python3.14/site-packages/rdflib/plugins/sparql/parser.py:576: PyparsingDeprecationWarning: 'setParseAction' deprecated - use 'set_parse_action'
+    BlankNodePropertyList.setParseAction(expandBNodeTriples)
+
+::test_exact_production_query_rows_and_forbidden_rows
+  /opt/venvs/engine/lib/python3.14/site-packages/rdflib/plugins/sparql/parser.py:582: PyparsingDeprecationWarning: 'setParseAction' deprecated - use 'set_parse_action'
+    BlankNodePropertyListPath.setParseAction(expandBNodeTriples)
+
+::test_exact_production_query_rows_and_forbidden_rows
+  /opt/venvs/engine/lib/python3.14/site-packages/rdflib/plugins/sparql/parser.py:592: PyparsingDeprecationWarning: 'setParseAction' deprecated - use 'set_parse_action'
+    TriplesSameSubject.setParseAction(expandTriples)
+
+::test_exact_production_query_rows_and_forbidden_rows
+  /opt/venvs/engine/lib/python3.14/site-packages/rdflib/plugins/sparql/parser.py:632: PyparsingDeprecationWarning: 'setParseAction' deprecated - use 'set_parse_action'
+    TriplesSameSubjectPath.setParseAction(expandTriples)
+
+::test_exact_production_query_rows_and_forbidden_rows
+  /opt/venvs/engine/lib/python3.14/site-packages/rdflib/plugins/sparql/parser.py:657: PyparsingDeprecationWarning: 'delimitedList' deprecated - use 'DelimitedList'
+    ExpressionList = NIL | Group(Suppress("(") + delimitedList(Expression) + Suppress(")"))
+
+::test_exact_production_query_rows_and_forbidden_rows
+  /opt/venvs/engine/lib/python3.14/site-packages/rdflib/plugins/sparql/parser.py:1018: PyparsingDeprecationWarning: 'delimitedList' deprecated - use 'DelimitedList'
+    + delimitedList(ParamList("expr", Expression))
+
+: 382 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/rdflib/plugins/sparql/parser.py:1553: PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+    return Query.parseString(q, parseAll=True)
+
+: 382 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/pyparsing/util.py:466: PyparsingDeprecationWarning: 'parseAll' argument is deprecated, use 'parse_all'
+    return fn(self, *args, **kwargs)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Coverage XML written to file planning-mds/operations/evidence/runs/2026-12-11-b713d54f/artifacts/coverage/examples.xml
+Coverage JSON written to file planning-mds/operations/evidence/runs/2026-12-11-b713d54f/artifacts/coverage/examples.json
+74 passed, 1349 warnings in 15.45s
+
+
+test-results/examples-structural-first.txt
+{
+  "check_id": "semantic-examples",
+  "status": "pass",
+  "scope": "educational schema and references only; runtime behavior not executed",
+  "findings": []
+}
+
+
+test-results/examples-rdf-first.txt
+{
+  "check_id": "semantic-rdf",
+  "status": "pass",
+  "scope": "selected Cedar Bridge RDF equivalence, OWL-RL, SHACL and query expectations, including production foundation@1 and insurance-gl@1 projections (F0012/F0013)",
+  "python": "3.14.4",
+  "tools": {
+    "rdflib": "7.1.4",
+    "pyshacl": "0.30.1",
+    "owlrl": "7.1.4"
+  },
+  "findings": []
+}
+
+
+test-results/examples-format.txt
+3 files reformatted
+
+
+test-results/examples-generate-index.txt
+{
+  "stale": [],
+  "status": "written"
+}
+
+
+devops-ci-yaml-check.txt
+workflow YAML parses
+jobs=contracts,product-gates,runtime-suites,runtime-stack,experience,framework-validators
+
+coverage {'covered_lines': 1021, 'num_statements': 1382, 'percent_covered': 73.87843704775688, 'percent_covered_display': '74', 'missing_lines': 361, 'excluded_lines': 0, 'percent_statements_covered': 73.87843704775688, 'percent_statements_covered_display': '74'}
+role report files [('deployability-check.md', False), ('g2-deployability-check.md', False)]
+generatedconcept True

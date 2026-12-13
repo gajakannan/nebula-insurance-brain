@@ -1,0 +1,46 @@
+        answer = read.json()["value"]
+        assert answer["value"] == money(amount.removesuffix(".00"), currency, basis)
+        assert w.scalar("SELECT predicate_release_ref FROM fact_slot WHERE id = %s", slot) == gl.ref
+    assert w.scalar("SELECT count(*) FROM canonical_commit") == 3
+    assert w.scalar("SELECT count(*) FROM audit_event WHERE decision = true") >= 3
+
+
+async def test_gl_same_basis_has_one_slot_and_competing_amount_cannot_write(
+    onto_world: Any,
+) -> None:
+    w, gl = onto_world, release()
+    await w.install(gl)
+    first = await resolve(w, gl_key(w, gl.ref))
+    same_basis = await resolve(w, gl_key(w, gl.ref))
+    assert same_basis.slot_id == first.slot_id
+    assert (await commit(w, first.slot_id, present(money("1000000")), PERIOD)).status_code == 201
+    before = w.rows(
+        "SELECT id, value::text, recorded::text FROM canonical_fact_version WHERE slot_id = %s",
+        first.slot_id,
+    )
+    competing = await commit(w, same_basis.slot_id, present(money("2000000")), PERIOD)
+    assert competing.status_code in (409, 422), competing.text
+    assert (
+        w.rows(
+            "SELECT id, value::text, recorded::text FROM canonical_fact_version WHERE slot_id = %s",
+            first.slot_id,
+        )
+        == before
+    )
+
+
+@pytest.mark.parametrize(
+    ("amount", "currency", "canonical"),
+    [
+        ("1", "JPY", "1"),
+        ("1.001", "KWD", "1.001"),
+        ("1.0001", "CLF", "1.0001"),
+        ("-0.000", "USD", "0"),
+        ("1.2300", "USD", "1.23"),
+        ("9" * 63, "USD", "9" * 63),
+    ],
+)
+async def test_gl_currency_precision_is_exact_and_never_rounded(
+    onto_world: Any, amount: str, currency: str, canonical: str
+) -> None:
+    w, gl = onto_world, release()

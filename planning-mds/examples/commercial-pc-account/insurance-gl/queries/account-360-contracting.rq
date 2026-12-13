@@ -1,0 +1,25 @@
+PREFIX n: <urn:nebula:ont:>
+PREFIX d: <https://example.invalid/nebula/data/>
+SELECT DISTINCT ?policy ?number ?relation ?insuredRole WHERE {
+  {
+    ?policy n:insurance.policy.account d:EX-PC-ACCOUNT-CONTRACTOR .
+    BIND ("owner" AS ?relation)
+    OPTIONAL {
+      d:EX-PC-ACCOUNT-CONTRACTOR n:foundation.account.organization ?organization .
+      ?term n:insurance.policy-term.policy ?policy .
+      ?assignment n:foundation.role-assignment.party ?organization ;
+                  n:foundation.role-assignment.role-kind ?insuredRole ; n:foundation.role-assignment.scope ?term .
+      VALUES ?insuredRole { n:foundation.role-kind.first-named-insured n:foundation.role-kind.additional-named-insured }
+    }
+  } UNION {
+    d:EX-PC-ACCOUNT-CONTRACTOR n:foundation.account.organization ?organization .
+    ?term n:insurance.policy-term.policy ?policy .
+    ?assignment n:foundation.role-assignment.party ?organization ;
+                n:foundation.role-assignment.role-kind ?insuredRole ; n:foundation.role-assignment.scope ?term .
+    VALUES ?insuredRole { n:foundation.role-kind.first-named-insured n:foundation.role-kind.additional-named-insured }
+    FILTER NOT EXISTS { ?policy n:insurance.policy.account d:EX-PC-ACCOUNT-CONTRACTOR }
+    BIND ("named insured" AS ?relation)
+  }
+  ?numberTerm n:insurance.policy-term.policy ?policy ; n:insurance.policy-term.policy-number ?identifier .
+  BIND (STRBEFORE(STRAFTER(STR(?identifier), '"value":"'), '"') AS ?number)
+} ORDER BY ?policy

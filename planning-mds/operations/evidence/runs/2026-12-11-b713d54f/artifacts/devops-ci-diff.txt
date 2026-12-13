@@ -1,0 +1,49 @@
+diff --git a/.github/workflows/ci-gates.yml b/.github/workflows/ci-gates.yml
+index 74e3bbd..e1a1777 100644
+--- a/.github/workflows/ci-gates.yml
++++ b/.github/workflows/ci-gates.yml
+@@ -37,6 +37,16 @@ jobs:
+           chmod 0777 artifacts/contracts
+       - name: Refuse stale source, model, metadata, manifest and OpenAPI artifacts
+         run: docker run --rm brain-contracts-engine:ci
++      # F0012/F0013: both committed ontology releases must reproduce in the
++      # application validation runtime, including foundation digest stability.
++      - name: Prove foundation and insurance-GL release locks recompile byte-identically
++        run: |
++          docker run --rm brain-contracts-engine:ci \
++            uv run --no-sync --project engine --group contract-build python -m brain_ontology.cli \
++            --root /app/brain compile --check ontology/releases/foundation/1/release.yaml
++          docker run --rm brain-contracts-engine:ci \
++            uv run --no-sync --project engine --group contract-build python -m brain_ontology.cli \
++            --root /app/brain compile --check ontology/releases/insurance-gl/1/release.yaml
+       - name: Prove strict JavaScript decoding and shared AJV conformance
+         run: |
+           docker run --rm brain-contracts-node:ci
+@@ -122,10 +132,6 @@ jobs:
+           packages/brain-review/src packages/brain-temporal/src packages/brain-testing/src
+           packages/brain-jobs/src packages/brain-contracts/src packages/brain-factslots/src
+           packages/brain-provenance/src packages/brain-ontology/src
+-      # F0012 (ADR-0081 D3): committed release locks recompile byte for byte.
+-      - name: engine/ — ontology release locks recompile byte-identically
+-        working-directory: engine
+-        run: uv run python -m brain_ontology.cli --root .. compile --check ../ontology/releases/foundation/1/release.yaml
+       - name: engine/ — pytest, all packages (>=80% coverage each, checked per-package below)
+         working-directory: engine
+         run: uv run pytest -q
+@@ -320,6 +326,16 @@ jobs:
+           brain-contracts-engine:ci
+           uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
+           engine/tests/integration/test_f0011_consumer_contracts.py -q
++      # F0013 (ADR-0084): install/activation/rollback and qualified GL money
++      # predicates use real PostgreSQL in the application validation runtime.
++      - name: Prove F0013 insurance-GL release and qualified money commits against PostgreSQL
++        timeout-minutes: 10
++        run: >
++          docker run --rm --network host
++          -e BRAIN_MIGRATION_ADMIN_URL=postgresql://brain:brain@localhost:5432/brain
++          brain-contracts-engine:ci
++          uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
++          engine/tests/integration/test_f0013_gl_release.py -q
+       - name: Install the locked neuron dependencies for delivery recovery
+         run: uv sync --locked --project neuron
+       - name: Prove worker and importer recovery against PostgreSQL

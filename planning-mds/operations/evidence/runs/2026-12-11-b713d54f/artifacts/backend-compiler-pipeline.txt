@@ -1,0 +1,166 @@
+    digests = {file: sha256_jcs(n) for file, n in normalized}
+    by_id: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+    for file, n in normalized:
+        by_id.setdefault(n["module"]["id"], []).append((file, n))
+    for module_id, members in sorted(by_id.items()):
+        if len(members) > 1:
+            for file, _ in members:
+                issues.append(
+                    Issue(
+                        file,
+                        "$.module.id",
+                        Code.DEPENDENCY_UNRESOLVED.value,
+                        f"two versions of module {module_id} in one release",
+                    )
+                )
+    lock: list[dict[str, str]] = []
+    for file, n in normalized:
+        for dep in n["module"]["dependencies"]:
+            name, _, rest = dep.partition("@")
+            version, _, digest = rest.partition("#sha256:")
+            match = [
+                f
+                for f, m in by_id.get(name, [])
+                if str(m["module"]["version"]) == version and digests[f] == digest
+            ]
+            if len(match) != 1:
+                issues.append(
+                    Issue(
+                        file,
+                        "$.module.dependencies",
+                        Code.DEPENDENCY_UNRESOLVED.value,
+                        f"{dep} does not match exactly one release member",
+                    )
+                )
+            else:
+                lock.append({"module": n["module"]["id"], "requires": dep})
+
+    # 3. Terms, predicates and change records.
+    terms: dict[str, dict[str, Any]] = {}
+    term_file: dict[str, str] = {}
+    for file, n in normalized:
+        for term in n["terms"]:
+            terms[term["id"]] = term
+            term_file[term["id"]] = file
+    keys: dict[str, str] = {}
+    for tid, term in sorted(terms.items()):
+        key = term.get("predicate_key")
+        if key is None:
+            continue
+        if key in keys:
+            issues.append(
+                Issue(
+                    term_file[tid],
+                    f"$.terms[{tid}]",
+                    Code.PREDICATE_KEY_DUPLICATE.value,
+                    f"{key} is declared by {keys[key]} and {tid}",
+                )
+            )
+        keys[key] = tid
+    records: list[dict[str, Any]] = []
+    for entry in request.get("changes", []) or []:
+        path = base / entry
+        out = _Collector(_rel(path, root))
+        data = load_yaml(path, out)
+        issues.extend(out.issues)
+        for record in (data or {}).get("change_records", []) if isinstance(data, Mapping) else []:
+            records.append(
+                {
+                    "class": record.get("class"),
+                    "source_iris": sorted(record.get("source_iris") or []),
+                    "replacement_iris": sorted(record.get("replacement_iris") or []),
+                    "rationale": record.get("rationale", ""),
+                }
+            )
+    records.sort(key=lambda r: (str(r["class"]), r["source_iris"], r["replacement_iris"]))
+
+    output_dir = base
+    history = identity_history(root, exclude=output_dir)
+    predecessor_terms: dict[str, LockedTerm] = {}
+    if request.get("predecessor"):
+        predecessor_terms = read_lock((base / request["predecessor"]).resolve())
+    candidate_digests = {t["iri"]: definition_digest(t) for t in terms.values()}
+    issues += check_change_records(
+        records,
+        candidate=set(candidate_digests),
+        known=set(history) | set(predecessor_terms),
+        file=request_file,
+    )
+    issues += check_identity(
+        {t["iri"]: t for t in terms.values()},
+        history=history,
+        predecessor=predecessor_terms,
+        change_records=records,
+        file=request_file,
+    )
+
+    # 4. Authoring constraints and projection coverage (S0004 AC5).
+    constraints = [(file, c) for file, n in normalized for c in n["constraints"]]
+    issues += run_authoring_constraints(terms, constraints)
+    projection, uncovered = build_projection(normalized, terms)
+    issues += uncovered
+    if issues:
+        raise CompileFailed(issues)
+
+    # 5. Manifest (S0004 AC3) and outputs.
+    term_rows = [
+        {
+            "iri": t["iri"],
+            "module": term_file[tid]
+            and next(n["module"]["id"] for f, n in normalized if f == term_file[tid]),
+            "kind": t["kind"],
+            "definition_digest": candidate_digests[t["iri"]],
+            "term": t,
+        }
+        for tid, t in sorted(terms.items(), key=lambda kv: kv[1]["iri"])
+    ]
+    module_rows = sorted(
+        (
+            {"id": n["module"]["id"], "version": n["module"]["version"], "digest": digests[f]}
+            for f, n in normalized
+        ),
+        key=lambda m: m["id"],
+    )
+    manifest: dict[str, Any] = {
+        "contract": MANIFEST_CONTRACT,
+        "name": request["name"],
+        "sequence": request["sequence"],
+        "authoring_schema": AUTHORING_SCHEMA,
+        "compiler_version": COMPILER_VERSION,
+        "semantics": {
+            "inference": ["subClassOf", "subPropertyOf", "inverseOf"],
+            "validation": [
+                "domain",
+                "range",
+                "disjoint",
+                "minCardinality",
+                "maxCardinality",
+                "custom",
+            ],
+            "ruleset": RULESET,
+        },
+        "modules": module_rows,
+        "dependency_lock": sorted(lock, key=lambda d: (d["module"], d["requires"])),
+        "terms_digest": sha256_jcs([[r["iri"], r["definition_digest"]] for r in term_rows]),
+        "predicates": [
+            predicate_entry(t)
+            for t in sorted(terms.values(), key=lambda t: t["iri"])
+            if "predicate_key" in t
+        ],
+        "change_records": records,
+        "projection_mapping": {
+            "version": MAPPING_VERSION,
+            "digest": sha256_jcs(projection),
+            "required_context": list(REQUIRED_CONTEXT),
+        },
+        "artifact_slots": {"profiles": [], "templates": [], "compiler": [], "validation": []},
+    }
+    digest = manifest_digest(manifest)
+    manifest["manifest_digest"] = digest
+    manifest["release_ref"] = release_ref_for(digest)
+    try:
+        validate_contract(MANIFEST_REF, manifest, profile="portable-json/v1")
+    except ContractError as exc:  # pragma: no cover - compiler output guard
+        raise CompileFailed(
+            [
+                Issue(

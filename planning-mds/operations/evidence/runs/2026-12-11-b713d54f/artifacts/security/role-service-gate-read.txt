@@ -1,0 +1,43 @@
+        payload: Mapping[str, Any],
+        work: Callable[[AuthorizationDecision], Awaitable[tuple[T, str, Mapping[str, Any]]]],
+        trace_id: str,
+    ) -> T:
+        seen: list[AuthorizationDecision] = []
+
+        async def operation(decisions: Sequence[AuthorizationDecision]) -> T:
+            decision = decisions[0]
+            seen.append(decision)
+            if (
+                decision.scope is None
+                or (decision.scope.tenant_id, decision.scope.knowledge_base_id) != scope
+            ):
+                raise ScopeMismatch(str(scope[1]))
+            result, outcome, extra = await work(decision)
+            await self._store.audit(
+                decision,
+                command=command,
+                outcome=outcome,
+                payload={**payload, **extra},
+                at=self._clock(),
+            )
+            return result
+
+        try:
+            return await self._execution.mutate(
+                principal, [scope_key(scope)], action, trace_id=trace_id, operation=operation
+            )
+        except AuthorizationDenied as denied:
+            await self._after(denied.decision, command, "denied", payload)
+            raise
+        except ScopeMismatch:
+            await self._after(seen[0], command, "denied", payload)
+            raise
+        except OntologyRefused as refused:
+            if seen:
+                await self._after(
+                    seen[0], command, refused.reason.value, {**payload, "detail": refused.detail}
+                )
+            raise
+        except IntegrityError as conflict:
+            # The database backstop (unique selection sequence, guard trigger).
+            if seen:

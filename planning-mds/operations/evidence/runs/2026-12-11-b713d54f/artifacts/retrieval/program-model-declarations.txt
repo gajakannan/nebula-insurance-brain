@@ -1,0 +1,199 @@
+[
+  {
+    "id": "insurance.submission",
+    "kind": "class",
+    "labels": {
+      "en-US": "Submission"
+    },
+    "definition": "A request to a carrier or MGA for terms on an account's risks; requested terms are never issued terms.",
+    "parents": [
+      "foundation.process"
+    ],
+    "examples": [
+      "planning-mds/examples/commercial-pc-account/records.json"
+    ],
+    "regression_cases": [
+      "planning-mds/examples/commercial-pc-account/cases.md"
+    ]
+  },
+  {
+    "id": "insurance.program",
+    "kind": "class",
+    "labels": {
+      "en-US": "Program"
+    },
+    "definition": "An arrangement that links a master policy and local policies; it belongs to one account and never owns its policies.",
+    "parents": [
+      "foundation.agreement"
+    ],
+    "examples": [
+      "planning-mds/examples/commercial-pc-account/records.json"
+    ],
+    "regression_cases": [
+      "planning-mds/examples/commercial-pc-account/cases.md"
+    ]
+  },
+  {
+    "id": "insurance.product",
+    "kind": "class",
+    "labels": {
+      "en-US": "Insurance product"
+    },
+    "definition": "A marketed package or monoline offering, such as a businessowners policy or standalone general liability; a product label never implies a coverage.",
+    "parents": [
+      "foundation.thing"
+    ],
+    "examples": [
+      "planning-mds/examples/commercial-pc-account/records.json"
+    ],
+    "regression_cases": [
+      "planning-mds/examples/commercial-pc-account/cases.md",
+      "planning-mds/domain/glossary.md"
+    ]
+  },
+  {
+    "id": "insurance.product.businessowners",
+    "kind": "code_value",
+    "code_of": "insurance.product",
+    "labels": {
+      "en-US": "Businessowners policy"
+    },
+    "definition": "A package product combining property and liability sections in one policy term.",
+    "examples": [
+      "planning-mds/examples/commercial-pc-account/records.json"
+    ],
+    "regression_cases": [
+      "planning-mds/examples/commercial-pc-account/cases.md"
+    ]
+  },
+  {
+    "id": "insurance.product.monoline-general-liability",
+    "kind": "code_value",
+    "code_of": "insurance.product",
+    "labels": {
+      "en-US": "Monoline general liability"
+    },
+    "definition": "A product whose policy term carries commercial general liability coverage only.",
+    "examples": [
+      "planning-mds/examples/commercial-pc-account/records.json"
+    ],
+    "regression_cases": [
+      "planning-mds/examples/commercial-pc-account/cases.md"
+    ]
+  },
+  {
+    "id": "insurance.policy-term.product",
+    "kind": "object_property",
+    "labels": {
+      "en-US": "Term product"
+    },
+    "definition": "The product this policy term is issued as; it implies no coverage.",
+    "domain": "insurance.policy-term",
+    "range": "insurance.product",
+    "temporal_kind": "ETERNAL",
+    "examples": [
+      "planning-mds/examples/commercial-pc-account/records.json"
+    ],
+    "regression_cases": [
+      "planning-mds/examples/commercial-pc-account/cases.md"
+    ],
+    "predicate": {
+      "local_name": "termProduct",
+      "major": 1
+    },
+    "value_type": "code",
+    "cardinality": "SINGLE"
+  },
+  {
+    "id": "insurance.policy.program",
+    "kind": "object_property",
+    "labels": {
+      "en-US": "Policy program"
+    },
+    "definition": "The program this policy is linked to, at most one; the program never becomes the policy's account.",
+    "domain": "insurance.policy",
+    "range": "insurance.program",
+    "temporal_kind": "STATE",
+    "examples": [
+      "planning-mds/examples/commercial-pc-account/records.json"
+    ],
+    "regression_cases": [
+      "planning-mds/examples/commercial-pc-account/cases.md"
+    ],
+    "predicate": {
+      "local_name": "policyProgram",
+      "major": 1
+    },
+    "value_type": "entity_ref",
+    "cardinality": "SINGLE"
+  },
+  {
+    "id": "insurance.program.account",
+    "kind": "object_property",
+    "labels": {
+      "en-US": "Program account"
+    },
+    "definition": "The one account a program belongs to.",
+    "domain": "insurance.program",
+    "range": "foundation.account",
+    "temporal_kind": "STATE",
+    "examples": [
+      "planning-mds/examples/commercial-pc-account/records.json"
+    ],
+    "regression_cases": [
+      "planning-mds/examples/commercial-pc-account/cases.md"
+    ],
+    "predicate": {
+      "local_name": "programAccount",
+      "major": 1
+    },
+    "value_type": "entity_ref",
+    "cardinality": "SINGLE"
+  },
+  {
+    "id": "insurance.submission.account",
+    "kind": "object_property",
+    "labels": {
+      "en-US": "Submission account"
+    },
+    "definition": "The account a submission requests terms for.",
+    "domain": "insurance.submission",
+    "range": "foundation.account",
+    "temporal_kind": "ETERNAL",
+    "examples": [
+      "planning-mds/examples/commercial-pc-account/records.json"
+    ],
+    "regression_cases": [
+      "planning-mds/examples/commercial-pc-account/cases.md"
+    ],
+    "predicate": {
+      "local_name": "submissionAccount",
+      "major": 1
+    },
+    "value_type": "entity_ref",
+    "cardinality": "SINGLE"
+  },
+  {
+    "id": "insurance.submission.requested-term",
+    "kind": "object_property",
+    "labels": {
+      "en-US": "Requested term"
+    },
+    "definition": "A policy term a submission requests; it does not make the term issued.",
+    "domain": "insurance.submission",
+    "range": "insurance.policy-term",
+    "temporal_kind": "STATE",
+    "examples": [
+      "planning-mds/examples/commercial-pc-account/records.json"
+    ],
+    "regression_cases": [
+      "planning-mds/examples/commercial-pc-account/cases.md"
+    ],
+    "predicate": {
+      "local_name": "submissionRequestedTerm",
+      "major": 1
+    },
+    "value_type": "entity_ref",
+    "cardinality": "RELATIONSHIP"
+  }
+]

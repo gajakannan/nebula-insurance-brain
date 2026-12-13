@@ -1,0 +1,5 @@
+# EX-GL-001 on production GL predicates
+
+[records.json](records.json) is generated from the preserved [historical teaching source](../records.json). Slots/assertions now use `gl:limit@v1` with `insurance.limit-basis.each-occurrence`, original USD and the slot's required basis qualifier; the concept is `urn:nebula:ont:insurance.gl.coverage`. Evidence, review, commit and version records retain their source identities, and every original illustrative assessment outcome is unchanged. The release reference is the actual composed release.
+
+This remains synthetic development data, outside the frozen holdout. No assessment engine, new canonical commit or production activation is claimed. See the [production example guide](../../commercial-pc-account/insurance-gl/README.md) and F0013 in the stable [feature registry](../../../features/REGISTRY.md) for the current feature-plan location. Source-relative evidence/schema references resolve against `source_records`, not the generated folder. Regenerate with `python scripts/validation/build_insurance_gl_examples.py` in the semantic-validation container.

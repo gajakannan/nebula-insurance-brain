@@ -14,7 +14,7 @@ For concrete YAML, RDF/OWL, Turtle, JSON-LD and SHACL representations, read [EX-
 
 **EX-ONT-002.** A document supports a GL coverage assertion but provides no usable limit amount. If the assertion meets its own evidence and admission requirements, the absence of the amount alone does not prevent acceptance. An on-demand guideline assessment that needs the amount returns `UNKNOWN` with its missing-input context, as in [CASE-04](neurosymbolic-gl/cases.md). The requirement declares its assessment consumer/stage, applicability, outcome, and accepted-input data basis.
 
-**Boundary:** A malformed supplied amount can fail its structural admission check. An absent amount is neither zero nor an explicit denial of coverage; absence of an applicable comparison is also different from conflicting amounts. Owner: [F0013](../features/F0013-insurance-core-gl-ontology/README.md) and the [F0065 assessment contract](../features/F0065-grounded-gl-guideline-assessment/assessment-contract.md).
+**Boundary:** A malformed supplied amount can fail its structural admission check. An absent amount is neither zero nor an explicit denial of coverage; absence of an applicable comparison is also different from conflicting amounts. Owner: [F0013](../features/archive/F0013-insurance-core-gl-ontology/README.md) and the [F0065 assessment contract](../features/F0065-grounded-gl-guideline-assessment/assessment-contract.md).
 
 ## Reproducibility and compatibility
 

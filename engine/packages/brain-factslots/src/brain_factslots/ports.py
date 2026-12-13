@@ -41,6 +41,7 @@ class StoredSlot:
     member_key: str | None = None
     fingerprint_version: int | None = None
     identity_fingerprint: str | None = None
+    qualifiers: tuple[CanonicalQualifier, ...] = ()
 
     @property
     def legacy(self) -> bool:

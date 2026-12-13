@@ -1,0 +1,36 @@
+E501 Line too long (102 > 100)
+   --> engine/packages/brain-ontology/src/brain_ontology/authoring.py:402:101
+    |
+400 |                 if qualifier_name in qualifier_names:
+401 |                     out.add(
+402 |                         [*qbase, "name"], Code.SCHEMA_INVALID, f"duplicate qualifier {qualifier_name}"
+    |                                                                                                     ^^
+403 |                     )
+404 |                 qualifier_names.add(qualifier_name)
+    |
+
+EXE001 Shebang is present but file is not executable
+ --> scripts/dev/check_pins.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Fail closed if any Docker image reference is unpinned (F0001-S0002).
+  |
+
+RUF100 [*] Unused `noqa` directive (non-enabled: `E402`)
+ --> scripts/validation/tests/test_check_pins.py:9:20
+  |
+7 | sys.path.insert(0, str(REPO_ROOT / "scripts" / "dev"))
+8 |
+9 | import check_pins  # noqa: E402
+  |                    ^^^^^^^^^^^^
+help: Remove unused `noqa` directive
+   |
+8  |
+   - import check_pins  # noqa: E402
+9  + import check_pins
+10 |
+   |
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

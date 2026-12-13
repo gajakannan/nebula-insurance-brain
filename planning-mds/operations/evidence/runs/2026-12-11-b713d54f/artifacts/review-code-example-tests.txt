@@ -1,0 +1,246 @@
+"""Observed production-IRI and counterfactual example proofs for F0013."""
+
+from __future__ import annotations
+
+import copy
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+from rdflib import URIRef
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "scripts/validation"))
+import build_insurance_gl_examples as build
+import insurance_gl_examples as examples
+
+
+def test_production_projection_preserves_lineage_and_distinct_money_slots():
+    data = build.project_records(ROOT)
+    rows = [
+        r
+        for r in data["statements"]
+        if r["property"].endswith("insurance.gl.coverage.limit")
+    ]
+    assert len(rows) == 4
+    assert {r["value"]["basis"] for r in rows} == set(build.BASIS.values())
+    assert all(len(r["source_fact_refs"]) == 4 for r in rows)
+    assert all(r["qualifiers"]["basis"] == r["value"]["basis"] for r in rows)
+    assert "urn:nebula:ont:insurance.limit" not in {e["type"] for e in data["entities"]}
+    assert examples.validate_structure(ROOT) == []
+
+
+def test_exact_production_query_rows_and_forbidden_rows():
+    assert examples.check_rdf(ROOT) == []
+
+
+def test_policy_term_minimum_reads_the_derived_inverse():
+    from owlrl import DeductiveClosure, OWLRL_Semantics
+    from rdflib import RDF, Graph
+
+    graph = build.graph_for(build.project_records(ROOT))
+    graph += Graph().parse(ROOT / build.RELEASE / "release.ttl", format="turtle")
+    inverse = URIRef(build.ONT + "insurance.policy.term")
+    assert not list(graph.triples((None, inverse, None)))
+    DeductiveClosure(OWLRL_Semantics).expand(graph)
+    policies = list(graph.subjects(RDF.type, URIRef(build.ONT + "insurance.policy")))
+    assert len(policies) == 7
+    assert all(len(list(graph.objects(policy, inverse))) == 1 for policy in policies)
+
+
+CASES = json.loads((ROOT / build.TARGET / "boundary-cases.json").read_text())["cases"]
+
+
+@pytest.mark.parametrize("case", CASES, ids=lambda c: c["id"])
+def test_declared_example_constraints(case):
+    original = copy.deepcopy(case["input"])
+    assert examples.example_outcome(ROOT, original) == case["expected"]
+    assert original == case["input"]
+
+
+@pytest.mark.parametrize(
+    "value,error",
+    [
+        (
+            {
+                "type": "money",
+                "amount": 1.25,
+                "currency": "USD",
+                "basis": "insurance.limit-basis.each-occurrence",
+            },
+            "MALFORMED_AMOUNT",
+        ),
+        (
+            {
+                "type": "money",
+                "amount": "-1",
+                "currency": "USD",
+                "basis": "insurance.limit-basis.each-occurrence",
+            },
+            "MALFORMED_AMOUNT",
+        ),
+        ({"type": "money", "amount": "1", "currency": "USD"}, "BASIS_REQUIRED"),
+        (
+            {"type": "money", "amount": "1", "currency": "USD", "basis": "unknown"},
+            "QUALIFIER_CODE_UNKNOWN",
+        ),
+    ],
+)
+def test_supplied_value_errors_are_not_missing_inputs(value, error):
+    result = examples.example_outcome(ROOT, {"limits": [value]})
+    assert result["structural"] == "FAIL"
+    assert error in result["errors"]
+    assert result["complete_limit"] == "INVALID_INPUT"
+
+
+def test_owner_survives_ended_insured_role_on_production_graph():
+    graph = build.graph_for(build.project_records(ROOT))
+    party = URIRef(build.DATA + "EX-PC-CONTRACTOR")
+    prop = URIRef(build.ONT + "foundation.role-assignment.party")
+    for subject in list(graph.subjects(prop, party)):
+        graph.remove((subject, prop, party))
+    rows = list(
+        graph.query(
+            (ROOT / build.TARGET / "queries/account-360-contracting.rq").read_text()
+        )
+    )
+    assert {(str(row[0]).split("/")[-1], str(row[2])) for row in rows} == {
+        ("EX-PC-POLICY-GL", "owner"),
+        ("EX-PC-POLICY-PROGRAM-CONTRACTOR", "owner"),
+    }
+
+
+def test_ex_gl_001_uses_production_predicate_without_changing_outcomes():
+    source = json.loads((ROOT / build.GL_SOURCE).read_text())
+    actual = build.gl_projection(ROOT)
+    assert actual["slots"][0]["predicate"] == "gl:limit@v1"
+    assert actual["slots"][0]["qualifiers"] == {
+        "basis": "insurance.limit-basis.each-occurrence"
+    }
+    for field in ("facts", "evidence", "reviews", "commits"):
+        assert actual[field] == source[field]
+    assert [r["outcome"] for r in actual["assessments"]] == [
+        r["outcome"] for r in source["assessments"]
+    ]
+
+
+def test_form_identity_uses_issuer_number_and_edition_only():
+    identifier = {
+        "type": "identifier",
+        "scheme": "issuer:ISO",
+        "identifier_type": "coverage-form",
+        "value": "CG 00 01",
+    }
+    one = examples.example_outcome(
+        ROOT,
+        {
+            "entity_kind": "coverage-form",
+            "form_identifier": identifier,
+            "edition": "04 13",
+        },
+    )
+    two = examples.example_outcome(
+        ROOT,
+        {
+            "entity_kind": "coverage-form",
+            "form_identifier": identifier,
+            "edition": "12 19",
+        },
+    )
+    assert one["form_identity"] != two["form_identity"]
+    bad = examples.example_outcome(
+        ROOT,
+        {
+            "entity_kind": "coverage-form",
+            "form_identifier": {"value": "CG 00 01"},
+            "edition": "04 13",
+        },
+    )
+    assert "FORM_IDENTIFIER_MALFORMED" in bad["errors"]
+
+
+@pytest.fixture
+def copied_root(tmp_path):
+    for folder in ("planning-mds/examples", "ontology/releases/insurance-gl"):
+        shutil.copytree(ROOT / folder, tmp_path / folder)
+    schema = Path("planning-mds/schemas/fact-slot-key-v1.schema.json")
+    (tmp_path / schema).parent.mkdir(parents=True)
+    shutil.copy(ROOT / schema, tmp_path / schema)
+    return tmp_path
+
+
+def test_changed_lineage_and_basis_are_detected(copied_root):
+    path = copied_root / build.TARGET / "records.json"
+    data = json.loads(path.read_text())
+    row = next(r for r in data["statements"] if r["value"].get("type") == "money")
+    row["qualifiers"]["basis"] = "insurance.limit-basis.per-person"
+    row["source_fact_refs"] = []
+    path.write_text(json.dumps(data))
+    findings = examples.validate_structure(copied_root)
+    assert any("projection differs" in f for f in findings)
+    assert any("slot basis disagree" in f for f in findings)
+    assert any("missing projection lineage" in f for f in findings)
+
+
+def test_generator_check_is_read_only_and_rejects_stale_snapshot(
+    copied_root, monkeypatch, capsys
+):
+    path = copied_root / build.TARGET / "snapshot.ttl"
+    path.write_text(path.read_text() + "# stale\n")
+    before = path.read_bytes()
+    monkeypatch.setattr(
+        sys, "argv", ["build", "--product-root", str(copied_root), "--check"]
+    )
+    assert build.main() == 1
+    assert "snapshot.ttl" in capsys.readouterr().out
+    assert path.read_bytes() == before
+
+
+def test_production_generation_does_not_depend_on_active_feature_path(copied_root):
+    archived = (
+        copied_root / "planning-mds/features/archive/F0013-insurance-core-gl-ontology"
+    )
+    archived.mkdir(parents=True)
+    assert build.outputs(copied_root) == build.outputs(ROOT)
+    for name, value in build.outputs(ROOT).items():
+        assert "features/F0013-insurance-core-gl-ontology" not in value, name
+    for path in (
+        ROOT / build.TARGET / "README.md",
+        ROOT / build.GL_TARGET.parent / "README.md",
+    ):
+        assert "features/F0013-insurance-core-gl-ontology" not in path.read_text()
+"""Strict RDF proof for committed F0013 release exports (synthetic development).
+
+This belongs to the root semantic-rdf validation runtime, which installs the
+declared RDF tools. It adds no RDF dependency to engine runtime tests and never
+skips a required RDF assertion.
+"""
+
+from pathlib import Path
+
+from rdflib import OWL, RDFS, Graph, URIRef
+from rdflib.compare import isomorphic
+
+ROOT = Path(__file__).resolve().parents[3]
+RELEASE = ROOT / "ontology/releases/insurance-gl/1"
+ONT = "urn:nebula:ont:"
+
+
+def test_s0007_rdf_roundtrip_and_validation_only_domain_range() -> None:
+    turtle = Graph().parse(RELEASE / "release.ttl", format="turtle")
+    jsonld = Graph().parse(RELEASE / "release.jsonld", format="json-ld")
+    assert isomorphic(turtle, jsonld)
+    assert (
+        URIRef(ONT + "insurance.gl.coverage"),
+        RDFS.subClassOf,
+        URIRef(ONT + "insurance.coverage"),
+    ) in turtle
+    assert (
+        URIRef(ONT + "insurance.coverage-form.coverage"),
+        OWL.inverseOf,
+        URIRef(ONT + "insurance.coverage.form"),
+    ) in turtle
+    assert not list(turtle.triples((None, RDFS.domain, None)))
+    assert not list(turtle.triples((None, RDFS.range, None)))

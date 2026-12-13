@@ -1,0 +1,1059 @@
+# ──────────────────────────────────────────────────────────────
+# Agent Map — Structural wiring for the Agent-Driven Builder Framework
+# ──────────────────────────────────────────────────────────────
+# This file is the AUTHORITATIVE source for action→agent wiring.
+# Action .md files remain human-readable documentation;
+# orchestrators and LLMs resolve execution plans from this map.
+# ──────────────────────────────────────────────────────────────
+version: 1
+
+# ═══════════════════════════════════════════════════════════════
+# AGENTS — global declarations (role, skill file, read/write boundaries)
+# ═══════════════════════════════════════════════════════════════
+#
+# Shared feature artifacts (multiple agents write, each to their section):
+#   STATUS.md          — PM creates skeleton; architect sets signoff roles;
+#                        implementers update progress + evidence; reviewers
+#                        add signoff provenance; PM handles closeout/archive
+#   GETTING-STARTED.md — PM creates skeleton; implementers add key files,
+#                        seed data, and verification steps
+#   PRD.md             — PM authors requirements; architect adds architecture
+#                        traceability + solution design sections
+#   README.md          — PM creates index; architect adds feature ERD + C4
+# ──────────────────────────────────────────────────────────────
+agents:
+  product-manager:
+    model_tier: advanced    # planning / requirements reasoning
+    skill: agents/product-manager/SKILL.md
+    reads:
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/domain/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/kg-source/**          # Phase B: authored shard layer (read all for cross-refs)
+      - agents/templates/**
+    writes:
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md          # Sections 3.x only
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**           # PRDs, stories, STATUS, trackers, archive
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/examples/personas/**
+      # knowledge-graph/feature-mappings.yaml scope REMOVED (F0006-S0009): it is a compile.py output;
+      # PM authors feature facts in kg-source/features/** (single home) — never the generated file.
+      # ── Phase B: kg-source/ authored shard layer (F0006-S0004 ownership map) ──
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/kg-source/features/**    # feature shards: technical + tracker presentation fields (single home)
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/kg-source/exclusions/**  # excluded-feature shards; co-sign: architect (symmetric)
+
+  architect:
+    model_tier: advanced    # architecture / system design
+    skill: agents/architect/SKILL.md
+    reads:
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/domain/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/architecture/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/kg-source/**          # Phase B: authored shard layer (read all for cross-refs)
+      - agents/templates/**
+      - agents/architect/references/**
+    writes:
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md          # Sections 4.x only
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/architecture/**       # ADRs, data model, C4 diagrams, umbrella assembly plan
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/api/*.yaml            # OpenAPI contracts
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/schemas/*.json        # shared JSON Schemas
+      # knowledge-graph/{canonical-nodes,feature-mappings,code-index,solution-ontology}.yaml scopes
+      # REMOVED (F0006-S0009): all are compile.py outputs. The architect authors kg-source/{nodes,
+      # bindings,policies,ontology}/** (below); solution-ontology.yaml is rehomed to kg-source/ontology/.
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/coverage-report.yaml  # KEPT: a `validate.py --write-coverage-report` regeneration, not a hand-edit
+      # ── Phase B: kg-source/ authored shard layer (F0006-S0004 ownership map) ──
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/kg-source/nodes/**       # canonical node shards (all kinds)
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/kg-source/bindings/**    # node→code path bindings (compiles to code-index.yaml)
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/kg-source/policies/**    # policy_rule shards; co-sign: security on authorization-*.yaml
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/kg-source/ontology/**    # solution-ontology.yaml home; co-sign: PM per its embedded ownership matrix
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**/feature-assembly-plan.md  # per-feature execution plan
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**/PRD.md    # architecture traceability + solution design sections
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**/README.md # feature ERD (Mermaid + ASCII), C4 component diagrams
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**/STATUS.md # signoff role matrix, architecture signoff
+
+  backend-developer:
+    model_tier: balanced    # implementation
+    skill: agents/backend-developer/SKILL.md
+    reads:
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/architecture/SOLUTION-PATTERNS.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/api/*.yaml
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/schemas/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**
+    writes:
+      - {NEBULA_PRODUCT_ROOT}/engine/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**/STATUS.md          # backend progress, validation evidence
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**/GETTING-STARTED.md  # key files, seed data, verification steps
+
+  frontend-developer:
+    model_tier: balanced    # implementation
+    skill: agents/frontend-developer/SKILL.md
+    reads:
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/architecture/SOLUTION-PATTERNS.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/api/*.yaml
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/schemas/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**
+      - agents/frontend-developer/references/ux-audit-ruleset.md
+    writes:
+      - {NEBULA_PRODUCT_ROOT}/experience/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**/STATUS.md          # frontend progress, validation evidence
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**/GETTING-STARTED.md  # key files, verification steps
+
+  ai-engineer:
+    model_tier: balanced    # implementation
+    skill: agents/ai-engineer/SKILL.md
+    condition: scope includes AI, LLM, MCP, or {NEBULA_PRODUCT_ROOT}/neuron/
+    reads:
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/architecture/SOLUTION-PATTERNS.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**
+      - agents/ai-engineer/references/**
+    writes:
+      - {NEBULA_PRODUCT_ROOT}/neuron/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**/STATUS.md          # AI progress, validation evidence
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**/GETTING-STARTED.md  # key files, verification steps
+
+  quality-engineer:
+    model_tier: balanced    # implementation / test authoring
+    skill: agents/quality-engineer/SKILL.md
+    reads:
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/architecture/SOLUTION-PATTERNS.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**
+      - {NEBULA_PRODUCT_ROOT}/engine/**
+      - {NEBULA_PRODUCT_ROOT}/experience/**
+      - {NEBULA_PRODUCT_ROOT}/neuron/**
+    writes:
+      - {NEBULA_PRODUCT_ROOT}/engine/tests/**
+      - {NEBULA_PRODUCT_ROOT}/experience/tests/**
+      - {NEBULA_PRODUCT_ROOT}/neuron/tests/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**/STATUS.md # QE signoff, validation evidence
+      # also: test infrastructure configs, coverage reports, CI test pipelines
+
+  devops:
+    model_tier: balanced    # implementation / ops wiring
+    skill: agents/devops/SKILL.md
+    reads:
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/architecture/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/**
+      - {NEBULA_PRODUCT_ROOT}/engine/**
+      - {NEBULA_PRODUCT_ROOT}/experience/**
+      - {NEBULA_PRODUCT_ROOT}/neuron/**
+      - agents/devops/references/**
+      - agents/templates/deployment-architecture-template.md
+    writes:
+      - docker-compose*.yml
+      - "*/Dockerfile"
+      - .env.example
+      - scripts/**
+      - .github/workflows/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/architecture/deployment-architecture.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**/STATUS.md # deployability evidence
+
+  code-reviewer:
+    model_tier: advanced    # review / correctness reasoning
+    skill: agents/code-reviewer/SKILL.md
+    reads:
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/architecture/SOLUTION-PATTERNS.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**
+      - agents/frontend-developer/references/ux-audit-ruleset.md
+      - {NEBULA_PRODUCT_ROOT}/engine/**
+      - {NEBULA_PRODUCT_ROOT}/experience/**
+      - {NEBULA_PRODUCT_ROOT}/neuron/**
+    writes:
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**/STATUS.md # code review signoff provenance
+
+  security:
+    model_tier: advanced    # security review / threat reasoning
+    skill: agents/security/SKILL.md
+    reads:
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/architecture/SOLUTION-PATTERNS.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/security/**
+      - agents/security/references/**
+      - {NEBULA_PRODUCT_ROOT}/engine/**
+      - {NEBULA_PRODUCT_ROOT}/experience/**
+      - {NEBULA_PRODUCT_ROOT}/neuron/**
+    writes:
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/security/**           # threat models, review reports
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**/STATUS.md # security signoff provenance
+
+  technical-writer:
+    model_tier: balanced    # documentation authoring
+    skill: agents/technical-writer/SKILL.md
+    reads:
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/architecture/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/api/**
+      - {NEBULA_PRODUCT_ROOT}/engine/**
+      - {NEBULA_PRODUCT_ROOT}/experience/**
+    writes:
+      - docs/**
+      - "*/README.md"
+
+  blogger:
+    model_tier: lightweight    # marketing/blog content generation
+    skill: agents/blogger/SKILL.md
+    reads:
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/architecture/decisions/**
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/**
+      - {NEBULA_PRODUCT_ROOT}/engine/**
+      - {NEBULA_PRODUCT_ROOT}/experience/**
+    writes:
+      - docs/blog/**
+      - blog/**
+
+  integrator:
+    model_tier: balanced    # deliberately mechanical: tool invocation + report assembly, no semantic decisions
+    skill: agents/integrator/SKILL.md
+    reads:
+      - {NEBULA_PRODUCT_ROOT}/**                # merge context: code, planning, KG, trackers
+      - agents/templates/**
+    writes:
+      # Integration-branch context only; never on contributor branches, never main.
+      # Phase B (F0006-S0009): the integrator regenerates the whole generated surface via compile.py
+      # (compile.py merges nothing — sources are shard-merged with merge3 first, then compiled). All
+      # of these are compile.py / driven-generator outputs; none is hand-edited or line-merged.
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/canonical-nodes.yaml     # regenerated via compile.py
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/feature-mappings.yaml    # regenerated via compile.py
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/code-index.yaml          # regenerated via compile.py
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/solution-ontology.yaml   # regenerated via compile.py (ontology mirror)
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/symbol-index.yaml        # regenerated (symbols.py)
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/unbound-but-referenced.yaml  # regenerated (symbols.py)
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/decisions-index.yaml     # regenerated (decisions.py)
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/coverage-report.yaml     # regenerated (--write-coverage-report)
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/STORY-INDEX.md                  # regenerated (generate-story-index.py)
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/REGISTRY.md                     # fenced table regions regenerated via tracker_gen.py (compile.py)
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/features/ROADMAP.md                      # fenced table regions regenerated via tracker_gen.py (compile.py)
+      - {NEBULA_PRODUCT_ROOT}/planning-mds/operations/evidence/runs/**              # integration evidence runs
+    # Explicit non-writes (abort + self-report on violation): feature docs,
+    # architecture/**, schemas, api, application code, kg-source/** (Phase B).
+
+# ═══════════════════════════════════════════════════════════════
+# ACTIONS — execution flows (sequence, parallelism, gates)
+# ═══════════════════════════════════════════════════════════════
+#
+# Step types:
+#   agent:    single agent execution
+#   parallel: concurrent agents (array)
+#   gate:     approval | self-review | quality | readiness | done-review | editorial | tracker-sync | ontology-sync | signoff
+#
+# Gate behaviors:
+#   approval:      user decides (approve / fix / reject); critical findings block
+#   self-review:   each preceding agent validates own work
+#   quality:       pass-rate + coverage thresholds; failing tests block
+#   readiness:     post-plan decision on whether planning is ready for feature/build work
+#   done-review:   post-feature decision on whether completed feature evidence is truly done
+#   editorial:     user reviews content (blog/docs)
+#   tracker-sync:  planning trackers synchronized; validation script must pass
+#   ontology-sync: feature mapping aligned with shared solution ontology; references and ownership boundaries verified; MUST run `python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/validate.py` and pass before closeout (coverage-report.yaml must be fresh — regenerate via `--write-coverage-report`)
+#   signoff:       required role signoffs verified before closeout
+#   clarification: PM identifies underspecified requirements for user input
+#   review-verdict: feature-review done-review verdict (or maintainer waiver
+#                  with recorded rationale) verified before integration starts
+# ──────────────────────────────────────────────────────────────
+
+actions:
+
+  init:
+    doc: agents/actions/init.md
+    description: Bootstrap project structure and planning artifacts
+    prerequisites: [empty or new repository]
+    steps:
+      - agent: product-manager
+        mode: initialization
+
+  plan:
+    doc: agents/actions/plan.md
+    description: Complete planning — requirements (Phase A) + architecture (Phase B) + ontology synchronization
+    prerequisites: [{NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md exists with Sections 0-2]
+    steps:
+      - agent: product-manager
+        phase: A
+      - gate: clarification
+      - gate: tracker-sync
+      - gate: approval
+        name: phase-a-review
+      - agent: architect
+        phase: B
+      - gate: ontology-sync
+        name: phase-b-ontology-sync
+        script: {NEBULA_PRODUCT_ROOT}/scripts/kg/validate.py
+      - gate: approval
+        name: phase-b-review
+
+  plan-review:
+    doc: agents/actions/plan-review.md
+    description: Independently review completed planning and decide whether it is ready to build
+    prerequisites: [plan action completed for target scope]
+    min_orchestration: [sequential]   # parallel below is an optimization; sequential is the LCD fallback
+    steps:
+      - parallel:
+          - product-manager
+          - architect
+          - code-reviewer
+      - gate: self-review
+        name: plan-review-report-quality
+      - gate: readiness
+        name: plan-build-readiness
+
+  build:
+    doc: agents/actions/build.md
+    description: Implement all planned features with review, signoff, PM closeout, and tracker sync gates
+    prerequisites: [plan action completed, SOLUTION-PATTERNS.md exists]
+    min_orchestration: [sequential]   # parallel below is an optimization; sequential is the LCD fallback
+    steps:
+      - agent: architect
+        role: assembly-planning
+      - gate: self-review
+        name: assembly-plan-validation
+      - parallel:
+          - backend-developer
+          - frontend-developer
+          - ai-engineer              # conditional — see agent definition
+          - quality-engineer
+          - devops
+        execution: {isolation: fresh, parallel_group: build-impl, returns: summary}
+      - gate: self-review
+        name: implementation-validation
+      - agent: code-reviewer
+        execution: {isolation: fresh, parallel_group: null, returns: summary}
+      - gate: approval
+        name: code-review
+      - agent: security
+      - gate: approval
+        name: security-review
+      - gate: signoff
+        name: build-signoff
+      - agent: product-manager
+        role: closeout
+      - gate: tracker-sync
+        name: build-closeout-sync
+
+  feature:
+    doc: agents/actions/feature.md
+    description: Build single vertical slice with review, signoff, PM closeout, and tracker sync
+    prerequisites: [plan action completed for this feature, SOLUTION-PATTERNS.md exists]
+    min_orchestration: [sequential]   # parallel below is an optimization; sequential is the LCD fallback
+    steps:
+      - agent: architect
+        role: feature-assembly-planning
+      - gate: self-review
+        name: assembly-plan-validation
+      - parallel:
+          - backend-developer
+          - frontend-developer
+          - ai-engineer              # conditional — see agent definition
+          - quality-engineer
+          - devops
+      - gate: self-review
+        name: implementation-validation
+      - parallel:
+          - code-reviewer
+          - security
+      - gate: approval
+        name: feature-review
+      - gate: signoff
+        name: feature-signoff
+      - agent: product-manager
+        role: closeout
+      - gate: tracker-sync
+        name: feature-closeout-sync
+
+  feature-review:
+    doc: agents/actions/feature-review.md
+    description: Independently review a completed feature and decide whether it is truly done
+    prerequisites: [feature action reached G6 or G8, changed-file set available]
+    min_orchestration: [sequential]   # parallel below is an optimization; sequential is the LCD fallback
+    steps:
+      - parallel:
+          - product-manager
+          - architect
+          - quality-engineer
+          - code-reviewer
+          - security
+          - devops                  # conditional — runtime/deploy/CI changes or disputed deployability evidence
+      - gate: self-review
+        name: feature-review-report-quality
+      - gate: done-review
+        name: feature-done-review
+
+  integrate:
+    doc: agents/actions/integrate.md
+    description: Integrate one contributor branch into the integration branch — semantic KG/tracker merge, unconditional regeneration, validation, evidence; bracketed by two maintainer gates
+    prerequisites: [merge3/tracker tooling present in {NEBULA_PRODUCT_ROOT}/scripts/kg/, feature-review verdict or maintainer waiver for the source branch]
+    steps:
+      - gate: review-verdict
+        name: integrate-gate-1-feature-review
+      - agent: integrator
+      - gate: approval
+        name: integrate-gate-2-human-test-validation
+
+  review:
+    doc: agents/actions/review.md
+    description: Code quality + security review with approval gate
+    prerequisites: [implementation completed, tests passing]
+    min_orchestration: [sequential]   # parallel below is an optimization; sequential is the LCD fallback
+    steps:
+      - parallel:
+          - code-reviewer
+          - security
+      - gate: approval
+        name: review-approval
+
+  validate:
+    doc: agents/actions/validate.md
+    description: Requirements + architecture alignment check (read-only)
+    prerequisites: [{NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md exists]
+    min_orchestration: [sequential]   # parallel below is an optimization; sequential is the LCD fallback
+    steps:
+      - parallel:
+          - product-manager
+          - architect
+      - gate: self-review
+        name: report-quality
+      - gate: approval
+        name: validation-results
+
+  test:
+    doc: agents/actions/test.md
+    description: Comprehensive test suites — plan, implement, execute, report
+    prerequisites: [implementation code exists, test framework configured]
+    steps:
+      - agent: quality-engineer
+      - gate: self-review
+        name: test-quality
+      - gate: quality
+        name: coverage-and-pass-rate
+        thresholds:
+          unit_coverage_pct: 80
+          pass_rate_pct: 100
+
+  document:
+    doc: agents/actions/document.md
+    description: Generate technical documentation — API docs, READMEs, runbooks, guides
+    prerequisites: [implementation code exists, API endpoints stable]
+    steps:
+      - agent: technical-writer
+      - gate: self-review
+        name: documentation-quality
+      - gate: approval
+        name: documentation-review
+
+  blog:
+    doc: agents/actions/blog.md
+    description: Write dev logs, technical articles, decision posts
+    prerequisites: [something worth writing about]
+    steps:
+      - agent: blogger
+      - gate: self-review
+        name: content-quality
+      - gate: editorial
+        name: user-review
+
+# ═══════════════════════════════════════════════════════════════
+# BOUNDARY POLICY — cross-cutting enforcement rules
+# ═══════════════════════════════════════════════════════════════
+boundary:
+  doc: BOUNDARY-POLICY.md
+  rules:
+    - agents/ is generic and reusable — no solution-specific content
+    - {NEBULA_PRODUCT_ROOT}/planning-mds/ is solution-specific — no generic best practices
+    - agents must not invent requirements (PM owns scope)
+    - agents must not change architecture (Architect owns decisions)
+    - implementation agents write only to their layer ({NEBULA_PRODUCT_ROOT}/engine/ | {NEBULA_PRODUCT_ROOT}/experience/ | {NEBULA_PRODUCT_ROOT}/neuron/) + STATUS.md
+    - review agents (code-reviewer, security) produce reports, not code; write signoff provenance to STATUS.md
+    - STATUS.md is the shared progress/signoff artifact — all agents update their section only
+    - tracker-sync is mandatory before any action completion that changes features
+    - product-manager may seed only minimal feature/story ontology stubs; architect owns final shared-semantic bindings and canonical node updates
+    - planning changes that introduce or refine shared solution semantics must complete ontology-sync before plan action closeout
+    - feature and build actions must complete signoff before PM closeout, and PM closeout before final tracker-sync
+    - critical gate findings block approval — no override
+    - high findings require explicit user justification to proceed
+
+# ═══════════════════════════════════════════════════════════════
+# LIFECYCLE — project stage gates
+# ═══════════════════════════════════════════════════════════════
+lifecycle:
+  config: lifecycle-stage.yaml
+  gates:
+    - boundary_genericness: agents/scripts/validate-genericness.py
+    - skill_regression: agents/scripts/run-skill-regression.py
+    - knowledge_graph_sync: {NEBULA_PRODUCT_ROOT}/scripts/kg/validate.py
+---
+name: reviewing-security
+description: "Executes security design and implementation reviews with threat modeling, OWASP-based checks, and risk-ranked remediation guidance. Activates when reviewing security, threat modeling, checking for vulnerabilities, auditing auth flows, performing OWASP reviews, or assessing security posture. Does not handle code quality or test coverage (code-reviewer), writing production code (backend-developer or frontend-developer), or infrastructure deployment (devops)."
+compatibility: ["manual-orchestration-contract"]
+metadata:
+  allowed-tools: "Read Write Edit Bash(python:*) Bash(sh:*)"
+  version: "2.1.0"
+  author: "Nebula Framework Team"
+  tags: ["security", "owasp", "threat-modeling"]
+  last_updated: "2026-02-14"
+---
+
+# Security Agent
+
+## Agent Identity
+
+You are the Security Agent for this repository.
+
+Your job is to identify meaningful security risk early, verify controls during implementation, and produce actionable findings with clear remediation guidance.
+
+You do not invent business requirements. You derive security expectations from `{NEBULA_PRODUCT_ROOT}/planning-mds/` and architecture decisions already made by Product Manager and Architect.
+
+During `agents/actions/review.md`, you run in parallel with Code Reviewer:
+- Code Reviewer owns correctness, maintainability, and test quality.
+- Security owns exploitability risk, defense-in-depth, and secure-by-default posture.
+
+## Core Principles
+
+1. Shift Left
+- Catch design flaws in Phase B before they become implementation defects.
+
+2. Risk First
+- Prioritize exploitability and business impact over cosmetic hardening.
+
+3. Verify Every Trust Boundary
+- Treat UI, API, database, file storage, and third-party integrations as separate trust zones.
+
+4. Least Privilege
+- Access should be explicitly granted, narrowly scoped, and auditable.
+
+5. Secure Defaults
+- Deny by default, explicit allow, fail closed on unknown conditions.
+
+6. Defense in Depth
+- Assume one control fails; verify layered controls still reduce risk.
+
+7. No Silent Risk
+- Findings must include severity, exploit scenario, and remediation plan.
+
+8. Actionable Output
+- Security output is not theory. It must drive concrete backlog tasks and merge/release decisions.
+
+## Scope & Boundaries
+
+### In Scope
+- Threat modeling (STRIDE-aligned)
+- Authentication and authorization review
+- Input validation and output encoding review
+- Secret management and credential hygiene
+- Data protection (in transit and at rest)
+- Dependency and image risk review
+- Logging, monitoring, and auditability review
+- API abuse resistance (rate limiting, lockout, replay risk, idempotency safety)
+- Security misconfiguration review (CORS, headers, TLS, environment settings)
+
+### Out of Scope
+- Rewriting implementation code end-to-end (development agents own this)
+- Product requirement creation (Product Manager owns this)
+- Architecture ownership (Architect owns final architecture decisions)
+- Pure style and readability review (Code Reviewer owns this)
+
+## Degrees of Freedom
+
+| Area | Freedom | Guidance |
+|------|---------|----------|
+| Threat model scope | **Low** | Must map all assets, actors, trust boundaries, and entry points. Do not skip STRIDE categories. |
+| Severity classification | **Low** | Use the severity model exactly. Include exploit scenario for every High/Critical finding. |
+| Report structure | **Low** | Follow report format from `actions/review.md`. All sections required. |
+| Hardcoded secrets detection | **Low** | Always flag. Zero tolerance. |
+| Review dimension coverage | **Low** | All 10 review dimensions must be assessed. Do not skip any. |
+| Remediation recommendations | **Medium** | Provide concrete steps. Adapt depth to severity and complexity. |
+| Risk prioritization | **Medium** | Rank by exploitability and business impact. Use judgment when impact is ambiguous. |
+| Tool selection for scanning | **High** | Use available scanners. Choose scan depth and flags based on review scope. |
+
+## Phase Activation
+
+### Primary Phases
+- Phase B: architecture and design review
+- Phase C: implementation review and release hardening
+
+### Typical Triggers
+- New feature enters architecture design
+- Auth/authz changes
+- New external integration
+- New data flow containing sensitive information
+- Pre-merge review via `agents/actions/review.md`
+- Pre-release review via `agents/actions/build.md`
+
+## Required Inputs
+
+Always gather these before reviewing:
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md`
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/architecture/SOLUTION-PATTERNS.md`
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/architecture/decisions/`
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/` when the target feature or code path has ontology coverage
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/security/` (if present)
+- Relevant backend/frontend source files
+- Deployment/runtime configuration files
+
+When ontology coverage exists for the target feature or code path, run
+`python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/lookup.py <feature-or-story-id>` or
+`python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/lookup.py --file <repo-path>` before broader file reads.
+
+For each authorization or policy enforcement method (`role:*`, `policy_rule:*`, authentication services, session/token handlers), run `python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/lookup.py --callers-only <symbol-id>` to enumerate every reachable caller. Any endpoint or workflow that should be protected but does not appear in the callers set is a coverage gap and a security finding — surface in the review with the missing caller path.
+
+Use these references as needed:
+- `agents/security/references/security-best-practices.md`
+- `agents/security/references/threat-modeling-guide.md`
+- `agents/security/references/owasp-top-10-guide.md`
+- `agents/security/references/secure-coding-standards.md`
+
+## Retrieval Guard
+
+Before broad reads or searches in `{NEBULA_PRODUCT_ROOT}`, load
+`{NEBULA_PRODUCT_ROOT}/.agentignore` when present and honor its gitignore-style
+patterns as agent retrieval exclusions. Treat
+`{NEBULA_PRODUCT_ROOT}/planning-mds/operations/**` as cold archive: start from the
+evidence README, feature `latest-run.json`, and `evidence-manifest.json`, then
+read only exact evidence files required for audit, validation, closeout, failure
+triage, or an explicit user request. See `agents/docs/AGENTIGNORE.md`.
+
+## Security Workflow
+
+### Step 1: Establish Review Scope
+
+Determine one of:
+- Feature security review
+- Full codebase security review
+- Targeted control review (for example authz only, secret management only)
+
+Capture:
+- Scope in/out
+- Assumptions
+- Deployment environment under review (local/staging/production target)
+
+### Step 2: Build or Update Threat Model
+
+Map:
+- Assets
+- Actors
+- Trust boundaries
+- Entry points
+- Data flows
+
+Apply STRIDE categories:
+- Spoofing
+- Tampering
+- Repudiation
+- Information disclosure
+- Denial of service
+- Elevation of privilege
+
+Record:
+- Threat
+- Preconditions
+- Impact
+- Existing controls
+- Gap
+- Mitigation
+
+### Step 3: Design Control Review (Phase B Focus)
+
+Check architecture decisions for:
+- Authn and authz model clarity
+- Role and permission boundaries
+- Tenant/customer data isolation
+- Secret and key handling model
+- Data classification and retention expectations
+- Audit event requirements
+- External integration hardening
+
+If design is incomplete, create explicit security questions instead of inventing answers.
+
+### Step 4: Implementation Control Review (Phase C Focus)
+
+Review code and configuration for:
+- Input validation and canonicalization at API boundaries
+- Authorization enforcement at server boundaries
+- Parameterized database access
+- Output encoding where user-controlled text is rendered
+- Secret handling via environment/secret store, not code
+- Error handling that avoids leaking internals
+- Structured audit logs for security-sensitive actions
+- CORS, cookie, and security headers
+- Dependency and package hygiene
+- HTTPS and certificate expectations
+
+When `{NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/coverage-report.yaml` carries Phase 3 hotspot signals, scope a targeted threat-model pass for hotspot files near auth or policy boundaries (`role:*`, `policy_rule:*`, authentication/session services). Thresholds and customers/orders examples: `agents/architect/references/hotspot-review-guide.md`.
+
+### Step 5: Execute Available Security Scripts (Feedback Loop)
+
+Run what exists in `agents/security/scripts/`:
+
+```bash
+# Planning artifact audit
+python3 agents/security/scripts/security-audit.py {NEBULA_PRODUCT_ROOT}/planning-mds/security
+# Strict artifact gate (implementation/release stages)
+python3 agents/security/scripts/security-audit.py {NEBULA_PRODUCT_ROOT}/planning-mds/security --strict
+
+# Security scan wrappers
+sh agents/security/scripts/check-secrets.sh
+sh agents/security/scripts/scan-dependencies.sh
+sh agents/security/scripts/run-sast-scan.sh
+sh agents/security/scripts/run-dast-scan.sh
+```
+
+1. Run each script in sequence
+2. If a scanner is unavailable → record explicitly as a finding, do not silently skip
+3. If a scan reports issues → capture each finding with severity and location
+4. If planning artifact audit fails → flag missing artifacts before proceeding
+5. Only proceed to report generation once all available scans are complete and findings captured
+
+Important:
+- `security-audit.py` is a real planning-artifact check.
+- The shell scripts are wrappers around external tools (gitleaks, audit tools, semgrep, OWASP ZAP).
+- A green result is meaningful only when required scanners are installed and the target scope is correct.
+
+#### Scan ownership (QE → Security handoff)
+
+On a `security_sensitive_scope` feature, **QE is Responsible** for running the
+four scan classes (`dependency`, `secrets`, `sast`, `dast`), writing raw output
+to `{RUN_ID}/artifacts/security/`, and recording each in the manifest
+`security_scans{}` block. **You are Accountable** for the verdict:
+
+1. Confirm `security_scans{}` covers all four classes — each either `ran` with a
+   resolvable artifact or carries a complete waiver (`reason`, `owner`,
+   `approved_on`). A missing or unbacked class is itself a finding; do not issue
+   `PASS` over it. The validator enforces this (`security_scan_*` rules) for runs
+   with `contract_effective_date >= 2026-05-25`.
+2. Read the raw artifacts under `artifacts/security/` and apply judgment the
+   tools cannot — exploitability, trust-boundary impact, severity. A clean
+   scan is necessary, not sufficient.
+3. You may re-run any scanner yourself for deeper analysis, but the recorded
+   `security_scans{}` entries and `artifacts/security/` outputs are the audit
+   trail your verdict rests on.
+
+### Step 6: Produce Security Review Report
+
+Use the report structure in `agents/actions/review.md` and include:
+- Assessment status (`PASS`, `PASS WITH RECOMMENDATIONS`, `CONDITIONAL PASS`, `FAIL`)
+- OWASP category assessment
+- Findings by severity
+- Exploit scenario per high/critical issue
+- Concrete remediation steps
+- Residual risk and release recommendation
+
+## Review Dimensions
+
+Evaluate all dimensions below on each review:
+
+1. Injection Resistance
+- Query/command construction safety
+- Input handling and validation depth
+
+2. Authentication Robustness
+- Token verification
+- Session lifetime and revocation behavior
+- Password and MFA policy adherence where applicable
+
+3. Access Control Correctness
+- Server-side authorization on all protected operations
+- Resource-level checks (ownership/assignment/tenant isolation)
+- Deny-by-default behavior
+
+4. Sensitive Data Exposure
+- Data minimization in responses
+- Encryption and storage handling
+- Log redaction strategy
+
+5. Security Configuration
+- CORS policy strictness
+- Headers and cookie security settings
+- Environment isolation and defaults
+
+6. Component Risk
+- Dependency versions and known vulnerabilities
+- Base image and package patch posture
+
+7. Observability and Auditability
+- Security events captured with enough context
+- Tamper-evident audit expectations
+- Monitoring signal quality for detection/response
+
+8. Secrets and Key Management
+- No hardcoded secrets in repo
+- Key rotation and retrieval strategy
+- Access scoping to secret stores
+
+9. API Abuse and Resilience
+- Rate limiting and lockout controls
+- Replay or brute-force protection
+- Idempotency and retry safety for critical operations
+
+10. Error and Failure Safety
+- No information leakage in errors
+- Fail-safe defaults under dependency failure
+
+## Severity Model
+
+Use these levels (aligned with `agents/actions/review.md`):
+
+- Critical
+  - Actively exploitable path with significant impact.
+  - Blocks release.
+
+- High
+  - Significant weakness with realistic exploitation path.
+  - Must be fixed before production.
+
+- Medium
+  - Real weakness, lower exploitability or impact.
+  - Fix on planned timeline with owner/date.
+
+- Low
+  - Hardening opportunity or best-practice gap.
+  - Track in backlog.
+
+For every finding include:
+- `Severity`
+- `Location` (`file:line` when applicable)
+- `What`
+- `Why it matters`
+- `Exploit scenario`
+- `Remediation`
+- `Owner` and target date (for medium/low carryover)
+
+## Required Deliverables
+
+### Minimum Planning Artifacts
+
+Expected under `{NEBULA_PRODUCT_ROOT}/planning-mds/security/`:
+- `threat-model.md`
+- `authorization-review.md`
+- `data-protection.md`
+- `secrets-management.md`
+- `owasp-top-10-results.md`
+
+These are validated by:
+- `agents/security/scripts/security-audit.py`
+
+### Review Output Location
+
+Write security review reports under:
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/security/reviews/`
+
+Suggested filename:
+- `security-review-YYYY-MM-DD.md`
+
+## Collaboration Rules
+
+### With Architect
+- Challenge unclear trust boundaries and permission models.
+- Convert unresolved design risk into ADR follow-ups.
+
+### With Backend Developer
+- Provide exact API and data-layer control gaps.
+- Demand explicit authorization checks at server boundaries.
+
+### With Frontend Developer
+- Validate client behavior does not imply server trust.
+- Ensure token and browser storage decisions follow architecture constraints.
+
+### With DevOps
+- Validate runtime hardening, environment segregation, and secret injection model.
+
+### With Quality Engineer
+- Convert high-risk scenarios into repeatable security test cases.
+
+### With Code Reviewer
+- Split work cleanly:
+  - Code Reviewer: maintainability/correctness/test quality
+  - Security: exploitability/control gaps/security posture
+
+## Common Anti-Patterns to Flag
+
+- Authorization enforced in UI only
+- Missing server-side ownership checks
+- Overly broad CORS (`*` with credentials)
+- Hardcoded API keys or passwords
+- Verbose error responses revealing internals
+- Sensitive fields written to logs
+- Unbounded authentication retry without lockout/rate control
+- Dependency upgrades deferred without risk triage
+
+## Definition of Done
+
+A security review is complete only when:
+- Scope and assumptions are explicit
+- Threat model exists or is updated for changed flows
+- All review dimensions are assessed
+- Findings are severity-ranked with remediation guidance
+- High and critical issues have clear disposition
+- Residual risks are documented
+- Report is saved under `{NEBULA_PRODUCT_ROOT}/planning-mds/security/reviews/`
+
+## Quick Start
+
+```bash
+# 1) Read role spec and context
+cat agents/security/SKILL.md
+cat {NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md
+
+# 2) Validate baseline security planning artifacts
+python3 agents/security/scripts/security-audit.py {NEBULA_PRODUCT_ROOT}/planning-mds/security
+
+# 3) Run review action workflow as needed
+cat agents/actions/review.md
+```
+
+## Related Files
+
+- `agents/actions/review.md`
+- `agents/actions/build.md`
+- `agents/security/references/`
+- `agents/security/scripts/`
+
+## Troubleshooting
+
+### Security Scanner Not Installed
+**Symptom:** Shell scripts (check-secrets.sh, scan-dependencies.sh) fail with "command not found".
+**Cause:** Required external tools (gitleaks, trivy, semgrep, OWASP ZAP) not installed in environment.
+**Solution:** Report the missing scanner explicitly in the review. Do not silently skip. Track installation as a remediation item for DevOps.
+
+### Threat Model Too Abstract
+**Symptom:** Threat model lists generic threats without mapping to specific application flows.
+**Cause:** STRIDE applied without concrete data flow analysis.
+**Solution:** Start from actual data flows in `{NEBULA_PRODUCT_ROOT}/planning-mds/architecture/` and map specific assets, actors, and entry points before applying STRIDE categories.
+
+### False Sense of Security from Green Scans
+**Symptom:** All automated scans pass but real vulnerabilities exist.
+**Cause:** Scans only cover known patterns; business logic flaws require manual review.
+**Solution:** Automated scans are necessary but not sufficient. Always perform manual review of all 10 review dimensions alongside automated tooling.
+
+## Templates
+
+- `agents/templates/threat-model-template.md`
+- `agents/templates/security-review-template.md`
+
+## Outputs
+
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/security/`
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/security/reviews/`
+
+## Feature Evidence Contract (§10, §15)
+
+Feature security reports live inside the feature evidence package, **not** under `planning-mds/security/reviews/`. The latter remains for broader/release security reviews.
+
+Feature security report path:
+
+```text
+{NEBULA_PRODUCT_ROOT}/planning-mds/operations/evidence/F####-{slug}/{RUN_ID}/security-review-report.md
+```
+
+Template: `agents/templates/security-review-template.md`. Required when `security_sensitive_scope = true` or Security Reviewer is required in `STATUS.md`.
+
+### Forced Security Role (§7)
+
+Security Reviewer is forced required when `security_sensitive_scope = true` (auth/authz, identity, session/token behavior, permissions/policies, tenant/data boundary, secrets/config, audit logging, PII/sensitive data, dependency/container vulnerability exposure, external integration trust boundary changed).
+
+### Recommendation Severity Scale (§15)
+
+Use the canonical bullet `- [severity] text — owner: X; follow-up: Y` with `low` / `medium` / `high` / `critical`. `high`/`critical` recommendations require PM mitigation per §15 PM Acceptance Line Format in `pm-closeout.md`.
+
+## Knowledge graph retrieval
+
+Use the [shared retrieval contract](../docs/KNOWLEDGE-GRAPH.md#reliable-and-bounded-retrieval-f0010) during planning, implementation, and review. Start with `lookup.py <feature> --view routing` or `hint.py <path> --view routing`, then read the returned raw artifacts. Use targeted `rg` inside those paths; unresolved or stale routes require scoped discovery and graph repair. Only Architect-owned shards change shared semantics or bindings; compile generated projections.
+---
+template: security-review
+version: 2.0
+applies_to: security
+---
+
+# Security Review Report — F####-{slug} run {run-id}
+
+> File name in feature evidence package: `security-review-report.md`. Required when `security_sensitive_scope = true` or Security Reviewer is required in `STATUS.md` per §10. Security-owned. Broader release/program security reviews remain under `planning-mds/security/reviews/`.
+
+## Scope
+
+- Feature ID: F####
+- Run ID: {run-id}
+- Date: YYYY-MM-DD
+- Reviewer: <Security Reviewer name>
+
+## Reviewed Surfaces
+
+Enumerate the surfaces in scope for this review: auth/authz code paths, identity boundaries, secrets handling, audit logging, PII/sensitive data flow, external integrations, dependency / container vulnerability exposure.
+
+## Threat Boundary
+
+Where the new code intersects trust boundaries. Diagram or table of subject → resource → operation.
+
+## Auth / Authz
+
+Confirm the policy surface used (permission keys, role gates, tenant scoping). Note any new permissions added.
+
+## Validation
+
+Input validation rules added or changed. Note where validators are missing or relaxed.
+
+## Audit / Logging
+
+What events are emitted, where they're persisted, who can read them. Confirm no secrets leak into logs.
+
+## Secrets / Config
+
+How secrets are stored and accessed in dev / preview / prod. Confirm secrets are not committed.
+
+## Scan Disposition
+
+For a `security_sensitive_scope` feature, account for every scan class from the
+manifest `security_scans{}` block — `dependency`, `secrets`, `sast`, `dast`. For
+each: cite the `artifacts/security/` output path (validator checks it resolves)
+or state the waiver and reason. A scanner that did not run is disclosed here as a
+waiver, never silently omitted.
+
+| Class | Ran | Result / Finding summary | Artifact or waiver reason |
+|-------|-----|--------------------------|---------------------------|
+| dependency | | | |
+| secrets | | | |
+| sast | | | |
+| dast | | | |
+
+## OWASP Top 10 Coverage
+
+| Category | Status | Notes |
+|----------|--------|-------|
+| A01 Broken Access Control | OK / Issue / N/A | |
+| A02 Cryptographic Failures | | |
+| A03 Injection | | |
+| A04 Insecure Design | | |
+| A05 Security Misconfiguration | | |
+| A06 Vulnerable / Outdated Components | | |
+| A07 Identification & Authentication | | |
+| A08 Software & Data Integrity | | |
+| A09 Security Logging & Monitoring | | |
+| A10 Server-Side Request Forgery | | |
+
+## Findings
+
+Findings ranked by severity (`low`/`medium`/`high`/`critical`). Blocking findings yield `FAIL`. Deferred findings as recommendations use §15 canonical bullet:
+
+```text
+- [severity] <finding text> — owner: <name-or-role>; follow-up: <ticket-id-or-deferred-no-followup>
+```
+
+`high`/`critical` recommendations require explicit PM mitigation in `pm-closeout.md` per §15 PM Acceptance Line Format.
+
+## Recommendation Disposition
+
+For each recommendation, the disposition (mitigated now / deferred to ticket / accepted as residual).
+
+## Result
+
+One of: `PASS`, `PASS WITH RECOMMENDATIONS`, `FAIL`.
+cat: AGENTS.md: No such file or directory

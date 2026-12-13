@@ -1,0 +1,145 @@
+39:def test_policy_context_requires_its_own_account():
+40-    valid = examples.example_outcome(
+41-        ROOT, {"entity_kind": "policy", "terms": ["one"], "accounts": ["own-account"]}
+42-    )
+43-    assert valid["structural"] == "PASS"
+44-    missing = examples.example_outcome(
+45-        ROOT, {"entity_kind": "policy", "terms": ["one"], "accounts": []}
+46-    )
+47-    assert missing["structural"] == "FAIL"
+48-    assert missing["errors"] == ["POLICY_ACCOUNT_MISSING"]
+49-    assert missing["complete_limit"] == "INVALID_INPUT"
+50-    multiple = examples.example_outcome(
+51-        ROOT, {"entity_kind": "policy", "terms": ["one"], "accounts": ["one", "two"]}
+52-    )
+53-    assert multiple["structural"] == "FAIL"
+54-    assert multiple["errors"] == ["POLICY_MULTIPLE_ACCOUNTS"]
+55-
+56-
+57:def test_supplied_policy_number_requires_issuer_scope():
+58-    context = {"entity_kind": "policy-term", "policies": ["one"]}
+59-    assert examples.example_outcome(ROOT, context)["structural"] == "PASS"
+60-    scoped = {
+61-        "type": "identifier",
+62:        "scheme": "carrier:EX-PC-MAPLE",
+63-        "identifier_type": "policy-number",
+64-        "value": "P-1",
+65-    }
+66-    assert (
+67-        examples.example_outcome(ROOT, {**context, "policy_number": scoped})[
+68-            "structural"
+69-        ]
+70-        == "PASS"
+71-    )
+72-    for number in (
+73-        {"type": "identifier", "value": "P-1"},
+74-        {**scoped, "scheme": "carrier"},
+75-    ):
+76-        invalid = examples.example_outcome(ROOT, {**context, "policy_number": number})
+77-        assert invalid["structural"] == "FAIL"
+78-        assert invalid["errors"] == ["POLICY_NUMBER_UNSCOPED"]
+79-        assert invalid["complete_limit"] == "INVALID_INPUT"
+80-
+81-
+82:def test_supplied_money_requires_supported_iso_currency():
+83-    money = {
+84-        "type": "money",
+85-        "amount": "1",
+86-        "currency": "ZZZ",
+87-        "basis": "insurance.limit-basis.each-occurrence",
+88-    }
+89-    invalid = examples.example_outcome(ROOT, {"limits": [money]})
+90-    assert invalid["structural"] == "FAIL"
+91-    assert invalid["errors"] == ["CURRENCY_INVALID"]
+92-    assert invalid["complete_limit"] == "INVALID_INPUT"
+93-    for currency in ("USD", "EUR", "JPY"):
+94-        valid = examples.example_outcome(
+95-            ROOT, {"limits": [{**money, "currency": currency}]}
+96-        )
+97-        assert valid["structural"] == "PASS"
+98-        assert valid["complete_limit"] == "PRESENT"
+99-
+100-
+101-def test_policy_term_minimum_reads_the_derived_inverse():
+102-    from owlrl import DeductiveClosure, OWLRL_Semantics
+103-    from rdflib import RDF, Graph
+104-
+105-    graph = build.graph_for(build.project_records(ROOT))
+106-    graph += Graph().parse(ROOT / build.RELEASE / "release.ttl", format="turtle")
+107-    inverse = URIRef(build.ONT + "insurance.policy.term")
+108-    assert not list(graph.triples((None, inverse, None)))
+109-    DeductiveClosure(OWLRL_Semantics).expand(graph)
+110-    policies = list(graph.subjects(RDF.type, URIRef(build.ONT + "insurance.policy")))
+111-    assert len(policies) == 7
+112-    assert all(len(list(graph.objects(policy, inverse))) == 1 for policy in policies)
+113-
+114-
+115-CASES = json.loads((ROOT / build.TARGET / "boundary-cases.json").read_text())["cases"]
+116-
+117-
+118-@pytest.mark.parametrize("case", CASES, ids=lambda c: c["id"])
+119-def test_declared_example_constraints(case):
+120-    original = copy.deepcopy(case["input"])
+121-    assert examples.example_outcome(ROOT, original) == case["expected"]
+122-    assert original == case["input"]
+123-
+124-
+125-@pytest.mark.parametrize(
+126-    "value,error",
+127-    [
+128-        (
+129-            {
+130-                "type": "money",
+--
+191:def test_form_identity_uses_issuer_number_and_edition_only():
+192-    identifier = {
+193-        "type": "identifier",
+194:        "scheme": "issuer:ISO",
+195-        "identifier_type": "coverage-form",
+196-        "value": "CG 00 01",
+197-    }
+198-    one = examples.example_outcome(
+199-        ROOT,
+200-        {
+201-            "entity_kind": "coverage-form",
+202-            "form_identifier": identifier,
+203-            "edition": "04 13",
+204-        },
+205-    )
+206-    two = examples.example_outcome(
+207-        ROOT,
+208-        {
+209-            "entity_kind": "coverage-form",
+210-            "form_identifier": identifier,
+211-            "edition": "12 19",
+212-        },
+213-    )
+214-    assert one["form_identity"] != two["form_identity"]
+215-    bad = examples.example_outcome(
+216-        ROOT,
+217-        {
+218-            "entity_kind": "coverage-form",
+219-            "form_identifier": {"value": "CG 00 01"},
+220-            "edition": "04 13",
+221-        },
+222-    )
+223-    assert "FORM_IDENTIFIER_MALFORMED" in bad["errors"]
+224-
+225-
+226-@pytest.fixture
+227-def copied_root(tmp_path):
+228-    for folder in ("planning-mds/examples", "ontology/releases/insurance-gl"):
+229-        shutil.copytree(ROOT / folder, tmp_path / folder)
+230-    schema = Path("planning-mds/schemas/fact-slot-key-v1.schema.json")
+231-    (tmp_path / schema).parent.mkdir(parents=True)
+232-    shutil.copy(ROOT / schema, tmp_path / schema)
+233-    (tmp_path / examples.KERNEL_CURRENCY_CODES).parent.mkdir(parents=True)
+234-    shutil.copy(
+235-        ROOT / examples.KERNEL_CURRENCY_CODES, tmp_path / examples.KERNEL_CURRENCY_CODES
+236-    )
+237-    return tmp_path
+238-
+239-
+240-def test_changed_lineage_and_basis_are_detected(copied_root):
+241-    path = copied_root / build.TARGET / "records.json"
+242-    data = json.loads(path.read_text())

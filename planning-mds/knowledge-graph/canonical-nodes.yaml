@@ -931,11 +931,15 @@ capabilities:
       - planning-mds/features/F0065-grounded-gl-guideline-assessment/feature-assembly-plan.md
   - id: capability:insurance-gl-ontology-release
     label: Insurance-core and GL ontology release with qualified money predicates
-    notes: Planned in F0013 (plan run 2026-12-11-f7db6927; ADR-0084 Proposed). Authors insurance-core@1
-      and general-liability@1 on foundation@1, composed and committed as insurance-gl@1, with GL limit/deductible/retention
-      money predicates qualified by basis and location, complete-limit (F0065) and expected-forms (F0014)
-      consumer constraints, and the HAS_LIMIT/HAS_FORM/HAS_TRIGGER projection mapping. Planning-only until
-      the feature run records runtime proof.
+    notes: Implemented and independently reviewed in F0013 feature run 2026-12-11-b713d54f (ADR-0084 remains
+      Proposed). Composes insurance-core@1 and general-liability@1 on unchanged foundation@1 as insurance-gl@1,
+      release ont rel digest ca676e33bcae4e6654dd53c2a19ad09d748e8e6a710c61e83f631a1386cfe4bd. GL money
+      basis membership is loaded from the recorded tenant/KB release; a present answer basis must match
+      stored qualifiers, and GL-specific nonnegative/exact minor-unit checks preserve static/foundation/legacy
+      behavior. Known role classes remain outside Party even after parent replacement. Completeness and
+      expected-forms constraints retain named future consumers; example minima, carrier-scoped policy
+      numbers and ISO currency membership execute offline. Same-basis values use one SINGLE slot with
+      existing temporal successors, not a blanket second-commit refusal.
     rationale:
       - adr: adr:0084
         section: Decision
@@ -957,10 +961,10 @@ capabilities:
       - schema:ontology-release-manifest-v1
     source_docs:
       - planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md
-      - planning-mds/features/F0013-insurance-core-gl-ontology/PRD.md
-      - planning-mds/features/F0013-insurance-core-gl-ontology/feature-assembly-plan.md
-      - planning-mds/features/F0013-insurance-core-gl-ontology/general-liability-module-design.yaml
-      - planning-mds/features/F0013-insurance-core-gl-ontology/insurance-core-module-design.yaml
+      - planning-mds/features/archive/F0013-insurance-core-gl-ontology/PRD.md
+      - planning-mds/features/archive/F0013-insurance-core-gl-ontology/feature-assembly-plan.md
+      - planning-mds/features/archive/F0013-insurance-core-gl-ontology/general-liability-module-design.yaml
+      - planning-mds/features/archive/F0013-insurance-core-gl-ontology/insurance-core-module-design.yaml
   - id: capability:learning-candidate-reservation
     label: Reserved learning-candidate identity
     notes: Implemented in F0009 feature run 2026-11-24-08701e37 (G4 operator approval 2026-11-25); as-built
@@ -1067,13 +1071,13 @@ capabilities:
       - planning-mds/architecture/decisions/ADR-0045-ontology-release-compatibility.md
       - planning-mds/architecture/decisions/ADR-0081-foundation-ontology-authoring-and-release-runtime.md
       - planning-mds/architecture/ontology-planning-handoff.md
-      - planning-mds/features/F0013-insurance-core-gl-ontology/README.md
       - planning-mds/features/F0015-extraction-profile-compiler/README.md
       - planning-mds/features/F0030-ontology-workbench/README.md
       - planning-mds/features/F0062-advanced-reasoners/README.md
       - planning-mds/features/F0065-grounded-gl-guideline-assessment/assessment-contract.md
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       - planning-mds/features/archive/F0012-foundation-ontology/feature-assembly-plan.md
+      - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
   - id: capability:parse-once-content-artifact
     label: Parse-once content artifact
     notes: 'As built (F0005, 2026-10-28): Docling converts in a supervised conversion-only child with
@@ -1245,13 +1249,19 @@ capabilities:
       RDF/OWL-RL/SHACL/query expectations; it skips locally without the optional semantic-rdf tools and
       is strict in CI. Gotcha that motivated the generator change: rdflib and pySHACL compare literal
       terms, so sh:hasValue "X" does not match "X"^^xsd:string even though RDF 1.1 treats them as one
-      value; generated snapshots emit strings as simple literals.'
+      value; generated snapshots emit strings as simple literals. F0013 adds reproducible production-IRI
+      insurance-gl projections with exact/forbidden RDF query rows and contextual account/term/program/form
+      boundaries. Supplied policy numbers use the existing carrier-scoped identifier schema; money uses
+      the kernel alphabetic currency resource. Unknown coverage trigger remains UNDETERMINED for forms,
+      and the examples do not execute deferred F0014/F0065 runtime consumers. Logical story IDs keep the
+      generated concept index stable across feature archive.'
     related_nodes:
       - schema:commercial-pc-example
       - schema:semantic-example
     source_docs:
       - planning-mds/architecture/commercial-pc-example-handoff.md
       - planning-mds/architecture/ontology-planning-handoff.md
+      - planning-mds/features/archive/F0013-insurance-core-gl-ontology/feature-assembly-plan.md
   - id: capability:semantic-interpretation-run
     label: Semantic interpretation run
     notes: 'Target: interpretation runs extract from saved native content through the direct-baseline
@@ -1580,10 +1590,10 @@ entities:
       - planning-mds/architecture/commercial-pc-example-handoff.md
       - planning-mds/architecture/decisions/ADR-0070-account-party-and-role-model.md
       - planning-mds/domain/glossary.md
-      - planning-mds/features/F0013-insurance-core-gl-ontology/README.md
       - planning-mds/features/F0017-deterministic-entity-resolution/README.md
       - planning-mds/features/F0023-minimal-entity-360/README.md
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
+      - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
   - id: entity:assertion
     label: Assertion
     notes: Source claim distinct from canonical truth. F0006 run 2026-11-02-5a00b0ff adds versioned typed/open
@@ -1999,8 +2009,8 @@ entities:
       - planning-mds/architecture/commercial-pc-example-handoff.md
       - planning-mds/architecture/decisions/ADR-0070-account-party-and-role-model.md
       - planning-mds/domain/glossary.md
-      - planning-mds/features/F0013-insurance-core-gl-ontology/README.md
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
+      - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
   - id: entity:knowledge-base
     label: Knowledge base
     notes: Proposed F0002 design; implementation pending. Exactly one tenant/workspace owner; semantic
@@ -2069,9 +2079,9 @@ entities:
       - planning-mds/architecture/data-model.md
       - planning-mds/architecture/ontology-planning-handoff.md
       - planning-mds/domain/glossary.md
-      - planning-mds/features/F0013-insurance-core-gl-ontology/README.md
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       - planning-mds/features/archive/F0012-foundation-ontology/migration-design.sql
+      - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
   - id: entity:ontology-release
     label: Ontology release
     notes: Proposed immutable composition of exact module versions with dependency locks and associated
@@ -2100,11 +2110,11 @@ entities:
     source_docs:
       - planning-mds/architecture/data-model.md
       - planning-mds/architecture/ontology-planning-handoff.md
-      - planning-mds/features/F0013-insurance-core-gl-ontology/README.md
       - planning-mds/features/F0015-extraction-profile-compiler/README.md
       - planning-mds/features/F0065-grounded-gl-guideline-assessment/assessment-contract.md
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       - planning-mds/features/archive/F0012-foundation-ontology/migration-design.sql
+      - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
   - id: entity:ontology-release-module
     label: Ontology release module membership
     notes: Proposed exact release-to-module-version membership. A release selects one version per module;
@@ -2125,9 +2135,9 @@ entities:
     source_docs:
       - planning-mds/architecture/data-model.md
       - planning-mds/architecture/ontology-planning-handoff.md
-      - planning-mds/features/F0013-insurance-core-gl-ontology/README.md
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       - planning-mds/features/archive/F0012-foundation-ontology/migration-design.sql
+      - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
   - id: entity:outbox-event
     label: Outbox event
     notes: Transactional outbox row written with every canonical commit and consumed idempotently by projectors;
@@ -2182,7 +2192,7 @@ entities:
     source_docs:
       - planning-mds/architecture/commercial-pc-example-handoff.md
       - planning-mds/domain/glossary.md
-      - planning-mds/features/F0013-insurance-core-gl-ontology/README.md
+      - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
   - id: entity:principal
     label: Principal
     notes: Verified identity (user, service, or agent) mapped from (issuer, subject) to a stable internal
@@ -2354,9 +2364,9 @@ glossary_terms:
     source_docs:
       - planning-mds/architecture/ontology-planning-handoff.md
       - planning-mds/domain/glossary.md
-      - planning-mds/features/F0013-insurance-core-gl-ontology/README.md
       - planning-mds/features/F0065-grounded-gl-guideline-assessment/assessment-contract.md
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
+      - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
   - id: glossary_term:evidence-block
     label: Evidence block
     related_nodes:
@@ -2391,8 +2401,8 @@ glossary_terms:
     source_docs:
       - planning-mds/architecture/commercial-pc-example-handoff.md
       - planning-mds/domain/glossary.md
-      - planning-mds/features/F0013-insurance-core-gl-ontology/README.md
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
+      - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
   - id: glossary_term:ontology-projection-mapping
     label: Ontology projection mapping
     notes: Proposed versioned release artifact mapping predicate IRIs to directed AGE edges or properties,
@@ -2412,9 +2422,9 @@ glossary_terms:
       - planning-mds/architecture/data-model.md
       - planning-mds/architecture/ontology-planning-handoff.md
       - planning-mds/domain/glossary.md
-      - planning-mds/features/F0013-insurance-core-gl-ontology/README.md
       - planning-mds/features/F0015-extraction-profile-compiler/README.md
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
+      - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
   - id: glossary_term:projection-compatibility
     label: Projection compatibility
     related_nodes:
@@ -2847,8 +2857,8 @@ schemas:
       - glossary_term:insurance-product-composition
     source_docs:
       - planning-mds/architecture/commercial-pc-example-handoff.md
-      - planning-mds/features/F0013-insurance-core-gl-ontology/README.md
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
+      - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
   - id: schema:content-artifact-manifest
     label: ContentArtifactManifest
     path: planning-mds/schemas/content-artifact-manifest.schema.json

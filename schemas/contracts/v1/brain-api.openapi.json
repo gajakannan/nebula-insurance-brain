@@ -4737,6 +4737,7 @@
               "QUALIFIER_REQUIRED",
               "QUALIFIER_NULL_REJECTED",
               "QUALIFIER_TYPE_INVALID",
+              "QUALIFIER_CODE_UNKNOWN",
               "FINGERPRINT_COLLISION",
               "MEMBER_KEY_REQUIRED",
               "MEMBER_NOT_ALLOWED",
@@ -6998,6 +6999,69 @@
             ],
             "type": "object"
           },
+          "qualifier": {
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "else": {
+                  "not": {
+                    "required": [
+                      "code_of"
+                    ]
+                  },
+                  "required": [
+                    "range"
+                  ]
+                },
+                "if": {
+                  "properties": {
+                    "value_type": {
+                      "const": "code"
+                    }
+                  }
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "range"
+                    ]
+                  },
+                  "required": [
+                    "code_of"
+                  ]
+                }
+              }
+            ],
+            "properties": {
+              "code_of": {
+                "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$",
+                "type": "string"
+              },
+              "name": {
+                "pattern": "^[a-z][a-z0-9_]{0,63}$",
+                "type": "string"
+              },
+              "range": {
+                "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$",
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "value_type": {
+                "enum": [
+                  "code",
+                  "entity_ref"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "value_type",
+              "required"
+            ],
+            "type": "object"
+          },
           "term": {
             "additionalProperties": false,
             "allOf": [
@@ -7044,6 +7108,18 @@
                   "required": [
                     "value_type",
                     "cardinality"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "qualifiers"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "predicate"
                   ]
                 }
               }
@@ -7151,6 +7227,14 @@
                   "major"
                 ],
                 "type": "object"
+              },
+              "qualifiers": {
+                "items": {
+                  "$ref": "#/components/schemas/ContractOntologyModuleAuthoringV1/$defs/qualifier"
+                },
+                "maxItems": 16,
+                "type": "array",
+                "uniqueItems": true
               },
               "range": {
                 "minLength": 1,
@@ -7497,9 +7581,11 @@
                 },
                 "qualifiers": {
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/ContractOntologyModuleAuthoringV1/$defs/qualifier"
                   },
-                  "type": "array"
+                  "maxItems": 16,
+                  "type": "array",
+                  "uniqueItems": true
                 },
                 "temporal_kind": {
                   "enum": [
@@ -10468,7 +10554,7 @@
                 }
               }
             },
-            "description": "Authorized request references an ineligible or inconsistent assertion source; code ASSERTION_INELIGIBLE. No canonical mutation and no protected source excerpt. F0007 design (identity-v1 slots only) adds the lowercase answer-rejection codes listed in ADR-0077 D5 (for example state_value_mismatch, absence_scope_required, money_float_rejected, name_evidence_required, member_value_mismatch, decimal_invalid) with no detail text. F0008 (ADR-0078, Accepted) adds temporal_fields_required, granularity_invalid, time_zone_invalid, bound_not_truncated, end_state_invalid, start_unattested, attestation_mismatch, start_basis_invalid, succession_start_unanchored and state_supersession_refused. F0012 (ADR-0081 D7) adds kind_shape_mismatch (the temporal shape does not match the predicate's ETERNAL, EVENT or STATE kind) and eternal_conflict (another value for a SINGLE ETERNAL slot)."
+            "description": "Authorized request references an ineligible or inconsistent assertion source; code ASSERTION_INELIGIBLE. No canonical mutation and no protected source excerpt. F0007 design (identity-v1 slots only) adds the lowercase answer-rejection codes listed in ADR-0077 D5 (for example state_value_mismatch, absence_scope_required, money_float_rejected, name_evidence_required, member_value_mismatch, decimal_invalid) with no detail text. F0013 adds basis_qualifier_mismatch when a present money value disagrees with its slot's declared basis qualifier; authorization precedes the check and rejection writes no version. The shared ProblemDetails shape is unchanged. F0008 (ADR-0078, Accepted) adds temporal_fields_required, granularity_invalid, time_zone_invalid, bound_not_truncated, end_state_invalid, start_unattested, attestation_mismatch, start_basis_invalid, succession_start_unanchored and state_supersession_refused. F0012 (ADR-0081 D7) adds kind_shape_mismatch (the temporal shape does not match the predicate's ETERNAL, EVENT or STATE kind) and eternal_conflict (another value for a SINGLE ETERNAL slot)."
           },
           "500": {
             "content": {

@@ -1,0 +1,60 @@
+engine/packages/brain-ontology/src/brain_ontology/impact.py-130-        out.unresolved.append(f"inference: {exc}")
+engine/packages/brain-ontology/src/brain_ontology/impact.py-131-        out.inference = {
+engine/packages/brain-ontology/src/brain_ontology/impact.py-132-            "ruleset": RULESET,
+engine/packages/brain-ontology/src/brain_ontology/impact.py-133-            "scope": scope,
+engine/packages/brain-ontology/src/brain_ontology/impact.py-134-            "result": "unresolved",
+engine/packages/brain-ontology/src/brain_ontology/impact.py:135:            "added": [],
+engine/packages/brain-ontology/src/brain_ontology/impact.py-136-            "removed": [],
+engine/packages/brain-ontology/src/brain_ontology/impact.py-137-        }
+engine/packages/brain-ontology/src/brain_ontology/impact.py-138-        return
+engine/packages/brain-ontology/src/brain_ontology/impact.py-139-    added = sorted(new - old)
+engine/packages/brain-ontology/src/brain_ontology/impact.py-140-    removed = sorted(old - new)
+engine/packages/brain-ontology/src/brain_ontology/impact.py-141-    out.inference = {
+engine/packages/brain-ontology/src/brain_ontology/impact.py-142-        "ruleset": RULESET,
+engine/packages/brain-ontology/src/brain_ontology/impact.py-143-        "scope": scope,
+engine/packages/brain-ontology/src/brain_ontology/impact.py-144-        "result": "changes_detected" if added or removed else "no_change_within_scope",
+engine/packages/brain-ontology/src/brain_ontology/impact.py:145:        "added": [e.to_json() for e in added],
+engine/packages/brain-ontology/src/brain_ontology/impact.py-146-        "removed": [e.to_json() for e in removed],
+engine/packages/brain-ontology/src/brain_ontology/impact.py-147-    }
+engine/packages/brain-ontology/src/brain_ontology/impact.py-148-
+engine/packages/brain-ontology/src/brain_ontology/impact.py-149-
+engine/packages/brain-ontology/src/brain_ontology/impact.py-150-def _constraint_entries(old: Mapping[str, Any], new: Mapping[str, Any]) -> list[tuple[str, str]]:
+engine/packages/brain-ontology/src/brain_ontology/impact.py-151-    entries: list[tuple[str, str]] = []
+engine/packages/brain-ontology/src/brain_ontology/impact.py-152-    if old.get("stage") != new.get("stage"):
+engine/packages/brain-ontology/src/brain_ontology/impact.py-153-        entries.append(("stage_changed", f"{old.get('stage')} -> {new.get('stage')}"))
+engine/packages/brain-ontology/src/brain_ontology/impact.py-154-    if old.get("data_basis") != new.get("data_basis"):
+engine/packages/brain-ontology/src/brain_ontology/impact.py-155-        entries.append(("data_basis_changed", "data basis changed"))
+--
+engine/packages/brain-ontology/src/brain_ontology/impact.py-199-                continue  # a first release has nothing to compare
+engine/packages/brain-ontology/src/brain_ontology/impact.py-200-            out.constraints.append(
+engine/packages/brain-ontology/src/brain_ontology/impact.py-201-                {
+engine/packages/brain-ontology/src/brain_ontology/impact.py-202-                    "constraint_id": cid,
+engine/packages/brain-ontology/src/brain_ontology/impact.py-203-                    "consumer": new["consumer"],
+engine/packages/brain-ontology/src/brain_ontology/impact.py:204:                    "change": "added",
+engine/packages/brain-ontology/src/brain_ontology/impact.py-205-                    "detail": f"new {new['construct']} at {new['stage']}",
+engine/packages/brain-ontology/src/brain_ontology/impact.py-206-                }
+engine/packages/brain-ontology/src/brain_ontology/impact.py-207-            )
+engine/packages/brain-ontology/src/brain_ontology/impact.py-208-            if new.get("severity") == "violation" and new.get("stage") in _STAGE_REFUSES:
+engine/packages/brain-ontology/src/brain_ontology/impact.py-209-                tightened_subjects.add(new["subject"])
+engine/packages/brain-ontology/src/brain_ontology/impact.py-210-        elif new is None:
+engine/packages/brain-ontology/src/brain_ontology/impact.py-211-            out.constraints.append(
+engine/packages/brain-ontology/src/brain_ontology/impact.py-212-                {
+engine/packages/brain-ontology/src/brain_ontology/impact.py-213-                    "constraint_id": cid,
+engine/packages/brain-ontology/src/brain_ontology/impact.py-214-                    "consumer": old["consumer"],
+--
+engine/packages/brain-ontology/src/brain_ontology/impact.py-263-        "contract": IMPACT_CONTRACT,
+engine/packages/brain-ontology/src/brain_ontology/impact.py-264-        "status": "incomplete" if analysis.unresolved else "complete",
+engine/packages/brain-ontology/src/brain_ontology/impact.py-265-        "scope": {"tenant_id": str(scope[0]), "knowledge_base_id": str(scope[1])},
+engine/packages/brain-ontology/src/brain_ontology/impact.py-266-        "predecessor": pred.ident() if pred else None,
+engine/packages/brain-ontology/src/brain_ontology/impact.py-267-        "candidate": cand.ident(),
+engine/packages/brain-ontology/src/brain_ontology/impact.py:268:        "changes": analysis.changes,
+engine/packages/brain-ontology/src/brain_ontology/impact.py-269-        "inference": analysis.inference,
+engine/packages/brain-ontology/src/brain_ontology/impact.py:270:        "constraints": analysis.constraints,
+engine/packages/brain-ontology/src/brain_ontology/impact.py-271-        "reach": [dict(r) for r in reach],
+engine/packages/brain-ontology/src/brain_ontology/impact.py:272:        "unexamined": [dict(u) for u in UNEXAMINED],
+engine/packages/brain-ontology/src/brain_ontology/impact.py-273-        "unresolved": sorted(analysis.unresolved),
+engine/packages/brain-ontology/src/brain_ontology/impact.py-274-    }
+engine/packages/brain-ontology/src/brain_ontology/impact.py-275-    report["report_digest"] = report_digest(report)
+engine/packages/brain-ontology/src/brain_ontology/impact.py-276-    # Output guard before persistence (contract inventory, ontology-impact-report-v1).
+engine/packages/brain-ontology/src/brain_ontology/impact.py-277-    validate_contract(IMPACT_REF, report, profile="portable-json/v1")
+engine/packages/brain-ontology/src/brain_ontology/impact.py-278-    return report

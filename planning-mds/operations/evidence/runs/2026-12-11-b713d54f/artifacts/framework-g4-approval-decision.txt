@@ -1,0 +1,81 @@
+   total_critical = code_critical + security_critical
+   total_high = code_high + security_high
+
+   IF total_critical > 0:
+     STATUS: ❌ BLOCKED
+     OPTIONS: ["fix critical", "reject"]
+     APPROVE_ENABLED: false
+
+   ELSE IF total_high > 0:
+     STATUS: ⚠️ WARNING
+     OPTIONS: ["fix issues", "approve with justification", "reject"]
+     APPROVE_ENABLED: true (requires justification)
+
+   ELSE:
+     STATUS: ✓ ACCEPTABLE
+     OPTIONS: ["approve", "fix issues", "reject"]
+     APPROVE_ENABLED: true
+   ```
+
+4. **Handle user response:**
+   - **If "fix critical":**
+     - Identify critical issues to fix
+     - Agents fix issues
+     - Return to Step 3 (re-run code and security reviews)
+
+   - **If "fix issues":**
+     - Identify selected issues to fix
+     - Agents fix issues
+     - Return to Step 3 (re-run code and security reviews)
+
+   - **If "approve with justification":**
+     - Capture explicit mitigation justification for remaining high issues
+     - Log decision with mitigation plan
+     - Proceed to Step 5 (Signoff Gate)
+
+   - **If "approve":**
+     - Proceed to Step 5 (Signoff Gate)
+
+   - **If "reject":**
+     - Capture feedback
+     - Return to Step 0 (re-plan and re-implement feature)
+
+   - **If user input is not in current state's allowed options:**
+     - Do not transition
+     - Re-present current state and allowed options
+
+5. After an approving decision is recorded in `gate-decisions.md`, run scoped G4 validation before signoff:
+   - `python3 agents/product-manager/scripts/validate-feature-evidence.py --product-root {NEBULA_PRODUCT_ROOT} --feature {FEATURE_ID} --run-id {RUN_ID} --stage G4`
+
+**Gate Criteria:**
+- [ ] Code + security critical issues = 0 before approval is enabled
+- [ ] High issues fixed or approved with explicit mitigation justification
+- [ ] Feature is complete vertical slice
+- [ ] User decision recorded with rationale when required
+- [ ] `validate-feature-evidence.py --stage G4` exits 0 before signoff
+
+---
+
+### Step 5: SIGNOFF GATE (Mandatory)
+
+**Execution Instructions:**
+
+Before setting feature status to `Done` or moving to archive, verify role signoffs:
+
+1. Read `{NEBULA_PRODUCT_ROOT}/planning-mds/features/F{NNNN}-{slug}/STATUS.md`:
+   - `Required Signoff Roles` matrix (planning baseline)
+   - `Story Signoff Provenance` (execution evidence)
+2. For every role marked `Required = Yes`, confirm ledger has:
+   - a row per story in scope
+   - `PASS` (or `APPROVED`) verdict
+   - reviewer identity
+   - review date
+   - concrete evidence path(s) to solution artifacts under `{NEBULA_PRODUCT_ROOT}/planning-mds/operations/evidence/**`
+3. If any required role is missing or non-pass:
+   - Block feature closeout
+   - Route back to the owning reviewer role
+4. Only after all required signoffs pass:
+   - Proceed to candidate evidence validation (Step 6 / gate `G6`)
+
+**Gate Criteria:**
+- [ ] Every required signoff role has a passing ledger entry

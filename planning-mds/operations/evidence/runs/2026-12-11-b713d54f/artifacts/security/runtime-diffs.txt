@@ -1,0 +1,426 @@
+diff --git a/engine/packages/brain-domain/src/brain_domain/fact_answers.py b/engine/packages/brain-domain/src/brain_domain/fact_answers.py
+index 12fc693..130c614 100644
+--- a/engine/packages/brain-domain/src/brain_domain/fact_answers.py
++++ b/engine/packages/brain-domain/src/brain_domain/fact_answers.py
+@@ -62,6 +62,7 @@ class AnswerReason(StrEnum):
+     MONEY_FLOAT_REJECTED = "MONEY_FLOAT_REJECTED"
+     CURRENCY_INVALID = "CURRENCY_INVALID"
+     BASIS_REQUIRED = "BASIS_REQUIRED"
++    BASIS_QUALIFIER_MISMATCH = "BASIS_QUALIFIER_MISMATCH"
+     CONVERTED_MONEY_UNSUPPORTED = "CONVERTED_MONEY_UNSUPPORTED"
+     IDENTIFIER_SCHEME_REQUIRED = "IDENTIFIER_SCHEME_REQUIRED"
+     IDENTIFIER_INVALID = "IDENTIFIER_INVALID"
+diff --git a/engine/packages/brain-domain/src/brain_domain/fact_slots.py b/engine/packages/brain-domain/src/brain_domain/fact_slots.py
+index d3d3ad3..940cae8 100644
+--- a/engine/packages/brain-domain/src/brain_domain/fact_slots.py
++++ b/engine/packages/brain-domain/src/brain_domain/fact_slots.py
+@@ -64,6 +64,7 @@ class SlotReason(StrEnum):
+     QUALIFIER_REQUIRED = "QUALIFIER_REQUIRED"
+     QUALIFIER_NULL_REJECTED = "QUALIFIER_NULL_REJECTED"
+     QUALIFIER_TYPE_INVALID = "QUALIFIER_TYPE_INVALID"
++    QUALIFIER_CODE_UNKNOWN = "QUALIFIER_CODE_UNKNOWN"
+     FINGERPRINT_COLLISION = "FINGERPRINT_COLLISION"
+     MEMBER_KEY_REQUIRED = "MEMBER_KEY_REQUIRED"
+     MEMBER_NOT_ALLOWED = "MEMBER_NOT_ALLOWED"
+@@ -124,6 +125,10 @@ class QualifierSpec:
+     name: str
+     value_type: ValueType
+     required: bool = False
++    # Derived from code_value terms in the predicate's installed release.
++    # None keeps the static registry's unconstrained code behavior; an empty
++    # set on a release declaration deliberately admits no value.
++    allowed_codes: frozenset[str] | None = None
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+diff --git a/engine/packages/brain-domain/src/brain_domain/fact_values.py b/engine/packages/brain-domain/src/brain_domain/fact_values.py
+index dbe1e66..fd5dd96 100644
+--- a/engine/packages/brain-domain/src/brain_domain/fact_values.py
++++ b/engine/packages/brain-domain/src/brain_domain/fact_values.py
+@@ -18,10 +18,12 @@ from decimal import Decimal, InvalidOperation
+ from enum import StrEnum
+ from functools import cache
+ from importlib import resources
++from types import MappingProxyType
+ from typing import Any
+ from uuid import UUID
+ 
+ ISO4217_LIST_VERSION = "2026-01"
++ISO4217_MINOR_UNITS_VERSION = "2026-09-17"
+ IDENTIFIER_NORMALIZATION_VERSION = 1
+ DECIMAL_MAX_INPUT = 64
+ DECIMAL_MAX_CANONICAL = DECIMAL_MAX_INPUT
+@@ -190,6 +192,21 @@ def iso4217_codes() -> frozenset[str]:
+     )
+ 
+ 
++@cache
++def iso4217_minor_units() -> Mapping[str, int | None]:
++    """Offline SIX minor-unit snapshot; null means no declared scale bound.
++
++    This supplies the GL predicate policy only. It does not change the pinned
++    alphabetic allowlist or the generic exact-money carrier's precision.
++    """
++    raw = (
++        resources.files("brain_domain")
++        .joinpath(f"data/iso4217-minor-units-{ISO4217_MINOR_UNITS_VERSION}.json")
++        .read_text(encoding="utf-8")
++    )
++    return MappingProxyType(json.loads(raw)["minor_units"])
++
++
+ @dataclass(frozen=True, slots=True)
+ class Money:
+     amount: str
+diff --git a/engine/packages/brain-factslots/src/brain_factslots/answers.py b/engine/packages/brain-factslots/src/brain_factslots/answers.py
+index ec958dd..d5c5246 100644
+--- a/engine/packages/brain-factslots/src/brain_factslots/answers.py
++++ b/engine/packages/brain-factslots/src/brain_factslots/answers.py
+@@ -7,6 +7,7 @@ a slot the caller is authorized to commit to. Legacy pilot slots bypass it.
+ 
+ from __future__ import annotations
+ 
++import json
+ from collections.abc import Mapping
+ from datetime import datetime
+ from typing import Any
+@@ -23,7 +24,7 @@ from brain_domain.fact_answers import (
+     stored_answer,
+ )
+ from brain_domain.fact_slots import PredicateKey, SlotRejected, SlotRole, member_key
+-from brain_domain.fact_values import ValueType
++from brain_domain.fact_values import ValueType, iso4217_minor_units
+ from brain_domain.temporal import TemporalKind
+ 
+ from brain_factslots.ports import FactSlotStore, PredicateContractRegistry, StoredSlot
+@@ -105,6 +106,30 @@ class FactAnswerPolicy:
+             if owner != slot.owner:
+                 raise FactAnswerRejected(AnswerReason.ABSENCE_SCOPE_OUT_OF_SCOPE)
+         if answer.value is not None:
++            if answer.value.value_type == ValueType.MONEY and any(
++                spec.name == "basis" for spec in contract.qualifiers
++            ):
++                if contract.key.namespace == "gl" and contract.key.local_name in {
++                    "limit",
++                    "deductible",
++                    "retention",
++                }:
++                    amount = str(answer.value.canonical["amount"])
++                    minor_units = iso4217_minor_units().get(str(answer.value.canonical["currency"]))
++                    # Canonical decimal text has no insignificant trailing zero
++                    # or exponent; count digits without Decimal context rounding.
++                    fraction = amount.partition(".")[2]
++                    if amount.startswith("-") or (
++                        minor_units is not None and len(fraction) > minor_units
++                    ):
++                        raise FactAnswerRejected(AnswerReason.DECIMAL_INVALID)
++                # WHY: money is committed after slot resolution, so compare
++                # against the stored identity here, before any version write.
++                basis = next((q for q in slot.qualifiers if q.name == "basis"), None)
++                if basis is None or json.loads(basis.canonical) != answer.value.canonical.get(
++                    "basis"
++                ):
++                    raise FactAnswerRejected(AnswerReason.BASIS_QUALIFIER_MISMATCH)
+             await self._check_value_detail(slot, answer)
+             # WHY: a member's immutable identity is derived from its value; a
+             # different canonical value must resolve its own member slot.
+diff --git a/engine/packages/brain-factslots/src/brain_factslots/ports.py b/engine/packages/brain-factslots/src/brain_factslots/ports.py
+index 9dee1c1..edfef45 100644
+--- a/engine/packages/brain-factslots/src/brain_factslots/ports.py
++++ b/engine/packages/brain-factslots/src/brain_factslots/ports.py
+@@ -41,6 +41,7 @@ class StoredSlot:
+     member_key: str | None = None
+     fingerprint_version: int | None = None
+     identity_fingerprint: str | None = None
++    qualifiers: tuple[CanonicalQualifier, ...] = ()
+ 
+     @property
+     def legacy(self) -> bool:
+diff --git a/engine/packages/brain-factslots/src/brain_factslots/predicates.py b/engine/packages/brain-factslots/src/brain_factslots/predicates.py
+index 5cf8a93..913122d 100644
+--- a/engine/packages/brain-factslots/src/brain_factslots/predicates.py
++++ b/engine/packages/brain-factslots/src/brain_factslots/predicates.py
+@@ -12,14 +12,15 @@ an active release.
+ 
+ from __future__ import annotations
+ 
+-from collections.abc import Iterable, Sequence
+-from typing import Literal, Protocol
++from collections.abc import Iterable, Mapping, Sequence
++from typing import Any, Literal, Protocol
+ from uuid import UUID
+ 
+ from brain_domain.fact_slots import (
+     Cardinality,
+     PredicateContract,
+     PredicateKey,
++    QualifierSpec,
+     SlotReason,
+     SlotRejected,
+ )
+@@ -92,6 +93,10 @@ class PredicateRowLike(Protocol):
+     def value_type(self) -> str: ...
+     @property
+     def temporal_kind(self) -> str: ...
++    @property
++    def normalized(self) -> Mapping[str, Any]: ...
++    @property
++    def qualifier_code_values(self) -> Mapping[str, frozenset[str]]: ...
+ 
+ 
+ class ReleasePredicateSource(Protocol):
+@@ -113,11 +118,26 @@ def contract_from_row(row: PredicateRowLike) -> PredicateContract:
+     member: Literal["value", "entity"] | None = None
+     if cardinality == Cardinality.MULTI:
+         member = "entity" if value_type == ValueType.ENTITY_REF else "value"
++    declared = row.normalized.get("qualifiers", [])
++    qualifiers = tuple(
++        QualifierSpec(
++            name=item["name"],
++            value_type=ValueType(item["value_type"]),
++            required=item["required"],
++            allowed_codes=(
++                row.qualifier_code_values.get(item["code_of"], frozenset())
++                if item["value_type"] == "code"
++                else None
++            ),
++        )
++        for item in declared
++    )
+     return PredicateContract(
+         key=PredicateKey.parse(row.predicate_key),
+         release_ref=row.release_ref,
+         cardinality=cardinality,
+         value_type=value_type,
++        qualifiers=qualifiers,
+         member_key_source=member,
+         basis_required=value_type == ValueType.MONEY,
+         temporal_kind=TemporalKind(row.temporal_kind),
+diff --git a/engine/packages/brain-factslots/src/brain_factslots/resolution.py b/engine/packages/brain-factslots/src/brain_factslots/resolution.py
+index 39cfe27..47b9ddd 100644
+--- a/engine/packages/brain-factslots/src/brain_factslots/resolution.py
++++ b/engine/packages/brain-factslots/src/brain_factslots/resolution.py
+@@ -9,6 +9,7 @@ rejected request leaves zero slot, qualifier or member rows.
+ 
+ from __future__ import annotations
+ 
++import json
+ from collections.abc import Callable, Mapping, Sequence
+ from dataclasses import dataclass
+ from datetime import UTC, datetime
+@@ -161,6 +162,11 @@ class FactSlotResolver:
+             if object_entity_id is None:
+                 raise SlotRejected(SlotReason.RELATIONSHIP_OBJECT_OUT_OF_SCOPE)
+         qualifiers, entity_refs = canonical_qualifiers(key.get("qualifiers", {}), contract)
++        declarations = {spec.name: spec for spec in contract.qualifiers}
++        for qualifier in qualifiers:
++            allowed = declarations[qualifier.name].allowed_codes
++            if allowed is not None and json.loads(qualifier.canonical) not in allowed:
++                raise SlotRejected(SlotReason.QUALIFIER_CODE_UNKNOWN)
+         member = None
+         key_text = None
+         if cardinality == Cardinality.MULTI:
+diff --git a/engine/packages/brain-ontology/src/brain_ontology/authoring.py b/engine/packages/brain-ontology/src/brain_ontology/authoring.py
+index 453bf84..b2a44fa 100644
+--- a/engine/packages/brain-ontology/src/brain_ontology/authoring.py
++++ b/engine/packages/brain-ontology/src/brain_ontology/authoring.py
+@@ -55,6 +55,7 @@ TERM_FIELDS = frozenset(
+         "value_type",
+         "cardinality",
+         "predicate",
++        "qualifiers",
+         "code_of",
+         "external_codes",
+     }
+@@ -382,6 +383,29 @@ def _semantic(
+                     [*base, "code_of"], Code.SCHEMA_INVALID, "a code value names its code_of class"
+                 )
+         predicate = term.get("predicate")
++        qualifiers = term.get("qualifiers")
++        if "qualifiers" in term and not isinstance(predicate, Mapping):
++            out.add(
++                [*base, "qualifiers"],
++                Code.UNSUPPORTED_CONSTRUCT,
++                "only a predicate-bearing property declares qualifiers",
++            )
++        qualifier_names: set[str] = set()
++        for j, qualifier in enumerate(qualifiers if isinstance(qualifiers, list) else []):
++            if not isinstance(qualifier, Mapping):
++                continue
++            qbase = [*base, "qualifiers", j]
++            name = qualifier.get("name")
++            if isinstance(name, str):
++                if name in qualifier_names:
++                    out.add([*qbase, "name"], Code.SCHEMA_INVALID, f"duplicate qualifier {name}")
++                qualifier_names.add(name)
++            if qualifier.get("value_type") == "code" and isinstance(qualifier.get("code_of"), str):
++                need([*qbase, "code_of"], qualifier["code_of"], kinds=classes)
++            if qualifier.get("value_type") == "entity_ref" and isinstance(
++                qualifier.get("range"), str
++            ):
++                need([*qbase, "range"], qualifier["range"], kinds=classes)
+         if isinstance(predicate, Mapping):
+             key = f"{namespace}:{predicate.get('local_name')}@v{predicate.get('major')}"
+             if kind not in PROPERTY_KINDS or "inverse_of" in term:
+diff --git a/engine/packages/brain-ontology/src/brain_ontology/compiler.py b/engine/packages/brain-ontology/src/brain_ontology/compiler.py
+index 5a70ebc..7453e15 100644
+--- a/engine/packages/brain-ontology/src/brain_ontology/compiler.py
++++ b/engine/packages/brain-ontology/src/brain_ontology/compiler.py
+@@ -102,6 +102,8 @@ def normalize_term(term: Mapping[str, Any], namespace: str) -> dict[str, Any]:
+             out[name] = sorted(out[name])
+     if "aliases" in out:
+         out["aliases"] = sorted(out["aliases"], key=lambda a: (a["tag"], a["value"]))
++    if "qualifiers" in out:
++        out["qualifiers"] = sorted(out["qualifiers"], key=lambda q: q["name"])
+     predicate = term.get("predicate")
+     if predicate is not None:
+         out["predicate_key"] = f"{namespace}:{predicate['local_name']}@v{predicate['major']}"
+@@ -140,7 +142,7 @@ def predicate_entry(term: Mapping[str, Any]) -> dict[str, Any]:
+         "cardinality": cardinality,
+         "value_type": value_type,
+         "temporal_kind": term["temporal_kind"],
+-        "qualifiers": [],
++        "qualifiers": term.get("qualifiers", []),
+         "member_key_source": member,
+         "basis_required": value_type == "money",
+     }
+@@ -371,6 +373,14 @@ def build_projection(
+                 entry["object_types"] = [rng if rng.startswith("xsd:") else term_iri(rng)]
+                 if term.get("predicate_key"):
+                     entry["predicate_key"] = term["predicate_key"]
++                if term.get("value_type") == "money" and term.get("qualifiers"):
++                    entry["required_context"] = sorted(
++                        {"currency"} | {q["name"] for q in term["qualifiers"] if q["required"]}
++                    )
++                    entry["optional_context"] = sorted(
++                        q["name"] for q in term["qualifiers"] if not q["required"]
++                    )
++                    entry["value_vertex"] = {"source": "fact_slot", "value_type": "money"}
+             entries.append(entry)
+     mapping = {
+         "version": MAPPING_VERSION,
+@@ -499,6 +509,37 @@ def compile_release(request_path: Path, *, root: Path) -> CompiledRelease:
+         for term in n["terms"]:
+             terms[term["id"]] = term
+             term_file[term["id"]] = file
++    # F0013-S0001 AC3: a new insurance term reuses foundation meaning by
++    # reference, never by copying a label or definition under a new identity.
++    foundation = [t for _, n in normalized if n["module"]["id"] == "foundation" for t in n["terms"]]
++    for file, n in normalized:
++        if n["module"]["id"] not in {"insurance-core", "general-liability"}:
++            continue
++        for term in n["terms"]:
++            for existing in foundation:
++                label_equal = (
++                    " ".join(term["labels"]["en-US"].split()).casefold()
++                    == " ".join(existing["labels"]["en-US"].split()).casefold()
++                )
++                definition_equal = (
++                    " ".join(term["definition"].split()).casefold()
++                    == " ".join(existing["definition"].split()).casefold()
++                )
++                if label_equal or definition_equal:
++                    code = (
++                        Code.LABEL_PREFERRED_DUPLICATE
++                        if label_equal
++                        else Code.IDENTITY_REUSE_REJECTED
++                    )
++                    issues.append(
++                        Issue(
++                            file,
++                            f"$.terms[{term['id']}]",
++                            code.value,
++                            f"{term['id']} duplicates foundation term {existing['id']} "
++                            + ("preferred en-US label" if label_equal else "definition content"),
++                        )
++                    )
+     keys: dict[str, str] = {}
+     for tid, term in sorted(terms.items()):
+         key = term.get("predicate_key")
+diff --git a/engine/packages/brain-persistence/src/brain_persistence/fact_slots.py b/engine/packages/brain-persistence/src/brain_persistence/fact_slots.py
+index 7929cd9..bcd88d2 100644
+--- a/engine/packages/brain-persistence/src/brain_persistence/fact_slots.py
++++ b/engine/packages/brain-persistence/src/brain_persistence/fact_slots.py
+@@ -16,6 +16,7 @@ import hashlib
+ import json
+ from collections.abc import AsyncIterator, Mapping, Sequence
+ from contextlib import asynccontextmanager
++from dataclasses import replace
+ from datetime import datetime
+ from typing import Any
+ from uuid import UUID, uuid4
+@@ -319,7 +320,9 @@ class SqlAlchemyFactSlotStore:
+         row = (
+             await self._session.execute(select(*_SLOT_COLUMNS).where(FactSlotRow.id == slot_id))
+         ).first()
+-        return _stored(row) if row is not None else None
++        if row is None:
++            return None
++        return replace(_stored(row), qualifiers=await self.qualifiers(slot_id))
+ 
+     async def artifact_owner(self, artifact_id: UUID) -> tuple[UUID, UUID] | None:
+         row = (
+diff --git a/engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py b/engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py
+index 8ab682f..ee0f67b 100644
+--- a/engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py
++++ b/engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py
+@@ -8,7 +8,7 @@ here commits. Every table is append-only in the database (migration 0017).
+ from __future__ import annotations
+ 
+ from collections.abc import Mapping, Sequence
+-from dataclasses import dataclass
++from dataclasses import dataclass, field
+ from datetime import datetime
+ from typing import Any
+ from uuid import UUID, uuid4
+@@ -26,7 +26,7 @@ from brain_domain.ontology import (
+     release_ref_for,
+     sha256_jcs,
+ )
+-from sqlalchemy import func, select, text
++from sqlalchemy import func, or_, select, text
+ from sqlalchemy.ext.asyncio import AsyncSession
+ 
+ from brain_persistence.assertion_models import AssertionSemantics
+@@ -76,6 +76,7 @@ class PredicateRow:
+     value_type: str
+     temporal_kind: str
+     normalized: Mapping[str, Any]
++    qualifier_code_values: Mapping[str, frozenset[str]] = field(default_factory=dict)
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -395,10 +396,31 @@ class OntologyReleaseStore:
+                 OntologyReleaseRow.tenant_id == scope[0],
+                 OntologyReleaseRow.knowledge_base_id == scope[1],
+                 OntologyReleaseRow.release_ref.in_(sorted(set(release_refs))),
+-                OntologyTermRow.predicate_key.is_not(None),
++                or_(
++                    OntologyTermRow.predicate_key.is_not(None),
++                    OntologyTermRow.term_kind == "code_value",
++                ),
+             )
+         )
+-        return [PredicateRow(*row) for row in rows]
++        records = rows.all()
++        codes: dict[str, dict[str, set[str]]] = {}
++        for row in records:
++            if row.predicate_key is None:
++                code_of = row.normalized.get("code_of")
++                term_id = row.normalized.get("id")
++                if isinstance(code_of, str) and isinstance(term_id, str):
++                    codes.setdefault(row.release_ref, {}).setdefault(code_of, set()).add(term_id)
++        return [
++            PredicateRow(
++                *row,
++                qualifier_code_values={
++                    code_of: frozenset(values)
++                    for code_of, values in codes.get(row.release_ref, {}).items()
++                },
++            )
++            for row in records
++            if row.predicate_key is not None
++        ]
+ 
+     async def head(self, scope: Scope, *, for_update: bool = False) -> Selection | None:
+         if for_update:

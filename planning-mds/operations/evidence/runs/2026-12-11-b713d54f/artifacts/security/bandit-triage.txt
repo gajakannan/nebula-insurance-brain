@@ -1,0 +1,34 @@
+errors []
+totals {'CONFIDENCE.HIGH': 8, 'CONFIDENCE.LOW': 0, 'CONFIDENCE.MEDIUM': 0, 'CONFIDENCE.UNDEFINED': 0, 'SEVERITY.HIGH': 0, 'SEVERITY.LOW': 8, 'SEVERITY.MEDIUM': 0, 'SEVERITY.UNDEFINED': 0, 'loc': 4858, 'nosec': 0, 'skipped_tests': 0}
+B101 LOW ./engine/packages/brain-domain/src/brain_domain/fact_values.py 153 Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. 152         raise ValueRejected(ValueReason.DECIMAL_INVALID) from exc
+153     assert isinstance(exponent, int)
+154     digits = list(digit_tuple)
+
+B101 LOW ./engine/packages/brain-factslots/src/brain_factslots/answers.py 164 Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. 163     async def _check_value_detail(self, slot: StoredSlot, answer: FactAnswer) -> None:
+164         assert answer.value is not None
+165         name = answer.name
+
+B101 LOW ./engine/packages/brain-factslots/src/brain_factslots/resolution.py 89 Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. 88         if self.outcome == "REJECTED":
+89             assert self.reason is not None
+90             result["reason"] = self.reason.value
+
+B101 LOW ./engine/packages/brain-factslots/src/brain_factslots/resolution.py 243 Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. 242                 raw_qualifiers = {}
+243             assert isinstance(raw_qualifiers, Mapping)  # established by _parse
+244             normalized: dict[str, object] = {
+
+B101 LOW ./engine/packages/brain-ontology/src/brain_ontology/authoring.py 497 Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. 496     for index, term in _terms(clean):
+497         assert isinstance(term, dict)
+498         tid = term.get("id", f"#{index}")
+
+B101 LOW ./engine/packages/brain-ontology/src/brain_ontology/compiler.py 303 Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. 302         if construct == "maxCardinality":
+303             assert prop is not None
+304             if int(constraint["value"]) <= 1 and prop.get("cardinality") != "SINGLE":
+
+B101 LOW ./engine/packages/brain-ontology/src/brain_ontology/compiler.py 311 Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. 310         elif construct == "domain":
+311             assert prop is not None
+312             if not is_sub(prop["domain"], constraint["subject"]):
+
+B101 LOW ./engine/packages/brain-ontology/src/brain_ontology/compiler.py 315 Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. 314         elif construct == "range":
+315             assert prop is not None
+316             target = (constraint.get("with") or [prop["range"]])[0]
+

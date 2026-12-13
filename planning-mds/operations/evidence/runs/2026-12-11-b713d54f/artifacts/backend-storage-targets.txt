@@ -1,0 +1,37 @@
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:30:    canonical_qualifiers,
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:45:from brain_factslots.ports import FactSlotStore, PredicateContractRegistry, StoredSlot
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:56:        "qualifiers",
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:111:    qualifiers: tuple[CanonicalQualifier, ...]
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:142:        """Steps 2-3: predicate key, contract shape, qualifiers and member value."""
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:163:        qualifiers, entity_refs = canonical_qualifiers(key.get("qualifiers", {}), contract)
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:187:            qualifiers,
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:231:            # WHY: native callers may omit qualifiers or use noncanonical UUID
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:234:            raw_qualifiers = key.get("qualifiers")
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:235:            if raw_qualifiers is None:
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:236:                raw_qualifiers = {}
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:237:            assert isinstance(raw_qualifiers, Mapping)  # established by _parse
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:244:                "qualifiers": {
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:245:                    name: canonical_value(item).canonical for name, item in raw_qualifiers.items()
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:263:                request.qualifiers,
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:270:                await self._store.insert_qualifiers(header, request.qualifiers, at)
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:349:    ) -> tuple[StoredSlot, bool]:
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:369:            and tuple(sorted(await self._store.qualifiers(stored.id)))
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:370:            == tuple(sorted(identity.qualifiers))
+engine/packages/brain-ontology/src/brain_ontology/authoring.py:280:def _semantic(
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:36:from brain_factslots.ports import StoredSlot
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:75:def _stored(row: Row[Any]) -> StoredSlot:
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:76:    return StoredSlot(
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:166:    ) -> tuple[StoredSlot, bool]:
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:210:    async def qualifiers(self, slot_id: UUID) -> tuple[CanonicalQualifier, ...]:
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:225:    async def insert_qualifiers(
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:226:        self, slot: StoredSlot, qualifiers: Sequence[CanonicalQualifier], at: datetime
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:228:        for qualifier in qualifiers:
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:244:        slot: StoredSlot,
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:267:        slot: StoredSlot,
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:318:    async def slot(self, slot_id: UUID) -> StoredSlot | None:
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:404:    ) -> tuple[StoredSlot, ...]:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:71:class PredicateRow:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:378:    async def predicates(self, scope: Scope, release_refs: Sequence[str]) -> list[PredicateRow]:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:401:        return [PredicateRow(*row) for row in rows]
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:694:    "PredicateRow",
+engine/packages/brain-ontology/src/brain_ontology/compiler.py:143:        "qualifiers": [],

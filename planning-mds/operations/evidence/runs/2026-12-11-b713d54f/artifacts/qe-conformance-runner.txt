@@ -1,0 +1,115 @@
+"""Run every declared portable case in Python/Pydantic and join actual AJV results."""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import importlib.metadata
+import json
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+import yaml
+from brain_contracts.model_adapter import model_for, parse_model, to_wire
+from brain_contracts.schema_runtime import (
+    FORMATS,
+    VALIDATION_KEYWORDS,
+    ContractBundle,
+    ContractError,
+    ContractRef,
+    portable_json_bytes,
+    resolve_pointer,
+    schema_nodes,
+)
+
+try:
+    from case_data import raw_for_case
+except ModuleNotFoundError:  # Imported as a module from the repository's test suite.
+    from scripts.contracts.case_data import raw_for_case
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+
+
+def _accepts_fragment(bundle: ContractBundle, ref: ContractRef, value: object) -> bool:
+    try:
+        bundle.validate(ref, value, profile="portable-json/v1")
+        return True
+    except ContractError as error:
+        if error.code != "CONTRACT_INSTANCE_INVALID":
+            raise
+        return False
+
+
+def cases_from(path: pathlib.Path) -> list[dict]:
+    seed = json.loads(path.read_bytes())
+    complete = json.loads((HERE / "cases.json").read_bytes())
+    # The approved feature seed is accepted as a command input, but a partial
+    # 74-case list cannot accidentally become the whole conformance proof.
+    indexed = {case["id"]: case for case in complete["cases"]}
+    if len(indexed) != len(complete["cases"]):
+        raise ValueError("Duplicate complete case ID")
+    for case in seed["cases"]:
+        if case["id"] not in indexed or indexed[case["id"]] != case:
+            raise ValueError(
+                "Case expectation differs from the reviewed complete inventory"
+            )
+    return complete["cases"]
+
+
+def behavior_coverage(cases: list[dict]) -> dict:
+    """A new source conditional cannot quietly escape the common case list."""
+    inventory = yaml.safe_load((HERE / "sources.yaml").read_text())
+    mapping = json.loads((HERE / "case-behavior-map.json").read_bytes())
+    expected = {case["id"]: case for case in cases}
+    sources = {resource["id"]: resource for resource in inventory["resources"]}
+    schemas = {
+        identity: json.loads((ROOT / resource["source"]).read_bytes())
+        for identity, resource in sources.items()
+    }
+    mapped = set()
+    keywords = set()
+    formats = set()
+    bundle = ContractBundle.installed()
+    executed_branches = 0
+    for entry in mapping["entries"]:
+        identity = entry["contract_id"]
+        resource = sources[identity]
+        if (
+            entry["source"] != resource["source"]
+            or entry["source_sha256"]
+            != hashlib.sha256((ROOT / resource["source"]).read_bytes()).hexdigest()
+        ):
+            raise ValueError("Behavior source mapping drift")
+        pointer = entry["schema_pointer"]
+        target = resolve_pointer(schemas[identity], pointer)
+        witnesses = entry["witnesses"]
+        if not witnesses or not any("accept" in label for label in witnesses):
+            raise ValueError("Behavior lacks accepting witnesses")
+        for label, identifiers in witnesses.items():
+            if not identifiers:
+                raise ValueError("Empty behavior witness group")
+            for identifier in identifiers:
+                case = expected[identifier]
+                if case["contract"] != pathlib.PurePosixPath(resource["source"]).name:
+                    raise ValueError("Behavior contract mismatch")
+                if case["valid"] is not ("reject" not in label):
+                    raise ValueError("Behavior witness expectation mismatch")
+        mapped.add((identity, pointer))
+        for keyword in VALIDATION_KEYWORDS:
+            if keyword in entry["behavior"] or keyword in pointer.split("/"):
+                keywords.add(keyword)
+        if isinstance(target, dict):
+            # These applicators route the exact constraints exercised by the
+            # enclosing typed cases; they have no standalone failure predicate.
+            keywords.update(
+                set(target).intersection(
+                    {"properties", "allOf", "anyOf", "oneOf", "if", "then", "else"}
+                )
+            )
+            if "if" in target:
+                if not witnesses.get("then_accept"):
+                    raise ValueError("Missing true source conditional branch")

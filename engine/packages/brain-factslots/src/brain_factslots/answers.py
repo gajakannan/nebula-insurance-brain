@@ -7,6 +7,7 @@ a slot the caller is authorized to commit to. Legacy pilot slots bypass it.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from datetime import datetime
 from typing import Any
@@ -23,7 +24,7 @@ from brain_domain.fact_answers import (
     stored_answer,
 )
 from brain_domain.fact_slots import PredicateKey, SlotRejected, SlotRole, member_key
-from brain_domain.fact_values import ValueType
+from brain_domain.fact_values import ValueType, iso4217_minor_units
 from brain_domain.temporal import TemporalKind
 
 from brain_factslots.ports import FactSlotStore, PredicateContractRegistry, StoredSlot
@@ -105,6 +106,30 @@ class FactAnswerPolicy:
             if owner != slot.owner:
                 raise FactAnswerRejected(AnswerReason.ABSENCE_SCOPE_OUT_OF_SCOPE)
         if answer.value is not None:
+            if answer.value.value_type == ValueType.MONEY and any(
+                spec.name == "basis" for spec in contract.qualifiers
+            ):
+                if contract.key.namespace == "gl" and contract.key.local_name in {
+                    "limit",
+                    "deductible",
+                    "retention",
+                }:
+                    amount = str(answer.value.canonical["amount"])
+                    minor_units = iso4217_minor_units().get(str(answer.value.canonical["currency"]))
+                    # Canonical decimal text has no insignificant trailing zero
+                    # or exponent; count digits without Decimal context rounding.
+                    fraction = amount.partition(".")[2]
+                    if amount.startswith("-") or (
+                        minor_units is not None and len(fraction) > minor_units
+                    ):
+                        raise FactAnswerRejected(AnswerReason.DECIMAL_INVALID)
+                # WHY: money is committed after slot resolution, so compare
+                # against the stored identity here, before any version write.
+                basis = next((q for q in slot.qualifiers if q.name == "basis"), None)
+                if basis is None or json.loads(basis.canonical) != answer.value.canonical.get(
+                    "basis"
+                ):
+                    raise FactAnswerRejected(AnswerReason.BASIS_QUALIFIER_MISMATCH)
             await self._check_value_detail(slot, answer)
             # WHY: a member's immutable identity is derived from its value; a
             # different canonical value must resolve its own member slot.

@@ -29,6 +29,7 @@ jobs:
       - name: Build the pinned F0011 application validation runtimes
         run: |
           docker build -f docker/contracts/Dockerfile --target engine-validation -t brain-contracts-engine:ci .
+          docker build -f docker/contracts/Dockerfile --target semantic-validation -t brain-contracts-semantic:ci .
           docker build -f docker/contracts/Dockerfile --target node-validation -t brain-contracts-node:ci .
           docker build -f docker/contracts/Dockerfile --target neuron-validation -t brain-contracts-neuron:ci .
       - name: Prepare shared machine-result directory
@@ -37,6 +38,22 @@ jobs:
           chmod 0777 artifacts/contracts
       - name: Refuse stale source, model, metadata, manifest and OpenAPI artifacts
         run: docker run --rm brain-contracts-engine:ci
+      # F0012/F0013: both committed ontology releases must reproduce in the
+      # application validation runtime, including foundation digest stability.
+      - name: Prove foundation and insurance-GL release locks recompile byte-identically
+        run: |
+          docker run --rm brain-contracts-engine:ci \
+            uv run --no-sync --project engine --group contract-build python -m brain_ontology.cli \
+            --root /app/brain compile --check ontology/releases/foundation/1/release.yaml
+          docker run --rm brain-contracts-engine:ci \
+            uv run --no-sync --project engine --group contract-build python -m brain_ontology.cli \
+            --root /app/brain compile --check ontology/releases/insurance-gl/1/release.yaml
+      - name: Prove F0013 production module, RDF and example delivery in the semantic runtime
+        run: >
+          docker run --rm brain-contracts-semantic:ci
+          uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
+          engine/packages/brain-ontology/tests/test_f0013_modules.py
+          scripts/validation/tests/test_f0013_gl_rdf.py scripts/validation/tests/test_f0013_examples.py -q
       - name: Prove strict JavaScript decoding and shared AJV conformance
         run: |
           docker run --rm brain-contracts-node:ci
@@ -92,6 +109,8 @@ jobs:
       # F0012-S0003 AC7: the foundation-IRI Cedar Bridge fixtures are generated; fail if stale.
       - name: Foundation example fixtures are current
         run: python scripts/validation/build_foundation_examples.py --check
+      - name: Insurance-GL example fixtures are current
+        run: python scripts/validation/build_insurance_gl_examples.py --check
       - name: Show configured lifecycle stages
         run: python3 scripts/run-lifecycle-gates.py --list
       - name: Run required gates for the current lifecycle stage
@@ -122,10 +141,6 @@ jobs:
           packages/brain-review/src packages/brain-temporal/src packages/brain-testing/src
           packages/brain-jobs/src packages/brain-contracts/src packages/brain-factslots/src
           packages/brain-provenance/src packages/brain-ontology/src
-      # F0012 (ADR-0081 D3): committed release locks recompile byte for byte.
-      - name: engine/ — ontology release locks recompile byte-identically
-        working-directory: engine
-        run: uv run python -m brain_ontology.cli --root .. compile --check ../ontology/releases/foundation/1/release.yaml
       - name: engine/ — pytest, all packages (>=80% coverage each, checked per-package below)
         working-directory: engine
         run: uv run pytest -q
@@ -320,6 +335,16 @@ jobs:
           brain-contracts-engine:ci
           uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
           engine/tests/integration/test_f0011_consumer_contracts.py -q
+      # F0013 (ADR-0084): install/activation/rollback and qualified GL money
+      # predicates use real PostgreSQL in the application validation runtime.
+      - name: Prove F0013 insurance-GL release and qualified money commits against PostgreSQL
+        timeout-minutes: 10
+        run: >
+          docker run --rm --network host
+          -e BRAIN_MIGRATION_ADMIN_URL=postgresql://brain:brain@localhost:5432/brain
+          brain-contracts-engine:ci
+          uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
+          engine/tests/integration/test_f0013_gl_release.py -q
       - name: Install the locked neuron dependencies for delivery recovery
         run: uv sync --locked --project neuron
       - name: Prove worker and importer recovery against PostgreSQL
@@ -421,6 +446,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: product
+          # Evidence reconciliation resolves each run's recorded Git baseline.
+          fetch-depth: 0
       - uses: actions/checkout@v4
         with:
           repository: gajakannan/nebula-agents

@@ -1,0 +1,71 @@
+
+
+class FactSlotResolver:
+    def __init__(
+        self,
+        registry: PredicateContractRegistry,
+        store: FactSlotStore,
+        *,
+        fingerprint: Fingerprinter = fingerprint_v1,
+        clock: Callable[[], datetime] | None = None,
+    ) -> None:
+        self._registry = registry
+        self._store = store
+        self._fingerprint = fingerprint
+        self._clock = clock or (lambda: datetime.now(UTC))
+
+    def _parse(self, key: Mapping[str, object]) -> _Request:
+        """Steps 2-3: predicate key, contract shape, qualifiers and member value."""
+        if key.get("schema_version") != KEY_SCHEMA_VERSION or set(key) - _KEY_FIELDS:
+            raise SlotRejected(SlotReason.PREDICATE_KEY_INVALID)
+        predicate = PredicateKey.parse(key.get("predicate_key"))
+        release = parse_release_ref(key.get("predicate_release_ref"))
+        contract = self._registry.contract(predicate, release)
+        cardinality = contract.checked_cardinality()
+        if "member" in key and cardinality != Cardinality.MULTI:
+            raise SlotRejected(SlotReason.MEMBER_NOT_ALLOWED)
+        if cardinality == Cardinality.MULTI and key.get("member") is None:
+            raise SlotRejected(SlotReason.MEMBER_KEY_REQUIRED)
+        has_object = key.get("object_entity_id") is not None
+        if cardinality == Cardinality.RELATIONSHIP and not has_object:
+            raise SlotRejected(SlotReason.RELATIONSHIP_OBJECT_REQUIRED)
+        if cardinality != Cardinality.RELATIONSHIP and "object_entity_id" in key:
+            raise SlotRejected(SlotReason.RELATIONSHIP_OBJECT_NOT_ALLOWED)
+        object_entity_id = None
+        if has_object:
+            object_entity_id = _uuid(key.get("object_entity_id"))
+            if object_entity_id is None:
+                raise SlotRejected(SlotReason.RELATIONSHIP_OBJECT_OUT_OF_SCOPE)
+        qualifiers, entity_refs = canonical_qualifiers(key.get("qualifiers", {}), contract)
+        member = None
+        key_text = None
+        if cardinality == Cardinality.MULTI:
+            expected = (
+                ValueType.ENTITY_REF
+                if contract.member_key_source == "entity"
+                else contract.value_type
+            )
+            try:
+                member = canonical_value(
+                    key["member"], expected=expected, basis_required=contract.basis_required
+                )
+            except ValueRejected as exc:
+                raise SlotRejected(
+                    slot_reason_for(exc, type_reason=SlotReason.QUALIFIER_TYPE_INVALID)
+                ) from exc
+            key_text = member_key(member, contract)
+            if member.value_type == ValueType.ENTITY_REF:
+                entity_refs = (*entity_refs, UUID(str(member.identity)))
+        return _Request(
+            predicate,
+            contract,
+            cardinality,
+            qualifiers,
+            entity_refs,
+            object_entity_id,
+            member,
+            key_text,
+        )
+
+    async def evidence_source_keys(self, key: object) -> tuple[ResourceKey, ...]:
+        """Source artifacts of a name member's evidence assertion. Tolerant: a

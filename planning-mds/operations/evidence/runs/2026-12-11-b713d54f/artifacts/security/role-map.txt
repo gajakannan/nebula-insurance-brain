@@ -1,0 +1,72 @@
+agents/agent-map.yaml:156:      - scripts/**
+agents/agent-map.yaml:176:  security:
+agents/agent-map.yaml:178:    skill: agents/security/SKILL.md
+agents/agent-map.yaml:183:      - {NEBULA_PRODUCT_ROOT}/planning-mds/security/**
+agents/agent-map.yaml:184:      - agents/security/references/**
+agents/agent-map.yaml:189:      - {NEBULA_PRODUCT_ROOT}/planning-mds/security/**           # threat models, review reports
+agents/agent-map.yaml:261:#   ontology-sync: feature mapping aligned with shared solution ontology; references and ownership boundaries verified; MUST run `python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/validate.py` and pass before closeout (coverage-report.yaml must be fresh — regenerate via `--write-coverage-report`)
+agents/agent-map.yaml:293:        script: {NEBULA_PRODUCT_ROOT}/scripts/kg/validate.py
+agents/agent-map.yaml:396:    prerequisites: [merge3/tracker tooling present in {NEBULA_PRODUCT_ROOT}/scripts/kg/, feature-review verdict or maintainer waiver for the source branch]
+agents/agent-map.yaml:492:    - boundary_genericness: agents/scripts/validate-genericness.py
+agents/agent-map.yaml:493:    - skill_regression: agents/scripts/run-skill-regression.py
+agents/agent-map.yaml:494:    - knowledge_graph_sync: {NEBULA_PRODUCT_ROOT}/scripts/kg/validate.py
+agents/security/SKILL.md:83:| Tool selection for scanning | **High** | Use available scanners. Choose scan depth and flags based on review scope. |
+agents/security/SKILL.md:106:- `{NEBULA_PRODUCT_ROOT}/planning-mds/security/` (if present)
+agents/security/SKILL.md:111:`python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/lookup.py <feature-or-story-id>` or
+agents/security/SKILL.md:112:`python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/lookup.py --file <repo-path>` before broader file reads.
+agents/security/SKILL.md:114:For each authorization or policy enforcement method (`role:*`, `policy_rule:*`, authentication services, session/token handlers), run `python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/lookup.py --callers-only <symbol-id>` to enumerate every reachable caller. Any endpoint or workflow that should be protected but does not appear in the callers set is a coverage gap and a security finding — surface in the review with the missing caller path.
+agents/security/SKILL.md:117:- `agents/security/references/security-best-practices.md`
+agents/security/SKILL.md:118:- `agents/security/references/threat-modeling-guide.md`
+agents/security/SKILL.md:119:- `agents/security/references/owasp-top-10-guide.md`
+agents/security/SKILL.md:120:- `agents/security/references/secure-coding-standards.md`
+agents/security/SKILL.md:125:`{NEBULA_PRODUCT_ROOT}/.agentignore` when present and honor its gitignore-style
+agents/security/SKILL.md:202:Run what exists in `agents/security/scripts/`:
+agents/security/SKILL.md:206:python3 agents/security/scripts/security-audit.py {NEBULA_PRODUCT_ROOT}/planning-mds/security
+agents/security/SKILL.md:208:python3 agents/security/scripts/security-audit.py {NEBULA_PRODUCT_ROOT}/planning-mds/security --strict
+agents/security/SKILL.md:210:# Security scan wrappers
+agents/security/SKILL.md:211:sh agents/security/scripts/check-secrets.sh
+agents/security/SKILL.md:212:sh agents/security/scripts/scan-dependencies.sh
+agents/security/SKILL.md:213:sh agents/security/scripts/run-sast-scan.sh
+agents/security/SKILL.md:214:sh agents/security/scripts/run-dast-scan.sh
+agents/security/SKILL.md:218:2. If a scanner is unavailable → record explicitly as a finding, do not silently skip
+agents/security/SKILL.md:219:3. If a scan reports issues → capture each finding with severity and location
+agents/security/SKILL.md:221:5. Only proceed to report generation once all available scans are complete and findings captured
+agents/security/SKILL.md:225:- The shell scripts are wrappers around external tools (gitleaks, audit tools, semgrep, OWASP ZAP).
+agents/security/SKILL.md:226:- A green result is meaningful only when required scanners are installed and the target scope is correct.
+agents/security/SKILL.md:230:On a `security_sensitive_scope` feature, **QE is Responsible** for running the
+agents/security/SKILL.md:231:four scan classes (`dependency`, `secrets`, `sast`, `dast`), writing raw output
+agents/security/SKILL.md:232:to `{RUN_ID}/artifacts/security/`, and recording each in the manifest
+agents/security/SKILL.md:233:`security_scans{}` block. **You are Accountable** for the verdict:
+agents/security/SKILL.md:235:1. Confirm `security_scans{}` covers all four classes — each either `ran` with a
+agents/security/SKILL.md:238:   `PASS` over it. The validator enforces this (`security_scan_*` rules) for runs
+agents/security/SKILL.md:240:2. Read the raw artifacts under `artifacts/security/` and apply judgment the
+agents/security/SKILL.md:242:   scan is necessary, not sufficient.
+agents/security/SKILL.md:243:3. You may re-run any scanner yourself for deeper analysis, but the recorded
+agents/security/SKILL.md:244:   `security_scans{}` entries and `artifacts/security/` outputs are the audit
+agents/security/SKILL.md:341:Expected under `{NEBULA_PRODUCT_ROOT}/planning-mds/security/`:
+agents/security/SKILL.md:349:- `agents/security/scripts/security-audit.py`
+agents/security/SKILL.md:354:- `{NEBULA_PRODUCT_ROOT}/planning-mds/security/reviews/`
+agents/security/SKILL.md:404:- Report is saved under `{NEBULA_PRODUCT_ROOT}/planning-mds/security/reviews/`
+agents/security/SKILL.md:410:cat agents/security/SKILL.md
+agents/security/SKILL.md:414:python3 agents/security/scripts/security-audit.py {NEBULA_PRODUCT_ROOT}/planning-mds/security
+agents/security/SKILL.md:424:- `agents/security/references/`
+agents/security/SKILL.md:425:- `agents/security/scripts/`
+agents/security/SKILL.md:430:**Symptom:** Shell scripts (check-secrets.sh, scan-dependencies.sh) fail with "command not found".
+agents/security/SKILL.md:432:**Solution:** Report the missing scanner explicitly in the review. Do not silently skip. Track installation as a remediation item for DevOps.
+agents/security/SKILL.md:440:**Symptom:** All automated scans pass but real vulnerabilities exist.
+agents/security/SKILL.md:442:**Solution:** Automated scans are necessary but not sufficient. Always perform manual review of all 10 review dimensions alongside automated tooling.
+agents/security/SKILL.md:451:- `{NEBULA_PRODUCT_ROOT}/planning-mds/security/`
+agents/security/SKILL.md:452:- `{NEBULA_PRODUCT_ROOT}/planning-mds/security/reviews/`
+agents/security/SKILL.md:456:Feature security reports live inside the feature evidence package, **not** under `planning-mds/security/reviews/`. The latter remains for broader/release security reviews.
+agents/security/SKILL.md:464:Template: `agents/templates/security-review-template.md`. Required when `security_sensitive_scope = true` or Security Reviewer is required in `STATUS.md`.
+agents/security/SKILL.md:468:Security Reviewer is forced required when `security_sensitive_scope = true` (auth/authz, identity, session/token behavior, permissions/policies, tenant/data boundary, secrets/config, audit logging, PII/sensitive data, dependency/container vulnerability exposure, external integration trust boundary changed).
+agents/actions/review.md:31:`review-automation-safe.md`. Regenerate with `python3 agents/scripts/render-prompts.py`; the
+agents/actions/review.md:43:  (required when scope includes security or the feature manifest carries `security_sensitive_scope=true`).
+agents/actions/review.md:46:  `python3 agents/scripts/gate_policy.py --profile review-family ...`. Passing code verdicts:
+agents/actions/review.md:50:Drive the gates with `python3 agents/scripts/run-gate.py --action review --stage <R0..R3> ...`
+agents/actions/review.md:67:aligned with `agents/code-reviewer/SKILL.md` and `agents/security/SKILL.md`.
+agents/actions/review.md:75:- If inline decision markers changed, require `python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/validate.py --regenerate-decisions --check-decisions` evidence.
+agents/actions/review.md:80:- Run `python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/risk.py <node-id|--file|--symbol>` per touched canonical node:
+agents/actions/review.md:84:- Run `python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/diff-impact.py <pr-range>` and attach `affected_nodes` to the review notes; surface unanticipated canonical nodes as a discussion item (not an auto-fail).
+agents/actions/review.md:85:- For symbol names the diff introduces or moves, run `python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/lookup.py --defines <name>` to detect duplicate/near-duplicate surface elsewhere.
+agents/actions/review.md:124:- Don't mix feature-scoped and standalone outputs in one session; don't skip security review when `security_sensitive_scope=true`.

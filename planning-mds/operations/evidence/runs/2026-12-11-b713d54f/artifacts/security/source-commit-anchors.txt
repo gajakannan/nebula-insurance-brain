@@ -1,0 +1,71 @@
+276-    # --- shared helpers --------------------------------------------------
+277-
+278-    async def _canonical_value(
+279-        self, proposal: CommitProposal, scope: tuple[UUID, UUID]
+280-    ) -> Mapping[str, Any]:
+281-        # F0007: identity-v1 slots store the canonical fact-answer/v1 envelope. The
+282-        # policy runs after the lock and before any source check or effect.
+283-        if self._answer_policy is None:
+284-            return proposal.value
+285:        canonical = await self._answer_policy.canonical_value(
+286-            proposal.slot_id, proposal.value, authorized_scope=scope
+287-        )
+288-        return canonical if canonical is not None else proposal.value
+289-
+290-    async def _current(self, proposal: CommitProposal) -> tuple[FactVersion, ...]:
+291-        current = await self._repository.current_versions(proposal.slot_id)
+292-        expected = proposal.expected_current_version_id
+293-        if expected is not None and expected not in {v.id for v in current}:
+294-            raise StaleVersionError(str(expected))
+295-        return current
+296-
+297-    async def _remainder(
+298-        self,
+299-        *,
+300-        predecessor: FactVersion,
+301-        piece: _Write,
+302-        proposal: CommitProposal,
+303-        scope: tuple[UUID, UUID],
+304-        commit_id: UUID,
+305-        now: datetime,
+306-        lineage: bool,
+307-    ) -> UUID:
+308-        """S0003 AC3: a remainder keeps its predecessor's value, evidence, review
+309-        linkage and three source timestamps (`source_received_at`,
+310-        `artifact_created_at`, `assertion_created_at`). Its valid cut and its
+--
+413-    ) -> Mapping[str, Any] | None:
+414-        """The corrected assertion's immutable value, normalized by the same answer
+415-        policy that canonicalizes the proposal. None: unresolvable or valueless."""
+416-        if facts.corrected_value is None:
+417-            return None
+418-        if self._answer_policy is None:
+419-            return facts.corrected_value
+420-        try:
+421-            return (
+422:                await self._answer_policy.canonical_value(
+423-                    proposal.slot_id, facts.corrected_value, authorized_scope=scope
+424-                )
+425-                or facts.corrected_value
+426-            )
+427-        except FactAnswerRejected:
+428-            return None
+429-
+430-    def _check_policy(
+431-        self,
+432-        proposal: CommitProposal,
+433-        *,
+434-        kind: TemporalKind,
+435-        identity_v1: bool,
+436-        predecessor_state: str | None,
+437-        successor_state: str | None,
+438-        same_range: bool,
+439-        end_revision: bool,
+440-        answer_changed: bool,
+441-        decision: tuple[str | None, bool, bool | None],
+442-    ) -> None:
+443-        action, valid, matches = decision
+444-        verdict = evaluate(
+445-            PolicyInput(
+446-                reason=proposal.change_reason,
+447-                caller_supplied=proposal.change_reason is not None,

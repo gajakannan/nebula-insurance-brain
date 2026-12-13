@@ -9,6 +9,7 @@ rejected request leaves zero slot, qualifier or member rows.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -161,6 +162,11 @@ class FactSlotResolver:
             if object_entity_id is None:
                 raise SlotRejected(SlotReason.RELATIONSHIP_OBJECT_OUT_OF_SCOPE)
         qualifiers, entity_refs = canonical_qualifiers(key.get("qualifiers", {}), contract)
+        declarations = {spec.name: spec for spec in contract.qualifiers}
+        for qualifier in qualifiers:
+            allowed = declarations[qualifier.name].allowed_codes
+            if allowed is not None and json.loads(qualifier.canonical) not in allowed:
+                raise SlotRejected(SlotReason.QUALIFIER_CODE_UNKNOWN)
         member = None
         key_text = None
         if cardinality == Cardinality.MULTI:

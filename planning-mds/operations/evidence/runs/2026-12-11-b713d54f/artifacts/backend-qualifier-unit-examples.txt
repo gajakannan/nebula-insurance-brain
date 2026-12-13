@@ -1,0 +1,90 @@
+"""F0007 application services over an in-memory store: resolver branches, answer
+policy, name hook and the predicate registry. Expectations from ADR-0077."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from datetime import UTC, datetime
+from uuid import UUID, uuid4
+
+import pytest
+from brain_domain.authx import ResourceKey, ResourceType
+from brain_domain.fact_answers import AnswerReason, FactAnswerRejected, InformationState
+from brain_domain.fact_slots import Cardinality, PredicateKey, SlotReason, SlotRejected
+from brain_factslots.answers import FactAnswerPolicy, FactAnswerReader
+from brain_factslots.names import NameFactReader
+from brain_factslots.predicates import (
+    SYSTEM_PREDICATES,
+    StaticPredicateRegistry,
+    production_registry,
+)
+from brain_factslots.resolution import FactSlotResolver, ResolutionResult
+from brain_testing.factslots import (
+    ADDITIONAL_INSURED,
+    LIMIT_AMOUNT,
+    POLICY_NUMBER,
+    RELATED_TO,
+    slot_key,
+    test_registry,
+)
+
+NOW = datetime(2026, 11, 9, tzinfo=UTC)
+SOURCE = (ResourceKey(ResourceType.CONTENT_ARTIFACT, UUID(int=7)),)
+BASIS = {"basis": {"type": "code", "value": "EachOccurrence"}}
+LEGAL, TRADE, _FORMER, KNOWN = SYSTEM_PREDICATES
+
+
+def _resolver(scene, **kwargs):  # type: ignore[no-untyped-def]
+    return FactSlotResolver(test_registry(), scene.store, clock=lambda: NOW, **kwargs)
+
+
+async def _resolve(scene, key, **kwargs):  # type: ignore[no-untyped-def]
+    return await _resolver(scene, **kwargs).resolve(
+        key, authorized_scope=(scene.tenant, scene.kb), source_keys=SOURCE, actor_id=uuid4()
+    )
+
+
+def _key(scene, predicate, **kwargs):  # type: ignore[no-untyped-def]
+    return slot_key(scene.kb, scene.subject, predicate, **kwargs)
+
+
+async def test_create_then_resolve_and_result_shape(scene):
+    created = await _resolve(scene, _key(scene, LIMIT_AMOUNT, qualifiers=BASIS))
+    again = await _resolve(scene, _key(scene, LIMIT_AMOUNT, qualifiers=BASIS))
+    assert (created.outcome, again.outcome) == ("CREATED", "RESOLVED")
+    assert created.target_slot_id == created.slot_id == again.slot_id
+    assert created.to_json() == {
+        "schema_version": 1,
+        "outcome": "CREATED",
+        "slot_id": str(created.slot_id),
+        "predicate_key": "test:hasLimitAmount@v1",
+        "cardinality": "SINGLE",
+        "fingerprint_version": 1,
+        "fingerprint": created.fingerprint,
+    }
+    assert scene.store.events == [("fact_slot_created", created.slot_id)]
+    assert scene.store.access[created.slot_id] == (SOURCE, None)
+    assert ResolutionResult.rejected(SlotReason.SUBJECT_NOT_FOUND).to_json() == {
+        "schema_version": 1,
+        "outcome": "REJECTED",
+        "reason": "SUBJECT_NOT_FOUND",
+    }
+
+
+async def test_member_result_and_inheritance(scene):
+    insured = scene.entity()
+    result = await _resolve(
+        scene,
+        _key(scene, ADDITIONAL_INSURED, member={"type": "entity_ref", "entity_id": str(insured)}),
+    )
+    assert result.target_slot_id == result.member_slot_id
+    body = result.to_json()
+    assert body["member_slot_id"] == str(result.member_slot_id) and body["member_created"] is True
+    assert scene.store.access[result.member_slot_id] == (SOURCE, result.slot_id)
+    assert [e for e, _ in scene.store.events] == ["fact_slot_created", "fact_slot_member_created"]
+
+
+@pytest.mark.parametrize(
+    ("change", "reason"),
+    [
+        ({"schema_version": 2}, SlotReason.PREDICATE_KEY_INVALID),

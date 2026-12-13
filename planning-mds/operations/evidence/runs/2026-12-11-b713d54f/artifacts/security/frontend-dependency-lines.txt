@@ -1,0 +1,235 @@
+.github/workflows/ci-gates.yml:12:# proof-scope experience/ Review Panel (tsc, eslint, vitest, vite build) — the full
+.github/workflows/ci-gates.yml:56:          scripts/validation/tests/test_f0013_gl_rdf.py scripts/validation/tests/test_f0013_examples.py -q
+.github/workflows/ci-gates.yml:61:            corepack pnpm --dir experience contracts:check --cases ../scripts/contracts/cases.json \
+.github/workflows/ci-gates.yml:66:          uv run --no-sync --project engine --group contract-build python scripts/contracts/check.py
+.github/workflows/ci-gates.yml:67:          --cases scripts/contracts/cases.json --ajv-results artifacts/contracts/ajv-results.json
+.github/workflows/ci-gates.yml:74:          scripts/contracts/tests -q --junitxml=artifacts/contracts/unit-and-install.xml
+.github/workflows/ci-gates.yml:78:          uv run --no-sync --project engine --group contract-build python scripts/contracts/install_smoke.py
+.github/workflows/ci-gates.yml:80:      - name: Install and exercise both distribution formats with checkout absent and network disabled
+.github/workflows/ci-gates.yml:82:          docker run --rm --network none --tmpfs /app/brain:ro
+.github/workflows/ci-gates.yml:104:        run: python -m pytest -q scripts/validation/tests
+.github/workflows/ci-gates.yml:106:        run: python scripts/validation/validate_plan_readiness.py --plan-scope project --target project
+.github/workflows/ci-gates.yml:108:        run: python scripts/validation/validate_semantic_rdf.py --require
+.github/workflows/ci-gates.yml:111:        run: python scripts/validation/build_foundation_examples.py --check
+.github/workflows/ci-gates.yml:113:        run: python scripts/validation/build_insurance_gl_examples.py --check
+.github/workflows/ci-gates.yml:115:        run: python3 scripts/run-lifecycle-gates.py --list
+.github/workflows/ci-gates.yml:117:        run: python3 scripts/run-lifecycle-gates.py
+.github/workflows/ci-gates.yml:208:        run: python3 scripts/dev/check_pins.py
+.github/workflows/ci-gates.yml:246:          BRAIN_DATABASE_URL: postgresql+psycopg://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml:250:          BRAIN_TEST_POSTGRES_URL: postgresql+psycopg://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml:269:          BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml:297:          BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml:317:          BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml:332:          docker run --rm --network host
+.github/workflows/ci-gates.yml:333:          -e BRAIN_DATABASE_URL=postgresql+asyncpg://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml:334:          -e BRAIN_MIGRATION_ADMIN_URL=postgresql://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml:343:          docker run --rm --network host
+.github/workflows/ci-gates.yml:344:          -e BRAIN_MIGRATION_ADMIN_URL=postgresql://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml:353:          BRAIN_TEST_POSTGRES_URL: postgresql+psycopg://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml:366:          BRAIN_TEST_POSTGRES_URL: postgresql+psycopg://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml:378:        run: scripts/dev/wait_for_oidc.sh
+.github/workflows/ci-gates.yml:383:            if python3 scripts/dev/seed_principals.py --base-url http://localhost:9010; then exit 0; fi
+.github/workflows/ci-gates.yml:398:          BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml:435:        run: pnpm exec eslint .
+.github/workflows/ci-gates.yml:438:        run: pnpm exec vitest run
+.github/workflows/ci-gates.yml:457:      - run: pip install -r framework/agents/scripts/requirements.txt
+.github/workflows/ci-gates.yml:460:        run: python3 agents/product-manager/scripts/validate-trackers.py --product-root ../product
+.github/workflows/ci-gates.yml:463:        run: python3 agents/product-manager/scripts/validate-feature-evidence.py --product-root ../product
+.github/workflows/ci-gates.yml:470:          if [[ ! -f framework/agents/scripts/project_checks.py ]]; then
+.github/workflows/ci-gates.yml:476:        run: python3 agents/scripts/project_context.py --product-root ../product --action plan-review --json
+.github/workflows/ci-gates.yml:484:          python3 agents/scripts/project_checks.py --product-root ../product \
+docker/contracts/Dockerfile:17:CMD ["uv", "run", "--no-sync", "--project", "engine", "--group", "contract-build", "python", "scripts/contracts/generate.py", "--check"]
+docker/contracts/Dockerfile:26:CMD ["uv", "run", "--no-sync", "--project", "engine", "--group", "contract-build", "python", "scripts/validation/validate_semantic_rdf.py", "--require"]
+experience/package.json:7:  "description": "The Nebula native React shell (F0021): OIDC session through the same-origin BFF, route seam and the rehosted Review Panel.",
+experience/package.json:8:  "scripts": {
+experience/package.json:11:    "lint": "eslint .",
+experience/package.json:12:    "test": "vitest run",
+experience/package.json:13:    "test:watch": "vitest",
+experience/package.json:14:    "test:coverage": "vitest run --coverage",
+experience/package.json:15:    "contracts:check": "node scripts/contracts/check.mjs",
+experience/package.json:16:    "contracts:test": "node --test scripts/contracts/runtime.test.mjs",
+experience/package.json:18:    "budget": "node scripts/check-bundle-budget.mjs",
+experience/package.json:40:    "@eslint/js": "^9.17.0",
+experience/package.json:49:    "@vitest/coverage-v8": "^5.0.0",
+experience/package.json:52:    "eslint": "^9.17.0",
+experience/package.json:53:    "eslint-plugin-react-hooks": "^5.1.0",
+experience/package.json:54:    "eslint-plugin-react-refresh": "^0.4.16",
+experience/package.json:56:    "jsdom": "^25.0.1",
+experience/package.json:59:    "typescript-eslint": "^8.19.0",
+experience/package.json:61:    "vitest": "^5.0.0"
+experience/pnpm-lock.yaml:227:      '@eslint/js':
+experience/pnpm-lock.yaml:254:      '@vitest/coverage-v8':
+experience/pnpm-lock.yaml:256:        version: 5.1.1(vitest@5.1.1)
+experience/pnpm-lock.yaml:263:      eslint:
+experience/pnpm-lock.yaml:266:      eslint-plugin-react-hooks:
+experience/pnpm-lock.yaml:268:        version: 5.2.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))
+experience/pnpm-lock.yaml:269:      eslint-plugin-react-refresh:
+experience/pnpm-lock.yaml:271:        version: 0.4.26(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))
+experience/pnpm-lock.yaml:275:      jsdom:
+experience/pnpm-lock.yaml:284:      typescript-eslint:
+experience/pnpm-lock.yaml:286:        version: 8.73.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
+experience/pnpm-lock.yaml:290:      vitest:
+experience/pnpm-lock.yaml:292:        version: 5.1.1(@types/node@22.20.7)(@vitest/coverage-v8@5.1.1)(jsdom@25.0.1(supports-color@7.2.0))(vite@6.4.6(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0))
+experience/pnpm-lock.yaml:583:  '@eslint-community/eslint-utils@4.10.1':
+experience/pnpm-lock.yaml:587:      eslint: ^6.0.0 || ^7.0.0 || >=8.0.0
+experience/pnpm-lock.yaml:589:  '@eslint-community/regexpp@4.12.2':
+experience/pnpm-lock.yaml:593:  '@eslint/config-array@0.21.2':
+experience/pnpm-lock.yaml:597:  '@eslint/config-helpers@0.4.2':
+experience/pnpm-lock.yaml:601:  '@eslint/core@0.17.0':
+experience/pnpm-lock.yaml:605:  '@eslint/eslintrc@3.3.7':
+experience/pnpm-lock.yaml:609:  '@eslint/js@9.39.5':
+experience/pnpm-lock.yaml:613:  '@eslint/object-schema@2.1.7':
+experience/pnpm-lock.yaml:617:  '@eslint/plugin-kit@0.4.1':
+experience/pnpm-lock.yaml:1228:  '@typescript-eslint/eslint-plugin@8.73.0':
+experience/pnpm-lock.yaml:1232:      '@typescript-eslint/parser': ^8.73.0
+experience/pnpm-lock.yaml:1233:      eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
+experience/pnpm-lock.yaml:1236:  '@typescript-eslint/parser@8.73.0':
+experience/pnpm-lock.yaml:1240:      eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
+experience/pnpm-lock.yaml:1243:  '@typescript-eslint/project-service@8.73.0':
+experience/pnpm-lock.yaml:1249:  '@typescript-eslint/scope-manager@8.73.0':
+experience/pnpm-lock.yaml:1253:  '@typescript-eslint/tsconfig-utils@8.73.0':
+experience/pnpm-lock.yaml:1259:  '@typescript-eslint/type-utils@8.73.0':
+experience/pnpm-lock.yaml:1263:      eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
+experience/pnpm-lock.yaml:1266:  '@typescript-eslint/types@8.73.0':
+experience/pnpm-lock.yaml:1270:  '@typescript-eslint/typescript-estree@8.73.0':
+experience/pnpm-lock.yaml:1280:  '@typescript-eslint/utils@8.73.0':
+experience/pnpm-lock.yaml:1284:      eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
+experience/pnpm-lock.yaml:1287:  '@typescript-eslint/visitor-keys@8.73.0':
+experience/pnpm-lock.yaml:1297:  '@vitest/coverage-v8@5.1.1':
+experience/pnpm-lock.yaml:1300:      '@vitest/browser': 5.1.1
+experience/pnpm-lock.yaml:1301:      vitest: 5.1.1
+experience/pnpm-lock.yaml:1303:      '@vitest/browser':
+experience/pnpm-lock.yaml:1306:  '@vitest/istanbul-lib-coverage@2.1.1':
+experience/pnpm-lock.yaml:1310:  '@vitest/istanbul-lib-report@2.1.1':
+experience/pnpm-lock.yaml:1314:  '@vitest/mocker@5.1.1':
+experience/pnpm-lock.yaml:1325:  '@vitest/spy@5.1.1':
+experience/pnpm-lock.yaml:1467:  cross-spawn@7.0.6:
+experience/pnpm-lock.yaml:1568:  eslint-plugin-react-hooks@5.2.0:
+experience/pnpm-lock.yaml:1572:      eslint: ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0-0 || ^9.0.0
+experience/pnpm-lock.yaml:1574:  eslint-plugin-react-refresh@0.4.26:
+experience/pnpm-lock.yaml:1577:      eslint: '>=8.40'
+experience/pnpm-lock.yaml:1579:  eslint-scope@8.4.0:
+experience/pnpm-lock.yaml:1583:  eslint-visitor-keys@3.4.3:
+experience/pnpm-lock.yaml:1587:  eslint-visitor-keys@4.2.1:
+experience/pnpm-lock.yaml:1591:  eslint-visitor-keys@5.0.1:
+experience/pnpm-lock.yaml:1595:  eslint@9.39.5:
+experience/pnpm-lock.yaml:1598:    deprecated: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+experience/pnpm-lock.yaml:1811:  jsdom@25.0.1:
+experience/pnpm-lock.yaml:1969:  minimatch@11.0.9:
+experience/pnpm-lock.yaml:2264:  typescript-eslint@8.73.0:
+experience/pnpm-lock.yaml:2268:      eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
+experience/pnpm-lock.yaml:2348:  vitest@5.1.1:
+experience/pnpm-lock.yaml:2356:      '@vitest/browser-playwright': 5.1.1
+experience/pnpm-lock.yaml:2357:      '@vitest/browser-preview': 5.1.1
+experience/pnpm-lock.yaml:2358:      '@vitest/browser-webdriverio': ^5.0.0-beta.5 || >=5.0.0
+experience/pnpm-lock.yaml:2359:      '@vitest/coverage-istanbul': 5.1.1
+experience/pnpm-lock.yaml:2360:      '@vitest/coverage-v8': 5.1.1
+experience/pnpm-lock.yaml:2361:      '@vitest/ui': 5.1.1
+experience/pnpm-lock.yaml:2363:      jsdom: '*'
+experience/pnpm-lock.yaml:2372:      '@vitest/browser-playwright':
+experience/pnpm-lock.yaml:2374:      '@vitest/browser-preview':
+experience/pnpm-lock.yaml:2376:      '@vitest/browser-webdriverio':
+experience/pnpm-lock.yaml:2378:      '@vitest/coverage-istanbul':
+experience/pnpm-lock.yaml:2380:      '@vitest/coverage-v8':
+experience/pnpm-lock.yaml:2382:      '@vitest/ui':
+experience/pnpm-lock.yaml:2386:      jsdom:
+experience/pnpm-lock.yaml:2424:  ws@8.21.3:
+experience/pnpm-lock.yaml:2699:  '@eslint-community/eslint-utils@4.10.1(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))':
+experience/pnpm-lock.yaml:2701:      eslint: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+experience/pnpm-lock.yaml:2702:      eslint-visitor-keys: 3.4.3
+experience/pnpm-lock.yaml:2704:  '@eslint-community/regexpp@4.12.2': {}
+experience/pnpm-lock.yaml:2706:  '@eslint/config-array@0.21.2(supports-color@7.2.0)':
+experience/pnpm-lock.yaml:2708:      '@eslint/object-schema': 2.1.7
+experience/pnpm-lock.yaml:2714:  '@eslint/config-helpers@0.4.2':
+experience/pnpm-lock.yaml:2716:      '@eslint/core': 0.17.0
+experience/pnpm-lock.yaml:2718:  '@eslint/core@0.17.0':
+experience/pnpm-lock.yaml:2722:  '@eslint/eslintrc@3.3.7(supports-color@7.2.0)':
+experience/pnpm-lock.yaml:2736:  '@eslint/js@9.39.5': {}
+experience/pnpm-lock.yaml:2738:  '@eslint/object-schema@2.1.7': {}
+experience/pnpm-lock.yaml:2740:  '@eslint/plugin-kit@0.4.1':
+experience/pnpm-lock.yaml:2742:      '@eslint/core': 0.17.0
+experience/pnpm-lock.yaml:3213:  '@typescript-eslint/eslint-plugin@8.73.0(@typescript-eslint/parser@8.73.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)':
+experience/pnpm-lock.yaml:3215:      '@eslint-community/regexpp': 4.12.2
+experience/pnpm-lock.yaml:3216:      '@typescript-eslint/parser': 8.73.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
+experience/pnpm-lock.yaml:3217:      '@typescript-eslint/scope-manager': 8.73.0
+experience/pnpm-lock.yaml:3218:      '@typescript-eslint/type-utils': 8.73.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
+experience/pnpm-lock.yaml:3219:      '@typescript-eslint/utils': 8.73.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
+experience/pnpm-lock.yaml:3220:      '@typescript-eslint/visitor-keys': 8.73.0
+experience/pnpm-lock.yaml:3221:      eslint: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+experience/pnpm-lock.yaml:3230:  '@typescript-eslint/parser@8.73.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)':
+experience/pnpm-lock.yaml:3232:      '@typescript-eslint/scope-manager': 8.73.0
+experience/pnpm-lock.yaml:3233:      '@typescript-eslint/types': 8.73.0
+experience/pnpm-lock.yaml:3234:      '@typescript-eslint/typescript-estree': 8.73.0(supports-color@7.2.0)(typescript@5.9.3)
+experience/pnpm-lock.yaml:3235:      '@typescript-eslint/visitor-keys': 8.73.0
+experience/pnpm-lock.yaml:3237:      eslint: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+experience/pnpm-lock.yaml:3243:  '@typescript-eslint/project-service@8.73.0(supports-color@7.2.0)(typescript@5.9.3)':
+experience/pnpm-lock.yaml:3245:      '@typescript-eslint/tsconfig-utils': 8.73.0(typescript@5.9.3)
+experience/pnpm-lock.yaml:3246:      '@typescript-eslint/types': 8.73.0
+experience/pnpm-lock.yaml:3252:  '@typescript-eslint/scope-manager@8.73.0':
+experience/pnpm-lock.yaml:3254:      '@typescript-eslint/types': 8.73.0
+experience/pnpm-lock.yaml:3255:      '@typescript-eslint/visitor-keys': 8.73.0
+experience/pnpm-lock.yaml:3257:  '@typescript-eslint/tsconfig-utils@8.73.0(typescript@5.9.3)':
+experience/pnpm-lock.yaml:3261:  '@typescript-eslint/type-utils@8.73.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)':
+experience/pnpm-lock.yaml:3263:      '@typescript-eslint/types': 8.73.0
+experience/pnpm-lock.yaml:3264:      '@typescript-eslint/typescript-estree': 8.73.0(supports-color@7.2.0)(typescript@5.9.3)
+experience/pnpm-lock.yaml:3265:      '@typescript-eslint/utils': 8.73.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
+experience/pnpm-lock.yaml:3267:      eslint: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+experience/pnpm-lock.yaml:3274:  '@typescript-eslint/types@8.73.0': {}
+experience/pnpm-lock.yaml:3276:  '@typescript-eslint/typescript-estree@8.73.0(supports-color@7.2.0)(typescript@5.9.3)':
+experience/pnpm-lock.yaml:3278:      '@typescript-eslint/project-service': 8.73.0(supports-color@7.2.0)(typescript@5.9.3)
+experience/pnpm-lock.yaml:3279:      '@typescript-eslint/tsconfig-utils': 8.73.0(typescript@5.9.3)
+experience/pnpm-lock.yaml:3280:      '@typescript-eslint/types': 8.73.0
+experience/pnpm-lock.yaml:3281:      '@typescript-eslint/visitor-keys': 8.73.0
+experience/pnpm-lock.yaml:3291:  '@typescript-eslint/utils@8.73.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)':
+experience/pnpm-lock.yaml:3293:      '@eslint-community/eslint-utils': 4.10.1(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))
+experience/pnpm-lock.yaml:3294:      '@typescript-eslint/scope-manager': 8.73.0
+experience/pnpm-lock.yaml:3295:      '@typescript-eslint/types': 8.73.0
+experience/pnpm-lock.yaml:3296:      '@typescript-eslint/typescript-estree': 8.73.0(supports-color@7.2.0)(typescript@5.9.3)
+experience/pnpm-lock.yaml:3297:      eslint: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+experience/pnpm-lock.yaml:3303:  '@typescript-eslint/visitor-keys@8.73.0':
+experience/pnpm-lock.yaml:3305:      '@typescript-eslint/types': 8.73.0
+experience/pnpm-lock.yaml:3306:      eslint-visitor-keys: 5.0.1
+experience/pnpm-lock.yaml:3320:  '@vitest/coverage-v8@5.1.1(vitest@5.1.1)':
+experience/pnpm-lock.yaml:3323:      '@vitest/istanbul-lib-coverage': 2.1.1
+experience/pnpm-lock.yaml:3324:      '@vitest/istanbul-lib-report': 2.1.1
+experience/pnpm-lock.yaml:3330:      vitest: 5.1.1(@types/node@22.20.7)(@vitest/coverage-v8@5.1.1)(jsdom@25.0.1(supports-color@7.2.0))(vite@6.4.6(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0))
+experience/pnpm-lock.yaml:3332:  '@vitest/istanbul-lib-coverage@2.1.1': {}
+experience/pnpm-lock.yaml:3334:  '@vitest/istanbul-lib-report@2.1.1':
+experience/pnpm-lock.yaml:3336:      '@vitest/istanbul-lib-coverage': 2.1.1
+experience/pnpm-lock.yaml:3338:  '@vitest/mocker@5.1.1(vite@6.4.6(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0))':
+experience/pnpm-lock.yaml:3341:      '@vitest/spy': 5.1.1
+experience/pnpm-lock.yaml:3347:  '@vitest/spy@5.1.1': {}
+experience/pnpm-lock.yaml:3468:  cross-spawn@7.0.6:
+experience/pnpm-lock.yaml:3575:  eslint-plugin-react-hooks@5.2.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0)):
+experience/pnpm-lock.yaml:3577:      eslint: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+experience/pnpm-lock.yaml:3579:  eslint-plugin-react-refresh@0.4.26(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0)):
+experience/pnpm-lock.yaml:3581:      eslint: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+experience/pnpm-lock.yaml:3583:  eslint-scope@8.4.0:
+experience/pnpm-lock.yaml:3588:  eslint-visitor-keys@3.4.3: {}
+experience/pnpm-lock.yaml:3590:  eslint-visitor-keys@4.2.1: {}
+experience/pnpm-lock.yaml:3592:  eslint-visitor-keys@5.0.1: {}
+experience/pnpm-lock.yaml:3594:  eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0):
+experience/pnpm-lock.yaml:3596:      '@eslint-community/eslint-utils': 4.10.1(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))
+experience/pnpm-lock.yaml:3597:      '@eslint-community/regexpp': 4.12.2
+experience/pnpm-lock.yaml:3598:      '@eslint/config-array': 0.21.2(supports-color@7.2.0)
+experience/pnpm-lock.yaml:3599:      '@eslint/config-helpers': 0.4.2
+experience/pnpm-lock.yaml:3600:      '@eslint/core': 0.17.0
+experience/pnpm-lock.yaml:3601:      '@eslint/eslintrc': 3.3.7(supports-color@7.2.0)
+experience/pnpm-lock.yaml:3602:      '@eslint/js': 9.39.5
+experience/pnpm-lock.yaml:3603:      '@eslint/plugin-kit': 0.4.1
+experience/pnpm-lock.yaml:3613:      eslint-scope: 8.4.0
+experience/pnpm-lock.yaml:3614:      eslint-visitor-keys: 4.2.1
+experience/pnpm-lock.yaml:3639:      eslint-visitor-keys: 4.2.1
+experience/pnpm-lock.yaml:3809:  jsdom@25.0.1(supports-color@7.2.0):
+experience/pnpm-lock.yaml:3947:  minimatch@11.0.9:
+experience/pnpm-lock.yaml:4210:  typescript-eslint@8.73.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3):
+experience/pnpm-lock.yaml:4212:      '@typescript-eslint/eslint-plugin': 8.73.0(@typescript-eslint/parser@8.73.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
+experience/pnpm-lock.yaml:4213:      '@typescript-eslint/parser': 8.73.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
+experience/pnpm-lock.yaml:4214:      '@typescript-eslint/typescript-estree': 8.73.0(supports-color@7.2.0)(typescript@5.9.3)
+experience/pnpm-lock.yaml:4215:      '@typescript-eslint/utils': 8.73.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
+experience/pnpm-lock.yaml:4216:      eslint: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+experience/pnpm-lock.yaml:4265:  vitest@5.1.1(@types/node@22.20.7)(@vitest/coverage-v8@5.1.1)(jsdom@25.0.1(supports-color@7.2.0))(vite@6.4.6(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0)):
+experience/pnpm-lock.yaml:4268:      '@vitest/mocker': 5.1.1(vite@6.4.6(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0))
+experience/pnpm-lock.yaml:4283:      '@vitest/coverage-v8': 5.1.1(vitest@5.1.1)
+experience/pnpm-lock.yaml:4284:      jsdom: 25.0.1(supports-color@7.2.0)
+experience/pnpm-lock.yaml:4313:  ws@8.21.3: {}

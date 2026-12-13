@@ -1,0 +1,131 @@
+35:- Layout convention: `engine/`, `experience/`, `neuron/` runtime roots (section 2.3). Path-class extensions for the additional roots are declared in section 2.4 and registered in `operations/evidence/README.md` at init.
+36-- Local guidance: [agent instructions](../docs/agent-instructions.md) and [plan review checklist](../docs/plan-review-checklist.md), declared in `../.nebula-project.yaml`, supplement this blueprint without changing its authority.
+37-- Extension rollout: complete. The pinned revision carries `agents/scripts/project_checks.py` and `agents/scripts/project_context.py`, so the checks declared in `../.nebula-project.yaml` execute at the framework's `plan-review` extension point; see [adoption status](../docs/framework-adoption.md).
+38-
+39-### Tracker Governance (Mandatory)
+40-
+41-Planning trackers must stay in sync at all times. Treat stale tracker state as a process defect.
+42-
+43-- Governance contract: `features/TRACKER-GOVERNANCE.md`
+44-- `features/REGISTRY.md`, `features/ROADMAP.md`, and the `knowledge-graph/` projections are compiled from `kg-source/**` shards by `scripts/kg/compile.py`; never hand-edit generated regions.
+45-- Run the framework tracker and story validators against this repo before declaring any planning or feature gate complete.
+46-
+47----
+48-
+49-## 1) Product Context
+50-
+51-### 1.1 What we're building
+52-
+53-Name: Nebula Insurance Brain
+54-
+55-Domain: Commercial Property & Casualty insurance enterprise knowledge (policies, endorsements, loss runs, claims, submissions, broker and account relationships).
+56-
+57-Purpose: Ingest enterprise information once at the content level, preserve evidence, represent what sources claim, resolve claims into a governed bitemporal canonical world model with versioned ontology and mandatory provenance, and expose that knowledge through 360 views, search, graph traversal, APIs, agents, and conversation while learning from every interaction under governance (master blueprint sections 0 to 2).
+58-
+59-What it is not: a document archive, a vector database, a chat-with-PDF system, or a static knowledge graph (section 2).
+60-
+61-### 1.2 Target users
+62-
+63-Baseline derived from the master blueprint surfaces (sections 64 to 75); Phase A refines these into personas per feature.
+64-
+65-- Insurance knowledge workers (underwriters, account and claims analysts) using Entity 360, Document 360, search, and contextual chat (sections 70 to 72)
+66-- Human reviewers adjudicating low-confidence or corrected extractions in the Nebula Review Panel (sections 75, 111, 125)
+67-- Ontology, profile, and knowledge-governance stewards approving promotions and releases (sections 42, 112; the workbenches are v0.2)
+68-- Agents and integrations consuming the semantic API and MCP under verified principals and bounded delegation (sections 64, 68, 69)
+69-- Platform operators and security administrators managing tenancy, principals, policy releases, and retention (sections 65, 66, 110)
+70-
+71-External users (brokers or MGAs) are not in v0.1 scope unless a feature explicitly states otherwise.
+72-
+73-### 1.3 Core entities (baseline)
+74-
+75-Semantic kernel (sections 12 to 18, 78):
+76-
+77-- Tenant, Workspace, KnowledgeBase (structural tenancy)
+--
+156:### 2.4 Path-class extensions (register at init)
+157-
+158-The framework defaults cover `engine/**` and `experience/**`. Register these additive extensions in `operations/evidence/README.md`:
+159-
+160-| Path class (glob) | Forces |
+161-|-------------------|--------|
+162-| `neuron/**` excluding test-only subtrees | `runtime_bearing = true` |
+163-| `neuron/**/migrations/**` | `runtime_bearing = true` and `deployment_config_changed = true` |
+164-| `ontology/**`, `profiles/**`, `schemas/**`, `knowledge-packs/**` | `runtime_bearing = true` |
+165-| `golden-corpus/**` | `runtime_bearing = true` |
+166-| `**/brain_security/**`, `**/brain-security/**`, `**/auth/**`, `**/authz/**`, `**/identity/**`, `**/principals/**` | `security_sensitive_scope = true` (Python paths are lowercase; the framework defaults match capitalized names only) |
+167-
+168-Architecture constraints:
+169-
+170-- Clean architecture inside `engine/`: domain → application → infrastructure → api; application depends on repository interfaces.
+171-- Canonical commit is transactional with audit and outbox in one boundary; projections (AGE, pgvector, FTS) are rebuildable and never authoritative (ADR-0002, ADR-0022, ADR-0023, proposed ADR-0041).
+172-- Assertions, review decisions, audit events, and canonical fact versions are append-only.
+173-- Tenant and knowledge-base identifiers are structural on every authoritative row (ADR-0030).
+174-- API error contract must be consistent across all services (ProblemDetails pattern; confirm in Phase B).
+175-
+176----
+177-
+178-## 3) Phase A — Product Manager Spec
+179-
+180-Status: epic inventory established; personas, stories, and screens are authored per feature by the plan action.
+181-
+182-### 3.1 Vision & Non-goals
+183-
+184-Vision: master blueprint sections 0 and 103. Non-goals: section 2 and the v0.1 exclusions in section 89.
+185-
+186-### 3.2 Personas
+187-
+188-Derived per feature from section 1.2 of this document; persona files land in `examples/personas/` and feature PRDs.
+189-
+190-Engineering personas established by F0001 Phase A (2026-09-06):
+191-
+192-- Dana the Platform Engineer — `examples/personas/platform-engineer.md`
+193-- Mateo the Document Intelligence Engineer — `examples/personas/document-intelligence-engineer.md`
+194-- Ingrid the Persistence Engineer — `examples/personas/persistence-engineer.md`
+195-- Rosa the Business Reviewer — `examples/personas/business-reviewer.md`
+196-
+197-End-user personas established by F0065 Phase A (2026-09-07), ahead of F0021 to F0023, because F0065 was
+198-planned first and its stories are written against them:
+--
+538:No new deployable, assertion HTTP route, UI, grants or extraction activation. Current authorization's mutation facade gains optional source READ requirements in the same unit of work; it must not nest a read facade that commits the outer transaction. Existing `direct-baseline` and v1 content writer defaults follow F0005's final approved rejection decision. Full durable drops/run adoption stays F0016; full source-completeness/commit orchestration stays F0018; display stays F0022; open extraction/alignment stays F0066. New restrictions apply to attributable v2 evidence/review/correction lineage; unregistered legacy pilot references remain an explicit compatibility boundary. ADR-0065 and ADR-0075 remain Proposed until their required runtime proofs. Existing C4 topology is unchanged; feature README contains ER/component diagrams. Bounded implementation is complete: 336 unique final product cases pass and changed executable-line coverage is 1170/1266 (92.4171%). The operator approved SEC-01 only for trusted local synthetic fixtures; dependencies and resource isolation must be remediated/qualified before untrusted or production PDFs (AI Engineer + DevOps; Security verification; target 2026-11-10). Broader ADR proof/activation gates remain separate. Evidence: [PM closeout](operations/evidence/runs/2026-11-02-5a00b0ff/pm-closeout.md).
+539-
+540----
+541-
+542-### 4.13 Governed retrieval and spectral planning amendment (2026-11-06)
+543-
+544-The operator requested incorporation of the [handoff](architecture/nebula-spectral-graph-intelligence-handoff.md) across planning. [Master blueprint section 127](architecture/master-blueprint.md#127-governed-evidence-retrieval-and-spectral-graph-inspiration) names SpectRAG as an inspiration and distinguishes its official implementation from the independent SpectraFuse reference. [Integrated design](architecture/governed-evidence-retrieval-design.md) and [ADR-0076](architecture/decisions/ADR-0076-governed-graph-assisted-evidence-retrieval.md) (Proposed) define the derived retrieval boundary.
+545-
+546-- F0033/F0034 carry versioned persisted-content and typed projection/checkpoint requirements; settle their contracts before F0035 Phase B approval.
+547-- F0035/F0036 carry authorized hybrid seeds, bounded expansion, optional PPR, exact model-budgeted evidence sets, locator/current-authority revalidation, gaps and answer-basis traces at v0.2A. Source/canonical modes, bitemporality and current grants remain controlling contracts.
+548-- F0067 consumes recorded diagnostics later at v0.2B; baseline trace recording has no rendering dependency.
+549-- Reserve F0068 for conditional spectral/heat experiments at v0.4+ (D3 recommended separate home). F0061 retains its advanced retrieval scope. Baseline measurement and a separate experiment scope/scheduling/cost decision precede spectral implementation or activation.
+550-
+551-PM owns requirements and sequencing; Architect owns design, ADR and structural KG relationships; Security owns authorization/cache/replay review; AI Engineer and QE own model/numerical proposals and evaluation with PM. Numbered RET inputs are in the feature READMEs, with [worked examples](examples/governed-evidence-retrieval.md), [evaluation](testing/evaluation-strategy.md#governed-retrieval-and-spectral-experiment-evaluation) and [security](security/authorization-review.md#governed-retrieval-carry-in-2026-11-06) coverage. D4–D9 remain scoped Phase A/B decisions. This is a roadmap/design incorporation, not a completed per-feature plan, approval or implementation; all affected features remain Planned.
+552-
+553----
+554-
+555-### 4.14 F0007 FactSlot identity and answer carriers (Phase B approved 2026-11-09; review remediation completed 2026-11-10)
+556-
+557-Plan run `2026-11-09-60865e32`: Phase A and Phase B were approved on 2026-11-09 with operator tokens `approve-phase-a` and `approve-phase-b`. The [assembly plan](features/archive/F0007-factslot-model/feature-assembly-plan.md) and [ADR-0077](architecture/decisions/ADR-0077-factslot-identity-and-typed-answer-carriers.md) define the design.
+558-
+559-- **Slot identity:** tenant, KB, subject, an opaque major-versioned predicate key and normalized qualifier rows, with a versioned SHA-256/JCS fingerprint used only for lookup. Concurrent resolvers converge on one slot. A collision is rejected, never merged.
+560-- **Members:** MULTI members are child slot rows, so the ADR-0008 exclusion applies per member without changing the F0008-owned version table.
+561-- **Answers:** the `fact-answer/v1` envelope carries the nine information states, scoped absence, exact money in its original currency, and scheme-scoped identifiers. It is validated at the existing commit for identity-v1 slots only.
+562-- **Names:** the four ADR-0066 name predicates are F0007 system predicates. The display hook applies no precedence.
+563-- **Authorization:** slot creation derives restrictions from its source artifacts under the existing `content_artifact:interpret` authority. F0007 adds no grants, routes or UI.
+564-- **Legacy pilot slots:** they stay legacy, with no fabricated identity.
+565-- **Row-level security:** the inventory (`fact_slot`, `fact_slot_qualifier`) is handed to F0018.
+566-
+567-The design schemas are `fact-slot-key-v1`, `fact-answer-v1` and `fact-slot-resolution-result-v1`. The C4 topology is unchanged, and the feature README carries the ER and component views.
+568-
+569-Feature run `2026-11-09-b94cfa12` implemented the design: domain modules in `brain_domain`, the `brain-factslots` package, migration 0012 and the commit/read hooks. The run proved all 39 ACs and the five ADR-0077 proof gates against PostgreSQL. The G3 security review fixed three access-control gaps:
+570-
+571-- name evidence is READ-checked before any reason;
+572-- T-08 now holds on the answer read path;
+573-- a foreign evidence assertion is indistinguishable from a missing one.
+574-
+575-ADR-0077 was accepted by the operator on 2026-11-10; ADR-0039 and ADR-0066 stay Proposed.
+576-
+577----
+578-
+579-### 4.15 F0008 bitemporal version contract (Phase B approved 2026-11-17; implemented and archived 2026-11-18)
+580-

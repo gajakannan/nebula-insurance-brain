@@ -1,0 +1,58 @@
+{
+  "image_user": 1000,
+  "source_bind_mount": false,
+  "network": "none",
+  "release_ref": "ontrel:sha256-ca676e33bcae4e6654dd53c2a19ad09d748e8e6a710c61e83f631a1386cfe4bd",
+  "checks": [
+    {
+      "command": [
+        "/opt/venvs/engine/bin/python3",
+        "-m",
+        "brain_ontology.cli",
+        "--root",
+        "/app/brain",
+        "compile",
+        "--check",
+        "ontology/releases/foundation/1/release.yaml"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.818441,
+      "output": "{\n  \"command\": \"compile --check\",\n  \"errors\": [],\n  \"release_ref\": \"ontrel:sha256-3602b71f33d5283747e4545ccdc261ba1c3bfdf791a2893c9458b805011106c0\",\n  \"status\": \"pass\"\n}\n"
+    },
+    {
+      "command": [
+        "/opt/venvs/engine/bin/python3",
+        "-m",
+        "brain_ontology.cli",
+        "--root",
+        "/app/brain",
+        "compile",
+        "--check",
+        "ontology/releases/insurance-gl/1/release.yaml"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.878017,
+      "output": "{\n  \"command\": \"compile --check\",\n  \"errors\": [],\n  \"release_ref\": \"ontrel:sha256-ca676e33bcae4e6654dd53c2a19ad09d748e8e6a710c61e83f631a1386cfe4bd\",\n  \"status\": \"pass\"\n}\n"
+    },
+    {
+      "command": [
+        "/opt/venvs/engine/bin/python3",
+        "scripts/validation/build_insurance_gl_examples.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.50287,
+      "output": "{\n  \"stale\": [],\n  \"status\": \"pass\"\n}\n"
+    },
+    {
+      "command": [
+        "/opt/venvs/engine/bin/python3",
+        "scripts/validation/validate_semantic_rdf.py",
+        "--require"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 4.367047,
+      "output": "{\n  \"check_id\": \"semantic-rdf\",\n  \"status\": \"pass\",\n  \"scope\": \"selected Cedar Bridge RDF equivalence, OWL-RL, SHACL and query expectations, including production foundation@1 and insurance-gl@1 projections (F0012/F0013)\",\n  \"python\": \"3.14.4\",\n  \"tools\": {\n    \"rdflib\": \"7.1.4\",\n    \"pyshacl\": \"0.30.1\",\n    \"owlrl\": \"7.1.4\"\n  },\n  \"findings\": []\n}\n"
+    }
+  ]
+}

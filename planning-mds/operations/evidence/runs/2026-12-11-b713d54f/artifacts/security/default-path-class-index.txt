@@ -1,0 +1,21 @@
+36:# complete `security_scans` block when security_sensitive_scope is true (QE
+259:DEFAULT_PATH_CLASSES: dict[str, set[str]] = {
+264:    "**/Dockerfile": {"deployment_config_changed"},
+265:    "**/Dockerfile.*": {"deployment_config_changed"},
+272:    "**/Auth*/**": {"security_sensitive_scope"},
+273:    "**/Identity*/**": {"security_sensitive_scope"},
+274:    "**/Permissions/**": {"security_sensitive_scope"},
+275:    "**/Security/**": {"security_sensitive_scope"},
+276:    "**/Secrets/**": {"security_sensitive_scope"},
+387:    if manifest.get("security_sensitive_scope") or "Security Reviewer" in status_required:
+417:        return bool(manifest.get("security_sensitive_scope")) or "Security Reviewer" in status_required
+1218:            r"\b(runtime_bearing|deployment_config_changed|frontend_in_scope|security_sensitive_scope)\b",
+1234:        default_forces = DEFAULT_PATH_CLASSES.get(glob_value)
+1601:        ("security_sensitive_scope", "manifest_missing_security_boolean_fails"),
+1690:        manifest.get("security_sensitive_scope") is True
+1699:                "security_sensitive_scope is true but manifest.security_scans is missing or not an object",
+1832:    security_sensitive = bool(manifest.get("security_sensitive_scope"))
+2403:    security_required = bool(manifest.get("security_sensitive_scope"))
+2809:        for glob, booleans in DEFAULT_PATH_CLASSES.items():
+3315:    if manifest.get("security_sensitive_scope") is True and "Security Reviewer" not in declared_set:
+3318:            "security_sensitive_scope=true but Security Reviewer is not in required_roles[]",

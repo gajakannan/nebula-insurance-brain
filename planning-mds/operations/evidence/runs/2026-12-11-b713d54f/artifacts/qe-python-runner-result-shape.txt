@@ -1,0 +1,95 @@
+def python_results(cases: list[dict]) -> dict:
+    bundle = ContractBundle.installed()
+    results = []
+    for case in cases:
+        if case.get("profile", "portable-json/v1") != "portable-json/v1":
+            raise ValueError("Native-only cases cannot count as portable successes")
+        ref = ContractRef(case["contract"], case["version"], case.get("pointer", ""))
+        original = copy.deepcopy(case.get("input"))
+        accepted = False
+        code = None
+        try:
+            value = (
+                bundle.decode(raw_for_case(case), profile="portable-json/v1")
+                if case["kind"] == "raw-json"
+                else case["input"]
+            )
+            bundle.validate(ref, value, profile="portable-json/v1")
+            accepted = True
+        except ContractError as error:
+            if error.code not in {
+                "CONTRACT_JSON_INVALID",
+                "CONTRACT_JSON_UNSUPPORTED",
+                "CONTRACT_INSTANCE_INVALID",
+            }:
+                raise
+            code = error.code
+        results.append(
+            {
+                "id": case["id"],
+                "contract": case["contract"],
+                "version": case["version"],
+                "consumer": "jsonschema",
+                "accepted": accepted,
+                **({"code": code} if code else {}),
+            }
+        )
+        pydantic_accepted = False
+        pydantic_code = code
+        if accepted:
+            raw = (
+                raw_for_case(case)
+                if case["kind"] == "raw-json"
+                else portable_json_bytes(value)
+            )
+            model = parse_model(ref, raw, model_for(ref), profile="portable-json/v1")
+            wire = to_wire(ref, model, profile="portable-json/v1")
+            if wire != value:
+                raise ValueError("Lossy typed round trip")
+            pydantic_accepted = True
+        else:
+            # Execute the actual adapter even for negatives; source rejection is
+            # part of the generated/source-gated Pydantic boundary.
+            try:
+                raw = (
+                    raw_for_case(case)
+                    if case["kind"] == "raw-json"
+                    else portable_json_bytes(case["input"])
+                )
+                parse_model(ref, raw, model_for(ref), profile="portable-json/v1")
+                pydantic_accepted = True
+            except ContractError as error:
+                if error.code not in {
+                    "CONTRACT_JSON_INVALID",
+                    "CONTRACT_JSON_UNSUPPORTED",
+                    "CONTRACT_INSTANCE_INVALID",
+                }:
+                    raise
+                pydantic_code = error.code
+        results.append(
+            {
+                "id": case["id"],
+                "contract": case["contract"],
+                "version": case["version"],
+                "consumer": "pydantic",
+                "accepted": pydantic_accepted,
+                **({"code": pydantic_code} if pydantic_code else {}),
+            }
+        )
+        if original != case.get("input"):
+            raise ValueError("Consumer mutated input")
+    return {
+        "bundle_digest": bundle.digest,
+        "versions": {
+            "python": sys.version.split()[0],
+            "jsonschema": importlib.metadata.version("jsonschema"),
+            "pydantic": importlib.metadata.version("pydantic"),
+        },
+        "cases": results,
+    }
+
+
+def join(cases: list[dict], python: dict, ajv: dict) -> dict:
+    expected = {case["id"]: case for case in cases}
+    if len(expected) != len(cases) or not expected:
+        raise ValueError("Missing or duplicate expected case")

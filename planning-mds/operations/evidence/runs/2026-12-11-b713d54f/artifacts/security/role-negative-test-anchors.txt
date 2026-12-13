@@ -1,0 +1,139 @@
+93-    )
+94-    return request
+95-
+96-
+97:def _fresh_request(tmp_path: Path, role_id: str, parent: str) -> Path:
+98-    """Only foundation has release history, so identity checks cannot mask refusal."""
+99-    for module_id in ("foundation", "insurance-core", "general-liability"):
+100-        relative = Path("ontology/modules") / module_id
+101-        shutil.copytree(REPO / relative, tmp_path / relative)
+102-        module = _module(tmp_path / relative / "module.yaml")
+103-        for term in module["terms"]:
+104-            for field in ("examples", "regression_cases"):
+105-                for ref in term.get(field, []):
+106-                    path = Path(ref.split("#", 1)[0])
+107-                    if (REPO / path).is_file():
+108-                        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+109-                        shutil.copyfile(REPO / path, tmp_path / path)
+110-    relative = Path("ontology/releases/foundation")
+111-    shutil.copytree(REPO / relative, tmp_path / relative)
+112-    core_path = tmp_path / "ontology/modules/insurance-core/module.yaml"
+113-    core = _module(core_path)
+114-    next(t for t in core["terms"] if t["id"] == role_id)["parents"] = [parent]
+115-    core_path.write_text(yaml.safe_dump(core, sort_keys=False))
+116-    core_digest = sha256_jcs(normalize_module(core))
+117-    gl_path = tmp_path / "ontology/modules/general-liability/module.yaml"
+118-    gl = _module(gl_path)
+119-    gl["module"]["dependencies"] = [
+120-        "insurance-core@1#sha256:" + core_digest if dep.startswith("insurance-core@") else dep
+--
+127-    return request
+128-
+129-
+130-@pytest.mark.parametrize("role", ["insured", "broker", "carrier", "mga", "underwriter"])
+131:@pytest.mark.parametrize("parent", ["foundation.party", "foundation.organization"])
+132:def test_s0001_replacing_role_parent_is_refused_without_gl_history(
+133-    tmp_path: Path, role: str, parent: str
+134-) -> None:
+135:    request = _fresh_request(tmp_path, "insurance." + role, parent)
+136-    with pytest.raises(CompileFailed) as failed:
+137-        compile_release(request, root=tmp_path)
+138-    assert {i.code for i in failed.value.issues} == {"AUTHORING_CONSTRAINT_VIOLATED"}
+139-    assert any("insurance." + role in i.message for i in failed.value.issues)
+140-    assert not (request.parent / "manifest.json").exists()
+141-
+142-
+143-def test_s0002_required_links_declare_minima_without_new_commit_enforcement(release: Any) -> None:
+144-    terms = _terms(release)
+145-    inverse = terms["insurance.policy.term"]
+146-    assert inverse["inverse_of"] == "insurance.policy-term.policy"
+147-    assert inverse["cardinality"] == "RELATIONSHIP"
+148-    assert "predicate_key" not in inverse
+149-    constraints = {
+150-        c["id"]: c for m in release.normalized["modules"] for c in m["normalized"]["constraints"]
+151-    }
+152-    for name, prop in (
+153-        ("policy-has-term", "insurance.policy.term"),
+154-        ("term-has-policy", "insurance.policy-term.policy"),
+155-        ("program-has-account", "insurance.program.account"),
+156-        ("form-has-identifier", "insurance.coverage-form.form-identifier"),
+157-        ("form-has-edition", "insurance.coverage-form.edition"),
+158-    ):
+--
+184-            assert term[field]
+185-            assert all((REPO / path.split("#", 1)[0]).is_file() for path in term[field])
+186-
+187-
+188:def test_s0001_roles_never_become_party_types(release: Any) -> None:
+189-    terms = _terms(release)
+190-    entailed = {(x.subject, x.relation, x.object) for x in closure(terms.values())}
+191-    for role in ("insured", "broker", "carrier", "mga", "underwriter"):
+192-        iri = ONT + "insurance." + role
+193-        assert (iri, "subClassOf", ONT + "foundation.role") in entailed
+194:        assert (iri, "subClassOf", ONT + "foundation.party") not in entailed
+195:        for party in ("foundation.party", "foundation.person", "foundation.organization"):
+196:            assert (ONT + party, "subClassOf", iri) not in entailed
+197-        assert "role" in terms["insurance." + role]["definition"].lower()
+198-    assert terms["insurance.location"]["parents"] == ["foundation.place"]
+199-    roles = {t["id"] for t in terms.values() if t.get("code_of") == "foundation.role-kind"}
+200-    assert {
+201-        "insurance.role-kind.issuing-carrier",
+202-        "insurance.role-kind.managing-general-agent",
+203-    } <= roles
+204-
+205-
+206-def test_s0001_future_classes_have_no_runtime_surfaces(release: Any) -> None:
+207-    terms = _terms(release)
+208-    future = {
+209-        "insurance." + name
+210-        for name in (
+211-            "quote",
+212-            "binder",
+213-            "renewal",
+214-            "claim",
+215-            "loss",
+216-            "premium",
+217-            "rate",
+218-            "exposure",
+219-            "risk",
+--
+425-@pytest.mark.parametrize(
+426-    "mutation, expected",
+427-    [
+428-        ("dependency", "DEPENDENCY_UNRESOLVED"),
+429:        ("party-role", "AUTHORING_CONSTRAINT_VIOLATED"),
+430-        ("missing-time", "TEMPORAL_KIND_INVALID"),
+431-        ("duplicate-label", "LABEL_PREFERRED_DUPLICATE"),
+432-        ("duplicate-definition", "IDENTITY_REUSE_REJECTED"),
+433-    ],
+434-)
+435-def test_s0001_negative_compiles_are_stable(tmp_path: Path, mutation: str, expected: str) -> None:
+436-    data = _module(INSURANCE)
+437-    if mutation == "dependency":
+438-        data["module"]["dependencies"] = ["foundation@latest"]
+439:    elif mutation == "party-role":
+440-        next(t for t in data["terms"] if t["id"] == "insurance.carrier")["parents"].append(
+441:            "foundation.party"
+442-        )
+443-    elif mutation == "missing-time":
+444-        del next(t for t in data["terms"] if t["id"] == "insurance.policy.account")["temporal_kind"]
+445-    else:
+446-        duplicate = copy.deepcopy(
+447-            next(t for t in _module(FOUNDATION)["terms"] if t["id"] == "foundation.account")
+448-        )
+449-        duplicate["id"] = "insurance.shadow-account"
+450-        if mutation == "duplicate-label":
+451-            duplicate["definition"] = (
+452-                "Synthetic wrong duplicate account concept for the F0013 refusal test."
+453-            )
+454-        else:
+455-            duplicate["labels"] = {"en-US": "Shadow account for definition refusal"}
+456-        data["terms"].append(duplicate)
+457-    request = _mutated_request(tmp_path, INSURANCE, data)
+458-    with pytest.raises(CompileFailed) as first:
+459-        compile_release(request, root=REPO)
+460-    with pytest.raises(CompileFailed) as again:
+461-        compile_release(request, root=REPO)
+462-    assert first.value.issues == again.value.issues
+463-    assert expected in {i.code for i in first.value.issues}
+464-    if mutation in {"duplicate-label", "duplicate-definition"}:

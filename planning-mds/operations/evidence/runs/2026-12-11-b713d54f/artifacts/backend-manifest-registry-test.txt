@@ -1,0 +1,22 @@
+            "on_nonconformance",
+            "data_basis",
+        ):
+            assert c[field]
+
+
+def test_s0005_ac1_predicate_contracts_from_manifest(foundation: Any) -> None:
+    predicates = {p["predicate_key"]: p for p in foundation.manifest["predicates"]}
+    assert len(predicates) == 15
+    assert predicates["fnd:accountOrganization@v1"]["temporal_kind"] == "ETERNAL"
+    assert (
+        predicates["fnd:accountOrganization@v1"]["term_iri"]
+        == "urn:nebula:ont:foundation.account.organization"
+    )
+    assert predicates["fnd:roleCoveragePart@v1"]["member_key_source"] == "entity"
+    assert predicates["fnd:operatesAt@v1"]["cardinality"] == "RELATIONSHIP"
+    assert all(p["basis_required"] is False for p in predicates.values())
+
+
+def test_s0003_ac1_classes(foundation: Any) -> None:
+    terms = {
+        r["iri"].removeprefix("urn:nebula:ont:"): r["term"] for r in foundation.normalized["terms"]

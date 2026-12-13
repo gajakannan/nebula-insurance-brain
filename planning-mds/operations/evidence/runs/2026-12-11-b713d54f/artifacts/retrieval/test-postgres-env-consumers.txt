@@ -1,0 +1,37 @@
+engine/packages/brain-jobs/tests/test_postgres.py-14-
+engine/packages/brain-jobs/tests/test_postgres.py-15-@pytest.fixture
+engine/packages/brain-jobs/tests/test_postgres.py-16-def pg_queue():
+engine/packages/brain-jobs/tests/test_postgres.py:17:    url = os.environ.get("BRAIN_TEST_POSTGRES_URL")
+engine/packages/brain-jobs/tests/test_postgres.py-18-    if not url:
+engine/packages/brain-jobs/tests/test_postgres.py:19:        pytest.skip("set BRAIN_TEST_POSTGRES_URL to a PostgreSQL psycopg test database")
+engine/packages/brain-jobs/tests/test_postgres.py-20-    if not url.startswith("postgresql+psycopg://"):
+engine/packages/brain-jobs/tests/test_postgres.py:21:        pytest.fail("BRAIN_TEST_POSTGRES_URL must use postgresql+psycopg")
+engine/packages/brain-jobs/tests/test_postgres.py-22-    admin = create_engine(url)
+engine/packages/brain-jobs/tests/test_postgres.py-23-    schema = f"graph_proof_{uuid4().hex}"
+engine/packages/brain-jobs/tests/test_postgres.py-24-    with admin.begin() as conn:
+engine/packages/brain-jobs/tests/test_postgres.py-25-        conn.execute(text(f'CREATE SCHEMA "{schema}"'))
+engine/packages/brain-jobs/tests/test_postgres.py-26-    engine = create_engine(url, connect_args={"options": f"-csearch_path={schema}"})
+engine/packages/brain-jobs/tests/test_postgres.py-27-    try:
+engine/packages/brain-jobs/tests/test_postgres.py-28-        metadata.create_all(engine)
+engine/packages/brain-jobs/tests/test_postgres.py-29-        yield DocumentJobQueue(engine, lease_seconds=30)
+engine/packages/brain-jobs/tests/test_postgres.py-30-    finally:
+engine/packages/brain-jobs/tests/test_postgres.py-31-        engine.dispose()
+engine/packages/brain-jobs/tests/test_postgres.py-32-        with admin.begin() as conn:
+engine/packages/brain-jobs/tests/test_postgres.py-33-            conn.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
+--
+engine/packages/brain-jobs/tests/test_postgres.py-118-from brain_content.config import LocalObjectStoreConfig
+engine/packages/brain-jobs/tests/test_postgres.py-119-from brain_content.object_store import LocalFilesystemObjectStore
+engine/packages/brain-jobs/tests/test_postgres.py-120-from brain_jobs.queue import DocumentJobQueue
+engine/packages/brain-jobs/tests/test_postgres.py:121:engine = create_engine(os.environ["BRAIN_TEST_POSTGRES_URL"],
+engine/packages/brain-jobs/tests/test_postgres.py-122-                       connect_args={"options": "-csearch_path=" + sys.argv[1]})
+engine/packages/brain-jobs/tests/test_postgres.py-123-queue = DocumentJobQueue(engine, lease_seconds=1)
+engine/packages/brain-jobs/tests/test_postgres.py-124-lease = queue.claim()
+engine/packages/brain-jobs/tests/test_postgres.py-125-store = LocalFilesystemObjectStore(LocalObjectStoreConfig("filesystem", Path(sys.argv[2]), True))
+engine/packages/brain-jobs/tests/test_postgres.py-126-queue.publish(lease, lambda: store.create_exclusive("checkpoint", str(lease.generation).encode()))
+engine/packages/brain-jobs/tests/test_postgres.py-127-os._exit(23)
+engine/packages/brain-jobs/tests/test_postgres.py-128-"""
+engine/packages/brain-jobs/tests/test_postgres.py-129-    child = subprocess.run(
+engine/packages/brain-jobs/tests/test_postgres.py-130-        [sys.executable, "-c", script, schema, str(tmp_path)], timeout=20, capture_output=True
+engine/packages/brain-jobs/tests/test_postgres.py-131-    )
+engine/packages/brain-jobs/tests/test_postgres.py-132-    assert child.returncode == 23
+engine/packages/brain-jobs/tests/test_postgres.py-133-    store = LocalFilesystemObjectStore(LocalObjectStoreConfig("filesystem", tmp_path, True))

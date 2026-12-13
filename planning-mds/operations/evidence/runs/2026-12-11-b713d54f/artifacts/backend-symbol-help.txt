@@ -1,0 +1,24 @@
+usage: hint.py [-h] [--symbol SYMBOL_NAME] [--json] [--run-id RUN_ID]
+               [--telemetry-file TELEMETRY_FILE] [--view {legacy,routing}]
+               [--max-output-bytes MAX_OUTPUT_BYTES] [--max-items MAX_ITEMS]
+               [--output OUTPUT]
+               [path]
+
+Output KG routing hints for a file or directory path.
+
+positional arguments:
+  path                  Repo-relative file or directory path
+
+options:
+  -h, --help            show this help message and exit
+  --symbol SYMBOL_NAME  Look up a symbol by source name and emit a compact
+                        hint.
+  --json                Output as JSON instead of human-readable text.
+  --run-id RUN_ID       Correlation ID stamped onto emitted telemetry.
+  --telemetry-file TELEMETRY_FILE
+                        Append one JSONL telemetry event for this invocation.
+  --view {legacy,routing}
+  --max-output-bytes MAX_OUTPUT_BYTES
+  --max-items MAX_ITEMS
+  --output OUTPUT       Explicit export under .kg-state/exports or a run's
+                        artifacts/

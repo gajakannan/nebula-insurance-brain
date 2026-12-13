@@ -236,6 +236,14 @@
               "null"
             ]
           }
+        },
+        "qualifiers": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/qualifier"
+          }
         }
       },
       "allOf": [
@@ -282,6 +290,18 @@
             "required": [
               "value_type",
               "cardinality"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "qualifiers"
+            ]
+          },
+          "then": {
+            "required": [
+              "predicate"
             ]
           }
         }
@@ -436,6 +456,69 @@
             "required": [
               "label"
             ]
+          }
+        }
+      ]
+    },
+    "qualifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "value_type",
+        "required"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "value_type": {
+          "enum": [
+            "code",
+            "entity_ref"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "code_of": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
+        },
+        "range": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "value_type": {
+                "const": "code"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "code_of"
+            ],
+            "not": {
+              "required": [
+                "range"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "range"
+            ],
+            "not": {
+              "required": [
+                "code_of"
+              ]
+            }
           }
         }
       ]

@@ -1,0 +1,36 @@
+            .where(OntologyReleaseModuleRow.release_id == release_id)
+            .order_by(OntologyModuleVersionRow.module_id)
+        )
+        out: list[Mapping[str, Any]] = []
+        for (normalized,) in rows:
+            out.extend(normalized.get("constraints", []))
+        return sorted(out, key=lambda c: c["id"])
+
+    async def predicates(self, scope: Scope, release_refs: Sequence[str]) -> list[PredicateRow]:
+        """Predicate contracts of the named releases installed in this tenant/KB only
+        (S0005 AC2). One query, same session."""
+        if not release_refs:
+            return []
+        rows = await self._session.execute(
+            select(
+                OntologyReleaseRow.release_ref,
+                OntologyTermRow.term_iri,
+                OntologyTermRow.predicate_key,
+                OntologyTermRow.cardinality,
+                OntologyTermRow.value_type,
+                OntologyTermRow.temporal_kind,
+                OntologyTermRow.normalized,
+            )
+            .join(OntologyTermRow, OntologyTermRow.release_id == OntologyReleaseRow.id)
+            .where(
+                OntologyReleaseRow.tenant_id == scope[0],
+                OntologyReleaseRow.knowledge_base_id == scope[1],
+                OntologyReleaseRow.release_ref.in_(sorted(set(release_refs))),
+                OntologyTermRow.predicate_key.is_not(None),
+            )
+        )
+        return [PredicateRow(*row) for row in rows]
+
+    async def head(self, scope: Scope, *, for_update: bool = False) -> Selection | None:
+        if for_update:
+            await self._lock_scope(scope)

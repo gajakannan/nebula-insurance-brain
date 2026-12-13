@@ -8,7 +8,7 @@ here commits. Every table is append-only in the database (migration 0017).
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
@@ -26,7 +26,7 @@ from brain_domain.ontology import (
     release_ref_for,
     sha256_jcs,
 )
-from sqlalchemy import func, select, text
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from brain_persistence.assertion_models import AssertionSemantics
@@ -76,6 +76,7 @@ class PredicateRow:
     value_type: str
     temporal_kind: str
     normalized: Mapping[str, Any]
+    qualifier_code_values: Mapping[str, frozenset[str]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -395,10 +396,37 @@ class OntologyReleaseStore:
                 OntologyReleaseRow.tenant_id == scope[0],
                 OntologyReleaseRow.knowledge_base_id == scope[1],
                 OntologyReleaseRow.release_ref.in_(sorted(set(release_refs))),
-                OntologyTermRow.predicate_key.is_not(None),
+                or_(
+                    OntologyTermRow.predicate_key.is_not(None),
+                    OntologyTermRow.term_kind == "code_value",
+                ),
             )
         )
-        return [PredicateRow(*row) for row in rows]
+        records = rows.all()
+        codes: dict[str, dict[str, set[str]]] = {}
+        for row in records:
+            if row.predicate_key is None:
+                code_of = row.normalized.get("code_of")
+                term_id = row.normalized.get("id")
+                if isinstance(code_of, str) and isinstance(term_id, str):
+                    codes.setdefault(row.release_ref, {}).setdefault(code_of, set()).add(term_id)
+        return [
+            PredicateRow(
+                release_ref=row.release_ref,
+                term_iri=row.term_iri,
+                predicate_key=row.predicate_key,
+                cardinality=row.cardinality,
+                value_type=row.value_type,
+                temporal_kind=row.temporal_kind,
+                normalized=row.normalized,
+                qualifier_code_values={
+                    code_of: frozenset(values)
+                    for code_of, values in codes.get(row.release_ref, {}).items()
+                },
+            )
+            for row in records
+            if row.predicate_key is not None
+        ]
 
     async def head(self, scope: Scope, *, for_update: bool = False) -> Selection | None:
         if for_update:

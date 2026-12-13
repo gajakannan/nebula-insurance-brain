@@ -1,0 +1,54 @@
+{
+  "scope": "F0013 installed engine/semantic validation third-party environment and frontend lockfile; no dependency/lockfile changed by feature",
+  "python": {
+    "tool": "pip-audit 2.10.1",
+    "entries": 97,
+    "local_editable_skip_count": 15,
+    "vulnerability_count": 0,
+    "artifact": "artifacts/security/dependency-python.json"
+  },
+  "frontend": {
+    "artifact": "artifacts/security/dependency-frontend.json",
+    "scanner_counts": {
+      "info": 0,
+      "low": 1,
+      "moderate": 0,
+      "high": 3,
+      "critical": 1
+    },
+    "advisories": [
+      {
+        "id": "GHSA-ghv9-86vm-4v8m",
+        "severity": "critical",
+        "module": "cross-spawn",
+        "all_development_only": true
+      },
+      {
+        "id": "GHSA-37g9-w4hg-h9qr",
+        "severity": "high",
+        "module": "ws",
+        "all_development_only": true
+      },
+      {
+        "id": "GHSA-m6qr-m48x-3xhh",
+        "severity": "high",
+        "module": "cross-spawn",
+        "all_development_only": true
+      },
+      {
+        "id": "GHSA-w3gc-668g-rf8f",
+        "severity": "high",
+        "module": "cross-spawn",
+        "all_development_only": true
+      },
+      {
+        "id": "GHSA-3924-r96c-gp9w",
+        "severity": "low",
+        "module": "minimatch",
+        "all_development_only": true
+      }
+    ]
+  },
+  "result": "findings",
+  "security_review_required": true
+}

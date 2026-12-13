@@ -1,0 +1,106 @@
+    elif -exponent >= len(text):
+        body_length = 2 - exponent
+    else:
+        body_length = len(text) + 1
+    if body_length + sign > DECIMAL_MAX_CANONICAL:
+        raise ValueRejected(ValueReason.DECIMAL_INVALID)
+    if exponent >= 0:
+        body = text + "0" * exponent
+    elif -exponent >= len(text):
+        body = "0." + "0" * (-exponent - len(text)) + text
+    else:
+        body = text[:exponent] + "." + text[exponent:]
+    return ("-" if sign else "") + body
+
+
+@cache
+def iso4217_codes() -> frozenset[str]:
+    """The pinned ISO 4217 alphabetic list (`ISO4217_LIST_VERSION`), process-cached."""
+    raw = (
+        resources.files("brain_domain")
+        .joinpath(f"data/iso4217-{ISO4217_LIST_VERSION}.txt")
+        .read_text(encoding="utf-8")
+    )
+    return frozenset(
+        line.strip() for line in raw.splitlines() if line.strip() and not line.startswith("#")
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class Money:
+    amount: str
+    currency: str
+    basis: str | None = None
+
+    def to_json(self) -> dict[str, Json]:
+        value: dict[str, Json] = {"type": "money", "amount": self.amount, "currency": self.currency}
+        if self.basis is not None:
+            value["basis"] = self.basis
+        return value
+
+    def identity(self) -> dict[str, Json]:
+        return {k: v for k, v in self.to_json().items() if k != "type"}
+
+
+def canonical_money(raw: Mapping[str, object], *, basis_required: bool) -> Money:
+    """ADR-0039 decision 4: exact decimal string, ISO 4217 currency, required basis,
+    original currency only. Check order: conversion, amount, currency, basis."""
+    keys = set(raw) - {"type"}
+    if keys & _CONVERSION_KEYS or any("convert" in k or "exchange" in k for k in keys):
+        raise ValueRejected(ValueReason.CONVERTED_MONEY_UNSUPPORTED)
+    if keys - {"amount", "currency", "basis"}:
+        raise ValueRejected(ValueReason.VALUE_TYPE_MISMATCH)
+    amount = raw.get("amount")
+    if isinstance(amount, (int, float)) and not isinstance(amount, bool):
+        raise ValueRejected(ValueReason.MONEY_FLOAT_REJECTED)
+    canonical_amount = canonical_decimal(amount)
+    currency = raw.get("currency")
+    if (
+        not isinstance(currency, str)
+        or not _CURRENCY.match(currency)
+        or currency not in iso4217_codes()
+    ):
+        raise ValueRejected(ValueReason.CURRENCY_INVALID)
+    basis = raw.get("basis")
+    if basis is None:
+        if basis_required:
+            raise ValueRejected(ValueReason.BASIS_REQUIRED)
+    elif not isinstance(basis, str) or not _CODE.match(basis):
+        raise ValueRejected(ValueReason.VALUE_TYPE_MISMATCH)
+    return Money(canonical_amount, currency, basis)
+
+
+@dataclass(frozen=True, slots=True)
+class ScopedIdentifier:
+    scheme: str
+    identifier_type: str
+    value: str
+    normalized_value: str
+    effective_from: str | None = None
+    effective_to: str | None = None
+
+    def to_json(self) -> dict[str, Json]:
+        value: dict[str, Json] = {
+            "type": "identifier",
+            "scheme": self.scheme,
+            "identifier_type": self.identifier_type,
+            "value": self.value,
+            "normalized_value": self.normalized_value,
+        }
+        if self.effective_from is not None:
+            effective: dict[str, Json] = {"from": self.effective_from}
+            if self.effective_to is not None:
+                effective["to"] = self.effective_to
+            value["effective"] = effective
+        return value
+
+    def identity(self) -> dict[str, Json]:
+        """Equality includes the scheme, so normalization never equates two schemes.
+        The verbatim value and effective interval are attributes, not identity."""
+        return {
+            "scheme": self.scheme,
+            "identifier_type": self.identifier_type,
+            "normalized_value": self.normalized_value,
+        }
+
+

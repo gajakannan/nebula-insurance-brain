@@ -1,0 +1,201 @@
+   - React components (feature screens)
+   - Form implementations
+   - TanStack Query hooks
+   - Routing updates
+   - Component tests
+   - UX audit evidence for this feature (command output + dark/light verification notes)
+   - `{NEBULA_PRODUCT_ROOT}/planning-mds/features/F{NNNN}-{slug}/STATUS.md` updates (Frontend Progress section, validation evidence)
+   - `{NEBULA_PRODUCT_ROOT}/planning-mds/features/F{NNNN}-{slug}/GETTING-STARTED.md` updates (key files, verification steps)
+
+#### 1c. AI Engineer (Feature Scope, if AI scope)
+1. **Activate AI Engineer agent** by reading `agents/ai-engineer/SKILL.md`
+2. **Read context:**
+   - AI-related user stories for THIS FEATURE
+   - `{NEBULA_PRODUCT_ROOT}/planning-mds/architecture/SOLUTION-PATTERNS.md`
+   - Existing `{NEBULA_PRODUCT_ROOT}/neuron/` code and interfaces
+3. **Execute responsibilities (feature-scoped):**
+   - Implement AI workflow/prompt/tool logic for this feature
+   - Add/modify MCP resources/tools if the feature requires them
+   - Add runtime guardrails (validation, retries, error handling)
+   - Add tests for AI behavior and integrations
+4. **Follow SOLUTION-PATTERNS.md:**
+   - No hardcoded secrets
+   - Explicit integration contracts with backend/frontend
+   - Observable AI behavior (logs/metrics)
+5. **Outputs (feature-specific):**
+   - `{NEBULA_PRODUCT_ROOT}/neuron/` feature implementation
+   - AI tests
+   - Prompt/config updates
+   - `{NEBULA_PRODUCT_ROOT}/planning-mds/features/F{NNNN}-{slug}/STATUS.md` updates (AI Progress section, validation evidence)
+   - `{NEBULA_PRODUCT_ROOT}/planning-mds/features/F{NNNN}-{slug}/GETTING-STARTED.md` updates (AI runtime / setup notes)
+
+#### 1d. Quality Engineer (Feature Scope)
+1. **Activate Quality Engineer agent** by reading `agents/quality-engineer/SKILL.md`
+2. **Read context:**
+   - User stories for THIS FEATURE with acceptance criteria
+   - Workflows for THIS FEATURE
+   - `{NEBULA_PRODUCT_ROOT}/planning-mds/architecture/SOLUTION-PATTERNS.md`
+3. **Execute responsibilities (feature-scoped):**
+   - Create test plan for this feature
+   - Write E2E test for feature happy path
+   - Write E2E test for feature error scenarios
+   - Validate feature acceptance criteria coverage
+   - Generate coverage report for feature code
+   - When host browser dependencies block Playwright (for example `libnspr4`/`libnss3` missing), run Playwright in the project runtime container (for example official Playwright Docker image matching repo `@playwright/test` version), then record the container command and result in feature execution evidence
+   - **When `security_sensitive_scope = true`:** you are Responsible for *running* the four security scan classes (`dependency`, `secrets`, `sast`, `dast`) via `agents/security/scripts/*.sh` in application runtime containers, writing raw output under `{RUN_ID}/artifacts/security/`, and recording each in the manifest `security_scans{}` block (`ran`/`result`/`artifact`, or `ran: false` + waiver with `reason`/`owner`/`approved_on` for an unavailable scanner). Security owns the verdict — do not skip a class silently (the validator's `security_scan_*` rules fail it).
+4. **Follow SOLUTION-PATTERNS.md:**
+   - Developers own unit/component and endpoint integration tests
+   - QE validates coverage and closes critical cross-tier gaps
+   - E2E tests for feature workflows
+5. **Outputs (feature-specific):**
+   - Test plan for feature
+   - E2E tests (happy path + errors)
+   - Feature test coverage report
+   - When `security_sensitive_scope = true`: `artifacts/security/` raw scan outputs + populated `security_scans{}` manifest block (handed to Security for the verdict)
+   - `{NEBULA_PRODUCT_ROOT}/planning-mds/features/F{NNNN}-{slug}/STATUS.md` updates (QE feature-level signoff entry, validation evidence paths)
+
+#### 1e. DevOps (Feature Deployability Check)
+1. **Activate DevOps agent** by reading `agents/devops/SKILL.md`
+2. **Read context:**
+   - Feature assembly plan (`{NEBULA_PRODUCT_ROOT}/planning-mds/features/F{NNNN}-{slug}/feature-assembly-plan.md`)
+   - Umbrella sequencing/reference plan (`{NEBULA_PRODUCT_ROOT}/planning-mds/architecture/feature-assembly-plan.md`) when cross-feature dependency context is needed
+   - Existing deployment artifacts (`docker-compose*.yml`, Dockerfiles, runtime configs)
+   - Feature-specific runtime requirements from backend/frontend/AI outputs
+3. **Execute responsibilities (feature-scoped):**
+   - Verify feature can run in application runtime containers without breaking existing services
+   - Update runtime/deployment configuration when feature introduces new dependencies
+   - Validate environment-variable contract updates for this feature
+   - Run feature-level container build/start smoke checks and capture evidence paths
+4. **Outputs (feature-specific):**
+   - Deployment/runtime config updates (if required)
+   - Feature deployability check summary with executed command evidence
+   - Updated env var documentation for new feature requirements
+   - `{NEBULA_PRODUCT_ROOT}/planning-mds/features/F{NNNN}-{slug}/STATUS.md` updates (deployability evidence, Cross-Cutting checklist items)
+
+**Completion Criteria for Step 1:**
+- [ ] All required agents completed feature implementation (Backend, Frontend, Quality, DevOps, and AI Engineer if AI scope)
+- [ ] Feature code compiles/builds successfully in application runtime containers
+- [ ] Runtime preflight evidence recorded before validation command execution
+- [ ] No critical errors
+
+---
+
+### Step 2: SELF-REVIEW GATE (Agent Validation)
+
+**Execution Instructions:**
+
+Each agent validates their feature work:
+
+Before self-review checks:
+- [ ] Re-run runtime preflight and confirm validation environment is healthy
+- [ ] If runtime failures are detected, mark `runtime-blocked`, fix runtime, and re-run unchanged validation commands before editing code
+
+1. **Backend Developer self-review:**
+   - [ ] Feature API endpoints implemented per contracts
+   - [ ] Feature domain logic complete and tested
+   - [ ] Unit tests passing for feature logic
+   - [ ] Integration tests passing for feature endpoints
+   - [ ] SOLUTION-PATTERNS.md followed
+   - [ ] Feature acceptance criteria met
+   - [ ] Migration applies successfully (if created)
+
+2. **Frontend Developer self-review:**
+   - [ ] Feature screens implemented per specs
+   - [ ] Feature forms work with validation
+   - [ ] API integration works for feature
+   - [ ] Component tests passing
+   - [ ] SOLUTION-PATTERNS.md followed
+   - [ ] UX rule-set checks passed for this feature (`agents/frontend-developer/references/ux-audit-ruleset.md`)
+   - [ ] `pnpm --dir {NEBULA_PRODUCT_ROOT}/experience lint`, `lint:theme`, `build`, and `test` passed
+   - [ ] `pnpm --dir {NEBULA_PRODUCT_ROOT}/experience test:visual:theme` passed when style/theme changed
+   - [ ] Feature acceptance criteria met
+
+3. **AI Engineer self-review (if AI scope):**
+   - [ ] AI feature behavior meets acceptance criteria
+   - [ ] AI tests passing in AI runtime container
+   - [ ] MCP/tool interfaces validated (if used)
+   - [ ] Safety/cost/observability controls in place
+
+4. **Quality Engineer self-review:**
+   - [ ] Feature test plan complete
+   - [ ] E2E tests passing for feature in application runtime containers
+   - [ ] Coverage adequate for feature code
+   - [ ] All feature acceptance criteria testable
+
+5. **DevOps self-review:**
+   - [ ] Feature deployability checks executed in application runtime containers
+   - [ ] Runtime config/env-var changes documented and versioned
+   - [ ] No runtime orchestration regressions introduced by the feature
+
+**If any self-review fails:**
+- Agent fixes issues
+- Re-runs self-review
+- Repeats until passing
+
+**Gate Criteria:**
+- [ ] Architect confirms feature output matches Step 0 plan
+- [ ] All required agents pass self-review for feature
+- [ ] All feature tests passing in application runtime containers
+- [ ] Runtime preflight evidence attached for failed and passing validation runs
+- [ ] Feature deployability evidence recorded by DevOps
+- [ ] Feature works end-to-end
+
+---
+
+### Step 3: Execute Reviews (Parallel)
+
+**Execution Instructions:**
+
+Run these review agents in parallel:
+
+#### 3a. Code Reviewer
+
+1. **Activate Code Reviewer agent** by reading `agents/code-reviewer/SKILL.md`
+
+2. **Read context:**
+   - Feature code produced in Step 1
+   - Application runtime validation outputs (test, lint, SAST, dependency scan reports)
+   - `{NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md` (feature requirements)
+   - `{NEBULA_PRODUCT_ROOT}/planning-mds/architecture/SOLUTION-PATTERNS.md`
+   - Feature user stories with acceptance criteria
+
+3. **Execute code review (feature-focused):**
+   - Review feature code structure
+   - Check SOLID principles in feature code
+   - Validate clean architecture boundaries
+   - Review feature test coverage and quality
+   - Identify code smells in feature
+   - Validate feature acceptance criteria met
+   - Check SOLUTION-PATTERNS.md compliance
+   - Assess vertical slice completeness
+
+4. **Produce feature code review report:**
+   ```markdown
+   # Feature Code Review Report
+
+   Feature: [Feature Name]
+
+   ## Summary
+   - Assessment: [APPROVED / APPROVED WITH RECOMMENDATIONS / REJECTED]
+   - Files reviewed: [count]
+   - Issues found: [count by severity]
+
+   ## Vertical Slice Completeness
+   - [ ] Backend complete (API endpoints functional)
+   - [ ] Frontend complete (screens functional)
+   - [ ] AI layer complete (if AI scope)
+   - [ ] Tests complete (unit, integration, E2E)
+   - [ ] Can be deployed independently
+
+   ## Findings
+   - Critical: [list]
+   - High: [list]
+   - Medium: [list]
+   - Low: [list]
+
+   ## Pattern Compliance
+   - [ ] Clean architecture respected
+   - [ ] SOLID principles followed
+   - [ ] SOLUTION-PATTERNS.md applied
+   - [ ] Test coverage ≥80% for feature logic
+

@@ -20,6 +20,10 @@ bindings:
     - docker-compose.yml
     - docker/postgres/**
     - docker/DEPENDENCY-MATRIX.md
+    validation:
+    - scripts/dev/check_pins.py
+    tests:
+    - scripts/validation/tests/test_check_pins.py
 - id: capability:local-inference-service
   paths:
     infra:

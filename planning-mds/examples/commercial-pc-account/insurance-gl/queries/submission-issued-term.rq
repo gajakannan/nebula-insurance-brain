@@ -1,0 +1,4 @@
+PREFIX n: <urn:nebula:ont:>
+SELECT ?submission ?issuedTerm WHERE {
+  ?submission a n:insurance.submission ; n:insurance.submission.requested-term ?issuedTerm .
+} ORDER BY ?submission

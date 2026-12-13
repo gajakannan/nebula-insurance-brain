@@ -1,0 +1,39 @@
+            entity_refs,
+            object_entity_id,
+            member,
+            key_text,
+        )
+
+    async def evidence_source_keys(self, key: object) -> tuple[ResourceKey, ...]:
+        """Source artifacts of a name member's evidence assertion. Tolerant: a
+        malformed key adds no key and is rejected later with its reason."""
+        member = key.get("member") if isinstance(key, Mapping) else None
+        if not isinstance(member, Mapping) or member.get("type") != ValueType.NAME.value:
+            return ()
+        evidence = member.get("evidence")
+        assertion = _uuid(evidence.get("assertion_id")) if isinstance(evidence, Mapping) else None
+        knowledge_base_id = (
+            _uuid(key.get("knowledge_base_id")) if isinstance(key, Mapping) else None
+        )
+        if assertion is None or knowledge_base_id is None:
+            return ()
+        artifacts = await self._store.name_evidence_artifacts(assertion, knowledge_base_id)
+        return tuple(sorted(ResourceKey(ResourceType.CONTENT_ARTIFACT, a) for a in artifacts))
+
+    async def resolve(
+        self,
+        key: Mapping[str, object],
+        *,
+        authorized_scope: tuple[UUID, UUID],
+        source_keys: Sequence[ResourceKey],
+        actor_id: UUID,
+        decision: AuthorizationDecision | None = None,
+    ) -> ResolutionResult:
+        """Return the existing or newly created slot. Raises `SlotRejected`."""
+        if not isinstance(key, Mapping):
+            raise SlotRejected(SlotReason.PREDICATE_KEY_INVALID)
+        # F0012: load the pinned release's contracts for this scope before parsing.
+        await prepare_registry(self._registry, authorized_scope, [key.get("predicate_release_ref")])
+        request = self._parse(key)
+        tenant_id, knowledge_base_id = authorized_scope
+        subject = _uuid(key.get("subject_entity_id"))

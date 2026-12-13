@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="0.291" timestamp="2026-12-12T22:01:25.505386+00:00" hostname="5375a45c5219"><testcase classname="" name="test_policy_context_requires_its_own_account" time="0.002"><failure message="AssertionError: assert 'PASS' == 'FAIL'&#10;  &#10;  - FAIL&#10;  + PASS">def test_policy_context_requires_its_own_account():
+        valid = examples.example_outcome(ROOT, {"entity_kind": "policy", "terms": ["one"], "accounts": ["own-account"]})
+        assert valid["structural"] == "PASS"
+        missing = examples.example_outcome(ROOT, {"entity_kind": "policy", "terms": ["one"], "accounts": []})
+&gt;       assert missing["structural"] == "FAIL"
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+scripts/validation/tests/test_f0013_examples.py:43: AssertionError</failure></testcase><testcase classname="" name="test_supplied_policy_number_requires_issuer_scope" time="0.003"><failure message="AssertionError: assert 'PASS' == 'FAIL'&#10;  &#10;  - FAIL&#10;  + PASS">def test_supplied_policy_number_requires_issuer_scope():
+        context = {"entity_kind": "policy-term", "policies": ["one"]}
+        assert examples.example_outcome(ROOT, context)["structural"] == "PASS"
+        scoped = {"type": "identifier", "scheme": "carrier:EX-PC-MAPLE", "identifier_type": "policy-number", "value": "P-1"}
+        assert examples.example_outcome(ROOT, {**context, "policy_number": scoped})["structural"] == "PASS"
+        for number in ({"type": "identifier", "value": "P-1"}, {**scoped, "scheme": "carrier"}):
+            invalid = examples.example_outcome(ROOT, {**context, "policy_number": number})
+&gt;           assert invalid["structural"] == "FAIL"
+E           AssertionError: assert 'PASS' == 'FAIL'
+E             
+E             - FAIL
+E             + PASS
+
+scripts/validation/tests/test_f0013_examples.py:55: AssertionError</failure></testcase><testcase classname="" name="test_supplied_money_requires_supported_iso_currency" time="0.001"><failure message="AssertionError: assert 'PASS' == 'FAIL'&#10;  &#10;  - FAIL&#10;  + PASS">def test_supplied_money_requires_supported_iso_currency():
+        money = {"type": "money", "amount": "1", "currency": "ZZZ", "basis": "insurance.limit-basis.each-occurrence"}
+        invalid = examples.example_outcome(ROOT, {"limits": [money]})
+&gt;       assert invalid["structural"] == "FAIL"
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+scripts/validation/tests/test_f0013_examples.py:63: AssertionError</failure></testcase></testsuite></testsuites>

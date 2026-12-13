@@ -1,0 +1,126 @@
+experience/package.json:7:  "description": "The Nebula native React shell (F0021): OIDC session through the same-origin BFF, route seam and the rehosted Review Panel.",
+experience/package.json:56:    "jsdom": "^25.0.1",
+experience/vite.config.ts:7:const engine = process.env.BRAIN_ENGINE_URL ?? "http://localhost:8100";
+experience/vite.config.ts:19:  server: { proxy: apiProxy },
+experience/vite.config.ts:35:    environment: "jsdom",
+experience/src/shell/pages/pages.tsx:58: * only when the identity provider's return was observed (`?end_session=completed`). */
+experience/src/shell/session/sessionStore.ts:9:  /** Server time minus local time at the last read, so deadlines use the server's clock. */
+experience/src/shell/session/sessionStore.ts:10:  serverOffsetMs: number;
+experience/src/shell/session/sessionStore.ts:20:  serverOffsetMs: 0,
+experience/src/shell/session/sessionStore.ts:25:      serverOffsetMs: Date.parse(session.session.server_time) - Date.now(),
+experience/src/shell/session/sessionStore.ts:31:export function serverNow(): number {
+experience/src/shell/session/sessionStore.ts:32:  return Date.now() + useSessionStore.getState().serverOffsetMs;
+experience/src/shell/session/signOut.ts:9:/** Sign-out (S0005): the server revokes upstream, ends the session and clears the cookie; the
+experience/src/shell/session/types.ts:20:    server_time: string;
+experience/src/shell/session/blockedQueue.ts:5:/** A state-changing request that the session expiry stopped before the server received it.
+experience/src/shell/components/IdleWarning.tsx:2:import { serverNow, useSessionStore } from "../session/sessionStore";
+experience/src/shell/components/IdleWarning.tsx:7:/** Shown from `idle_expires_at − idle_warning_seconds`, measured on the server's clock
+experience/src/shell/components/IdleWarning.tsx:11:  const [now, setNow] = useState(serverNow());
+experience/src/shell/components/IdleWarning.tsx:14:    const timer = setInterval(() => setNow(serverNow()), 1000);
+experience/src/features/review-panel/Viewport.tsx:5:// pdf.js needs its worker script served as a URL; Vite resolves this to a hashed
+experience/scripts/contracts/runtime.test.mjs:82:test('portable decoder preserves opaque keys, supplementary characters and exact strings', () => {
+experience/scripts/contracts/runtime.test.mjs:160:  for (const value of ['x y', 'https://example.test/%zz', 'https://例え.test/', 'http://[bad]/', 'http://[::1', 'http://x:bad/', '1x:bad', '#a#b', 'http://u@u@host/', 'relative[x]', '?q=[x]']) assert.equal(portableUriReference(value), false, value);
+experience/scripts/contracts/runtime.test.mjs:275:  symlinkSync('/etc/hosts', path.join(linked, 'test.schema.json'));
+experience/src/shell/__tests__/support.tsx:26:      server_time: new Date(now).toISOString(),
+experience/src/shell/__tests__/frame.test.tsx:119:  it("appears 120 s before the idle deadline on the server's clock, and 'Stay signed in' sends one request", async () => {
+experience/src/shell/__tests__/frame.test.tsx:124:    // Server clock is 10 minutes ahead of this browser's clock; idle ends 30 min after server time.
+experience/src/shell/__tests__/frame.test.tsx:125:    const serverNow = Date.now() + 10 * 60_000;
+experience/src/shell/__tests__/frame.test.tsx:126:    session.session.server_time = new Date(serverNow).toISOString();
+experience/src/shell/__tests__/frame.test.tsx:127:    // 122 s left on the server's clock: the warning is due (120 s) two seconds from now.
+experience/src/shell/__tests__/frame.test.tsx:128:    session.session.idle_expires_at = new Date(serverNow + 122_000).toISOString();
+experience/scripts/contracts/runtime.mjs:202:    const hostport = authority.slice(at + 1);
+experience/scripts/contracts/runtime.mjs:204:    if (hostport.startsWith('[')) {
+experience/scripts/contracts/runtime.mjs:205:      const match = /^\[([^\]]+)\](?::([0-9]*))?$/.exec(hostport);
+experience/scripts/contracts/runtime.mjs:208:    } else if (!/^[A-Za-z0-9\-._~!$&'()*+,;=%]*(?::[0-9]*)?$/.test(hostport)) return false;
+experience/src/shell/__tests__/reauth.test.tsx:26:    const params = new URL(url, "http://localhost").searchParams;
+experience/src/generated/contracts/v1/document-date-record.schema.json:5:  "description": "Append-only candidates and explicit selections; no automatic precedence. HUMAN provenance needs a trusted verifier, not schema validity alone. In v0.1 every selection, including a clear, carries a verified human selection decision; a service principal may record candidates but cannot select. A null candidate explicitly clears the selected date; no selection means undated. YEAR/MONTH/DAY preserve supplied precision.",
+experience/src/shell/__tests__/app.test.tsx:89:  it("confirms the identity-provider sign-out only when the return was observed", () => {
+experience/src/generated/contracts/v1/ui-metadata.json:10:      "description": "F0006 server-computed protected result. F0016 must durably persist outcomes before marking a run complete. This internal result is not an HTTP endpoint or general log payload. No field grants permission.",
+experience/src/generated/contracts/v1/ui-metadata.json:89:      "description": "F0005-S0001-AC2 (ADR-0073 amendment 2026-10-27): OCR observed during this conversion. Absent or null means not observed (historical producers); never inferred."
+experience/src/generated/contracts/v1/ui-metadata.json:94:      "description": "Manifest of one accepted parse-once content artifact bundle (master blueprint sections 80, 81, 108.1; F0001-S0003). F0004 compatibility clarification: source.pdf is the observed retained-PDF filename; no v2 metadata is synthesized for legacy artifacts.",
+experience/src/generated/contracts/v1/ui-metadata.json:98:      "description": "F0005-S0001-AC2 (ADR-0073 amendment 2026-10-27): OCR observed during this conversion. Absent or null means not observed (historical producers); never inferred."
+experience/src/generated/contracts/v1/ui-metadata.json:109:      "description": "Append-only candidates and explicit selections; no automatic precedence. HUMAN provenance needs a trusted verifier, not schema validity alone. In v0.1 every selection, including a clear, carries a verified human selection decision; a service principal may record candidates but cannot select. A null candidate explicitly clears the selected date; no selection means undated. YEAR/MONTH/DAY preserve supplied precision.",
+experience/src/generated/contracts/v1/ui-metadata.json:137:      "description": "ADR-0039 D5 scoped identifier. normalized_value is server-computed from the identifier-type normalization table; a supplied value that differs is rejected."
+experience/src/generated/contracts/v1/ui-metadata.json:143:      "description": "ADR-0066 name value. normalized is server-computed (NFC, casefold, whitespace collapse); evidence must name an admitted F0006 v2 assertion in the slot's tenant/KB."
+experience/src/generated/contracts/v1/ui-metadata.json:163:      "description": "F0007 server-computed resolution outcome (ADR-0077). Internal service result, not an HTTP payload. A rejection writes no slot, qualifier or member row. Authorization denial is not an outcome here: the caller receives the facade's non-disclosing denial before any validation detail.",
+experience/src/generated/contracts/v1/ui-metadata.json:182:      "description": "Optional echo. If present it must equal the server-derived values, otherwise ATTESTATION_MISMATCH."
+experience/src/generated/contracts/v1/ui-metadata.json:185:      "description": "Known start. Omit or null for an unknown start: the server floors it at attested_from or rejects START_UNATTESTED."
+experience/src/generated/contracts/v1/ui-metadata.json:191:      "description": "IANA time-zone name, for example America/Chicago or the fixed-offset Etc/GMT+6. Existence is validated against the server's zone database, not by this schema."
+experience/src/generated/contracts/v1/ui-metadata.json:194:      "description": "How the start was obtained. TEMPLATE_FIELD and HUMAN count as grade A (G1 decision 1). ATTESTATION_FLOOR is server-assigned when the start is unknown and is never accepted from a caller."
+experience/src/generated/contracts/v1/ui-metadata.json:243:      "title": "Reserved future learning identity v1"
+experience/src/generated/contracts/v1/ui-metadata.json:254:      "description": "POST /auth/logout response (ADR-0082 D7, F0021-S0005). Reports the upstream revocation outcome truthfully; a failed revocation is never reported as success. end_session reports how the IdP end-session started: `pending` with the URL (client_id only; no id_token_hint, state or post_logout_redirect_uri, which authentik 2026.2 does not implement) and the __Host-nebula_logout cookie set on the same response, or `failed` when no end-session endpoint is available. The final outcome (completed, failed or unconfirmed) is recorded server-side by GET /auth/end-session/return (bound by that cookie) or the 2-minute sweep and shown on the signed-out page.",
+experience/src/generated/contracts/v1/ui-metadata.json:258:      "description": "The server session is ended and its tokens discarded in every case."
+experience/src/generated/contracts/v1/ui-metadata.json:307:      "description": "Effective CORRECT decision -> its reserved future-learning identity."
+experience/src/generated/contracts/v1/browser-session-v1.schema.json:63:        "server_time"
+experience/src/generated/contracts/v1/browser-session-v1.schema.json:78:        "server_time": {
+experience/src/generated/contracts/v1/logout-result-v1.schema.json:5:  "description": "POST /auth/logout response (ADR-0082 D7, F0021-S0005). Reports the upstream revocation outcome truthfully; a failed revocation is never reported as success. end_session reports how the IdP end-session started: `pending` with the URL (client_id only; no id_token_hint, state or post_logout_redirect_uri, which authentik 2026.2 does not implement) and the __Host-nebula_logout cookie set on the same response, or `failed` when no end-session endpoint is available. The final outcome (completed, failed or unconfirmed) is recorded server-side by GET /auth/end-session/return (bound by that cookie) or the 2-minute sweep and shown on the signed-out page.",
+experience/src/generated/contracts/v1/logout-result-v1.schema.json:20:      "description": "The server session is ended and its tokens discarded in every case."
+experience/src/generated/contracts/v1/change-reason-policy-v1.schema.json:29:          "change_reason_reserved",
+experience/src/generated/contracts/v1/change-reason-policy-v1.schema.json:249:                "change_reason_reserved",
+experience/src/generated/contracts/v1/fact-slot-key-v1.schema.json:200:      "description": "ADR-0039 D5 scoped identifier. normalized_value is server-computed from the identifier-type normalization table; a supplied value that differs is rejected.",
+experience/src/generated/contracts/v1/fact-slot-key-v1.schema.json:250:      "description": "ADR-0066 name value. normalized is server-computed (NFC, casefold, whitespace collapse); evidence must name an admitted F0006 v2 assertion in the slot's tenant/KB.",
+experience/src/generated/contracts/v1/fact-slot-resolution-result-v1.schema.json:5:  "description": "F0007 server-computed resolution outcome (ADR-0077). Internal service result, not an HTTP payload. A rejection writes no slot, qualifier or member row. Authorization denial is not an outcome here: the caller receives the facade's non-disclosing denial before any validation detail.",
+experience/src/generated/contracts/v1/assertion-admission-result-v1.schema.json:5:  "description": "F0006 server-computed protected result. F0016 must durably persist outcomes before marking a run complete. This internal result is not an HTTP endpoint or general log payload. No field grants permission.",
+experience/src/generated/contracts/v1/assertion-admission-result-v1.schema.json:36:          "server_evidence",
+experience/src/generated/contracts/v1/assertion-admission-result-v1.schema.json:47:          "server_evidence": {
+experience/src/generated/contracts/v1/assertion-admission-result-v1.schema.json:300:    "server_evidence": {
+experience/src/generated/contracts/v1/assertion-admission-result-v1.schema.json:394:        "server_evidence",
+experience/src/generated/contracts/v1/assertion-admission-result-v1.schema.json:405:        "server_evidence": {
+experience/src/generated/contracts/v1/learning-candidate-reservation-v1.schema.json:4:  "title": "Reserved future learning identity v1",
+experience/src/generated/contracts/v1/learning-candidate-reservation-v1.schema.json:16:    "reserved_at"
+experience/src/generated/contracts/v1/learning-candidate-reservation-v1.schema.json:50:    "reserved_at": {
+experience/src/generated/contracts/v1/provenance-result-v1.schema.json:1183:            "description": "Effective CORRECT decision -> its reserved future-learning identity.",
+experience/src/generated/contracts/v1/provenance-result-v1.schema.json:1186:                "const": "reserved_learning"
+experience/src/generated/contracts/v1/content-artifact-manifest-v2.schema.json:202:        "environment_digest",
+experience/src/generated/contracts/v1/content-artifact-manifest-v2.schema.json:219:        "environment_digest": {
+experience/src/generated/contracts/v1/content-artifact-manifest-v2.schema.json:261:          "description": "F0005-S0001-AC2 (ADR-0073 amendment 2026-10-27): OCR observed during this conversion. Absent or null means not observed (historical producers); never inferred.",
+experience/src/generated/contracts/v1/content-artifact-manifest.schema.json:5:  "description": "Manifest of one accepted parse-once content artifact bundle (master blueprint sections 80, 81, 108.1; F0001-S0003). F0004 compatibility clarification: source.pdf is the observed retained-PDF filename; no v2 metadata is synthesized for legacy artifacts.",
+experience/src/generated/contracts/v1/content-artifact-manifest.schema.json:117:        "environment_digest"
+experience/src/generated/contracts/v1/content-artifact-manifest.schema.json:132:        "environment_digest": {
+experience/src/generated/contracts/v1/content-artifact-manifest.schema.json:168:          "description": "F0005-S0001-AC2 (ADR-0073 amendment 2026-10-27): OCR observed during this conversion. Absent or null means not observed (historical producers); never inferred.",
+experience/src/generated/contracts/v1/fact-temporal-v1.schema.json:11:      "description": "IANA time-zone name, for example America/Chicago or the fixed-offset Etc/GMT+6. Existence is validated against the server's zone database, not by this schema.",
+experience/src/generated/contracts/v1/fact-temporal-v1.schema.json:27:      "description": "How the start was obtained. TEMPLATE_FIELD and HUMAN count as grade A (G1 decision 1). ATTESTATION_FLOOR is server-assigned when the start is unknown and is never accepted from a caller.",
+experience/src/generated/contracts/v1/fact-temporal-v1.schema.json:53:          "description": "Known start. Omit or null for an unknown start: the server floors it at attested_from or rejects START_UNATTESTED.",
+experience/src/generated/contracts/v1/fact-temporal-v1.schema.json:71:          "description": "Optional echo. If present it must equal the server-derived values, otherwise ATTESTATION_MISMATCH.",
+experience/src/generated/contracts/v1/brain-api.openapi.json:95:        "description": "Reserved for webhook mapping failures; user denials are reported as 404"
+experience/src/generated/contracts/v1/brain-api.openapi.json:245:              "server_evidence": {
+experience/src/generated/contracts/v1/brain-api.openapi.json:341:              "server_evidence",
+experience/src/generated/contracts/v1/brain-api.openapi.json:459:          "server_evidence": {
+experience/src/generated/contracts/v1/brain-api.openapi.json:550:        "description": "F0006 server-computed protected result. F0016 must durably persist outcomes before marking a run complete. This internal result is not an HTTP endpoint or general log payload. No field grants permission.",
+experience/src/generated/contracts/v1/brain-api.openapi.json:598:                "server_evidence": {
+experience/src/generated/contracts/v1/brain-api.openapi.json:694:                "server_evidence",
+experience/src/generated/contracts/v1/brain-api.openapi.json:1283:              "server_time": {
+experience/src/generated/contracts/v1/brain-api.openapi.json:1292:              "server_time"
+experience/src/generated/contracts/v1/brain-api.openapi.json:1913:                      "change_reason_reserved",
+experience/src/generated/contracts/v1/brain-api.openapi.json:2125:                "change_reason_reserved",
+experience/src/generated/contracts/v1/brain-api.openapi.json:2171:        "description": "Manifest of one accepted parse-once content artifact bundle (master blueprint sections 80, 81, 108.1; F0001-S0003). F0004 compatibility clarification: source.pdf is the observed retained-PDF filename; no v2 metadata is synthesized for legacy artifacts.",
+experience/src/generated/contracts/v1/brain-api.openapi.json:2220:              "environment_digest": {
+experience/src/generated/contracts/v1/brain-api.openapi.json:2237:              "environment_digest"
+experience/src/generated/contracts/v1/brain-api.openapi.json:2252:                "description": "F0005-S0001-AC2 (ADR-0073 amendment 2026-10-27): OCR observed during this conversion. Absent or null means not observed (historical producers); never inferred.",
+experience/src/generated/contracts/v1/brain-api.openapi.json:2495:              "environment_digest": {
+experience/src/generated/contracts/v1/brain-api.openapi.json:2519:              "environment_digest",
+experience/src/generated/contracts/v1/brain-api.openapi.json:2536:                "description": "F0005-S0001-AC2 (ADR-0073 amendment 2026-10-27): OCR observed during this conversion. Absent or null means not observed (historical producers); never inferred.",
+experience/src/generated/contracts/v1/brain-api.openapi.json:3726:        "description": "Append-only candidates and explicit selections; no automatic precedence. HUMAN provenance needs a trusted verifier, not schema validity alone. In v0.1 every selection, including a clear, carries a verified human selection decision; a service principal may record candidates but cannot select. A null candidate explicitly clears the selected date; no selection means undated. YEAR/MONTH/DAY preserve supplied precision.",
+experience/src/generated/contracts/v1/brain-api.openapi.json:4356:            "description": "ADR-0039 D5 scoped identifier. normalized_value is server-computed from the identifier-type normalization table; a supplied value that differs is rejected.",
+experience/src/generated/contracts/v1/brain-api.openapi.json:4435:            "description": "ADR-0066 name value. normalized is server-computed (NFC, casefold, whitespace collapse); evidence must name an admitted F0006 v2 assertion in the slot's tenant/KB.",
+experience/src/generated/contracts/v1/brain-api.openapi.json:4694:        "description": "F0007 server-computed resolution outcome (ADR-0077). Internal service result, not an HTTP payload. A rejection writes no slot, qualifier or member row. Authorization denial is not an outcome here: the caller receives the facade's non-disclosing denial before any validation detail.",
+experience/src/generated/contracts/v1/brain-api.openapi.json:4922:                "description": "Optional echo. If present it must equal the server-derived values, otherwise ATTESTATION_MISMATCH.",
+experience/src/generated/contracts/v1/brain-api.openapi.json:4958:                "description": "Known start. Omit or null for an unknown start: the server floors it at attested_from or rejects START_UNATTESTED.",
+experience/src/generated/contracts/v1/brain-api.openapi.json:5025:            "description": "IANA time-zone name, for example America/Chicago or the fixed-offset Etc/GMT+6. Existence is validated against the server's zone database, not by this schema.",
+experience/src/generated/contracts/v1/brain-api.openapi.json:5031:            "description": "How the start was obtained. TEMPLATE_FIELD and HUMAN count as grade A (G1 decision 1). ATTESTATION_FLOOR is server-assigned when the start is unknown and is never accepted from a caller.",
+experience/src/generated/contracts/v1/brain-api.openapi.json:5998:          "reserved_at": {
+experience/src/generated/contracts/v1/brain-api.openapi.json:6024:          "reserved_at"
+experience/src/generated/contracts/v1/brain-api.openapi.json:6026:        "title": "Reserved future learning identity v1",
+experience/src/generated/contracts/v1/brain-api.openapi.json:6347:        "description": "POST /auth/logout response (ADR-0082 D7, F0021-S0005). Reports the upstream revocation outcome truthfully; a failed revocation is never reported as success. end_session reports how the IdP end-session started: `pending` with the URL (client_id only; no id_token_hint, state or post_logout_redirect_uri, which authentik 2026.2 does not implement) and the __Host-nebula_logout cookie set on the same response, or `failed` when no end-session endpoint is available. The final outcome (completed, failed or unconfirmed) is recorded server-side by GET /auth/end-session/return (bound by that cookie) or the 2-minute sweep and shown on the signed-out page.",
+experience/src/generated/contracts/v1/brain-api.openapi.json:6506:            "description": "The server session is ended and its tokens discarded in every case."
+experience/src/generated/contracts/v1/brain-api.openapi.json:8359:                  "description": "Effective CORRECT decision -> its reserved future-learning identity.",
+experience/src/generated/contracts/v1/brain-api.openapi.json:8362:                      "const": "reserved_learning"
+experience/src/generated/contracts/v1/brain-api.openapi.json:9995:    "description": "Semantic API for Nebula Insurance Brain. This revision covers F0001: the health endpoint and the proof-scope reads, the native review decision endpoint, and the canonical commit endpoint. Every protected path verifies credentials before any storage read, hydrates resource attributes server-side, evaluates policy through the Casbin adapter, and audits the decision. Denials are reported as 404 so resource existence is never disclosed (master blueprint sections 66, 118.2). F0002 design: all protected operations use current typed scope and restriction checks with durable decision audit. Internal AuthX context is never a public request payload; role grants remain unchanged. F0002 runtime is approved in its archived feature evidence. F0004 proposes dual-version verified content reads and integrity/unavailable responses; those refinements received Phase B design approval on 2026-10-16; implementation proof remains required. F0021 adds the same-origin browser session (ADR-0082): the sign-in, sign-out and session routes and an HttpOnly session cookie (`sessionCookie`) as an alternative to the bearer token on the existing routes. A request that carries both is refused (400 ambiguous_credentials); state-changing cookie requests also need `X-CSRF-Token` and a same-origin Origin (403 csrf_rejected); an expired session is 401 session_expired; a client with too many rejected credentials gets 429 rate_limited. Route handlers, bodies and the non-disclosing 404 are unchanged.",
+experience/src/generated/contracts/v1/brain-api.openapi.json:10465:            "description": "Reserved by the shared error catalog. These resource operations return 404 for authorization denial to conceal existence."
+experience/src/generated/contracts/v1/brain-api.openapi.json:10541:            "description": "Reserved by the shared error catalog. These resource operations return 404 for authorization denial to conceal existence."
+experience/src/generated/contracts/v1/brain-api.openapi.json:10653:            "description": "Reserved by the shared error catalog. These resource operations return 404 for authorization denial to conceal existence."
+experience/src/generated/contracts/v1/brain-api.openapi.json:10711:            "description": "Reserved by the shared error catalog. These resource operations return 404 for authorization denial to conceal existence."
+experience/src/generated/contracts/v1/brain-api.openapi.json:10837:  "servers": [
+experience/src/generated/contracts/v1/brain-api.openapi.json:10840:      "url": "http://localhost:8080"
+experience/src/generated/contracts/v1/brain-api.openapi.json:10867:    "authority": "server-derived-only",
+experience/src/generated/contracts/v1/brain-api.openapi.json:10877:    "compatibility": "Preserve existing reader selection, payloads, refusal codes and current source READ order; no schema validity grants authorization.",

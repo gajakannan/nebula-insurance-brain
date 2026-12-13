@@ -1,0 +1,206 @@
+
+def _command_compiles_projection(command: str) -> bool:
+    """A command that regenerates the compiled projection trio + tracker regions (F0006-S0009)."""
+    c = command.casefold()
+    return "compile.py" in c or ("validate.py" in c and "--check-reproducible" in c)
+
+
+# §10 / §17 — which run-folder files must exist for a given stage.
+def stage_required_files(stage: str, runtime_bearing: bool, security_required: bool) -> list[str]:
+    base = [
+        "README.md",
+        "action-context.md",
+        "artifact-trace.md",
+        "gate-decisions.md",
+        "commands.log",
+        "lifecycle-gates.log",
+        "evidence-manifest.json",
+        "g0-assembly-plan-validation.md",
+    ]
+    if stage == "G0":
+        return base
+    if runtime_bearing:
+        base.append(RUNTIME_PREFLIGHT_FILE)
+    if stage == "G1":
+        return base
+    base += [
+        "g2-self-review.md",
+        "test-plan.md",
+        "test-execution-report.md",
+        "coverage-report.md",
+        "deployability-check.md",
+    ]
+    if stage == "G2":
+        return base
+    base.append("code-review-report.md")
+    if security_required:
+        base.append(SECURITY_REVIEW_FILE)
+    if stage == "G3":
+        return base
+    if stage == "G4":
+        return base
+    base.append("signoff-ledger.md")
+    if stage == "G5":
+        return base
+    base.append("feature-action-execution.md")
+    if stage == "G6":
+        return base
+    if stage == "G7":
+        return base
+    base.append("pm-closeout.md")
+    return base
+
+
+# §7 path-class globs (framework default). Each glob maps to the booleans it forces.
+DEFAULT_PATH_CLASSES: dict[str, set[str]] = {
+    "experience/**": {"frontend_in_scope"},
+    "engine/**": {"runtime_bearing"},
+    "engine/**/Migrations/**": {"runtime_bearing", "deployment_config_changed"},
+    "**/migrations/**": {"runtime_bearing", "deployment_config_changed"},
+    "**/Dockerfile": {"deployment_config_changed"},
+    "**/Dockerfile.*": {"deployment_config_changed"},
+    "**/docker-compose*.y?ml": {"deployment_config_changed"},
+    ".github/workflows/**": {"deployment_config_changed"},
+    "ci/**": {"deployment_config_changed"},
+    "**/appsettings*.json": {"deployment_config_changed"},
+    "**/.env*": {"deployment_config_changed"},
+    "**/config/**": {"deployment_config_changed"},
+    "**/Auth*/**": {"security_sensitive_scope"},
+    "**/Identity*/**": {"security_sensitive_scope"},
+    "**/Permissions/**": {"security_sensitive_scope"},
+    "**/Security/**": {"security_sensitive_scope"},
+    "**/Secrets/**": {"security_sensitive_scope"},
+    "**/Tests/**": {"runtime_bearing"},
+    "**/*.Tests/**": {"runtime_bearing"},
+    "experience/**/*.test.*": {"runtime_bearing"},
+    "experience/**/*.spec.*": {"runtime_bearing"},
+}
+
+REGEX_FLAG_NAMES = {"ignorecase": re.IGNORECASE, "multiline": re.MULTILINE}
+RECOGNIZED_WAIVER_KEYS = {"coverage", "validator_defect"}
+
+# §11 / §14 verdict whitelists.
+PASSING_PASS_RESULTS = {"PASS", "PASS WITH RECOMMENDATIONS"}
+PASSING_APPROVED_RESULTS = {"APPROVED", "APPROVED WITH RECOMMENDATIONS"}
+ROLE_PASSING_REVIEWS = PASSING_APPROVED_RESULTS | PASSING_PASS_RESULTS
+
+
+# §11 gate_results requirement matrix.
+GATE_SPEC: dict[str, dict[str, Any]] = {
+    "assembly_plan_validation": {
+        "stages": {"G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "closeout"},
+        "passing": PASSING_PASS_RESULTS,
+        "artifact": "g0-assembly-plan-validation.md",
+        "condition": "always",
+    },
+    "runtime_preflight": {
+        "stages": {"G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "closeout"},
+        "passing": PASSING_PASS_RESULTS,
+        "artifact": "g1-runtime-preflight.md",
+        "condition": "runtime_bearing",
+    },
+    "self_review": {
+        "stages": {"G2", "G3", "G4", "G5", "G6", "G7", "G8", "closeout"},
+        "passing": PASSING_PASS_RESULTS,
+        "artifact": "g2-self-review.md",
+        "condition": "always",
+    },
+    "deployability": {
+        "stages": {"G2", "G3", "G4", "G5", "G6", "G7", "G8", "closeout"},
+        "passing": PASSING_PASS_RESULTS,
+        "artifact": "deployability-check.md",
+        "condition": "always",
+    },
+    "signoff": {
+        "stages": {"G5", "G6", "G7", "G8", "closeout"},
+        "passing": PASSING_PASS_RESULTS,
+        "artifact": "signoff-ledger.md",
+        "condition": "always",
+    },
+    "pm_closeout": {
+        "stages": {"G8", "closeout"},
+        "passing": PASSING_APPROVED_RESULTS,
+        "artifact": "pm-closeout.md",
+        "condition": "always",
+    },
+    "tracker_sync": {
+        "stages": {"G8", "closeout"},
+        "passing": PASSING_PASS_RESULTS,
+        "artifact": "lifecycle-gates.log",
+        "condition": "always",
+    },
+    "kg_reconciliation": {
+        "stages": {"G7", "G8", "closeout"},
+        "passing": PASSING_PASS_RESULTS,
+        "artifact": "kg-reconciliation.md",
+        "condition": "always",
+    },
+}
+
+# §11 role_results requirement matrix.
+ROLE_SPEC: dict[str, dict[str, Any]] = {
+    "Quality Engineer": {
+        "required_artifacts": ["test-plan.md", "test-execution-report.md", "coverage-report.md"],
+        "verdict_artifact": "test-execution-report.md",
+        "passing": PASSING_PASS_RESULTS,
+        "condition": "always",
+        "stages": {"G2", "G3", "G4", "G5", "G6", "G7", "G8", "closeout"},
+    },
+    "Code Reviewer": {
+        "required_artifacts": ["code-review-report.md"],
+        "verdict_artifact": "code-review-report.md",
+        "passing": ROLE_PASSING_REVIEWS,
+        "condition": "always",
+        "stages": {"G3", "G4", "G5", "G6", "G7", "G8", "closeout"},
+    },
+    "Security Reviewer": {
+        "required_artifacts": ["security-review-report.md"],
+        "verdict_artifact": "security-review-report.md",
+        "passing": PASSING_PASS_RESULTS,
+        "condition": "security",
+        "stages": {"G3", "G4", "G5", "G6", "G7", "G8", "closeout"},
+    },
+    "DevOps": {
+        "required_artifacts": ["deployability-check.md"],
+        "verdict_artifact": "deployability-check.md",
+        "passing": PASSING_PASS_RESULTS,
+        "condition": "devops",
+        "stages": {"G2", "G3", "G4", "G5", "G6", "G7", "G8", "closeout"},
+    },
+    "Architect": {
+        "required_artifacts": ["g0-assembly-plan-validation.md"],
+        "verdict_artifact": "g0-assembly-plan-validation.md",
+        "passing": PASSING_PASS_RESULTS,
+        "condition": "status_required",
+        "stages": {"G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "closeout"},
+    },
+}
+
+
+def effective_required_roles(manifest: dict[str, Any], status_required: set[str]) -> set[str]:
+    """Compute the effective required role set from booleans + STATUS.md."""
+    roles = {"Quality Engineer", "Code Reviewer"}
+    if manifest.get("security_sensitive_scope") or "Security Reviewer" in status_required:
+        roles.add("Security Reviewer")
+    if manifest.get("deployment_config_changed") or "DevOps" in status_required:
+        roles.add("DevOps")
+    if "Architect" in status_required:
+        roles.add("Architect")
+    return roles
+
+
+def gate_required_at_stage(key: str, stage: str, runtime_bearing: bool) -> bool:
+    spec = GATE_SPEC.get(key)
+    if spec is None:
+        return False
+    if stage not in spec["stages"]:
+        return False
+    if spec["condition"] == "runtime_bearing":
+        return runtime_bearing
+    return True
+
+
+def role_required_at_stage(role: str, stage: str, manifest: dict[str, Any], status_required: set[str]) -> bool:
+    spec = ROLE_SPEC.get(role)
+    if spec is None:
+        return False

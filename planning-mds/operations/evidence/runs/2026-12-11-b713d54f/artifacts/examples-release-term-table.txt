@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json; d=json.load(open("ontology/releases/insurance-gl/1/normalized.json")); print("keys:",list(d)); ts=d["terms"]; print("\n".join(json.dumps({k:t[k] for k in ("id","kind","range","predicate_key","code_of") if k in t}) for t in ts if t["id"].startswith("insurance.")))
+                                                                                                                                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 1, in <genexpr>
+    import json; d=json.load(open("ontology/releases/insurance-gl/1/normalized.json")); print("keys:",list(d)); ts=d["terms"]; print("\n".join(json.dumps({k:t[k] for k in ("id","kind","range","predicate_key","code_of") if k in t}) for t in ts if t["id"].startswith("insurance.")))
+                                                                                                                                                                                                                                                      ~^^^^^^
+KeyError: 'id'
+keys: ['change_records', 'contract', 'modules', 'name', 'sequence', 'terms']

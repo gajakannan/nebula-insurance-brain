@@ -1,0 +1,153 @@
+68:class ValueReason(StrEnum):
+69-    """Value-level rejection reasons shared by slot resolution and answers."""
+70-
+71-    DECIMAL_INVALID = "DECIMAL_INVALID"
+72-    TEXT_INVALID = "TEXT_INVALID"
+73-    MONEY_FLOAT_REJECTED = "MONEY_FLOAT_REJECTED"
+74-    CURRENCY_INVALID = "CURRENCY_INVALID"
+75-    BASIS_REQUIRED = "BASIS_REQUIRED"
+76-    CONVERTED_MONEY_UNSUPPORTED = "CONVERTED_MONEY_UNSUPPORTED"
+77-    IDENTIFIER_SCHEME_REQUIRED = "IDENTIFIER_SCHEME_REQUIRED"
+78-    IDENTIFIER_INVALID = "IDENTIFIER_INVALID"
+79-    NAME_EVIDENCE_REQUIRED = "NAME_EVIDENCE_REQUIRED"
+80-    VALUE_TYPE_MISMATCH = "VALUE_TYPE_MISMATCH"
+81-
+82-
+83-class ValueRejected(ValueError):
+84-    def __init__(self, reason: ValueReason) -> None:
+85-        super().__init__(reason.value)
+86-        self.reason = reason
+87-
+88-
+89-Json = Any
+90-
+91-
+92-def jcs(value: Json) -> bytes:
+93-    """RFC 8785 serialization for the JSON subset F0007 hashes.
+94-
+95-    The subset is objects with ASCII keys, strings, integers, booleans, null and
+96-    arrays; no floats ever reach it. For that subset, sorted keys, no whitespace,
+97-    literal non-ASCII and the json module's escapes match JCS byte for byte.
+98-    """
+99-    _check_jcs_subset(value)
+100-    return json.dumps(
+101-        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+102-    ).encode("utf-8")
+103-
+104-
+105-def _check_jcs_subset(value: Json) -> None:
+106-    if value is None or isinstance(value, (bool, str)):
+107-        return
+108-    if isinstance(value, int):
+109-        return
+110-    if isinstance(value, list):
+111-        for item in value:
+112-            _check_jcs_subset(item)
+113-        return
+114-    if isinstance(value, dict):
+115-        for key, item in value.items():
+116-            if not isinstance(key, str) or not key.isascii():
+117-                raise TypeError("JCS subset keys are ASCII strings")
+118-            _check_jcs_subset(item)
+119-        return
+120-    raise TypeError(f"{type(value).__name__} is outside the F0007 JCS subset")
+121-
+122-
+123-def nfc_text(raw: object, *, max_length: int = TEXT_MAX) -> str:
+124-    """Unicode NFC text that can be encoded as UTF-8 (no lone surrogates)."""
+125-    if not isinstance(raw, str):
+126-        raise ValueRejected(ValueReason.TEXT_INVALID)
+127-    text = unicodedata.normalize("NFC", raw)
+128-    if not text or len(text) > max_length:
+129-        raise ValueRejected(ValueReason.TEXT_INVALID)
+130-    try:
+131-        text.encode("utf-8")
+132-    except UnicodeEncodeError as exc:
+133-        raise ValueRejected(ValueReason.TEXT_INVALID) from exc
+134-    return text
+135-
+136-
+137-def canonical_decimal(raw: object) -> str:
+138-    """One canonical decimal text: no exponent, no trailing fractional zeros, `-0`
+139-    becomes `0`. `1E+6`, `1000000.00` and `1000000` all become `1000000`.
+140-
+141-    Input and canonical output are limited to 64 total characters, including
+142-    sign and decimal point, so every emitted form can be read back. Digits are
+143-    handled exactly, never through a float or a precision-limited Decimal context.
+--
+209:def canonical_money(raw: Mapping[str, object], *, basis_required: bool) -> Money:
+210-    """ADR-0039 decision 4: exact decimal string, ISO 4217 currency, required basis,
+211-    original currency only. Check order: conversion, amount, currency, basis."""
+212-    keys = set(raw) - {"type"}
+213-    if keys & _CONVERSION_KEYS or any("convert" in k or "exchange" in k for k in keys):
+214-        raise ValueRejected(ValueReason.CONVERTED_MONEY_UNSUPPORTED)
+215-    if keys - {"amount", "currency", "basis"}:
+216-        raise ValueRejected(ValueReason.VALUE_TYPE_MISMATCH)
+217-    amount = raw.get("amount")
+218-    if isinstance(amount, (int, float)) and not isinstance(amount, bool):
+219-        raise ValueRejected(ValueReason.MONEY_FLOAT_REJECTED)
+220-    canonical_amount = canonical_decimal(amount)
+221-    currency = raw.get("currency")
+222-    if (
+223-        not isinstance(currency, str)
+224-        or not _CURRENCY.match(currency)
+225-        or currency not in iso4217_codes()
+226-    ):
+227-        raise ValueRejected(ValueReason.CURRENCY_INVALID)
+228-    basis = raw.get("basis")
+229-    if basis is None:
+230-        if basis_required:
+231-            raise ValueRejected(ValueReason.BASIS_REQUIRED)
+232-    elif not isinstance(basis, str) or not _CODE.match(basis):
+233-        raise ValueRejected(ValueReason.VALUE_TYPE_MISMATCH)
+234-    return Money(canonical_amount, currency, basis)
+235-
+236-
+237-@dataclass(frozen=True, slots=True)
+238-class ScopedIdentifier:
+239-    scheme: str
+240-    identifier_type: str
+241-    value: str
+242-    normalized_value: str
+243-    effective_from: str | None = None
+244-    effective_to: str | None = None
+245-
+246-    def to_json(self) -> dict[str, Json]:
+247-        value: dict[str, Json] = {
+248-            "type": "identifier",
+249-            "scheme": self.scheme,
+250-            "identifier_type": self.identifier_type,
+251-            "value": self.value,
+252-            "normalized_value": self.normalized_value,
+253-        }
+254-        if self.effective_from is not None:
+255-            effective: dict[str, Json] = {"from": self.effective_from}
+256-            if self.effective_to is not None:
+257-                effective["to"] = self.effective_to
+258-            value["effective"] = effective
+259-        return value
+260-
+261-    def identity(self) -> dict[str, Json]:
+262-        """Equality includes the scheme, so normalization never equates two schemes.
+263-        The verbatim value and effective interval are attributes, not identity."""
+264-        return {
+265-            "scheme": self.scheme,
+266-            "identifier_type": self.identifier_type,
+267-            "normalized_value": self.normalized_value,
+268-        }
+269-
+270-
+271-def _normalize_fein(value: str) -> str:
+272-    digits = value.replace("-", "")
+273-    if len(digits) != 9 or not digits.isascii() or not digits.isdigit():
+274-        raise ValueRejected(ValueReason.IDENTIFIER_INVALID)
+275-    return digits
+276-
+277-
+278-# Versioned normalization table (IDENTIFIER_NORMALIZATION_VERSION = 1). Every
+279-# identifier type not listed here uses NFC only.
+280-_IDENTIFIER_NORMALIZERS = {"fein": _normalize_fein}
+281-
+282-
+283-def normalize_identifier(identifier_type: str, value: str) -> str:
+284-    normalizer = _IDENTIFIER_NORMALIZERS.get(identifier_type)

@@ -1,0 +1,46 @@
+    FactSlotRow.predicate_release_ref,
+    FactSlotRow.cardinality,
+    FactSlotRow.object_entity_id,
+    FactSlotRow.parent_slot_id,
+    FactSlotRow.member_key,
+    FactSlotRow.fingerprint_version,
+    FactSlotRow.identity_fingerprint,
+)
+
+
+def _stored(row: Row[Any]) -> StoredSlot:
+    return StoredSlot(
+        id=row.id,
+        tenant_id=row.tenant_id,
+        knowledge_base_id=row.knowledge_base_id,
+        subject_entity_id=row.entity_id,
+        slot_type=row.slot_type,
+        identity_version=row.identity_version,
+        slot_role=SlotRole(row.slot_role) if row.slot_role else None,
+        predicate_key=row.predicate_key,
+        predicate_release_ref=row.predicate_release_ref,
+        cardinality=Cardinality(row.cardinality) if row.cardinality else None,
+        object_entity_id=row.object_entity_id,
+        parent_slot_id=row.parent_slot_id,
+        member_key=row.member_key,
+        fingerprint_version=row.fingerprint_version,
+        identity_fingerprint=row.identity_fingerprint,
+    )
+
+
+def _derive_access(
+    session: Session,
+    target: ResourceKey,
+    *,
+    owner: tuple[UUID, UUID],
+    sources: Sequence[ResourceKey],
+    inherit_from: ResourceKey | None,
+    actor_id: UUID,
+    at: datetime,
+) -> None:
+    """ADR-0042 decision 4: a derived record inherits its sources' restrictions.
+    Classifications, source ACLs and parent chains are unions; the sources (and
+    their own dependencies) become evidence dependencies. Missing source metadata
+    fails closed inside `provision_resource_access`'s caller transaction."""
+    origins = [*sources, *([inherit_from] if inherit_from else [])]
+    classifications: set[str] = set()

@@ -1,0 +1,110 @@
+"""Predecessor-to-candidate impact report (F0012-S0006, ADR-0081 D8, ADR-0045).
+
+`analyze` is pure and deterministic. It classifies every changed term, diffs
+the supported inference closure restricted to predecessor terms, and diffs the
+constraints per consumer. `assemble` adds scope, reach counts with denominators
+and the populations no producer exists for yet, and computes the report digest.
+A change it cannot classify, or a closure that exceeds its bound, makes the
+report `incomplete`; neither is ever reported as "no change".
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any
+from uuid import UUID
+
+from brain_contracts.schema_runtime import ContractRef, validate_contract
+from brain_domain.ontology import (
+    IMPACT_CONTRACT,
+    RULESET,
+    definition_digest,
+    only_added_axioms,
+    report_digest,
+)
+
+from brain_ontology.semantics import DEFAULT_BOUND, ClosureBoundExceeded, closure, restricted
+
+IMPACT_REF = ContractRef("ontology-impact-report-v1", "1")
+UNEXAMINED = (
+    {
+        "population": "extraction profiles and templates",
+        "owner": "F0015",
+        "reason": "no producer in this release",
+    },
+    {"population": "stored assessments", "owner": "F0065", "reason": "no producer in this release"},
+    {"population": "graph projections", "owner": "F0034", "reason": "no producer in this release"},
+)
+_STAGE_REFUSES = {
+    "authoring",
+    "canonical-admission",
+    "example-validation",
+    "assessment-preconditions",
+}
+
+
+@dataclass(frozen=True, slots=True)
+class ReleaseSnapshot:
+    release_ref: str
+    manifest_digest: str
+    terms: Sequence[Mapping[str, Any]]
+    constraints: Sequence[Mapping[str, Any]] = ()
+    change_records: Sequence[Mapping[str, Any]] = ()
+
+    def ident(self) -> dict[str, str]:
+        return {"release_ref": self.release_ref, "manifest_digest": self.manifest_digest}
+
+    def by_iri(self) -> dict[str, Mapping[str, Any]]:
+        return {t["iri"]: t for t in self.terms}
+
+
+@dataclass(slots=True)
+class Analysis:
+    changes: list[dict[str, str]] = field(default_factory=list)
+    inference: dict[str, Any] = field(default_factory=dict)
+    constraints: list[dict[str, str]] = field(default_factory=list)
+    unresolved: list[str] = field(default_factory=list)
+    predicate_keys: set[str] = field(default_factory=set)
+
+
+def _clean(term: Mapping[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in term.items() if not k.startswith("_")}
+
+
+def _record_class(iri: str, records: Iterable[Mapping[str, Any]]) -> str | None:
+    for record in records:
+        if iri in record["source_iris"] or iri in record["replacement_iris"]:
+            return str(record["class"])
+    return None
+
+
+def _classify(pred: ReleaseSnapshot | None, cand: ReleaseSnapshot, out: Analysis) -> None:
+    before = pred.by_iri() if pred else {}
+    after = cand.by_iri()
+    records = cand.change_records
+    for iri in sorted(set(before) | set(after)):
+        old, new = before.get(iri), after.get(iri)
+        cls: str | None
+        detail = ""
+        if old is None:
+            cls = _record_class(iri, records) or "additive"
+            detail = "new term"
+        elif new is None:
+            cls = _record_class(iri, records)
+            detail = "removed from the candidate"
+            if cls is None:
+                cls, detail = "unclassified", "removed without a change record"
+        else:
+            if definition_digest(_clean(old)) == definition_digest(_clean(new)):
+                if _clean(old).get("labels") == _clean(new).get("labels") and _clean(old).get(
+                    "aliases"
+                ) == _clean(new).get("aliases"):
+                    continue
+                cls, detail = "rename_alias", "labels or aliases changed; definition unchanged"
+            else:
+                cls = _record_class(iri, records)
+                if cls is None and only_added_axioms(old, new):
+                    cls, detail = "additive", "axioms added to an existing term"
+                elif cls is None:
+                    cls, detail = "unclassified", "definition changed without a change record"

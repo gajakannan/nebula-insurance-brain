@@ -1,0 +1,12 @@
+        w.rows("SELECT id, value::text FROM canonical_fact_version WHERE slot_id = %s", slot)
+        == before
+    )
+    again = await resolve(w, gl_key(w, gl.ref))
+    assert again.slot_id == slot and again.outcome == "RESOLVED"
+    assert w.scalar("SELECT predicate_release_ref FROM fact_slot WHERE id = %s", slot) == gl.ref
+    history = await w.run(lambda s: s.history(w.member, w.a.scope, trace_id="f0013"))
+    assert [(h.sequence, h.action) for h in history] == [
+        (1, "activate"),
+        (2, "activate"),
+        (3, "rollback"),
+    ]

@@ -1,0 +1,89 @@
+{"id": "insurance.binder", "kind": "class"}
+{"id": "insurance.broker", "kind": "class"}
+{"id": "insurance.carrier", "kind": "class"}
+{"id": "insurance.claim", "kind": "class"}
+{"id": "insurance.coverage", "kind": "class"}
+{"id": "insurance.coverage-form", "kind": "class"}
+{"id": "insurance.coverage-form.coverage", "kind": "object_property", "range": "insurance.coverage"}
+{"id": "insurance.coverage-form.edition", "kind": "datatype_property", "range": "xsd:string", "predicate_key": "ins:formEdition@v1"}
+{"id": "insurance.coverage-form.form-identifier", "kind": "datatype_property", "range": "xsd:string", "predicate_key": "ins:formIdentifier@v1"}
+{"id": "insurance.coverage-term", "kind": "class"}
+{"id": "insurance.coverage-trigger", "kind": "class"}
+{"id": "insurance.coverage-trigger.claims-made", "kind": "code_value", "code_of": "insurance.coverage-trigger"}
+{"id": "insurance.coverage-trigger.occurrence", "kind": "code_value", "code_of": "insurance.coverage-trigger"}
+{"id": "insurance.coverage.form", "kind": "object_property", "range": "insurance.coverage-form", "predicate_key": "ins:coverageForm@v1"}
+{"id": "insurance.coverage.policy-term", "kind": "object_property", "range": "insurance.policy-term", "predicate_key": "ins:coveragePolicyTerm@v1"}
+{"id": "insurance.coverage.trigger", "kind": "object_property", "range": "insurance.coverage-trigger", "predicate_key": "ins:coverageTrigger@v1"}
+{"id": "insurance.deductible", "kind": "class"}
+{"id": "insurance.endorsement", "kind": "class"}
+{"id": "insurance.endorsement-operation", "kind": "class"}
+{"id": "insurance.endorsement-operation.add", "kind": "code_value", "code_of": "insurance.endorsement-operation"}
+{"id": "insurance.endorsement-operation.amend", "kind": "code_value", "code_of": "insurance.endorsement-operation"}
+{"id": "insurance.endorsement-operation.delete", "kind": "code_value", "code_of": "insurance.endorsement-operation"}
+{"id": "insurance.endorsement-operation.replace", "kind": "code_value", "code_of": "insurance.endorsement-operation"}
+{"id": "insurance.endorsement.affected-coverage", "kind": "object_property", "range": "insurance.coverage", "predicate_key": "ins:endorsementAffectedCoverage@v1"}
+{"id": "insurance.endorsement.affected-location", "kind": "object_property", "range": "insurance.location", "predicate_key": "ins:endorsementAffectedLocation@v1"}
+{"id": "insurance.endorsement.amends", "kind": "object_property", "range": "insurance.policy-term", "predicate_key": "ins:endorsementAmends@v1"}
+{"id": "insurance.endorsement.effective-date", "kind": "datatype_property", "range": "xsd:date", "predicate_key": "ins:endorsementEffectiveDate@v1"}
+{"id": "insurance.endorsement.operation", "kind": "object_property", "range": "insurance.endorsement-operation", "predicate_key": "ins:endorsementOperation@v1"}
+{"id": "insurance.exposure", "kind": "class"}
+{"id": "insurance.gl.coverage", "kind": "class"}
+{"id": "insurance.gl.coverage.deductible", "kind": "datatype_property", "range": "xsd:string", "predicate_key": "gl:deductible@v1"}
+{"id": "insurance.gl.coverage.limit", "kind": "datatype_property", "range": "xsd:string", "predicate_key": "gl:limit@v1"}
+{"id": "insurance.gl.coverage.retention", "kind": "datatype_property", "range": "xsd:string", "predicate_key": "gl:retention@v1"}
+{"id": "insurance.gl.coverage.retroactive-date", "kind": "datatype_property", "range": "xsd:date", "predicate_key": "gl:retroactiveDate@v1"}
+{"id": "insurance.insured", "kind": "class"}
+{"id": "insurance.limit", "kind": "class"}
+{"id": "insurance.limit-basis", "kind": "class"}
+{"id": "insurance.limit-basis.aggregate", "kind": "code_value", "code_of": "insurance.limit-basis"}
+{"id": "insurance.limit-basis.damage-to-premises-rented", "kind": "code_value", "code_of": "insurance.limit-basis"}
+{"id": "insurance.limit-basis.each-occurrence", "kind": "code_value", "code_of": "insurance.limit-basis"}
+{"id": "insurance.limit-basis.general-aggregate", "kind": "code_value", "code_of": "insurance.limit-basis"}
+{"id": "insurance.limit-basis.medical-expense", "kind": "code_value", "code_of": "insurance.limit-basis"}
+{"id": "insurance.limit-basis.per-accident", "kind": "code_value", "code_of": "insurance.limit-basis"}
+{"id": "insurance.limit-basis.per-claim", "kind": "code_value", "code_of": "insurance.limit-basis"}
+{"id": "insurance.limit-basis.per-person", "kind": "code_value", "code_of": "insurance.limit-basis"}
+{"id": "insurance.limit-basis.personal-advertising-injury", "kind": "code_value", "code_of": "insurance.limit-basis"}
+{"id": "insurance.limit-basis.products-completed-operations-aggregate", "kind": "code_value", "code_of": "insurance.limit-basis"}
+{"id": "insurance.location", "kind": "class"}
+{"id": "insurance.loss", "kind": "class"}
+{"id": "insurance.mga", "kind": "class"}
+{"id": "insurance.name", "kind": "datatype_property", "range": "xsd:string"}
+{"id": "insurance.name-kind", "kind": "class"}
+{"id": "insurance.name-kind.abbreviation", "kind": "code_value", "code_of": "insurance.name-kind"}
+{"id": "insurance.name-kind.former", "kind": "code_value", "code_of": "insurance.name-kind"}
+{"id": "insurance.name-kind.informal", "kind": "code_value", "code_of": "insurance.name-kind"}
+{"id": "insurance.name-kind.legal", "kind": "code_value", "code_of": "insurance.name-kind"}
+{"id": "insurance.name-kind.trade", "kind": "code_value", "code_of": "insurance.name-kind"}
+{"id": "insurance.policy", "kind": "class"}
+{"id": "insurance.policy-period-convention", "kind": "class"}
+{"id": "insurance.policy-period-convention.as-stated", "kind": "code_value", "code_of": "insurance.policy-period-convention"}
+{"id": "insurance.policy-period-convention.standard-time-at-insured-address", "kind": "code_value", "code_of": "insurance.policy-period-convention"}
+{"id": "insurance.policy-term", "kind": "class"}
+{"id": "insurance.policy-term.effective-date", "kind": "datatype_property", "range": "xsd:date", "predicate_key": "ins:termEffectiveDate@v1"}
+{"id": "insurance.policy-term.expiration-date", "kind": "datatype_property", "range": "xsd:date", "predicate_key": "ins:termExpirationDate@v1"}
+{"id": "insurance.policy-term.period-convention", "kind": "object_property", "range": "insurance.policy-period-convention", "predicate_key": "ins:termPeriodConvention@v1"}
+{"id": "insurance.policy-term.policy", "kind": "object_property", "range": "insurance.policy", "predicate_key": "ins:termPolicy@v1"}
+{"id": "insurance.policy-term.policy-number", "kind": "datatype_property", "range": "xsd:string", "predicate_key": "ins:policyNumber@v1"}
+{"id": "insurance.policy-term.product", "kind": "object_property", "range": "insurance.product", "predicate_key": "ins:termProduct@v1"}
+{"id": "insurance.policy.account", "kind": "object_property", "range": "foundation.account", "predicate_key": "ins:policyAccount@v1"}
+{"id": "insurance.policy.program", "kind": "object_property", "range": "insurance.program", "predicate_key": "ins:policyProgram@v1"}
+{"id": "insurance.policy.term", "kind": "object_property", "range": "insurance.policy-term"}
+{"id": "insurance.premium", "kind": "class"}
+{"id": "insurance.product", "kind": "class"}
+{"id": "insurance.product.businessowners", "kind": "code_value", "code_of": "insurance.product"}
+{"id": "insurance.product.monoline-general-liability", "kind": "code_value", "code_of": "insurance.product"}
+{"id": "insurance.program", "kind": "class"}
+{"id": "insurance.program.account", "kind": "object_property", "range": "foundation.account", "predicate_key": "ins:programAccount@v1"}
+{"id": "insurance.quote", "kind": "class"}
+{"id": "insurance.rate", "kind": "class"}
+{"id": "insurance.renewal", "kind": "class"}
+{"id": "insurance.retention", "kind": "class"}
+{"id": "insurance.risk", "kind": "class"}
+{"id": "insurance.role-kind.issuing-carrier", "kind": "code_value", "code_of": "foundation.role-kind"}
+{"id": "insurance.role-kind.managing-general-agent", "kind": "code_value", "code_of": "foundation.role-kind"}
+{"id": "insurance.submission", "kind": "class"}
+{"id": "insurance.submission.account", "kind": "object_property", "range": "foundation.account", "predicate_key": "ins:submissionAccount@v1"}
+{"id": "insurance.submission.requested-term", "kind": "object_property", "range": "insurance.policy-term", "predicate_key": "ins:submissionRequestedTerm@v1"}
+{"id": "insurance.underwriter", "kind": "class"}
+{"id": "insurance.underwriting-decision", "kind": "class"}

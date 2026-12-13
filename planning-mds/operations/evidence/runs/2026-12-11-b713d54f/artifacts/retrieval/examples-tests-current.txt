@@ -1,0 +1,149 @@
+"""Observed production-IRI and counterfactual example proofs for F0013."""
+
+from __future__ import annotations
+
+import copy
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+from rdflib import Graph, URIRef
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "scripts/validation"))
+import build_insurance_gl_examples as build  # noqa: E402
+import insurance_gl_examples as examples  # noqa: E402
+
+
+def test_production_projection_preserves_lineage_and_distinct_money_slots():
+    data = build.project_records(ROOT)
+    rows = [
+        r
+        for r in data["statements"]
+        if r["property"].endswith("insurance.gl.coverage.limit")
+    ]
+    assert len(rows) == 4
+    assert {r["value"]["basis"] for r in rows} == set(build.BASIS.values())
+    assert all(len(r["source_fact_refs"]) == 4 for r in rows)
+    assert all(r["qualifiers"]["basis"] == r["value"]["basis"] for r in rows)
+    assert "urn:nebula:ont:insurance.limit" not in {e["type"] for e in data["entities"]}
+    assert examples.validate_structure(ROOT) == []
+
+
+def test_exact_production_query_rows_and_forbidden_rows():
+    assert examples.check_rdf(ROOT) == []
+
+
+CASES = json.loads((ROOT / build.TARGET / "boundary-cases.json").read_text())["cases"]
+
+
+@pytest.mark.parametrize("case", CASES, ids=lambda c: c["id"])
+def test_declared_example_constraints(case):
+    original = copy.deepcopy(case["input"])
+    assert examples.example_outcome(ROOT, original) == case["expected"]
+    assert original == case["input"]
+
+
+@pytest.mark.parametrize(
+    "value,error",
+    [
+        (
+            {
+                "type": "money",
+                "amount": 1.25,
+                "currency": "USD",
+                "basis": "insurance.limit-basis.each-occurrence",
+            },
+            "MALFORMED_AMOUNT",
+        ),
+        (
+            {
+                "type": "money",
+                "amount": "-1",
+                "currency": "USD",
+                "basis": "insurance.limit-basis.each-occurrence",
+            },
+            "MALFORMED_AMOUNT",
+        ),
+        ({"type": "money", "amount": "1", "currency": "USD"}, "BASIS_REQUIRED"),
+        (
+            {"type": "money", "amount": "1", "currency": "USD", "basis": "unknown"},
+            "QUALIFIER_CODE_UNKNOWN",
+        ),
+    ],
+)
+def test_supplied_value_errors_are_not_missing_inputs(value, error):
+    result = examples.example_outcome(ROOT, {"limits": [value]})
+    assert result["structural"] == "FAIL"
+    assert error in result["errors"]
+    assert result["complete_limit"] == "INVALID_INPUT"
+
+
+def test_owner_survives_ended_insured_role_on_production_graph():
+    graph = build.graph_for(build.project_records(ROOT))
+    party = URIRef(build.DATA + "EX-PC-CONTRACTOR")
+    prop = URIRef(build.ONT + "foundation.role-assignment.party")
+    for subject in list(graph.subjects(prop, party)):
+        graph.remove((subject, prop, party))
+    rows = list(
+        graph.query(
+            (ROOT / build.TARGET / "queries/account-360-contracting.rq").read_text()
+        )
+    )
+    assert {(str(row[0]).split("/")[-1], str(row[2])) for row in rows} == {
+        ("EX-PC-POLICY-GL", "owner"),
+        ("EX-PC-POLICY-PROGRAM-CONTRACTOR", "owner"),
+    }
+
+
+def test_ex_gl_001_uses_production_predicate_without_changing_outcomes():
+    source = json.loads((ROOT / build.GL_SOURCE).read_text())
+    actual = build.gl_projection(ROOT)
+    assert actual["slots"][0]["predicate"] == "gl:limit@v1"
+    assert actual["slots"][0]["qualifiers"] == {
+        "basis": "insurance.limit-basis.each-occurrence"
+    }
+    for field in ("facts", "evidence", "reviews", "commits"):
+        assert actual[field] == source[field]
+    assert [r["outcome"] for r in actual["assessments"]] == [
+        r["outcome"] for r in source["assessments"]
+    ]
+
+
+@pytest.fixture
+def copied_root(tmp_path):
+    for folder in ("planning-mds/examples", "ontology/releases/insurance-gl"):
+        shutil.copytree(ROOT / folder, tmp_path / folder)
+    schema = Path("planning-mds/schemas/fact-slot-key-v1.schema.json")
+    (tmp_path / schema).parent.mkdir(parents=True)
+    shutil.copy(ROOT / schema, tmp_path / schema)
+    return tmp_path
+
+
+def test_changed_lineage_and_basis_are_detected(copied_root):
+    path = copied_root / build.TARGET / "records.json"
+    data = json.loads(path.read_text())
+    row = next(r for r in data["statements"] if r["value"].get("type") == "money")
+    row["qualifiers"]["basis"] = "insurance.limit-basis.per-person"
+    row["source_fact_refs"] = []
+    path.write_text(json.dumps(data))
+    findings = examples.validate_structure(copied_root)
+    assert any("projection differs" in f for f in findings)
+    assert any("slot basis disagree" in f for f in findings)
+    assert any("missing projection lineage" in f for f in findings)
+
+
+def test_generator_check_is_read_only_and_rejects_stale_snapshot(
+    copied_root, monkeypatch, capsys
+):
+    path = copied_root / build.TARGET / "snapshot.ttl"
+    path.write_text(path.read_text() + "# stale\n")
+    before = path.read_bytes()
+    monkeypatch.setattr(
+        sys, "argv", ["build", "--product-root", str(copied_root), "--check"]
+    )
+    assert build.main() == 1
+    assert "snapshot.ttl" in capsys.readouterr().out
+    assert path.read_bytes() == before

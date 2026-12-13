@@ -1,0 +1,5 @@
+PREFIX n: <urn:nebula:ont:>
+SELECT ?term ?product ?coverage WHERE {
+  ?term n:insurance.policy-term.product ?product .
+  ?coverage a n:insurance.gl.coverage ; n:insurance.coverage.policy-term ?term .
+} ORDER BY ?term

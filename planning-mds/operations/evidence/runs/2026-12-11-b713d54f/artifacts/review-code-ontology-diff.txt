@@ -1,0 +1,333 @@
+diff --git a/.github/workflows/ci-gates.yml b/.github/workflows/ci-gates.yml
+index 74e3bbd..496a136 100644
+--- a/.github/workflows/ci-gates.yml
++++ b/.github/workflows/ci-gates.yml
+@@ -29,6 +29,7 @@ jobs:
+       - name: Build the pinned F0011 application validation runtimes
+         run: |
+           docker build -f docker/contracts/Dockerfile --target engine-validation -t brain-contracts-engine:ci .
++          docker build -f docker/contracts/Dockerfile --target semantic-validation -t brain-contracts-semantic:ci .
+           docker build -f docker/contracts/Dockerfile --target node-validation -t brain-contracts-node:ci .
+           docker build -f docker/contracts/Dockerfile --target neuron-validation -t brain-contracts-neuron:ci .
+       - name: Prepare shared machine-result directory
+@@ -37,6 +38,22 @@ jobs:
+           chmod 0777 artifacts/contracts
+       - name: Refuse stale source, model, metadata, manifest and OpenAPI artifacts
+         run: docker run --rm brain-contracts-engine:ci
++      # F0012/F0013: both committed ontology releases must reproduce in the
++      # application validation runtime, including foundation digest stability.
++      - name: Prove foundation and insurance-GL release locks recompile byte-identically
++        run: |
++          docker run --rm brain-contracts-engine:ci \
++            uv run --no-sync --project engine --group contract-build python -m brain_ontology.cli \
++            --root /app/brain compile --check ontology/releases/foundation/1/release.yaml
++          docker run --rm brain-contracts-engine:ci \
++            uv run --no-sync --project engine --group contract-build python -m brain_ontology.cli \
++            --root /app/brain compile --check ontology/releases/insurance-gl/1/release.yaml
++      - name: Prove F0013 production module, RDF and example delivery in the semantic runtime
++        run: >
++          docker run --rm brain-contracts-semantic:ci
++          uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
++          engine/packages/brain-ontology/tests/test_f0013_modules.py
++          scripts/validation/tests/test_f0013_gl_rdf.py scripts/validation/tests/test_f0013_examples.py -q
+       - name: Prove strict JavaScript decoding and shared AJV conformance
+         run: |
+           docker run --rm brain-contracts-node:ci
+@@ -92,6 +109,8 @@ jobs:
+       # F0012-S0003 AC7: the foundation-IRI Cedar Bridge fixtures are generated; fail if stale.
+       - name: Foundation example fixtures are current
+         run: python scripts/validation/build_foundation_examples.py --check
++      - name: Insurance-GL example fixtures are current
++        run: python scripts/validation/build_insurance_gl_examples.py --check
+       - name: Show configured lifecycle stages
+         run: python3 scripts/run-lifecycle-gates.py --list
+       - name: Run required gates for the current lifecycle stage
+@@ -122,10 +141,6 @@ jobs:
+           packages/brain-review/src packages/brain-temporal/src packages/brain-testing/src
+           packages/brain-jobs/src packages/brain-contracts/src packages/brain-factslots/src
+           packages/brain-provenance/src packages/brain-ontology/src
+-      # F0012 (ADR-0081 D3): committed release locks recompile byte for byte.
+-      - name: engine/ — ontology release locks recompile byte-identically
+-        working-directory: engine
+-        run: uv run python -m brain_ontology.cli --root .. compile --check ../ontology/releases/foundation/1/release.yaml
+       - name: engine/ — pytest, all packages (>=80% coverage each, checked per-package below)
+         working-directory: engine
+         run: uv run pytest -q
+@@ -320,6 +335,16 @@ jobs:
+           brain-contracts-engine:ci
+           uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
+           engine/tests/integration/test_f0011_consumer_contracts.py -q
++      # F0013 (ADR-0084): install/activation/rollback and qualified GL money
++      # predicates use real PostgreSQL in the application validation runtime.
++      - name: Prove F0013 insurance-GL release and qualified money commits against PostgreSQL
++        timeout-minutes: 10
++        run: >
++          docker run --rm --network host
++          -e BRAIN_MIGRATION_ADMIN_URL=postgresql://brain:brain@localhost:5432/brain
++          brain-contracts-engine:ci
++          uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
++          engine/tests/integration/test_f0013_gl_release.py -q
+       - name: Install the locked neuron dependencies for delivery recovery
+         run: uv sync --locked --project neuron
+       - name: Prove worker and importer recovery against PostgreSQL
+diff --git a/docker/contracts/Dockerfile b/docker/contracts/Dockerfile
+index 861f91d..67e3329 100644
+--- a/docker/contracts/Dockerfile
++++ b/docker/contracts/Dockerfile
+@@ -16,6 +16,15 @@ HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
+     CMD uv run --no-sync --project engine --group contract-build python -c "import jsonschema,pydantic,datamodel_code_generator"
+ CMD ["uv", "run", "--no-sync", "--project", "engine", "--group", "contract-build", "python", "scripts/contracts/generate.py", "--check"]
+ 
++# F0013 teaching/module proofs use the separately declared planning RDF tools.
++# Keep these out of the deployed engine package dependency graph.
++FROM engine-validation AS semantic-validation
++RUN uv pip install --python /opt/venvs/engine/bin/python \
++    rdflib==7.1.4 pyshacl==0.30.1 owlrl==7.1.4
++HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
++    CMD uv run --no-sync --project engine --group contract-build python -c "import brain_ontology,rdflib,pyshacl,owlrl"
++CMD ["uv", "run", "--no-sync", "--project", "engine", "--group", "contract-build", "python", "scripts/validation/validate_semantic_rdf.py", "--require"]
++
+ FROM python:3.14.4-slim AS neuron-validation
+ COPY --from=uv /uv /uvx /usr/local/bin/
+ RUN useradd --create-home --uid 1000 app \
+diff --git a/engine/packages/brain-ontology/src/brain_ontology/authoring.py b/engine/packages/brain-ontology/src/brain_ontology/authoring.py
+index 453bf84..b2a44fa 100644
+--- a/engine/packages/brain-ontology/src/brain_ontology/authoring.py
++++ b/engine/packages/brain-ontology/src/brain_ontology/authoring.py
+@@ -55,6 +55,7 @@ TERM_FIELDS = frozenset(
+         "value_type",
+         "cardinality",
+         "predicate",
++        "qualifiers",
+         "code_of",
+         "external_codes",
+     }
+@@ -382,6 +383,29 @@ def _semantic(
+                     [*base, "code_of"], Code.SCHEMA_INVALID, "a code value names its code_of class"
+                 )
+         predicate = term.get("predicate")
++        qualifiers = term.get("qualifiers")
++        if "qualifiers" in term and not isinstance(predicate, Mapping):
++            out.add(
++                [*base, "qualifiers"],
++                Code.UNSUPPORTED_CONSTRUCT,
++                "only a predicate-bearing property declares qualifiers",
++            )
++        qualifier_names: set[str] = set()
++        for j, qualifier in enumerate(qualifiers if isinstance(qualifiers, list) else []):
++            if not isinstance(qualifier, Mapping):
++                continue
++            qbase = [*base, "qualifiers", j]
++            name = qualifier.get("name")
++            if isinstance(name, str):
++                if name in qualifier_names:
++                    out.add([*qbase, "name"], Code.SCHEMA_INVALID, f"duplicate qualifier {name}")
++                qualifier_names.add(name)
++            if qualifier.get("value_type") == "code" and isinstance(qualifier.get("code_of"), str):
++                need([*qbase, "code_of"], qualifier["code_of"], kinds=classes)
++            if qualifier.get("value_type") == "entity_ref" and isinstance(
++                qualifier.get("range"), str
++            ):
++                need([*qbase, "range"], qualifier["range"], kinds=classes)
+         if isinstance(predicate, Mapping):
+             key = f"{namespace}:{predicate.get('local_name')}@v{predicate.get('major')}"
+             if kind not in PROPERTY_KINDS or "inverse_of" in term:
+diff --git a/engine/packages/brain-ontology/src/brain_ontology/compiler.py b/engine/packages/brain-ontology/src/brain_ontology/compiler.py
+index 5a70ebc..7453e15 100644
+--- a/engine/packages/brain-ontology/src/brain_ontology/compiler.py
++++ b/engine/packages/brain-ontology/src/brain_ontology/compiler.py
+@@ -102,6 +102,8 @@ def normalize_term(term: Mapping[str, Any], namespace: str) -> dict[str, Any]:
+             out[name] = sorted(out[name])
+     if "aliases" in out:
+         out["aliases"] = sorted(out["aliases"], key=lambda a: (a["tag"], a["value"]))
++    if "qualifiers" in out:
++        out["qualifiers"] = sorted(out["qualifiers"], key=lambda q: q["name"])
+     predicate = term.get("predicate")
+     if predicate is not None:
+         out["predicate_key"] = f"{namespace}:{predicate['local_name']}@v{predicate['major']}"
+@@ -140,7 +142,7 @@ def predicate_entry(term: Mapping[str, Any]) -> dict[str, Any]:
+         "cardinality": cardinality,
+         "value_type": value_type,
+         "temporal_kind": term["temporal_kind"],
+-        "qualifiers": [],
++        "qualifiers": term.get("qualifiers", []),
+         "member_key_source": member,
+         "basis_required": value_type == "money",
+     }
+@@ -371,6 +373,14 @@ def build_projection(
+                 entry["object_types"] = [rng if rng.startswith("xsd:") else term_iri(rng)]
+                 if term.get("predicate_key"):
+                     entry["predicate_key"] = term["predicate_key"]
++                if term.get("value_type") == "money" and term.get("qualifiers"):
++                    entry["required_context"] = sorted(
++                        {"currency"} | {q["name"] for q in term["qualifiers"] if q["required"]}
++                    )
++                    entry["optional_context"] = sorted(
++                        q["name"] for q in term["qualifiers"] if not q["required"]
++                    )
++                    entry["value_vertex"] = {"source": "fact_slot", "value_type": "money"}
+             entries.append(entry)
+     mapping = {
+         "version": MAPPING_VERSION,
+@@ -499,6 +509,37 @@ def compile_release(request_path: Path, *, root: Path) -> CompiledRelease:
+         for term in n["terms"]:
+             terms[term["id"]] = term
+             term_file[term["id"]] = file
++    # F0013-S0001 AC3: a new insurance term reuses foundation meaning by
++    # reference, never by copying a label or definition under a new identity.
++    foundation = [t for _, n in normalized if n["module"]["id"] == "foundation" for t in n["terms"]]
++    for file, n in normalized:
++        if n["module"]["id"] not in {"insurance-core", "general-liability"}:
++            continue
++        for term in n["terms"]:
++            for existing in foundation:
++                label_equal = (
++                    " ".join(term["labels"]["en-US"].split()).casefold()
++                    == " ".join(existing["labels"]["en-US"].split()).casefold()
++                )
++                definition_equal = (
++                    " ".join(term["definition"].split()).casefold()
++                    == " ".join(existing["definition"].split()).casefold()
++                )
++                if label_equal or definition_equal:
++                    code = (
++                        Code.LABEL_PREFERRED_DUPLICATE
++                        if label_equal
++                        else Code.IDENTITY_REUSE_REJECTED
++                    )
++                    issues.append(
++                        Issue(
++                            file,
++                            f"$.terms[{term['id']}]",
++                            code.value,
++                            f"{term['id']} duplicates foundation term {existing['id']} "
++                            + ("preferred en-US label" if label_equal else "definition content"),
++                        )
++                    )
+     keys: dict[str, str] = {}
+     for tid, term in sorted(terms.items()):
+         key = term.get("predicate_key")
+diff --git a/planning-mds/schemas/ontology-module-authoring-v1.schema.json b/planning-mds/schemas/ontology-module-authoring-v1.schema.json
+index 77aa1b0..d8d8d7f 100644
+--- a/planning-mds/schemas/ontology-module-authoring-v1.schema.json
++++ b/planning-mds/schemas/ontology-module-authoring-v1.schema.json
+@@ -236,6 +236,14 @@
+               "null"
+             ]
+           }
++        },
++        "qualifiers": {
++          "type": "array",
++          "maxItems": 16,
++          "uniqueItems": true,
++          "items": {
++            "$ref": "#/$defs/qualifier"
++          }
+         }
+       },
+       "allOf": [
+@@ -284,6 +292,18 @@
+               "cardinality"
+             ]
+           }
++        },
++        {
++          "if": {
++            "required": [
++              "qualifiers"
++            ]
++          },
++          "then": {
++            "required": [
++              "predicate"
++            ]
++          }
+         }
+       ]
+     },
+@@ -439,6 +459,69 @@
+           }
+         }
+       ]
++    },
++    "qualifier": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": [
++        "name",
++        "value_type",
++        "required"
++      ],
++      "properties": {
++        "name": {
++          "type": "string",
++          "pattern": "^[a-z][a-z0-9_]{0,63}$"
++        },
++        "value_type": {
++          "enum": [
++            "code",
++            "entity_ref"
++          ]
++        },
++        "required": {
++          "type": "boolean"
++        },
++        "code_of": {
++          "type": "string",
++          "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
++        },
++        "range": {
++          "type": "string",
++          "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
++        }
++      },
++      "allOf": [
++        {
++          "if": {
++            "properties": {
++              "value_type": {
++                "const": "code"
++              }
++            }
++          },
++          "then": {
++            "required": [
++              "code_of"
++            ],
++            "not": {
++              "required": [
++                "range"
++              ]
++            }
++          },
++          "else": {
++            "required": [
++              "range"
++            ],
++            "not": {
++              "required": [
++                "code_of"
++              ]
++            }
++          }
++        }
++      ]
+     }
+   }
+ }
+diff --git a/planning-mds/schemas/ontology-release-manifest-v1.schema.json b/planning-mds/schemas/ontology-release-manifest-v1.schema.json
+index 7635256..984763f 100644
+--- a/planning-mds/schemas/ontology-release-manifest-v1.schema.json
++++ b/planning-mds/schemas/ontology-release-manifest-v1.schema.json
+@@ -177,8 +177,10 @@
+           },
+           "qualifiers": {
+             "type": "array",
++            "maxItems": 16,
++            "uniqueItems": true,
+             "items": {
+-              "type": "object"
++              "$ref": "ontology-module-authoring-v1.schema.json#/$defs/qualifier"
+             }
+           },
+           "member_key_source": {

@@ -1,0 +1,246 @@
+dict
+dict_keys(['format', 'provenance', 'cases'])
+count 576
+[
+  {
+    "id": "F0011-C0001",
+    "kind": "instance",
+    "contract": "fact-answer-v1.schema.json",
+    "version": "1",
+    "input": {
+      "answer_contract": "fact-answer/v1",
+      "state": "PRESENT",
+      "value": {
+        "type": "money",
+        "amount": "1000000.00",
+        "currency": "USD",
+        "basis": "each_occurrence"
+      }
+    },
+    "valid": true,
+    "covers": [
+      "F0011-S0002-AC1"
+    ],
+    "note": "Synthetic; validates shape, not authorization/evidence or package completeness.",
+    "profile": "portable-json/v1"
+  },
+  {
+    "id": "F0011-C0002",
+    "kind": "instance",
+    "contract": "fact-answer-v1.schema.json",
+    "version": "1",
+    "input": {
+      "answer_contract": "fact-answer/v1",
+      "state": "NOT_PROCESSED"
+    },
+    "valid": true,
+    "covers": [
+      "F0011-S0002-AC1"
+    ],
+    "note": "Synthetic; validates shape, not authorization/evidence or package completeness.",
+    "profile": "portable-json/v1"
+  }
+]
+[
+  {
+    "id": "F0011-C1303",
+    "kind": "instance",
+    "contract": "ontology-module-authoring-v1.schema.json",
+    "version": "1",
+    "input": {
+      "id": "demo.thing.p",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "P"
+      },
+      "definition": "A synthetic witness property term.",
+      "domain": "demo.thing",
+      "range": "demo.thing",
+      "temporal_kind": "STATE",
+      "examples": [
+        "x"
+      ],
+      "regression_cases": [
+        "x"
+      ]
+    },
+    "valid": true,
+    "covers": [
+      "F0011-S0004-AC2"
+    ],
+    "profile": "portable-json/v1",
+    "note": "Synthetic F0012 branch witness (if/then class requires parents; false_accept).",
+    "pointer": "/$defs/term"
+  },
+  {
+    "id": "F0011-C1304",
+    "kind": "instance",
+    "contract": "ontology-module-authoring-v1.schema.json",
+    "version": "1",
+    "input": {
+      "id": "demo.thing.p",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "P"
+      },
+      "definition": "A synthetic witness property term.",
+      "domain": "demo.thing",
+      "range": "demo.thing",
+      "temporal_kind": "STATE",
+      "examples": [
+        "x"
+      ],
+      "regression_cases": [
+        "x"
+      ],
+      "predicate": {
+        "local_name": "p",
+        "major": 1
+      },
+      "value_type": "entity_ref",
+      "cardinality": "SINGLE"
+    },
+    "valid": true,
+    "covers": [
+      "F0011-S0004-AC2"
+    ],
+    "profile": "portable-json/v1",
+    "note": "Synthetic F0012 branch witness (if/then predicate requires value_type and cardinality; then_accept).",
+    "pointer": "/$defs/term"
+  },
+  {
+    "id": "F0011-C1305",
+    "kind": "instance",
+    "contract": "ontology-module-authoring-v1.schema.json",
+    "version": "1",
+    "input": {
+      "id": "demo.thing.p",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "P"
+      },
+      "definition": "A synthetic witness property term.",
+      "domain": "demo.thing",
+      "range": "demo.thing",
+      "temporal_kind": "STATE",
+      "examples": [
+        "x"
+      ],
+      "regression_cases": [
+        "x"
+      ],
+      "predicate": {
+        "local_name": "p",
+        "major": 1
+      },
+      "cardinality": "SINGLE"
+    },
+    "valid": false,
+    "covers": [
+      "F0011-S0004-AC2"
+    ],
+    "profile": "portable-json/v1",
+    "note": "Synthetic F0012 branch witness (if/then predicate requires value_type and cardinality; then_reject).",
+    "pointer": "/$defs/term"
+  },
+  {
+    "id": "F0011-C1306",
+    "kind": "instance",
+    "contract": "ontology-module-authoring-v1.schema.json",
+    "version": "1",
+    "input": {
+      "id": "demo.thing.p",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "P"
+      },
+      "definition": "A synthetic witness property term.",
+      "domain": "demo.thing",
+      "range": "demo.thing",
+      "temporal_kind": "STATE",
+      "examples": [
+        "x"
+      ],
+      "regression_cases": [
+        "x"
+      ]
+    },
+    "valid": true,
+    "covers": [
+      "F0011-S0004-AC2"
+    ],
+    "profile": "portable-json/v1",
+    "note": "Synthetic F0012 branch witness (if/then predicate requires value_type and cardinality; false_accept).",
+    "pointer": "/$defs/term"
+  },
+  {
+    "id": "F0011-C1307",
+    "kind": "instance",
+    "contract": "ontology-module-authoring-v1.schema.json",
+    "version": "1",
+    "input": {
+      "property": "demo.thing.p",
+      "disposition": "omitted",
+      "reason": "derived"
+    },
+    "valid": true,
+    "covers": [
+      "F0011-S0004-AC2"
+    ],
+    "profile": "portable-json/v1",
+    "note": "Synthetic F0012 branch witness (if/then/else omitted needs reason, otherwise label; then_accept).",
+    "pointer": "/$defs/projection_rule"
+  },
+  {
+    "id": "F0011-C1308",
+    "kind": "instance",
+    "contract": "ontology-module-authoring-v1.schema.json",
+    "version": "1",
+    "input": {
+      "property": "demo.thing.p",
+      "disposition": "omitted"
+    },
+    "valid": false,
+    "covers": [
+      "F0011-S0004-AC2"
+    ],
+    "profile": "portable-json/v1",
+    "note": "Synthetic F0012 branch witness (if/then/else omitted needs reason, otherwise label; then_reject).",
+    "pointer": "/$defs/projection_rule"
+  },
+  {
+    "id": "F0011-C1309",
+    "kind": "instance",
+    "contract": "ontology-module-authoring-v1.schema.json",
+    "version": "1",
+    "input": {
+      "property": "demo.thing.p",
+      "disposition": "edge",
+      "label": "P"
+    },
+    "valid": true,
+    "covers": [
+      "F0011-S0004-AC2"
+    ],
+    "profile": "portable-json/v1",
+    "note": "Synthetic F0012 branch witness (if/then/else omitted needs reason, otherwise label; else_accept).",
+    "pointer": "/$defs/projection_rule"
+  },
+  {
+    "id": "F0011-C1310",
+    "kind": "instance",
+    "contract": "ontology-module-authoring-v1.schema.json",
+    "version": "1",
+    "input": {
+      "property": "demo.thing.p",
+      "disposition": "edge"
+    },
+    "valid": false,
+    "covers": [
+      "F0011-S0004-AC2"
+    ],
+    "profile": "portable-json/v1",
+    "note": "Synthetic F0012 branch witness (if/then/else omitted needs reason, otherwise label; else_reject).",
+    "pointer": "/$defs/projection_rule"
+  }
+]

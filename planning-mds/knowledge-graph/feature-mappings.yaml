@@ -914,9 +914,9 @@ features:
       - schema:ontology-impact-report-v1
       - schema:ontology-module-authoring-v1
       - schema:ontology-release-manifest-v1
-  - status: planned
+  - status: archived-done
     id: feature:F0013
-    path: planning-mds/features/F0013-insurance-core-gl-ontology
+    path: planning-mds/features/archive/F0013-insurance-core-gl-ontology
     affects:
       - capability:factslot-identity-resolution
       - capability:foundation-ontology-release
@@ -956,6 +956,10 @@ features:
       - GL limits/deductibles/retentions are SINGLE money predicates qualified by basis (required) and
         location (optional); a missing limit is an F0065 assessment precondition (UNKNOWN), never a canonical-admission
         failure.
+      - 'PM G8 closeout 2026-12-12: operator approved with approve; feature run 2026-12-11-b713d54f, seven
+        stories/46 ACs delivered. Source semantics and bindings reconciled by Architect at G7; PM changes
+        only lifecycle path/status. ADR-0084 remains Proposed. F0013-SEC-01 is owned non-blocking maintenance;
+        SEC-02 caller trace repaired.'
       - 'Phase A approved 2026-12-12 (operator reply approve phase a). Phase B approved 2026-12-12 (operator
         token approve-phase-b; story amendments R1-R3 confirmed): ADR-0084 (Proposed), assembly plan,
         insurance-core and general-liability module designs (trial compile byte-identical, 40 predicates).
@@ -2142,7 +2146,7 @@ stories:
       - schema:ontology-release-manifest-v1
   - id: story:F0013-S0001
     feature: feature:F0013
-    path: planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0001-author-insurance-core-vocabulary.md
+    path: planning-mds/features/archive/F0013-insurance-core-gl-ontology/F0013-S0001-author-insurance-core-vocabulary.md
     affects:
       - capability:insurance-gl-ontology-release
       - entity:account
@@ -2155,7 +2159,7 @@ stories:
       - schema:ontology-module-authoring-v1
   - id: story:F0013-S0002
     feature: feature:F0013
-    path: planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0002-model-policies-terms-and-product-composition.md
+    path: planning-mds/features/archive/F0013-insurance-core-gl-ontology/F0013-S0002-model-policies-terms-and-product-composition.md
     affects:
       - entity:account
       - entity:policy-term
@@ -2170,7 +2174,7 @@ stories:
       - schema:ontology-module-authoring-v1
   - id: story:F0013-S0003
     feature: feature:F0013
-    path: planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0003-author-gl-coverage-forms-triggers-and-bases.md
+    path: planning-mds/features/archive/F0013-insurance-core-gl-ontology/F0013-S0003-author-gl-coverage-forms-triggers-and-bases.md
     affects:
       - capability:insurance-gl-ontology-release
       - glossary_term:ontology-projection-mapping
@@ -2181,7 +2185,7 @@ stories:
       - schema:ontology-module-authoring-v1
   - id: story:F0013-S0004
     feature: feature:F0013
-    path: planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0004-register-qualified-gl-money-predicates.md
+    path: planning-mds/features/archive/F0013-insurance-core-gl-ontology/F0013-S0004-register-qualified-gl-money-predicates.md
     affects:
       - capability:factslot-identity-resolution
       - capability:offline-contract-bundle
@@ -2200,7 +2204,7 @@ stories:
       - schema:ontology-release-manifest-v1
   - id: story:F0013-S0005
     feature: feature:F0013
-    path: planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md
+    path: planning-mds/features/archive/F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md
     affects:
       - capability:insurance-gl-ontology-release
       - glossary_term:constraint-execution-context
@@ -2212,7 +2216,7 @@ stories:
       - schema:ontology-module-authoring-v1
   - id: story:F0013-S0006
     feature: feature:F0013
-    path: planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0006-compile-install-and-activate-gl-release.md
+    path: planning-mds/features/archive/F0013-insurance-core-gl-ontology/F0013-S0006-compile-install-and-activate-gl-release.md
     affects:
       - capability:foundation-ontology-release
       - capability:ontology-release-compatibility
@@ -2228,7 +2232,7 @@ stories:
       - schema:ontology-release-manifest-v1
   - id: story:F0013-S0007
     feature: feature:F0013
-    path: planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0007-prove-gl-cases-and-reproducible-delivery.md
+    path: planning-mds/features/archive/F0013-insurance-core-gl-ontology/F0013-S0007-prove-gl-cases-and-reproducible-delivery.md
     affects:
       - capability:offline-contract-bundle
       - capability:semantic-example-validation

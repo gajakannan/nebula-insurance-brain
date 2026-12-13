@@ -1,0 +1,7 @@
+missing_template_sections []
+final_verdict 
+
+**PASS WITH RECOMMENDATIONS.** All seven stories pass the security review. No critical/high security finding or unbacked scan class remains. F0013-SEC-01 is an owned development-tool maintenance recommendation; F0013-SEC-02 must be completed at the ordered F0013 G7 gate before closeout. This review supplies the independent G3 Security Reviewer verdict and does not grant deployment, tenant activation, operator approval or feature closeout.
+
+manifest_scans {'dependency': {'ran': True, 'result': 'findings', 'artifact': 'artifacts/security/dependency-summary.json', 'waiver': None}, 'secrets': {'ran': True, 'result': 'clean', 'artifact': 'artifacts/security/secrets-gitleaks-20261212-220827.sarif', 'waiver': None}, 'sast': {'ran': True, 'result': 'clean', 'artifact': 'artifacts/security/sast-semgrep-20261212-220904.sarif', 'waiver': None}, 'dast': {'ran': True, 'result': 'clean', 'artifact': 'artifacts/security/dynamic-dast-disposition.json', 'waiver': None}}
+resolved_scan_artifacts {'dependency': True, 'secrets': True, 'sast': True, 'dast': True}

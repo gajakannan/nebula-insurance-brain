@@ -1,0 +1,8 @@
+PREFIX n: <urn:nebula:ont:>
+SELECT ?person ?term ?coverage WHERE {
+  ?assignment n:foundation.role-assignment.role-kind n:foundation.role-kind.underwriter ;
+    n:foundation.role-assignment.party ?person ; n:foundation.role-assignment.scope ?term .
+  ?coverage n:insurance.coverage.policy-term ?term .
+  FILTER (NOT EXISTS { ?assignment n:foundation.role-assignment.coverage-part ?any }
+          || EXISTS { ?assignment n:foundation.role-assignment.coverage-part ?coverage })
+} ORDER BY ?person ?coverage

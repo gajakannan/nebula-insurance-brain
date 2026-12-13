@@ -16,6 +16,7 @@ from jsonschema.exceptions import SchemaError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_commercial_pc_snapshot  # noqa: E402  sibling script, also loaded when tests import this file by path
+import insurance_gl_examples  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 BUNDLE = Path("planning-mds/examples/neurosymbolic-gl/records.json")
@@ -136,11 +137,13 @@ def validate_examples(root: Path) -> list[str]:
     findings = validate_records(root, data, schema)
     findings.extend(validate_commercial_example(root))
     findings.extend(validate_foundation_examples(root))
+    findings.extend(insurance_gl_examples.validate_structure(root))
     examples = root / "planning-mds/examples"
     documents = [examples / "README.md", examples / "future-semantics.md"]
     documents.extend(sorted((examples / "neurosymbolic-gl").glob("*.md")))
     documents.extend(sorted((examples / "commercial-pc-account").glob("*.md")))
     documents.extend(sorted((examples / "commercial-pc-account" / "foundation").glob("*.md")))
+    documents.extend(sorted((examples / "commercial-pc-account" / "insurance-gl").glob("*.md")))
     for document in documents:
         for link in re.findall(r"\]\(([^)]+)\)", document.read_text(encoding="utf-8")):
             findings.extend(check_local_link(root, document, link))

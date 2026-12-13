@@ -1,14 +1,14 @@
 version: 0
-generated_at: '2026-12-11T16:23:57+00:00'
+generated_at: '2026-12-13T04:02:38+00:00'
 summary:
-  total_decisions: 38
+  total_decisions: 39
   by_kind:
     DECISION: 0
     SUPERSEDES: 0
     TRADEOFF: 0
-    WHY: 38
+    WHY: 39
   resolved_node_count: 19
-  resolved_symbol_count: 33
+  resolved_symbol_count: 34
   ambiguous_count: 0
 decisions:
 - id: decision:engine-apps-api-src-brain-api-contract-openapi-l12-why
@@ -123,23 +123,30 @@ decisions:
   text: the shipped delegates had UUID/date checks but no optional
   resolved_node: capability:offline-contract-bundle
   resolved_symbol: symbol:capability-offline-contract-bundle:contract-bundle.validate
-- id: decision:engine-packages-brain-domain-src-brain-domain-fact-values-l161-why
+- id: decision:engine-packages-brain-domain-src-brain-domain-fact-values-l163-why
   file: engine/packages/brain-domain/src/brain_domain/fact_values.py
-  line: 161
+  line: 163
   kind: WHY
   text: exponent text is short even when its expanded value is enormous.
   resolved_node: capability:typed-fact-answer
   resolved_symbol: symbol:capability-typed-fact-answer:fact-values.canonical-decimal
-- id: decision:engine-packages-brain-factslots-src-brain-factslots-answers-l109-why
+- id: decision:engine-packages-brain-factslots-src-brain-factslots-answers-l126-why
   file: engine/packages/brain-factslots/src/brain_factslots/answers.py
-  line: 109
+  line: 126
+  kind: WHY
+  text: money is committed after slot resolution, so compare
+  resolved_node: capability:typed-fact-answer
+  resolved_symbol: symbol:capability-typed-fact-answer:fact-answer-policy.canonical-value
+- id: decision:engine-packages-brain-factslots-src-brain-factslots-answers-l134-why
+  file: engine/packages/brain-factslots/src/brain_factslots/answers.py
+  line: 134
   kind: WHY
   text: a member's immutable identity is derived from its value; a
   resolved_node: capability:typed-fact-answer
   resolved_symbol: symbol:capability-typed-fact-answer:fact-answer-policy.canonical-value
-- id: decision:engine-packages-brain-factslots-src-brain-factslots-resolution-l231-why
+- id: decision:engine-packages-brain-factslots-src-brain-factslots-resolution-l237-why
   file: engine/packages/brain-factslots/src/brain_factslots/resolution.py
-  line: 231
+  line: 237
   kind: WHY
   text: native callers may omit qualifiers or use noncanonical UUID
   resolved_node: capability:factslot-identity-resolution

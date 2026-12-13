@@ -1,0 +1,268 @@
+{
+  "query": {
+    "node": "capability:offline-contract-bundle"
+  },
+  "direct_nodes": [
+    "capability:offline-contract-bundle"
+  ],
+  "neighbor_nodes": [
+    "capability:semantic-interpretation-run"
+  ],
+  "impacted_by_type": {
+    "capability": [
+      "capability:offline-contract-bundle",
+      "capability:semantic-interpretation-run"
+    ]
+  },
+  "features": [
+    {
+      "id": "feature:F0011",
+      "path": "planning-mds/features/archive/F0011-json-schema-contract-system",
+      "status": "archived-done"
+    },
+    {
+      "id": "feature:F0012",
+      "path": "planning-mds/features/archive/F0012-foundation-ontology",
+      "status": "archived-done"
+    },
+    {
+      "id": "feature:F0013",
+      "path": "planning-mds/features/F0013-insurance-core-gl-ontology",
+      "status": "planned"
+    }
+  ],
+  "stories": [
+    {
+      "id": "story:F0011-S0001",
+      "path": "planning-mds/features/archive/F0011-json-schema-contract-system/F0011-S0001-resolve-versioned-offline-contracts.md"
+    },
+    {
+      "id": "story:F0011-S0006",
+      "path": "planning-mds/features/archive/F0011-json-schema-contract-system/F0011-S0006-verify-reproducible-contract-delivery.md"
+    },
+    {
+      "id": "story:F0012-S0007",
+      "path": "planning-mds/features/archive/F0012-foundation-ontology/F0012-S0007-prove-reproducible-release-delivery.md"
+    },
+    {
+      "id": "story:F0013-S0004",
+      "path": "planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0004-register-qualified-gl-money-predicates.md"
+    },
+    {
+      "id": "story:F0013-S0007",
+      "path": "planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0007-prove-gl-cases-and-reproducible-delivery.md"
+    }
+  ],
+  "indirect_features": [
+    {
+      "id": "feature:F0001",
+      "path": "planning-mds/features/archive/F0001-repository-and-engineering-foundation",
+      "status": "archived-done"
+    },
+    {
+      "id": "feature:F0005",
+      "path": "planning-mds/features/archive/F0005-one-time-docling-ingestion",
+      "status": "archived-done"
+    }
+  ],
+  "indirect_stories": [
+    {
+      "id": "story:F0001-S0003",
+      "path": "planning-mds/features/archive/F0001-repository-and-engineering-foundation/F0001-S0003-proof-parse-once-reinterpret-evidence.md"
+    },
+    {
+      "id": "story:F0005-S0001",
+      "path": "planning-mds/features/archive/F0005-one-time-docling-ingestion/F0005-S0001-pin-and-process-source-documents.md"
+    },
+    {
+      "id": "story:F0005-S0002",
+      "path": "planning-mds/features/archive/F0005-one-time-docling-ingestion/F0005-S0002-persist-artifacts-and-recover-jobs.md"
+    },
+    {
+      "id": "story:F0005-S0003",
+      "path": "planning-mds/features/archive/F0005-one-time-docling-ingestion/F0005-S0003-reinterpret-saved-json-and-map-evidence.md"
+    },
+    {
+      "id": "story:F0005-S0004",
+      "path": "planning-mds/features/archive/F0005-one-time-docling-ingestion/F0005-S0004-evaluate-and-activate-proven-pipeline.md"
+    }
+  ],
+  "policy_rules": [
+    "policy_rule:ontology-release-activate",
+    "policy_rule:ontology-release-install",
+    "policy_rule:ontology-release-read",
+    "policy_rule:ontology-release-review"
+  ],
+  "code_bindings": {
+    "capability:offline-contract-bundle": {
+      "architecture": [
+        "planning-mds/architecture/decisions/ADR-0079-offline-schema-bundle-and-cross-language-conformance.md"
+      ],
+      "backend": [
+        "engine/apps/api/src/brain_api/contract_openapi.py",
+        "engine/packages/brain-contracts/src/brain_contracts/generated/__init__.py",
+        "engine/packages/brain-contracts/src/brain_contracts/generated/contracts_v1.py",
+        "engine/packages/brain-contracts/src/brain_contracts/model_adapter.py",
+        "engine/packages/brain-contracts/src/brain_contracts/schema_runtime.py"
+      ],
+      "infra": [
+        ".dockerignore",
+        "docker/contracts/Dockerfile",
+        "docker/contracts/README.md"
+      ],
+      "resources": [
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/assertion-admission-result-v1.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/assertion-record-v2.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/brain-api.openapi.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/canonical-commit-request.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/canonical-commit-response.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/content-artifact-manifest-read.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/content-artifact-manifest-v2.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/content-artifact-manifest.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/content-records-v2.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/document-date-record.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-answer-v1.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-slot-key-v1.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-slot-resolution-result-v1.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-temporal-v1.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-version-read-v1.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/information-state-v1.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/interpretation-output-manifest.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/interpretation-result-v2.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/interpretation-result.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/manifest.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/problem-details.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/profile.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/qualified-money-v1.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/scoped-identifier-v1.schema.json",
+        "engine/packages/brain-contracts/src/brain_contracts/resources/v1/ui-metadata.json",
+        "schemas/contracts/v1/assertion-admission-result-v1.schema.json",
+        "schemas/contracts/v1/assertion-record-v2.schema.json",
+        "schemas/contracts/v1/brain-api.openapi.json",
+        "schemas/contracts/v1/canonical-commit-request.schema.json",
+        "schemas/contracts/v1/canonical-commit-response.schema.json",
+        "schemas/contracts/v1/content-artifact-manifest-read.schema.json",
+        "schemas/contracts/v1/content-artifact-manifest-v2.schema.json",
+        "schemas/contracts/v1/content-artifact-manifest.schema.json",
+        "schemas/contracts/v1/content-records-v2.schema.json",
+        "schemas/contracts/v1/document-date-record.schema.json",
+        "schemas/contracts/v1/fact-answer-v1.schema.json",
+        "schemas/contracts/v1/fact-slot-key-v1.schema.json",
+        "schemas/contracts/v1/fact-slot-resolution-result-v1.schema.json",
+        "schemas/contracts/v1/fact-temporal-v1.schema.json",
+        "schemas/contracts/v1/fact-version-read-v1.schema.json",
+        "schemas/contracts/v1/information-state-v1.schema.json",
+        "schemas/contracts/v1/interpretation-output-manifest.schema.json",
+        "schemas/contracts/v1/interpretation-result-v2.schema.json",
+        "schemas/contracts/v1/interpretation-result.schema.json",
+        "schemas/contracts/v1/manifest.json",
+        "schemas/contracts/v1/problem-details.schema.json",
+        "schemas/contracts/v1/profile.json",
+        "schemas/contracts/v1/qualified-money-v1.schema.json",
+        "schemas/contracts/v1/scoped-identifier-v1.schema.json",
+        "schemas/contracts/v1/ui-metadata.json"
+      ],
+      "schemas": [
+        "planning-mds/schemas/schema-bundle-manifest-v1.schema.json"
+      ],
+      "tests": [
+        "engine/apps/api/tests/test_contract_openapi.py",
+        "engine/packages/brain-contracts/tests/test_generated_models.py",
+        "engine/packages/brain-contracts/tests/test_schema_runtime.py",
+        "neuron/tests/integration/test_f0011_shared_bundle.py",
+        "scripts/contracts/tests/test_artifact_reproducibility.py"
+      ],
+      "validation": [
+        "scripts/contracts/generate.py",
+        "scripts/contracts/install_smoke.py",
+        "scripts/contracts/installed_probe.py",
+        "scripts/contracts/profile.yaml",
+        "scripts/contracts/run_installed_probe.py",
+        "scripts/contracts/sources.yaml"
+      ]
+    }
+  },
+  "resolved_files": [
+    ".dockerignore",
+    "docker/contracts/Dockerfile",
+    "docker/contracts/README.md",
+    "engine/apps/api/src/brain_api/contract_openapi.py",
+    "engine/apps/api/tests/test_contract_openapi.py",
+    "engine/packages/brain-contracts/src/brain_contracts/generated/__init__.py",
+    "engine/packages/brain-contracts/src/brain_contracts/generated/contracts_v1.py",
+    "engine/packages/brain-contracts/src/brain_contracts/model_adapter.py",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/assertion-admission-result-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/assertion-record-v2.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/brain-api.openapi.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/canonical-commit-request.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/canonical-commit-response.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/content-artifact-manifest-read.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/content-artifact-manifest-v2.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/content-artifact-manifest.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/content-records-v2.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/document-date-record.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-answer-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-slot-key-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-slot-resolution-result-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-temporal-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-version-read-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/information-state-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/interpretation-output-manifest.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/interpretation-result-v2.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/interpretation-result.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/manifest.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/problem-details.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/profile.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/qualified-money-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/scoped-identifier-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/ui-metadata.json",
+    "engine/packages/brain-contracts/src/brain_contracts/schema_runtime.py",
+    "engine/packages/brain-contracts/tests/test_generated_models.py",
+    "engine/packages/brain-contracts/tests/test_schema_runtime.py",
+    "neuron/tests/integration/test_f0011_shared_bundle.py",
+    "planning-mds/architecture/decisions/ADR-0079-offline-schema-bundle-and-cross-language-conformance.md",
+    "planning-mds/schemas/schema-bundle-manifest-v1.schema.json",
+    "schemas/contracts/v1/assertion-admission-result-v1.schema.json",
+    "schemas/contracts/v1/assertion-record-v2.schema.json",
+    "schemas/contracts/v1/brain-api.openapi.json",
+    "schemas/contracts/v1/canonical-commit-request.schema.json",
+    "schemas/contracts/v1/canonical-commit-response.schema.json",
+    "schemas/contracts/v1/content-artifact-manifest-read.schema.json",
+    "schemas/contracts/v1/content-artifact-manifest-v2.schema.json",
+    "schemas/contracts/v1/content-artifact-manifest.schema.json",
+    "schemas/contracts/v1/content-records-v2.schema.json",
+    "schemas/contracts/v1/document-date-record.schema.json",
+    "schemas/contracts/v1/fact-answer-v1.schema.json",
+    "schemas/contracts/v1/fact-slot-key-v1.schema.json",
+    "schemas/contracts/v1/fact-slot-resolution-result-v1.schema.json",
+    "schemas/contracts/v1/fact-temporal-v1.schema.json",
+    "schemas/contracts/v1/fact-version-read-v1.schema.json",
+    "schemas/contracts/v1/information-state-v1.schema.json",
+    "schemas/contracts/v1/interpretation-output-manifest.schema.json",
+    "schemas/contracts/v1/interpretation-result-v2.schema.json",
+    "schemas/contracts/v1/interpretation-result.schema.json",
+    "schemas/contracts/v1/manifest.json",
+    "schemas/contracts/v1/problem-details.schema.json",
+    "schemas/contracts/v1/profile.json",
+    "schemas/contracts/v1/qualified-money-v1.schema.json",
+    "schemas/contracts/v1/scoped-identifier-v1.schema.json",
+    "schemas/contracts/v1/ui-metadata.json",
+    "scripts/contracts/generate.py",
+    "scripts/contracts/install_smoke.py",
+    "scripts/contracts/installed_probe.py",
+    "scripts/contracts/profile.yaml",
+    "scripts/contracts/run_installed_probe.py",
+    "scripts/contracts/sources.yaml",
+    "scripts/contracts/tests/test_artifact_reproducibility.py"
+  ],
+  "summary": {
+    "direct_node_count": 1,
+    "neighbor_node_count": 1,
+    "feature_count": 3,
+    "indirect_feature_count": 2,
+    "story_count": 5,
+    "indirect_story_count": 5,
+    "policy_rule_count": 4,
+    "resolved_file_count": 71
+  }
+}

@@ -1,0 +1,72 @@
+planning-mds/security/threat-model.md 
+ # Threat Model — Nebula Insurance Brain
+Status: Baseline (v0.1 local scope)
+## Scope And Objectives
+## System Context And Assets
+| Authorization state (principals, memberships, grants, Casbin policy) | PostgreSQL + `planning-mds/security/policies/` | Decides who sees what; drift or bypass is a cross-tenant leak |
+| Credentials (DB URLs, inference key, authentik secrets) | Environment / `~/.brain-secrets` (see [secrets-management](secrets-management.md)) | Compromise grants direct data or model access |
+## Threat Inventory (STRIDE)
+| T-06 | Information disclosure | Cross-tenant or cross-knowledge-base read | Conjunctive scope checks, composite FKs (F0002); row security as defense in depth planned (ADR-0042, F0018/F0026) | Partially mitigated |
+## Risk Scoring And Acceptance
+## Mitigations And Evidence Plan
+- Secrets scanning (gitleaks) runs in feature security reviews; see [secrets-management](secrets-management.md).
+## Residual Risks
+| Production host, TLS and secret store not chosen (blueprint 117.1 item 3) | Medium | DevOps + Security | Production pilot |
+## Approval And Sign-Off
+planning-mds/security/authorization-review.md 
+ # Authorization Review — Nebula Insurance Brain
+Status: Baseline (F0002 bounded scope implemented; F0018, F0021, F0022 and F0026 extend it)
+## Scope
+## Identity and principals
+## Policy evaluation
+- Decision = current tenant and knowledge-base membership AND permitted action AND actual resource or parent scope AND classification and source restrictions AND delegation limits (section 66).
+- Structural tenancy (`tenant_id`, `knowledge_base_id`) is resolved from verified identity and trusted grants, separately from broker, distribution, account, policy, and evidence scope; request filters may only narrow (section 65, ADR-0030).
+## Enforcement points
+API, commit services, search, vector retrieval, AGE traversal, evidence access, ontology access, conversation context assembly, MCP, and the execution gate. Security filters participate during retrieval, never after (section 66). Historical business query dates cannot reinstate revoked permissions (proposed ADR-0053).
+## CRM gaps that must not be copied (section 119)
+## Audit
+## Required evidence before acceptance
+## Governed retrieval carry-in (2026-11-06)
+| Denial of service | Unbounded traversal or numerical work exhausts resources; cap hops, candidates, fan-out, edge types, time and per-tenant cost; no normal-path global per-query decomposition | Backend + AI Engineer, F0035/F0068 |
+For F0068, matching tenant IDs or filtering final rows is insufficient: the complete influence domain, root, requested scope, mode, snapshot, valid/known coordinates and precision, ontology/content/model/edge profile and authorization revisions must match. Never slice a restricted global eigenbasis and claim isolation. Any relaxation needs a reviewed equivalence/non-influence proof. Projection manifests record build authority but grant no access. Read caches, artifacts and replay under current grants/restrictions; rollback is subject to the same compatibility checks.
+Acceptance requires non-influence, tenant/root isolation, revocation, historical and source/canonical proofs, negative counts/facets/log/cache/replay tests and assessment of timing channels. With admissible inputs unchanged, mutate/revoke an unauthorized node/edge and compare returned IDs, paths, scores, selected context and visible counts. Any unresolved influence leak blocks that scoring path; spectral quality gains cannot waive it. The feature plan must turn this input into its reviewed threat model and executable proof matrix before approval.
+planning-mds/security/data-protection.md 
+ # Data Protection — Nebula Insurance Brain
+Status: Baseline (v0.1 local scope)
+## Objective
+## Data Classification
+| Source evidence | Policy packages, endorsements, loss runs, submissions | Immutable, tenant-owned, restricted by classification and source ACL declared at submission (F0002-S0004) |
+## Protection Requirements
+## Retention And Deletion
+## Data Access And Auditability
+## Open Items
+planning-mds/security/secrets-management.md 
+ # Secrets Management — Nebula Insurance Brain
+Status: Baseline (v0.1 local scope)
+## Objective
+Keep credentials out of the repository, out of logs and out of processes that do not need them. This baseline covers the local Docker Compose topology (ADR-0054); a production secret store is a pre-pilot decision.
+## Secret Categories
+| Secret | Consumer | Local source |
+| `AUTHENTIK_SECRET_KEY`, `AUTHENTIK_BOOTSTRAP_PASSWORD` | authentik server and worker | `.env` (git-ignored); template in `.env.example` |
+| `BRAIN_DATABASE_URL`, `BRAIN_WORKER_DATABASE_URL`, `BRAIN_MIGRATION_ADMIN_URL` | API, worker, migrations | Environment; local defaults are non-secret development values |
+| `BRAIN_INFERENCE_API_KEY` | Worker → local vLLM | `~/.brain-secrets` (mode 0600), never `.env` or the repo |
+## Baseline Controls
+- Manifests and run metadata store secret references, never secret values (section 110.4).
+## Rotation And Revocation
+- Local development secrets are rotated by regenerating `.env` values and restarting the stack; authentik's key rotation follows its upstream procedure.
+- The inference key is rotated by replacing `~/.brain-secrets` and restarting vLLM and the worker.
+- Production rotation intervals, automated rotation and revocation runbooks are defined with the production secret store before a pilot.
+## Local Development Rules
+- Test databases use isolated schemas and non-secret local credentials.
+## Incident Response Expectations
+If a secret is committed or logged: revoke and rotate it immediately, purge it from history only with operator approval, record the incident in a dated review under `reviews/`, and rerun the secrets scan.
+## Sign-Off
+Baseline authored 2026-11-08 (SEC-02). Production secret storage remains open (blueprint 117.1 item 3).
+planning-mds/security/owasp-top-10-results.md 
+ # OWASP Top 10 Results — Nebula Insurance Brain
+Status: Baseline (v0.1 local scope)
+## Scope
+## Assessment Inputs
+## Findings Summary
+## Required Actions
+## Sign-Off

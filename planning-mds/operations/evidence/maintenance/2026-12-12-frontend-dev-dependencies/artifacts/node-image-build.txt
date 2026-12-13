@@ -1,0 +1,112 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.81kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22.23.1-slim
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 349B done
+#3 DONE 0.0s
+
+#4 [node-validation 1/4] FROM docker.io/library/node:22.23.1-slim@sha256:6c74791e557ce11fc957704f6d4fe134a7bc8d6f5ca4403205b2966bd488f6b3
+#4 resolve docker.io/library/node:22.23.1-slim@sha256:6c74791e557ce11fc957704f6d4fe134a7bc8d6f5ca4403205b2966bd488f6b3 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 11.79MB 0.2s done
+#5 DONE 0.2s
+
+#6 [node-validation 2/4] WORKDIR /app/brain
+#6 CACHED
+
+#7 [node-validation 3/4] COPY --chown=node:node . .
+#7 DONE 0.9s
+
+#8 [node-validation 4/4] RUN corepack prepare pnpm@12.21.0 --activate && corepack pnpm --dir experience install --frozen-lockfile --store-dir /tmp/pnpm-store
+#8 0.440 Preparing pnpm@12.21.0 for immediate activation...
+#8 1.284 Downloading the pnpm 12.21.0 binary for linux-x64...
+#8 6.046 ? Verifying lockfile against supply-chain policies (426 entries)...
+#8 6.834 Packages are hard linked from the content-addressable store to the virtual store.
+#8 6.834   Content-addressable store is at: /tmp/pnpm-store/v11
+#8 6.834   Virtual store is at:             node_modules/.pnpm
+#8 7.182 Update available! 12.21.0 → 12.29.0.
+#8 7.182 Changelog: https://pnpm.io/v/12.29.0
+#8 7.182 To update, run: curl -fsSL https://get.pnpm.io/install.sh | sh -
+#8 8.211 Progress: resolved 346, reused 0, downloaded 120, added 119
+#8 8.579 Downloading @napi-rs/canvas-linux-x64-gnu@0.1.100: 0.00 B/13.95 MB
+#8 9.421 Downloading pdfjs-dist@4.10.38: 0.00 B/10.34 MB
+#8 10.43 Progress: resolved 346, reused 0, downloaded 278, added 277
+#8 11.52 Progress: resolved 346, reused 0, downloaded 334, added 333
+#8 12.62 Progress: resolved 346, reused 0, downloaded 339, added 338
+#8 13.75 Downloading @napi-rs/canvas-linux-x64-gnu@0.1.100: 6.74 MB/13.95 MB
+#8 14.78 Downloading pdfjs-dist@4.10.38: 5.86 MB/10.34 MB
+#8 15.80 Downloading @napi-rs/canvas-linux-x64-gnu@0.1.100: 10.08 MB/13.95 MB
+#8 16.82 Downloading pdfjs-dist@4.10.38: 9.56 MB/10.34 MB
+#8 18.22 ✓ Lockfile passes supply-chain policies (426 entries in 12.2s)
+#8 18.22 Lockfile is up to date, resolution step is skipped
+#8 18.23 Packages: +346
+#8 18.23 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#8 18.29 Progress: resolved 346, reused 0, downloaded 346, added 346, done
+#8 18.29 .../esbuild@0.25.12/node_modules/esbuild postinstall$ node install.js
+#8 18.33 .../esbuild@0.25.12/node_modules/esbuild postinstall: Done
+#8 18.38 
+#8 18.38 dependencies:
+#8 18.38 + @radix-ui/react-dialog 1.3.1
+#8 18.38 + @tailwindcss/vite 4.3.5
+#8 18.38 + @tanstack/react-query 5.108.4
+#8 18.38 + class-variance-authority 0.7.1
+#8 18.38 + clsx 2.1.1
+#8 18.38 + fflate 0.8.3
+#8 18.38 + i18next 27.2.10
+#8 18.38 + pdfjs-dist 4.10.38
+#8 18.38 + react 18.3.1
+#8 18.38 + react-dom 18.3.1
+#8 18.38 + react-i18next 18.0.3
+#8 18.38 + react-router 7.18.7
+#8 18.38 + tailwind-merge 3.7.1
+#8 18.38 + tailwindcss 4.3.5
+#8 18.38 + zustand 5.1.0
+#8 18.38 
+#8 18.38 devDependencies:
+#8 18.38 + @axe-core/playwright 4.14.1
+#8 18.38 + @eslint/js 9.39.5
+#8 18.38 + @playwright/test 1.65.1
+#8 18.38 + @testing-library/jest-dom 6.10.0
+#8 18.38 + @testing-library/react 16.3.3
+#8 18.38 + @testing-library/user-event 14.6.7
+#8 18.38 + @types/node 22.20.7
+#8 18.38 + @types/react 18.3.31
+#8 18.38 + @types/react-dom 18.3.7
+#8 18.38 + @vitejs/plugin-react 4.7.0
+#8 18.38 + @vitest/coverage-v8 5.1.1
+#8 18.38 + ajv 8.20.0
+#8 18.38 + ajv-formats 3.0.1
+#8 18.38 + eslint 9.39.5
+#8 18.38 + eslint-plugin-react-hooks 5.2.0
+#8 18.38 + eslint-plugin-react-refresh 0.4.26
+#8 18.38 + globals 15.15.0
+#8 18.38 + jsdom 25.0.1
+#8 18.38 + jsonc-parser 3.3.1
+#8 18.38 + typescript 5.9.3
+#8 18.38 + typescript-eslint 8.73.0
+#8 18.38 + vite 6.4.6
+#8 18.38 + vitest 5.1.1
+#8 18.38 
+#8 18.39 Done in 12.5s using pnpm v12.21.0
+#8 DONE 18.8s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 9.1s done
+#9 exporting manifest sha256:b3443ab2ff79527c66f96e34d022caa2ad5527d3f649bf8229b8147382a85006 0.0s done
+#9 exporting config sha256:8d70b85fd894d6b48c14677641e3874b7e45ff7afc6839af6a7f14e2e6e86dd0 0.0s done
+#9 exporting attestation manifest sha256:a0f084f4f7ee9f1dcefe0385a1c43b5ab9e5f3f21543e1992bbfaa65636594e0 0.1s done
+#9 exporting manifest list sha256:75796eab908e1065ca667573c82ee2d7c5b00e26f5ad935c8c9b234cbadc3c49
+#9 exporting manifest list sha256:75796eab908e1065ca667573c82ee2d7c5b00e26f5ad935c8c9b234cbadc3c49 0.0s done
+#9 naming to docker.io/library/brain-frontend-dev-dependencies:2026-12-12 done
+#9 unpacking to docker.io/library/brain-frontend-dev-dependencies:2026-12-12
+#9 unpacking to docker.io/library/brain-frontend-dev-dependencies:2026-12-12 7.5s done
+#9 DONE 16.8s

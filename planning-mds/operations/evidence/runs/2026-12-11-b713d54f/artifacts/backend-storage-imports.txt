@@ -1,0 +1,65 @@
+"""`brain_factslots.ports.FactSlotStore` over PostgreSQL (F0007, ADR-0077).
+
+Concurrency: `insert_or_get` relies on the partial unique index
+`uq_fact_slot_identity`. `INSERT ... ON CONFLICT DO NOTHING` waits for a
+concurrent uncommitted insert of the same fingerprint; the follow-up
+`SELECT ... FOR SHARE` then reads the committed row, so concurrent resolvers
+converge on one slot.
+
+Reads use column projections, not ORM entities, so nothing protected is loaded
+into the identity map before the caller's authorization decision.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import AsyncIterator, Mapping, Sequence
+from contextlib import asynccontextmanager
+from datetime import datetime
+from typing import Any
+from uuid import UUID, uuid4
+
+from brain_assertions.eligibility import evaluate_eligibility
+from brain_domain.audit import AuditEvent
+from brain_domain.authx import AuthorizationDecision, ResourceKey, ResourceType, ScopedId
+from brain_domain.fact_slots import (
+    FINGERPRINT_VERSION,
+    IDENTITY_VERSION,
+    CanonicalQualifier,
+    Cardinality,
+    PredicateContract,
+    SlotIdentity,
+    SlotRole,
+)
+from brain_domain.fact_values import NameEvidence, ValueType
+from brain_factslots.ports import StoredSlot
+from sqlalchemy import Row, and_, or_, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import Session
+
+from brain_persistence.assertion_models import AssertionSemantics
+from brain_persistence.authx import append_audit_event
+from brain_persistence.fact_slot_models import FactSlotQualifierRow
+from brain_persistence.models import (
+    Assertion,
+    AssertionEvidence,
+    CanonicalFactVersionRow,
+    ContentArtifact,
+    EntityKnowledgeBaseRow,
+    FactSlotRow,
+    ResourceAccessRow,
+)
+from brain_persistence.tenancy import NOT_AN_AUTHORIZATION, provision_resource_access
+
+_SLOT_COLUMNS = (
+    FactSlotRow.id,
+    FactSlotRow.tenant_id,
+    FactSlotRow.knowledge_base_id,
+    FactSlotRow.entity_id,
+    FactSlotRow.slot_type,
+    FactSlotRow.identity_version,
+    FactSlotRow.slot_role,
+    FactSlotRow.predicate_key,
+    FactSlotRow.predicate_release_ref,

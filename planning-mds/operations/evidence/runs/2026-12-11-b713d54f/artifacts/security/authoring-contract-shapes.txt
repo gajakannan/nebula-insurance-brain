@@ -1,0 +1,439 @@
+planning-mds/schemas/ontology-module-authoring-v1.schema.json
+ses"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
+      },
+      "kind": {
+        "enum": [
+          "class",
+          "object_property",
+          "datatype_property",
+          "code_value"
+        ]
+      },
+      "labels": {
+        "$ref": "#/$defs/labels"
+      },
+      "aliases": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tag",
+            "value"
+          ],
+          "properties": {
+            "tag": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "definition": {
+        "type": "string",
+        "minLength": 20
+      },
+      "examples": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "regression_cases": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "parents": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
+        }
+      },
+      "domain": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
+      },
+      "range": {
+        "type": "string",
+        "minLength": 1
+      },
+      "inverse_of": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
+      },
+      "sub_property_of": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
+        }
+      },
+      "temporal_kind": {
+        "enum": [
+          "STATE",
+          "EVENT",
+          "ETERNAL"
+        ]
+      },
+      "value_type": {
+        "enum": [
+          "text",
+          "code",
+          "decimal",
+          "date",
+          "boolean",
+          "entity_ref",
+          "money",
+          "identifier",
+          "name"
+        ]
+      },
+      "cardinality": {
+        "enum": [
+          "SINGLE",
+          "MULTI",
+          "RELATIONSHIP"
+        ]
+      },
+      "predicate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "local_name",
+          "major"
+        ],
+        "properties": {
+          "local_name": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9]{0,63}$"
+          },
+          "major": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          }
+        }
+      },
+      "code_of": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
+      },
+      "external_codes": {
+        "type": "object",
+        "additionalProperties": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "qualifiers": {
+        "type": "array",
+        "maxItems": 16,
+        "uniqueItems": true,
+        "items": {
+          "$ref": "#/$defs/qualifier"
+        }
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "kind": {
+              "enum": [
+                "object_property",
+                "datatype_property"
+              ]
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "domain",
+            "range",
+            "temporal_kind"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "kind": {
+              "const": "class"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "parents"
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "predicate"
+          ]
+        },
+        "then": {
+          "required": [
+            "value_type",
+            "cardinality"
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "qualifiers"
+          ]
+        },
+        "then": {
+          "required": [
+            "predicate"
+          ]
+        }
+      }
+    ]
+  },
+  "constraint": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "construct",
+      "subject",
+      "stage",
+      "consumer",
+      "applicability",
+      "severity",
+      "on_nonconformance",
+      "data_basis"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
+      },
+      "construct": {
+        "enum": [
+          "domain",
+          "range",
+          "disjoint",
+          "minCardinality",
+          "maxCardinality",
+          "custom"
+        ]
+      },
+      "subject": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
+      },
+      "property": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
+      },
+      "with": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
+        }
+      },
+      "value": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "expression": {
+        "type": "string",
+        "description": "Natural-language statement of a custom constraint; executed only by its named consumer."
+      },
+      "stage": {
+        "enum": [
+          "authoring",
+          "canonical-admission",
+          "example-validation",
+          "assessment-preconditions",
+          "consumer-defined"
+        ]
+      },
+      "consumer": {
+        "type": "string",
+        "minLength": 1
+      },
+      "applicability": {
+        "type": "string",
+        "minLength": 1
+      },
+      "severity": {
+        "enum": [
+          "violation",
+          "warning"
+        ]
+      },
+      "on_nonconformance": {
+        "type": "string",
+        "minLength": 1
+      },
+      "data_basis": {
+        "oneOf": [
+          {
+            "const": "asserted"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "inferred"
+            ],
+            "properties": {
+              "inferred": {
+                "const": "nebula-tbox-subset/v1"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "projection_rule": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "property",
+      "disposition"
+    ],
+    "properties": {
+      "property": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
+      },
+      "disposition": {
+        "enum": [
+          "edge",
+          "vertex_property",
+          "omitted"
+        ]
+      },
+      "label": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+      },
+      "direction": {
+        "const": "subject-to-object"
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "disposition": {
+              "const": "omitted"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "reason"
+          ]
+        },
+        "else": {
+          "required": [
+            "label"
+          ]
+        }
+      }
+    ]
+  },
+  "qualifier": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "name",
+      "value_type",
+      "required"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,63}$"
+      },
+      "value_type": {
+        "enum": [
+          "code",
+          "entity_ref"
+        ]
+      },
+      "required": {
+        "type": "boolean"
+      },
+      "code_of": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
+      },
+      "range": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,47}(\\.[a-z][a-z0-9-]{0,47}){1,7}$"
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "value_type": {
+              "const": "code"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "code_of"
+          ],
+          "not": {
+            "required": [
+              "range"
+            ]
+          }
+        },
+        "else": {
+          "required": [
+            "range"
+          ],
+          "not": {
+            "required": [
+              "code_of"
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
+planning-mds/schemas/ontology-release-manifest-v1.schema.json
+{}
+planning-mds/schemas/fact-slot-resolution-result-v1.schema.json
+{}

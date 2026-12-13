@@ -1,0 +1,47 @@
+rg: engine/conftest.py: No such file or directory (os error 2)
+engine/tests/fixtures/assertions/harness.py-59-    config.set_main_option("script_location", str(path.parent))
+engine/tests/fixtures/assertions/harness.py-60-    return config
+engine/tests/fixtures/assertions/harness.py-61-
+engine/tests/fixtures/assertions/harness.py-62-
+engine/tests/fixtures/assertions/harness.py-63-@pytest.fixture
+engine/tests/fixtures/assertions/harness.py:64:def database(monkeypatch):
+engine/tests/fixtures/assertions/harness.py:65:    admin = os.environ.get("BRAIN_MIGRATION_ADMIN_URL")
+engine/tests/fixtures/assertions/harness.py-66-    if not admin:
+engine/tests/fixtures/assertions/harness.py:67:        pytest.skip("Set BRAIN_MIGRATION_ADMIN_URL for owned F0006 PostgreSQL test databases")
+engine/tests/fixtures/assertions/harness.py-68-    admin = admin.replace("postgresql+psycopg://", "postgresql://")
+engine/tests/fixtures/assertions/harness.py-69-    name = "f0006_qe_" + secrets.token_hex(6)
+engine/tests/fixtures/assertions/harness.py-70-    assert name.startswith("f0006_qe_") and name != "brain"
+engine/tests/fixtures/assertions/harness.py-71-    with psycopg.connect(admin, autocommit=True) as connection:
+engine/tests/fixtures/assertions/harness.py-72-        connection.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+engine/tests/fixtures/assertions/harness.py-73-    url = admin.rsplit("/", 1)[0] + "/" + name
+engine/tests/fixtures/assertions/harness.py:74:    monkeypatch.setenv("BRAIN_DATABASE_URL", url.replace("postgresql://", "postgresql+psycopg://"))
+engine/tests/fixtures/assertions/harness.py-75-    try:
+engine/tests/fixtures/assertions/harness.py-76-        with psycopg.connect(url, autocommit=True) as connection:
+engine/tests/fixtures/assertions/harness.py-77-            connection.execute("CREATE EXTENSION IF NOT EXISTS btree_gist")
+engine/tests/fixtures/assertions/harness.py-78-        yield url
+engine/tests/fixtures/assertions/harness.py-79-    finally:
+engine/tests/fixtures/assertions/harness.py-80-        with psycopg.connect(admin, autocommit=True) as connection:
+engine/tests/fixtures/assertions/harness.py-81-            connection.execute(
+engine/tests/fixtures/assertions/harness.py-82-                sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name))
+engine/tests/fixtures/assertions/harness.py-83-            )
+engine/tests/fixtures/assertions/harness.py-84-
+engine/tests/fixtures/assertions/harness.py-85-
+engine/tests/fixtures/assertions/harness.py-86-def encoded(record):
+engine/tests/fixtures/assertions/harness.py-87-    return json.dumps(record, ensure_ascii=False, separators=(",", ":")).encode()
+engine/tests/fixtures/assertions/harness.py-88-
+engine/tests/fixtures/assertions/harness.py-89-
+engine/tests/fixtures/assertions/harness.py-90-def native_bytes(kind, text):
+engine/tests/fixtures/assertions/harness.py-91-    if kind == "csv":
+engine/tests/fixtures/assertions/harness.py-92-        return ('account,limit\nCedar Bridge Roofing,"' + text + '"\n').encode()
+engine/tests/fixtures/assertions/harness.py-93-    if kind == "pdf":
+engine/tests/fixtures/assertions/harness.py-94-        return ("%PDF-1.4\n% synthetic retained-source fixture\n" + text + "\n%%EOF\n").encode()
+engine/tests/fixtures/assertions/harness.py-95-    buffer = io.BytesIO()
+engine/tests/fixtures/assertions/harness.py-96-    with ZipFile(buffer, "w", ZIP_DEFLATED) as archive:
+engine/tests/fixtures/assertions/harness.py-97-        archive.writestr(
+engine/tests/fixtures/assertions/harness.py-98-            "[Content_Types].xml",
+engine/tests/fixtures/assertions/harness.py-99-            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>',
+engine/tests/fixtures/assertions/harness.py-100-        )
+engine/tests/fixtures/assertions/harness.py-101-        if kind == "docx":
+engine/tests/fixtures/assertions/harness.py-102-            archive.writestr(
+engine/tests/fixtures/assertions/harness.py-103-                "word/document.xml",
+engine/tests/fixtures/assertions/harness.py-104-                '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>'

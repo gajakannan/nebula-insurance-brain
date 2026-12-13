@@ -23,6 +23,29 @@ decoder tests, and smoke the unchanged Neuron readers, respectively. CI also
 joins the three consumers' case results and runs installation, corruption and
 PostgreSQL integration proofs. See `.github/workflows/ci-gates.yml`.
 
+F0013 adds the separate `semantic-validation` target for production-ontology and
+teaching-example proof. It extends the engine validation image with only the
+root project's pinned `semantic-rdf` tools: rdflib 7.1.4, pySHACL 0.30.1 and
+OWL-RL 7.1.4. The deployed engine package dependency graph is unchanged. Its
+healthcheck imports the engine and all three RDF tools; its default command runs
+the strict semantic-RDF validator.
+
+```sh
+docker build -f docker/contracts/Dockerfile --target semantic-validation -t brain-contracts-semantic:local .
+docker run --rm brain-contracts-semantic:local
+```
+
+Live-source tests bind the repository at `/app/brain`. Cold-image reproducibility
+checks omit that bind so the committed release files copied into the image are
+tested. PostgreSQL qualification uses the existing disposable-test admin URL.
+Backup/restore suites additionally need the existing host Docker CLI mounted
+read-only and its daemon socket, with the socket's **container-side** group ID
+added to the non-root validation user. When Docker Desktop cannot route an
+isolated restore container's published loopback port, use the existing
+`BRAIN_RESTORE_NETWORK` hook and put the parent validation container on that same
+Compose bridge, resolving the admin database by `brain-postgres`. These are
+local validation execution settings, not application deployment grants or secrets.
+
 For an existing local environment, run the complete read-only stored-history
 preflight before enabling candidate response guards. `scripts/contracts/environments.json`
 names the actual local dev and shared integration databases; connection credentials

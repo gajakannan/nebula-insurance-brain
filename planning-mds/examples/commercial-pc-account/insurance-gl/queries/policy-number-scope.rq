@@ -1,0 +1,7 @@
+PREFIX n: <urn:nebula:ont:>
+SELECT ?term ?scheme ?number WHERE {
+  ?term n:insurance.policy-term.policy-number ?identifier .
+  BIND (STRBEFORE(STRAFTER(STR(?identifier), '"value":"'), '"') AS ?number)
+  BIND (STRBEFORE(STRAFTER(STR(?identifier), '"scheme":"'), '"') AS ?scheme)
+  FILTER (?number = "EX-2042")
+} ORDER BY ?term

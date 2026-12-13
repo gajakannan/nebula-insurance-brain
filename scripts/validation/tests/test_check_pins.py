@@ -51,3 +51,31 @@ def test_digest_pinned_image_passes(tmp_path: Path) -> None:
     )
 
     assert check_pins.main(tmp_path) == 0
+
+
+def test_build_stage_reuses_a_pinned_base(tmp_path: Path) -> None:
+    dockerfile = tmp_path / "Dockerfile"
+    dockerfile.write_text(
+        "FROM python:3.14.4-slim AS engine-validation\n"
+        "from engine-validation as semantic-validation\n"
+        "FROM semantic-validation AS final\n",
+        encoding="utf-8",
+    )
+    assert check_pins.check_dockerfile(dockerfile) == []
+
+
+def test_stage_alias_does_not_hide_an_unpinned_external_base(tmp_path: Path) -> None:
+    dockerfile = tmp_path / "Dockerfile"
+    dockerfile.write_text("FROM python:latest AS build\nFROM build\n", encoding="utf-8")
+    violations = check_pins.check_dockerfile(dockerfile)
+    assert len(violations) == 1
+    assert ":1: unpinned FROM: FROM python:latest AS build" in violations[0]
+
+
+def test_stage_alias_is_local_to_its_dockerfile(tmp_path: Path) -> None:
+    first = tmp_path / "first.Dockerfile"
+    first.write_text("FROM python:3.14.4-slim AS build\n", encoding="utf-8")
+    second = tmp_path / "second.Dockerfile"
+    second.write_text("FROM build\n", encoding="utf-8")
+    assert check_pins.check_dockerfile(first) == []
+    assert len(check_pins.check_dockerfile(second)) == 1

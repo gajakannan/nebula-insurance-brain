@@ -1,0 +1,65 @@
+status: synthetic-authored-expectations
+release: ontology/releases/insurance-gl/1
+cases: [EX-PC-002, EX-PC-003, EX-PC-004, EX-PC-005, EX-PC-008, EX-PC-016, EX-PC-018, EX-PC-019, EX-PC-020, EX-ONT-002, EX-ONT-005]
+scope: production-IRI teaching projections; domain role reach is data, never a runtime authorization verdict
+queries:
+- file: queries/coverage-money.rq
+  rows:
+  - [EX-PC-TERM-BOP, EX-PC-COV-BOP-GL, 'gl:limit@v1', insurance.limit-basis.each-occurrence, '1000000.00', USD]
+  - [EX-PC-TERM-BOP, EX-PC-COV-BOP-GL, 'gl:limit@v1', insurance.limit-basis.general-aggregate, '2000000.00', USD]
+  - [EX-PC-TERM-GL, EX-PC-COV-GL, 'gl:limit@v1', insurance.limit-basis.each-occurrence, '1000000.00', USD]
+  - [EX-PC-TERM-GL, EX-PC-COV-GL, 'gl:limit@v1', insurance.limit-basis.general-aggregate, '2000000.00', USD]
+  forbidden:
+  - ['*', EX-PC-COV-AUTO, '*', '*', '*', '*']
+  - ['*', EX-PC-COV-BOP-PROPERTY, '*', '*', '*', '*']
+- file: queries/program.rq
+  rows:
+  - [EX-PC-PROGRAM-PROPERTY, EX-PC-ACCOUNT, EX-PC-POLICY-PROGRAM-CONTRACTOR, EX-PROP-100-C, EX-PC-ACCOUNT-CONTRACTOR]
+  - [EX-PC-PROGRAM-PROPERTY, EX-PC-ACCOUNT, EX-PC-POLICY-PROGRAM-MASTER, EX-PROP-100, EX-PC-ACCOUNT]
+  - [EX-PC-PROGRAM-PROPERTY, EX-PC-ACCOUNT, EX-PC-POLICY-PROGRAM-WORKSHOP, EX-PROP-100-W, EX-PC-ACCOUNT-WORKSHOP]
+  forbidden:
+  - ['*', '*', EX-PC-POLICY-PROGRAM-CONTRACTOR, '*', EX-PC-ACCOUNT]
+- file: queries/account-360-contracting.rq
+  rows:
+  - [EX-PC-POLICY-AUTO, EX-2042, named insured, 'urn:nebula:ont:foundation.role-kind.additional-named-insured']
+  - [EX-PC-POLICY-GL, EX-2042, owner, 'urn:nebula:ont:foundation.role-kind.first-named-insured']
+  - [EX-PC-POLICY-PROGRAM-CONTRACTOR, EX-PROP-100-C, owner, 'urn:nebula:ont:foundation.role-kind.first-named-insured']
+  - [EX-PC-POLICY-UMBRELLA, EX-UMB-100, named insured, 'urn:nebula:ont:foundation.role-kind.additional-named-insured']
+  forbidden:
+  - [EX-PC-POLICY-BOP, '*', '*', '*']
+- file: queries/broker-contact-reach.rq
+  rows:
+  - [EX-PC-BROKER-CONTACT, EX-PC-ACCOUNT, EX-PC-POLICY-PROGRAM-MASTER]
+  - [EX-PC-BROKER-CONTACT, EX-PC-ACCOUNT-WORKSHOP, EX-PC-POLICY-AUTO]
+  - [EX-PC-BROKER-CONTACT, EX-PC-ACCOUNT-WORKSHOP, EX-PC-POLICY-BOP]
+  - [EX-PC-BROKER-CONTACT, EX-PC-ACCOUNT-WORKSHOP, EX-PC-POLICY-PROGRAM-WORKSHOP]
+  - [EX-PC-BROKER-CONTACT, EX-PC-ACCOUNT-WORKSHOP, EX-PC-POLICY-UMBRELLA]
+  - [EX-PC-BROKER-CONTACT-HQ, EX-PC-ACCOUNT-CONTRACTOR, EX-PC-POLICY-GL]
+  - [EX-PC-BROKER-CONTACT-HQ, EX-PC-ACCOUNT-CONTRACTOR, EX-PC-POLICY-PROGRAM-CONTRACTOR]
+  - [EX-PC-BROKER-CONTACT-HQ, EX-PC-TERM-UMBRELLA, EX-PC-POLICY-UMBRELLA]
+  - [EX-PC-FLEET-CONTACT, EX-PC-TERM-AUTO, EX-PC-POLICY-AUTO]
+  forbidden:
+  - [EX-PC-BROKER-CONTACT, '*', EX-PC-POLICY-GL]
+  - [EX-PC-BROKER-CONTACT-HQ, '*', EX-PC-POLICY-PROGRAM-MASTER]
+  - [EX-PC-FLEET-CONTACT, '*', EX-PC-POLICY-BOP]
+- file: queries/decision-rights.rq
+  rows:
+  - [EX-PC-UW-GRANITE, EX-PC-TERM-GL, EX-PC-COV-GL]
+  - [EX-PC-UW-MAPLE, EX-PC-TERM-BOP, EX-PC-COV-BOP-GL]
+  - [EX-PC-UW-MAPLE, EX-PC-TERM-BOP, EX-PC-COV-BOP-PROPERTY]
+  - [EX-PC-UW-MAPLE-PROPERTY, EX-PC-TERM-BOP, EX-PC-COV-BOP-PROPERTY]
+  forbidden:
+  - [EX-PC-UW-MAPLE-PROPERTY, '*', EX-PC-COV-BOP-GL]
+  - [EX-PC-UW-MAPLE, '*', EX-PC-COV-GL]
+- file: queries/product-composition.rq
+  rows:
+  - [EX-PC-TERM-BOP, 'urn:nebula:ont:insurance.product.businessowners', EX-PC-COV-BOP-GL]
+  - [EX-PC-TERM-GL, 'urn:nebula:ont:insurance.product.monoline-general-liability', EX-PC-COV-GL]
+  forbidden:
+  - [EX-PC-TERM-BOP, '*', EX-PC-COV-GL]
+- file: queries/policy-number-scope.rq
+  rows:
+  - [EX-PC-TERM-AUTO, 'carrier:EX-PC-MAPLE', EX-2042]
+  - [EX-PC-TERM-GL, 'carrier:EX-PC-GRANITE', EX-2042]
+- file: queries/submission-issued-term.rq
+  rows: []

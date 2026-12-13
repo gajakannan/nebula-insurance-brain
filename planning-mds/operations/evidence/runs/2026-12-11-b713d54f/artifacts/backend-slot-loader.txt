@@ -1,0 +1,27 @@
+                    FactSlotRow.tenant_id == identity.tenant_id,
+                    FactSlotRow.knowledge_base_id == identity.knowledge_base_id,
+                    FactSlotRow.identity_fingerprint == fingerprint,
+                    FactSlotRow.identity_version.is_not(None),
+                )
+                .with_for_update(read=True)
+            )
+        ).one()
+        return _stored(existing), False
+
+    async def qualifiers(self, slot_id: UUID) -> tuple[CanonicalQualifier, ...]:
+        rows = await self._session.execute(
+            select(
+                FactSlotQualifierRow.qualifier_name,
+                FactSlotQualifierRow.value_type,
+                FactSlotQualifierRow.canonical_value,
+            )
+            .where(FactSlotQualifierRow.slot_id == slot_id)
+            .order_by(FactSlotQualifierRow.qualifier_name)
+        )
+        return tuple(
+            CanonicalQualifier(r.qualifier_name, ValueType(r.value_type), r.canonical_value)
+            for r in rows
+        )
+
+    async def insert_qualifiers(
+        self, slot: StoredSlot, qualifiers: Sequence[CanonicalQualifier], at: datetime

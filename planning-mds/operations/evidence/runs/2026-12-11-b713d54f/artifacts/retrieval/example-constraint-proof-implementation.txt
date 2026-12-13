@@ -1,0 +1,150 @@
+"""F0013 teaching-only checks over production-IRI projections and counterfactual examples."""
+
+from __future__ import annotations
+
+import json
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+import build_insurance_gl_examples as build
+import yaml
+from jsonschema import Draft202012Validator
+
+
+def example_outcome(root: Path, data: dict) -> dict:
+    """Execute declared example checks, not the deferred F0014/F0065 consumers."""
+    schema = json.loads(
+        (root / "planning-mds/schemas/fact-slot-key-v1.schema.json").read_text()
+    )["$defs"]["money_value"]
+    terms = json.loads((root / build.RELEASE / "normalized.json").read_text())["terms"]
+    bases = {
+        t["term"]["id"]
+        for t in terms
+        if t["term"].get("code_of") == "insurance.limit-basis"
+    }
+    errors = []
+    for value in data.get("limits", []):
+        if list(Draft202012Validator(schema).iter_errors(value)):
+            errors.append("MALFORMED_AMOUNT")
+            continue
+        try:
+            if Decimal(value["amount"]) < 0:
+                errors.append("MALFORMED_AMOUNT")
+        except InvalidOperation:
+            errors.append("MALFORMED_AMOUNT")
+        if not value.get("basis"):
+            errors.append("BASIS_REQUIRED")
+        elif value["basis"] not in bases:
+            errors.append("QUALIFIER_CODE_UNKNOWN")
+    triggers = data.get(
+        "triggers", [data.get("trigger", "insurance.coverage-trigger.occurrence")]
+    )
+    if len(triggers) > 1:
+        errors.append("MULTIPLE_TRIGGERS")
+    trigger = triggers[0] if triggers else None
+    if (
+        data.get("retroactive_date")
+        and trigger == "insurance.coverage-trigger.occurrence"
+    ):
+        errors.append("RETRO_DATE_OCCURRENCE")
+    required_link = {
+        "policy": ("terms", "POLICY_TERMS_MISSING"),
+        "policy-term": ("policies", "TERM_POLICY_MISSING"),
+        "program": ("accounts", "PROGRAM_ACCOUNT_MISSING"),
+    }.get(data.get("entity_kind"))
+    if required_link and not data.get(required_link[0]):
+        errors.append(required_link[1])
+    for field, code in (
+        ("policies", "TERM_MULTIPLE_POLICIES"),
+        ("accounts", "POLICY_MULTIPLE_ACCOUNTS"),
+        ("programs", "POLICY_MULTIPLE_PROGRAMS"),
+    ):
+        if len(data.get(field, [])) > 1:
+            errors.append(code)
+    if data.get("endorsement") and (
+        not data.get("operation") or not data.get("amended_term")
+    ):
+        errors.append("ENDORSEMENT_INCOMPLETE")
+    wanted = data.get("requested_basis", "insurance.limit-basis.each-occurrence")
+    complete = any(value.get("basis") == wanted for value in data.get("limits", []))
+    result = {
+        "structural": "FAIL" if errors else "PASS",
+        "errors": sorted(set(errors)),
+        "complete_limit": "INVALID_INPUT"
+        if errors
+        else ("PRESENT" if complete else "MISSING_INPUT"),
+    }
+    if "received_forms" in data:
+        forms = {
+            "insurance.coverage-trigger.occurrence": "CG 00 01",
+            "insurance.coverage-trigger.claims-made": "CG 00 02",
+        }
+        expected = {"declarations", *data.get("schedule", [])}
+        if trigger in forms:
+            expected.add(forms[trigger])
+        missing = sorted(expected - set(data["received_forms"]))
+        result["forms"] = {
+            "status": "UNDETERMINED"
+            if trigger not in forms
+            else ("INCOMPLETE" if missing else "COMPLETE"),
+            "missing": missing,
+        }
+    if "location_limits" in data:
+        # Independent counterfactual snapshot, not a temporal commit implementation.
+        values = dict(data["location_limits"])
+        change = data["location_endorsement"]
+        values[change["location"]] = change["amount"]
+        result["location_limits"] = values
+    return result
+
+
+def validate_structure(root: Path) -> list[str]:
+    folder = root / build.TARGET
+    findings = []
+    projected = json.loads((folder / "records.json").read_text())
+    if projected != build.project_records(root):
+        findings.append(
+            "F0013: production projection differs from selected historical source facts/release"
+        )
+    if json.loads((root / build.GL_TARGET).read_text()) != build.gl_projection(root):
+        findings.append(
+            "F0013: EX-GL-001 production projection differs from its original outcomes/lineage"
+        )
+    normalized = json.loads((root / build.RELEASE / "normalized.json").read_text())
+    constraints = {c["id"]: c for module in normalized["modules"] for c in module["normalized"]["constraints"]}
+    terms = {
+        row["iri"]
+        for row in json.loads((root / build.RELEASE / "normalized.json").read_text())[
+            "terms"
+        ]
+    }
+    for entity in projected["entities"]:
+        if entity["type"] not in terms:
+            findings.append(f"F0013: undeclared entity type {entity['type']}")
+    for row in projected["statements"]:
+        if row["property"] not in terms or (
+            "iri" in row["value"] and row["value"]["iri"] not in terms
+        ):
+            findings.append(f"F0013: undeclared property/code in {row['subject_ref']}")
+        if row["value"].get("type") == "money":
+            if (
+                example_outcome(root, {"limits": [row["value"]]})["structural"]
+                != "PASS"
+            ):
+                findings.append(
+                    f"F0013: malformed supplied money in {row['subject_ref']}"
+                )
+            if row.get("qualifiers", {}).get("basis") != row["value"].get("basis"):
+                findings.append(
+                    f"F0013: value and slot basis disagree in {row['subject_ref']}"
+                )
+        if not all(
+            row.get(key)
+            for key in (
+                "source_fact_refs",
+                "source_assertion_refs",
+                "source_evidence_refs",
+                "source_commit_refs",
+            )
+        ):
+            findings.append(

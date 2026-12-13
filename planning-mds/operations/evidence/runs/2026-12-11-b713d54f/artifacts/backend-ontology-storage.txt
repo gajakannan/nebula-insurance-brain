@@ -1,0 +1,110 @@
+"""`OntologyReleaseStore` (F0012-S0004/S0005/S0006, ADR-0081 D4/D6/D8).
+
+Runs inside the caller's unit of work, which `AuthorizationExecution` already
+authorized and will commit or roll back with the authorization audit. Nothing
+here commits. Every table is append-only in the database (migration 0017).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
+from uuid import UUID, uuid4
+
+from brain_contracts.schema_runtime import ContractError, ContractRef, validate_contract
+from brain_domain.audit import AuditEvent
+from brain_domain.authx import AuthorizationDecision, ResourceType
+from brain_domain.ontology import (
+    RESERVED_PREDICATE_NAMESPACES,
+    OntologyReason,
+    OntologyRefused,
+    definition_digest,
+    manifest_digest,
+    only_added_axioms,
+    release_ref_for,
+    sha256_jcs,
+)
+from sqlalchemy import func, select, text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from brain_persistence.assertion_models import AssertionSemantics
+from brain_persistence.authx import audit_timestamp
+from brain_persistence.models import AuditEventRow, FactSlotRow
+from brain_persistence.ontology_models import (
+    OntologyChangeRecordRow,
+    OntologyImpactReportRow,
+    OntologyModuleVersionRow,
+    OntologyReleaseModuleRow,
+    OntologyReleaseReviewRow,
+    OntologyReleaseRow,
+    OntologyReleaseSelectionRow,
+    OntologyTermRow,
+)
+
+MANIFEST_REF = ContractRef("ontology-release-manifest-v1", "1")
+
+Scope = tuple[UUID, UUID]
+
+
+@dataclass(frozen=True, slots=True)
+class InstallResult:
+    status: str  # installed | already_installed
+    release_id: UUID
+    release_ref: str
+    manifest_digest: str
+    terms: int
+
+
+@dataclass(frozen=True, slots=True)
+class InstalledRelease:
+    id: UUID
+    release_ref: str
+    name: str
+    sequence: int
+    manifest_digest: str
+    manifest: Mapping[str, Any]
+
+
+@dataclass(frozen=True, slots=True)
+class PredicateRow:
+    release_ref: str
+    term_iri: str
+    predicate_key: str
+    cardinality: str
+    value_type: str
+    temporal_kind: str
+    normalized: Mapping[str, Any]
+
+
+@dataclass(frozen=True, slots=True)
+class Selection:
+    sequence: int
+    action: str
+    release_ref: str
+    release_id: UUID
+    review_id: UUID | None
+    actor_principal_id: UUID
+    selected_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class StoredReport:
+    id: UUID
+    status: str
+    report_digest: str
+    report: Mapping[str, Any]
+    candidate_release_id: UUID
+    predecessor_release_id: UUID | None
+
+
+@dataclass(frozen=True, slots=True)
+class StoredReview:
+    id: UUID
+    report_id: UUID
+    decision: str
+
+
+def verify_release_content(manifest: Mapping[str, Any], normalized: Mapping[str, Any]) -> None:
+    """Recompute every digest from content before any row is written (S0004 edge case)."""

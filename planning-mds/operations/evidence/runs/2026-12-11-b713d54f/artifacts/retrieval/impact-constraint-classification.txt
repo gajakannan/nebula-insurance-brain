@@ -1,0 +1,81 @@
+        stricter = new.get("severity") == "violation"
+        entries.append(
+            (
+                "tightened" if stricter else "loosened",
+                f"severity {old.get('severity')} -> {new.get('severity')}",
+            )
+        )
+    return entries
+
+
+def _constraints(pred: ReleaseSnapshot | None, cand: ReleaseSnapshot, out: Analysis) -> None:
+    before = {c["id"]: c for c in (pred.constraints if pred else ())}
+    after = {c["id"]: c for c in cand.constraints}
+    tightened_subjects: set[str] = set()
+    for cid in sorted(set(before) | set(after)):
+        old, new = before.get(cid), after.get(cid)
+        if old is None:
+            assert new is not None
+            if pred is None:
+                continue  # a first release has nothing to compare
+            out.constraints.append(
+                {
+                    "constraint_id": cid,
+                    "consumer": new["consumer"],
+                    "change": "added",
+                    "detail": f"new {new['construct']} at {new['stage']}",
+                }
+            )
+            if new.get("severity") == "violation" and new.get("stage") in _STAGE_REFUSES:
+                tightened_subjects.add(new["subject"])
+        elif new is None:
+            out.constraints.append(
+                {
+                    "constraint_id": cid,
+                    "consumer": old["consumer"],
+                    "change": "removed",
+                    "detail": f"{old['construct']} removed",
+                }
+            )
+        else:
+            for change, detail in _constraint_entries(old, new):
+                out.constraints.append(
+                    {
+                        "constraint_id": cid,
+                        "consumer": new["consumer"],
+                        "change": change,
+                        "detail": detail,
+                    }
+                )
+                if change == "tightened":
+                    tightened_subjects.add(new["subject"])
+    listed = {c["term_iri"] for c in out.changes}
+    for subject in sorted(tightened_subjects):
+        iri = "urn:nebula:ont:" + subject
+        if iri not in listed:
+            out.changes.append(
+                {
+                    "term_iri": iri,
+                    "class": "constraint_tightening",
+                    "detail": "a constraint on this term is stricter",
+                }
+            )
+    out.changes.sort(key=lambda c: (c["term_iri"], c["class"]))
+
+
+def analyze(
+    pred: ReleaseSnapshot | None, cand: ReleaseSnapshot, *, bound: int = DEFAULT_BOUND
+) -> Analysis:
+    out = Analysis()
+    _classify(pred, cand, out)
+    _infer(pred, cand, out, bound)
+    _constraints(pred, cand, out)
+    return out
+
+
+def assemble(
+    scope: tuple[UUID, UUID],
+    pred: ReleaseSnapshot | None,
+    cand: ReleaseSnapshot,
+    analysis: Analysis,
+    reach: Sequence[Mapping[str, Any]],

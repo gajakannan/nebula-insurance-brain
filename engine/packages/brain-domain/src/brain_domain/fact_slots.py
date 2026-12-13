@@ -64,6 +64,7 @@ class SlotReason(StrEnum):
     QUALIFIER_REQUIRED = "QUALIFIER_REQUIRED"
     QUALIFIER_NULL_REJECTED = "QUALIFIER_NULL_REJECTED"
     QUALIFIER_TYPE_INVALID = "QUALIFIER_TYPE_INVALID"
+    QUALIFIER_CODE_UNKNOWN = "QUALIFIER_CODE_UNKNOWN"
     FINGERPRINT_COLLISION = "FINGERPRINT_COLLISION"
     MEMBER_KEY_REQUIRED = "MEMBER_KEY_REQUIRED"
     MEMBER_NOT_ALLOWED = "MEMBER_NOT_ALLOWED"
@@ -124,6 +125,10 @@ class QualifierSpec:
     name: str
     value_type: ValueType
     required: bool = False
+    # Derived from code_value terms in the predicate's installed release.
+    # None keeps the static registry's unconstrained code behavior; an empty
+    # set on a release declaration deliberately admits no value.
+    allowed_codes: frozenset[str] | None = None
 
 
 @dataclass(frozen=True, slots=True)

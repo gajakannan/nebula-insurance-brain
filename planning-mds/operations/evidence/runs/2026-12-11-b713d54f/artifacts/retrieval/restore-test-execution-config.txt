@@ -1,0 +1,78 @@
+            slot_type="document_date",
+            value={"value": "2024-02-29"},
+            interpretation_basis="EXPLICIT",
+            tenant_id=bundle.key.tenant_id,
+            knowledge_base_id=bundle.key.knowledge_base_id,
+        )
+        session.add(assertion)
+        session.flush()
+        for block_id in ("#/texts/0", None):
+            session.add(
+                AssertionEvidence(
+                    assertion_id=assertion.id,
+                    artifact_id=bundle.key.artifact_id,
+                    block_id=block_id,
+                    page=1,
+                    precision="span" if block_id else "page",
+                    tenant_id=bundle.key.tenant_id,
+                    knowledge_base_id=bundle.key.knowledge_base_id,
+                )
+            )
+    before = _snapshot(database, tmp_path)
+    assert len(before["verified_artifacts"]) == 1 and len(before["verified_runs"]) == 1
+    assert "bundles/partial-fixture/source.pdf" in before["unreferenced_objects"]
+    assert before["database"]["document_date_selection"]["rows"] == 2
+    environment = os.environ | {
+        "BRAIN_WRITERS_QUIESCED": "1",
+        "BRAIN_OPS_PYTHON": sys.executable,
+        "BRAIN_OPS_DATABASE_URL": database,
+        "BRAIN_POSTGRES_DATABASE": database.rsplit("/", 1)[1],
+        "BRAIN_CONTENT_ROOT": str(tmp_path),
+        "BRAIN_BACKUP_ROOT": str(tmp_path.parent / (tmp_path.name + "-backups")),
+    }
+    # These tests run on the operator host with its existing Docker connection.
+    backup = subprocess.run(
+        ["bash", str(PRODUCT / "scripts/ops/backup.sh")],
+        env=environment,
+        text=True,
+        capture_output=True,
+        timeout=60,
+    )
+    assert backup.returncode == 0, backup.stdout + backup.stderr
+    destination = Path(backup.stdout.split("Backup complete: ")[1].strip())
+    restored = subprocess.run(
+        ["bash", str(PRODUCT / "scripts/ops/restore.sh"), str(destination)],
+        env=environment,
+        text=True,
+        capture_output=True,
+        timeout=100,
+    )
+    assert restored.returncode == 0, restored.stdout + restored.stderr
+    assert "Restore drill PASSED" in restored.stdout
+    assert "Citations checked: 2; resolved: 2; failed: 0" in restored.stdout
+    assert json.loads((destination / "content-inventory.json").read_bytes()) == before
+    print(backup.stdout + restored.stdout)
+    # The source is unchanged by restore; restore never writes operator history.
+    assert _snapshot(database, tmp_path) == before
+
+
+async def test_restore_verifier_rejects_missing_bytes_and_index_loss(
+    date_services, database, tmp_path
+):
+    _, _, _, bundle, publisher = date_services
+    raw = bundle.files["blocks.jsonl"]
+    block_path = tmp_path / bundle.key.prefix / "blocks.jsonl"
+    block_path.unlink()
+    with pytest.raises(ArtifactIntegrityError):
+        _snapshot(database, tmp_path)
+    block_path.write_bytes(raw)
+    with Session(publisher.queue.engine) as session, session.begin():
+        session.execute(text("TRUNCATE content_block CASCADE"))
+    with pytest.raises(ArtifactIntegrityError, match="inventory"):
+        _snapshot(database, tmp_path)
+
+
+def test_backup_inventory_rejects_missing_required_files(tmp_path):
+    # A missing contract/dependency file fails before creating a restore target.
+    with pytest.raises(ValueError, match="required"):
+        _backup["inventory"](tmp_path)

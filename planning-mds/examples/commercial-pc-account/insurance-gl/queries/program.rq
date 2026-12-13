@@ -1,0 +1,7 @@
+PREFIX n: <urn:nebula:ont:>
+SELECT ?program ?programAccount ?policy ?number ?policyAccount WHERE {
+  ?program n:insurance.program.account ?programAccount .
+  ?policy n:insurance.policy.program ?program ; n:insurance.policy.account ?policyAccount .
+  ?term n:insurance.policy-term.policy ?policy ; n:insurance.policy-term.policy-number ?identifier .
+  BIND (STRBEFORE(STRAFTER(STR(?identifier), '"value":"'), '"') AS ?number)
+} ORDER BY ?number

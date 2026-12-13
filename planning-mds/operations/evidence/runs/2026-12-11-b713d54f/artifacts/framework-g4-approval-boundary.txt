@@ -1,0 +1,96 @@
+
+   ## Summary
+   - Assessment: [PASS / PASS WITH RECOMMENDATIONS / FAIL]
+   - Findings: [count by severity]
+
+   ## Findings
+   - Critical: [list]
+   - High: [list]
+   - Medium: [list]
+   - Low: [list]
+
+   ## Control Checks
+   - [ ] Authorization coverage complete
+   - [ ] Input validation enforced
+   - [ ] No secrets in code
+   - [ ] Auditability requirements met
+
+   ## Recommendation
+   [APPROVE / FIX CRITICAL / FIX HIGH / REJECT]
+   ```
+
+**Security Review Outputs:**
+- Feature security review report
+- Vulnerability findings and remediation guidance
+
+---
+
+### Step 4: APPROVAL GATE (Feature Review)
+
+**Execution Instructions:**
+
+1. **Present combined review results to user:**
+   ```
+   ═══════════════════════════════════════════════════════════
+   Feature Reviews Complete
+   ═══════════════════════════════════════════════════════════
+
+   Feature: [Feature Name]
+   Code Reviewer Status: [APPROVED / APPROVED WITH RECOMMENDATIONS / REJECTED]
+   Security Status: [PASS / PASS WITH RECOMMENDATIONS / FAIL]
+
+   ✓ Vertical Slice Completeness
+     - Backend: [Complete/Incomplete]
+     - Frontend: [Complete/Incomplete]
+     - AI: [N/A/Complete/Incomplete]
+     - Tests: [Complete/Incomplete]
+     - Deployable: [Yes/No]
+
+   Issues Found:
+     - Critical: [count]
+     - High: [count]
+     - Medium: [count]
+     - Low: [count]
+
+   Security Findings:
+     - Critical: [count]
+     - High: [count]
+     - Medium: [count]
+     - Low: [count]
+
+   ✓ Pattern Compliance
+     - Clean Architecture: [Yes/No]
+     - SOLID Principles: [Yes/No]
+     - SOLUTION-PATTERNS.md: [Yes/No]
+     - Test Coverage: [percentage]% (feature code)
+
+   ✓ Acceptance Criteria
+     - [count]/[total] feature ACs met
+     - Edge cases: [Handled/Needs work]
+     - Errors: [Covered/Needs work]
+
+   ═══════════════════════════════════════════════════════════
+   Review Details:
+   [Link to feature code review report]
+   [Link to feature security review report]
+   ═══════════════════════════════════════════════════════════
+   ```
+
+2. **Present approval checklist:**
+   ```
+   Feature Approval Checklist:
+   - [ ] Feature is a complete vertical slice
+   - [ ] Backend implementation complete
+   - [ ] Frontend implementation complete
+   - [ ] AI implementation complete (if AI scope)
+   - [ ] Tests cover feature completely with evidence from application runtime containers
+   - [ ] No critical issues (approval blocked if any remain)
+   - [ ] High-severity issues fixed OR approved with mitigation justification
+   - [ ] SOLUTION-PATTERNS.md followed
+   - [ ] All feature acceptance criteria met
+   - [ ] Feature can be deployed independently
+   ```
+
+3. **Enforce approval gate based on combined findings severity:**
+   ```
+   total_critical = code_critical + security_critical

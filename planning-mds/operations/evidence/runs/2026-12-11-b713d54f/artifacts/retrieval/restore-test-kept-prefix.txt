@@ -1,0 +1,96 @@
+    command.downgrade(config, "0008")
+    with psycopg.connect(database) as connection:
+        columns = {
+            row[0]
+            for row in connection.execute(
+                "SELECT column_name FROM information_schema.columns"
+                " WHERE table_name='document_job_event'"
+            )
+        }
+    assert "reason" not in columns
+    command.upgrade(config, "0009")
+
+
+def test_backup_and_isolated_restore_preserve_reason_column_and_rows(database, tmp_path):
+    config = configuration()
+    command.upgrade(config, "0009")
+    job, legacy_event = _legacy_job(database)
+    reasoned = str(uuid4())
+    with psycopg.connect(database, autocommit=True) as connection:
+        connection.execute(
+            "INSERT INTO document_job_event (id, job_id, generation, event, occurred_at, reason)"
+            " VALUES (%s,%s,1,'failed',3,'model_timeout')",
+            (reasoned, job),
+        )
+    environment = os.environ | {
+        "BRAIN_WRITERS_QUIESCED": "1",
+        "BRAIN_OPS_PYTHON": sys.executable,
+        "BRAIN_OPS_DATABASE_URL": database,
+        "BRAIN_POSTGRES_DATABASE": database.rsplit("/", 1)[1],
+        "BRAIN_CONTENT_ROOT": str(tmp_path),
+        "BRAIN_BACKUP_ROOT": str(tmp_path.parent / (tmp_path.name + "-backups")),
+    }
+    backup = subprocess.run(
+        ["bash", str(PRODUCT / "scripts/ops/backup.sh")],
+        env=environment,
+        text=True,
+        capture_output=True,
+        timeout=60,
+    )
+    assert backup.returncode == 0, backup.stdout + backup.stderr
+    destination = Path(backup.stdout.split("Backup complete: ")[1].strip())
+    restored = subprocess.run(
+        ["bash", str(PRODUCT / "scripts/ops/restore.sh"), str(destination), "--keep"],
+        env=environment,
+        text=True,
+        capture_output=True,
+        timeout=100,
+    )
+    container = None
+    try:
+        assert restored.returncode == 0, restored.stdout + restored.stderr
+        assert "Restore drill PASSED" in restored.stdout
+        container = restored.stdout.split("Kept isolated target: ")[1].split(";")[0].strip()
+        query = (
+            "SELECT id, reason FROM document_job_event ORDER BY occurred_at;"
+            "SELECT conname FROM pg_constraint WHERE conname='ck_document_job_event_reason';"
+            "SELECT version_num FROM alembic_version;"
+        )
+        out = subprocess.run(
+            [
+                "docker",
+                "exec",
+                "-e",
+                "PGPASSWORD=brain",
+                container,
+                "psql",
+                "-h",
+                "127.0.0.1",
+                "-U",
+                "brain",
+                "-d",
+                "brain",
+                "-At",
+                "-F",
+                "|",
+                "-c",
+                query,
+            ],
+            text=True,
+            capture_output=True,
+            timeout=30,
+        )
+        assert out.returncode == 0, out.stderr
+        lines = out.stdout.split()
+        assert f"{legacy_event}|" in lines
+        assert f"{reasoned}|model_timeout" in lines
+        assert "ck_document_job_event_reason" in lines and "0009" in lines
+    finally:
+        if container:
+            subprocess.run(["docker", "rm", "-f", container], capture_output=True, timeout=60)
+        kept = (
+            restored.stdout.split("content: ")[-1].split()[0]
+            if "content: " in restored.stdout
+            else ""
+        )
+        if kept.startswith("/tmp/"):

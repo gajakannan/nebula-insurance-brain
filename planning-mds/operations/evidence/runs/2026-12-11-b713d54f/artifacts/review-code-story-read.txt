@@ -1,0 +1,491 @@
+
+FILE planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0001-author-insurance-core-vocabulary.md
+# F0013-S0001 — Author the insurance-core vocabulary
+
+**Story ID:** F0013-S0001
+**Feature:** F0013 — Insurance Core GL ontology
+**Title:** Author the insurance-core vocabulary
+**Priority:** Critical
+**Phase:** MVP — v0.1A
+**Status:** Draft
+
+## User Story
+
+**As a** domain steward (Sameer)
+**I want** every master blueprint §23 insurance-core class declared exactly one time in a versioned module on top of the foundation release
+**So that** later modules, profiles and assessments name one defined term for each insurance meaning, and roles are never confused with party types.
+
+## Context & Background
+
+Master blueprint §23 lists about 29 insurance-core classes; operator decision D2 (G1, 2026-12-12) declares all of them, with FactSlot predicates only for the GL slice. Foundation already defines Account, Party, Organization, Place, Role and role assignments (ADR-0070, F0012). PM assumptions A2 and A3 settle how role-like classes and classes outside the slice are declared.
+
+## Acceptance Criteria
+
+- [ ] **AC1:** An `insurance-core` module, authored against `ontology-module-authoring/v1`, validates with zero errors and declares an exact `module@version#sha256` dependency on `foundation@1`. A range, `latest` or missing digest is rejected with `DEPENDENCY_UNRESOLVED`.
+- [ ] **AC2:** Each master blueprint §23 class other than Account is declared exactly once, with a non-empty definition, an `en-US` preferred label, parents, at least one example reference and at least one regression-case reference that resolve. A checked list maps every §23 name to its term ID, or to the reused foundation term for Account.
+- [ ] **AC3:** Account is not redeclared: insurance-core terms reference `foundation.account`. A module that declares a second term whose definition digest or preferred label duplicates a foundation term is rejected with a stable error naming both terms.
+- [ ] **AC4:** Insured, Broker, Carrier, MGA and Underwriter are subclasses of `foundation.role`, not of `foundation.party` or `foundation.organization`, and their definitions state that a party plays them through a role assignment. A closure query over the release shows no party, person or organization is inferred to be any of these classes.
+- [ ] **AC5:** Role kinds that foundation lacks (carrier, MGA) are declared in insurance-core as values of `foundation.role-kind`. Existing foundation role kinds (first named insured, broker of record, underwriter and others) are reused, not duplicated.
+- [ ] **AC6:** Quote, Binder, Renewal, Claim, Loss, Premium, Rate, Exposure, Risk and UnderwritingDecision declare no property, predicate, constraint or projection row. Each definition states that runtime semantics are not yet assigned and names the §21 module expected to own them.
+- [ ] **AC7:** Location specializes `foundation.place`. Every insurance-core property declares `temporal_kind` (`STATE`, `EVENT` or `ETERNAL`), and validation lists every error in deterministic order with no partial output.
+
+## Edge Cases & Error Scenarios
+
+A §23 name with no term ID fails the AC2 mapping check. A role class declared under `foundation.party` fails AC4. Authoring a Carrier term with predicates that make it an organization type fails AC4. An unresolved example path is an AC2 error naming the term.
+
+## Interaction Contract
+
+Entry point: the existing offline validation command run by a developer or CI on authored module files. It reads files only and has no database effect. Success is exit 0 with a validation summary; failure is a non-zero exit with the complete error list. No editable state, save action or audit record exists.
+
+## Data Requirements
+
+Module ID, version, exact foundation dependency; term IDs, labels, definitions, parents, examples and regression references; role-kind values. Term IDs, namespaces and file layout are Phase B decisions.
+
+## Role-Based Visibility
+
+No runtime principal is involved and no authorization decision is made. Role classes and role kinds confer no access (EX-PC-011). See the [PRD role matrix](PRD.md#role-based-access).
+
+## Non-Functional Expectations
+
+Deterministic validation output on repeated runs. Zero network calls, database connections, parses or model calls. At least 80% changed executable-code coverage in the later feature run.
+
+## Dependencies
+
+F0012 authoring schema and `foundation@1`. S0002 adds the insurance-core relations to the same module.
+
+## Out of Scope
+
+Claims, financial, rating, exposure and underwriting-decision semantics; property, auto, umbrella and workers' compensation modules; any workbench (F0030).
+
+## Questions & Assumptions
+
+No open business-rule question. Operator decision D2 and PM assumptions A2 and A3 are in the [PRD](PRD.md#risks--assumptions). Term IDs and the role-kind identifiers are Phase B decisions.
+
+## Definition of Done
+
+- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [ ] §23 mapping list, positive module fixture and one negative fixture per rejection rule.
+- [ ] Closure query showing no party is typed by a role class.
+- [ ] Documentation and tracker state reflect observed results.
+- [ ] Required story-level review provenance is appended to STATUS.md in the feature action.
+
+
+FILE planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0002-model-policies-terms-and-product-composition.md
+# F0013-S0002 — Model policies, terms and product composition
+
+**Story ID:** F0013-S0002
+**Feature:** F0013 — Insurance Core GL ontology
+**Title:** Model policies, terms and product composition
+**Priority:** Critical
+**Phase:** MVP — v0.1A
+**Status:** Draft
+
+## User Story
+
+**As a** domain steward (Sameer)
+**I want** the insurance-core relations between policies, policy terms, accounts, submissions, programs, products, coverages and endorsements declared with exact cardinality and scoped identifiers
+**So that** a policy term belongs to exactly one account, a package product is never mistaken for a coverage, and two carriers' equal policy numbers stay distinct.
+
+## Context & Background
+
+ADR-0070 and F0012 decision D2 assign Policy, PolicyTerm, Submission, Program and their account and program links to F0013. Master blueprint §107.2 requires stable policy identity, distinct terms and endorsement operations; §107.3 and ADR-0039 rule 5 require scoped identifiers. Cedar Bridge cases EX-PC-002, EX-PC-003, EX-PC-016, EX-PC-019 and EX-PC-020 illustrate the expected behavior.
+
+## Acceptance Criteria
+
+- [ ] **AC1:** A policy has one or more policy terms, and each policy term belongs to exactly one policy. Both are declared with `temporal_kind`, domain, range and cardinality. A second policy on one term is a declared `maxCardinality` violation at stage `canonical-admission`, and an example snapshot with one is rejected by example validation.
+- [ ] **AC2:** Each policy belongs to exactly one account (`foundation.account`). The constraint is declared with consumer, stage `canonical-admission`, applicability, severity and data basis. An example snapshot with a policy in two accounts fails it, and one with no named-insured role still keeps its owning account (EX-PC-016, EX-PC-020).
+- [ ] **AC3:** A policy number is a scoped identifier with issuer (carrier), identifier type and value (ADR-0039 rule 5). Two policies with the same number from different carriers remain two policies with distinct identities in the example snapshot (EX-PC-003).
+- [ ] **AC4:** A program links to its master and local policies and belongs to one account. A policy links to at most one program. The program never becomes the policy's account (EX-PC-019).
+- [ ] **AC5:** A product (for example a BOP or standalone GL) is composed of coverages through a declared composition relation. A product is not a subclass of Coverage, and no coverage is inferred from a product label (EX-PC-002).
+- [ ] **AC6:** A submission links to its account and the policy terms it requests. Requested terms stay distinct from issued terms: no relation infers an issued term from a submission (EX-PC-005).
+- [ ] **AC7:** An endorsement amends exactly one policy term and declares an operation (`add`, `replace`, `delete` or `amend`) and the affected provision or scope. An endorsement with no operation or no amended term is rejected by example validation; the endorsement never rewrites the term it amends. Offline validation reads files only, so it writes no audit record and makes no authorization decision.
+
+## Edge Cases & Error Scenarios
+
+A policy whose first named insured role has ended keeps its account (EX-PC-020). A bare policy number without an issuer is a malformed identifier at example validation. An endorsement that changes a limit for one scheduled location leaves other locations' limits unchanged (§107.2 acceptance example) — S0007 proves it on the example snapshot.
+
+## Interaction Contract
+
+Entry point: the existing offline validation command and the `example-validation` stage run on example snapshots. Files only; no database effect. `canonical-admission` constraints are declared contracts that F0017/F0018 execute; F0013 does not enforce them on commits. No editable state or audit record.
+
+## Data Requirements
+
+Relations and cardinality for policy, term, account, program, product, coverage, submission and endorsement; identifier scheme, type and value; endorsement operation codes and affected scope. Predicate keys and value encodings are Phase B decisions.
+
+## Role-Based Visibility
+
+No runtime principal is involved and no authorization decision is made. Account and policy relations grant no access or permission; reach and decision rights stay with the F0002-successor amendment (ADR-0070 §5). See the [PRD role matrix](PRD.md#role-based-access).
+
+## Non-Functional Expectations
+
+Deterministic validation output. Zero network calls or model calls. At least 80% changed executable-code coverage in the later feature run.
+
+## Dependencies
+
+S0001 (insurance-core classes). F0012 foundation account and role vocabulary.
+
+## Out of Scope
+
+Identifier resolution and merge (F0017); admission enforcement (F0018); endorsement interpretation and time-mention resolution (F0016, F0025); umbrella attachment (EX-PC-007, unassigned).
+
+## Questions & Assumptions
+
+No open business-rule question. The relations follow ADR-0070 and the Cedar Bridge cases; PM assumption A7 assigns constraint execution. Exact predicate keys are Phase B decisions.
+
+## Definition of Done
+
+- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [ ] Positive and negative example snapshots per relation and constraint.
+- [ ] EX-PC-002, EX-PC-003, EX-PC-016, EX-PC-019 and EX-PC-020 rows on production IRIs.
+- [ ] Documentation and tracker state reflect observed results.
+- [ ] Required story-level review provenance is appended to STATUS.md in the feature action.
+
+
+FILE planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0003-author-gl-coverage-forms-triggers-and-bases.md
+# F0013-S0003 — Author GL coverage, forms, triggers and limit bases
+
+**Story ID:** F0013-S0003
+**Feature:** F0013 — Insurance Core GL ontology
+**Title:** Author GL coverage, forms, triggers and limit bases
+**Priority:** Critical
+**Phase:** MVP — v0.1A
+**Status:** Draft
+
+## User Story
+
+**As a** domain steward (Sameer)
+**I want** a `general-liability` module declaring GL coverage, form identifiers, the occurrence and claims-made triggers and every §24 limit basis
+**So that** a GL coverage can state its form, trigger and limits in production vocabulary, and an aggregate can never be read as an occurrence limit.
+
+## Context & Background
+
+Master blueprint §24 sketches GL coverage with `hasForm`, `hasTrigger` and `hasLimit`, and lists ten limit basis values. Operator decision D3 (G1, 2026-12-12) declares `Occurrence`, `ClaimsMade` and all ten bases. PM assumptions A4–A6 settle basis applicability, the retroactive date and form identity.
+
+## Acceptance Criteria
+
+- [ ] **AC1:** A `general-liability` module validates with zero errors and declares exact dependencies on `foundation@1` and `insurance-core@1`. GL coverage is a subclass of the insurance-core Coverage class, and standalone GL and a BOP liability section both use it without sharing a contract identity (EX-PC-002).
+- [ ] **AC2:** GL coverage has `hasForm`, `hasTrigger` and `hasLimit`, each with domain, range, cardinality and `temporal_kind`. `hasForm` has an inverse that is declared but derived; `hasLimit` is the qualified money predicate of S0004 and has no inverse (Phase B reconciliation R1, ADR-0084 D3).
+- [ ] **AC3:** `Occurrence` and `ClaimsMade` are the two trigger values. A `ClaimsMade` coverage has a retroactive-date property with its own `temporal_kind`. An `Occurrence` coverage with a retroactive date is rejected as a declared violation at stage `example-validation`.
+- [ ] **AC4:** All ten §24 limit basis values (EachOccurrence, GeneralAggregate, ProductsCompletedOperationsAggregate, PersonalAdvertisingInjury, DamageToPremisesRented, MedicalExpense, PerPerson, PerAccident, PerClaim, Aggregate) are declared as distinct values with definitions. Each definition names the lines the basis usually applies to. The values are disjoint: no basis is inferred to be another.
+- [ ] **AC5:** A form is identified by issuer, form number and edition. CG 00 01 and CG 00 02 are recorded as form identifiers only. No form wording is stored in the module, release or examples.
+- [ ] **AC6:** No admission rule restricts a basis by coverage. An example GL limit with basis `PerPerson` validates structurally, and its consumer-defined applicability is documented as an F0065 `NOT_APPLICABLE` case rather than a module error.
+
+## Edge Cases & Error Scenarios
+
+A coverage with two triggers violates the `hasTrigger` maximum cardinality at example validation. A form identifier missing its edition is malformed. Two editions of one form number are distinct identifiers. An aggregate value never satisfies an each-occurrence requirement (EX-PC-008, proven in S0005/S0007).
+
+## Interaction Contract
+
+Entry point: the existing offline validation command and the `example-validation` stage on example snapshots. Files only; no database effect, editable state or audit record.
+
+## Data Requirements
+
+GL coverage class, form identifier parts, trigger values, retroactive date, limit basis values and their definitions. Term IDs, edge labels and encodings are Phase B decisions.
+
+## Role-Based Visibility
+
+No runtime principal is involved and no authorization decision is made. See the [PRD role matrix](PRD.md#role-based-access).
+
+## Non-Functional Expectations
+
+Deterministic validation output. Zero network calls or model calls. At least 80% changed executable-code coverage in the later feature run.
+
+## Dependencies
+
+S0001 and S0002 (insurance-core Coverage, CoverageForm, CoverageTrigger, Limit, LimitBasis).
+
+## Out of Scope
+
+Extended reporting periods, layered limits, attachment points and shared aggregates (§107.2 reserves them); form wording; auto and umbrella coverage modules.
+
+## Questions & Assumptions
+
+No open business-rule question. Operator decision D3 and PM assumptions A4–A6 are in the [PRD](PRD.md#risks--assumptions).
+
+## Definition of Done
+
+- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [ ] Positive GL module fixture and one negative fixture per rejection rule.
+- [ ] Disjointness check over the ten bases.
+- [ ] Documentation and tracker state reflect observed results.
+- [ ] Required story-level review provenance is appended to STATUS.md in the feature action.
+
+
+FILE planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0004-register-qualified-gl-money-predicates.md
+# F0013-S0004 — Register qualified GL money predicates
+
+**Story ID:** F0013-S0004
+**Feature:** F0013 — Insurance Core GL ontology
+**Title:** Register qualified GL money predicates
+**Priority:** Critical
+**Phase:** MVP — v0.1A
+**Status:** Draft
+
+## User Story
+
+**As a** persistence engineer (Ingrid)
+**I want** GL limits, deductibles and retentions registered as release-backed predicates whose money values require an exact amount, a currency and a basis
+**So that** no GL monetary value is stored without the context that gives it meaning, and different bases or currencies are never combined.
+
+## Context & Background
+
+ADR-0039 rule 4 requires exact decimal money with ISO 4217 currency and a basis qualifier where the predicate needs one. ADR-0077 D2/D3 and ADR-0081 D6 serve predicate contracts from an installed release; the shipped registry sets `basis_required` for money values. The F0012 [legacy inventory](../archive/F0012-foundation-ontology/legacy-slot-type-inventory.md) leaves three pilot limit slot types to F0013.
+
+## Acceptance Criteria
+
+- [ ] **AC1:** GL limit, deductible and retention properties each declare an explicit predicate (namespace, local name, major), cardinality, value type `money`, declared qualifiers, member-key source and `temporal_kind`. Each key is valid under the ADR-0077 grammar and unique in the release.
+- [ ] **AC2:** After the release is installed in a tenant/KB and prepared, each GL key resolves to its contract. The same key with an uninstalled release reference, or any undeclared GL key, stays `PREDICATE_UNREGISTERED`.
+- [ ] **AC3:** A FactSlot commit for a GL money predicate without a basis is rejected with `BASIS_REQUIRED` before any write. A missing currency, a binary floating-point amount or a negative amount is rejected with its stable error code. A value whose `basis` differs from its slot's `basis` qualifier (for example an aggregate amount committed to an each-occurrence slot) is rejected with `BASIS_QUALIFIER_MISMATCH` when the answer is canonicalized. No row is written on rejection, and a commit by a principal without the existing commit permission is denied before slot resolution (Phase B rework amendment R4).
+- [ ] **AC4:** Limits with different bases on one coverage occupy different FactSlots (EachOccurrence and GeneralAggregate are separate). A deductible and a retention are different predicates, never the same slot with a flag.
+- [ ] **AC5:** A valid commit stores the exact decimal amount, currency and basis under the existing commit audit record, and a fresh read returns the same values. Two values in different currencies are never converted or combined.
+- [ ] **AC6:** Committing to `sys` and `fnd` predicates and existing STATE commits behaves exactly as before; the F0007, F0008 and F0012 suites pass unchanged.
+- [ ] **AC7:** The legacy slot types `limit`, `each_occurrence_limit` and `general_aggregate_limit` are each mapped to a GL predicate key, or marked unmapped with a reason, in an inventory. No legacy `fact_slot` row is backfilled or rewritten.
+
+## Edge Cases & Error Scenarios
+
+An amount with more fractional digits than the currency's declared scale is refused, not rounded. A limit committed with basis `PerPerson` on a GL coverage is admitted; its applicability is the consumer's decision (S0003 AC6). An absent limit creates no slot and no error (S0005).
+
+## Interaction Contract
+
+Entry point: the existing FactSlot resolution and commit service boundary (F0007/F0008), called by a ServicePrincipal holding its existing commit grant after the release is installed. Refused states: no installed release, missing basis or currency, malformed amount. Success writes one version in one transaction; proof is a fresh read of the slot and version. Audit follows the existing commit audit. No screen or editable form.
+
+## Data Requirements
+
+Predicate key parts, cardinality, value type, qualifiers, member-key source, basis requirement and `temporal_kind`; money amount, currency and basis. Encodings, scale rules and error codes reuse the shipped contracts; any new code is a Phase B decision.
+
+## Role-Based Visibility
+
+ServicePrincipal commits with its existing authorization grant only; F0013 adds no grant or permission. Unverified, cross-tenant and cross-KB principals are refused before any slot resolution. See the [PRD role matrix](PRD.md#role-based-access).
+
+## Non-Functional Expectations
+
+Real PostgreSQL proof of refusals and commits. Deterministic contract derivation from the release. At least 80% changed executable-code coverage in the later feature run.
+
+## Dependencies
+
+S0003 (GL limit vocabulary), S0006 (installed release). F0007 registry, F0008 temporal commit, F0012 release-backed registry.
+
+## Out of Scope
+
+Currency conversion; financial components of §107.3; claims money; canonical admission enforcement (F0018).
+
+## Questions & Assumptions
+
+No open business-rule question. PM assumption A8 governs legacy rows. Predicate namespaces and local names are Phase B decisions.
+
+## Definition of Done
+
+- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [ ] Registry, refusal and commit tests on PostgreSQL, with unchanged F0007/F0008/F0012 suites.
+- [ ] Legacy slot-type inventory committed.
+- [ ] Documentation and tracker state reflect observed results.
+- [ ] Required story-level review provenance is appended to STATUS.md in the feature action.
+
+
+FILE planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md
+# F0013-S0005 — Declare GL completeness and expected forms
+
+**Story ID:** F0013-S0005
+**Feature:** F0013 — Insurance Core GL ontology
+**Title:** Declare GL completeness and expected forms
+**Priority:** Critical
+**Phase:** MVP — v0.1A
+**Status:** Draft
+
+## User Story
+
+**As a** document intelligence engineer (Mateo)
+**I want** the GL complete-limit requirement and the expected-forms rule declared as constraints for named consumers
+**So that** F0065 can report `UNKNOWN` for a missing limit and F0014 can report an `INCOMPLETE` package, without a missing value ever blocking a canonical commit.
+
+## Context & Background
+
+Master blueprint §82 shows a `min_cardinality` limit constraint that is not a universal commit gate. ADR-0039 rule 6 and §107.4 require expected-versus-received package completeness. Operator decision D4 (G1, 2026-12-12) makes the expected forms schedule-driven. EX-ONT-002, EX-PC-008 and CASE-04 give the expected behavior.
+
+## Acceptance Criteria
+
+- [ ] **AC1:** The complete-limit requirement is a constraint with stage `assessment-preconditions`, consumer F0065 guideline assessment, applicability (the selected GL coverage and basis), severity and data basis `asserted`. No GL constraint has stage `canonical-admission` for an absent limit, so a commit is never rejected because a limit is absent.
+- [ ] **AC2:** On an example snapshot with a GL coverage and no limit, structural validation passes and the complete-limit constraint reports a missing input. The documented outcome for the consumer is `UNKNOWN`, never zero, false or a negative fact (EX-ONT-002).
+- [ ] **AC3:** On an example snapshot with a valid aggregate but no each-occurrence limit, the supplied-value checks pass and the complete-limit constraint for an each-occurrence requirement fails; the aggregate never satisfies it (EX-PC-008).
+- [ ] **AC4:** A malformed supplied amount is rejected by the supplied-value check, which is distinct from the missing-input result in AC2 (malformed-amount versus missing-limit boundary). Example validation reads files only, so it writes no audit record.
+- [ ] **AC5:** The expected-forms rule is a constraint with stage `consumer-defined`, consumer F0014 package completeness, and this content: a GL package expects its declarations, the coverage form matching its trigger (CG 00 01 for `Occurrence`, CG 00 02 for `ClaimsMade`) and every form or endorsement its forms schedule lists.
+- [ ] **AC6:** On example snapshots, a package whose schedule lists an endorsement that was not supplied is reported incomplete for that component; a complete package reports no missing component. Neither result creates a negative coverage fact (§107.4 acceptance example).
+
+## Edge Cases & Error Scenarios
+
+A package with no forms schedule expects only the declarations and the trigger-matched coverage form. A coverage with an unknown trigger cannot select its coverage form; the rule reports the form as undetermined, not missing. Conflicting limit values are a `CONFLICT` for the consumer, distinct from missing (F0065).
+
+## Interaction Contract
+
+Entry point: the `example-validation` stage on example snapshots, run offline by a developer or CI. Files only; no database effect. F0014 and F0065 execute these constraints in their own features. No editable state or audit record.
+
+## Data Requirements
+
+Constraint stage, consumer, applicability, severity, nonconformance action and data basis; expected-component kinds (declarations, coverage form, scheduled form or endorsement). The representation of the expected-forms rule is a Phase B decision.
+
+## Role-Based Visibility
+
+No runtime principal is involved and no authorization decision is made. Missingness results reveal nothing about restricted evidence or a denied permission (ADR-0039 rule 3). See the [PRD role matrix](PRD.md#role-based-access).
+
+## Non-Functional Expectations
+
+Deterministic validation output. Zero network calls or model calls. At least 80% changed executable-code coverage in the later feature run.
+
+## Dependencies
+
+S0003 (GL coverage, forms, triggers, bases), S0004 (money predicates). Consumers F0014 and F0065 execute the rules later.
+
+## Out of Scope
+
+Executing the rules on real packages (F0014) or assessments (F0065); recording received components; extraction.
+
+## Questions & Assumptions
+
+No open business-rule question. Operator decision D4 and PM assumption A7 are in the [PRD](PRD.md#risks--assumptions).
+
+## Definition of Done
+
+- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [ ] Missing-limit, missing-occurrence, malformed-amount and incomplete-package example runs with expected outcomes.
+- [ ] Documentation and tracker state reflect observed results.
+- [ ] Required story-level review provenance is appended to STATUS.md in the feature action.
+
+
+FILE planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0006-compile-install-and-activate-gl-release.md
+# F0013-S0006 — Compile, install and activate the GL release
+
+**Story ID:** F0013-S0006
+**Feature:** F0013 — Insurance Core GL ontology
+**Title:** Compile, install and activate the GL release
+**Priority:** Critical
+**Phase:** MVP — v0.1A
+**Status:** Draft
+
+## User Story
+
+**As a** domain steward (Sameer)
+**I want** the insurance-core and GL modules compiled into one composed release that pins `foundation@1` exactly, carries its projection mapping and is activated only when I have reviewed its impact report
+**So that** every downstream profile, run and assessment pins one reproducible GL meaning, and nothing uses it before it is reviewed.
+
+## Context & Background
+
+ADR-0081 D3, D4 and D8 provide deterministic compile, append-only install and the reviewed activation gate. EX-ONT-005 describes a composed GL release. The GL interchange example proposes `hasLimit → HAS_LIMIT`, `hasForm → HAS_FORM` and `hasTrigger → HAS_TRIGGER`. PM assumption A9 fixes the release scope.
+
+## Acceptance Criteria
+
+- [ ] **AC1:** Compiling the composed release twice from the same sources gives byte-identical `manifest.json`, `normalized.json`, `projection-mapping.json`, `release.ttl` and `release.jsonld`, committed under `ontology/releases/`. CI recompiles and compares.
+- [ ] **AC2:** The dependency lock pins `foundation@1` by its committed digest. Changing any foundation byte without a new foundation version is rejected with `DEPENDENCY_UNRESOLVED`; the foundation release is not modified.
+- [ ] **AC3:** The projection mapping lists every GL and insurance-core property as mapped (edge label, direction, endpoint types, required context) or omitted with a reason. `hasLimit`, `hasForm` and `hasTrigger` map to `HAS_LIMIT`, `HAS_FORM` and `HAS_TRIGGER`; derived inverses are omitted.
+- [ ] **AC4:** Install by a principal holding `ontology_release:install` writes all rows for the release in one transaction; reinstalling the same release reference is an idempotent no-op; an injected failure leaves no partial rows; a principal without the authorization grant is denied and the denial is audited.
+- [ ] **AC5:** The impact report against the tenant/KB's active predecessor is `complete`, lists every added term and constraint and reports unexamined populations (profiles, assessments, projections). Foundation term declarations and module digests show no change. The newly declared authoring-only role/party disjoint constraint on its current subject `foundation.party` is truthfully reported as `constraint_tightening` and included in the steward's reviewed report (feature-run reconciliations R6/R7).
+- [ ] **AC6:** Activation without an approved review whose digests match the installed candidate is rejected. An `OntologySteward` review and activation appends one selection row each, audited; a concurrent activation loser is refused with `SELECTION_CONFLICT`.
+- [ ] **AC7:** Rollback to the previous selection appends a new selection row; GL slots and versions committed under the GL release are not rewritten, and predicates still resolve by their recorded release reference.
+
+## Edge Cases & Error Scenarios
+
+The composed release carries `foundation@1` as a locked member at its committed digest: installing it never installs different foundation content, and a tenant/KB that already holds `foundation@1` reuses that module version by digest (Phase B reconciliation R2). A review bound to a different candidate digest cannot authorize activation. An impact analysis exceeding its bound is `incomplete` and blocks activation.
+
+## Interaction Contract
+
+Entry points: the existing `python -m brain_ontology.cli` compile, install, impact, review and activate commands with a verified bearer token (ADR-0081 D5). Allowed: install by ServicePrincipal with `install`; review and activate by `OntologySteward`. Refused: missing grant, uninstalled dependency, unmatched or incomplete report. Success writes append-only rows in one transaction; proof is a fresh read of the release, report, review and selection. Every decision, including denials, is audited with actor, release digest and outcome. No screen.
+
+## Data Requirements
+
+Composed release reference, module digests, dependency lock, projection mapping and digest, term-to-predicate-key map, impact report, review and selection rows. All use the F0012 tables and contracts; any schema change is a Phase B decision.
+
+## Role-Based Visibility
+
+Authorization reuses ADR-0081 D5. Install: ServicePrincipal with the existing grant. Review, activate and rollback: `OntologySteward`. Read: existing scoped `read`. No new role or grant. See the [PRD role matrix](PRD.md#role-based-access).
+
+## Non-Functional Expectations
+
+Real PostgreSQL proof of atomic install, concurrency and audited selection. Compile and install times measured and recorded; no budget invented. At least 80% changed executable-code coverage in the later feature run.
+
+## Dependencies
+
+S0001–S0005 (module content). F0012 compiler, install, impact and activation runtime.
+
+## Out of Scope
+
+An AGE projection writer (F0034); profile and template artifacts in the manifest (F0015); activation in any production tenant.
+
+## Questions & Assumptions
+
+No open business-rule question. PM assumption A9 is in the [PRD](PRD.md#risks--assumptions). Release naming and file layout are Phase B decisions.
+
+## Definition of Done
+
+- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [ ] Double-compile digest comparison, dependency-lock refusal, install rollback injection, concurrent activation and audit queries on PostgreSQL.
+- [ ] Documentation and tracker state reflect observed results.
+- [ ] Required story-level review provenance is appended to STATUS.md in the feature action.
+
+
+FILE planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0007-prove-gl-cases-and-reproducible-delivery.md
+# F0013-S0007 — Prove GL cases and reproducible delivery
+
+**Story ID:** F0013-S0007
+**Feature:** F0013 — Insurance Core GL ontology
+**Title:** Prove GL cases and reproducible delivery
+**Priority:** High
+**Phase:** MVP — v0.1A
+**Status:** Draft
+
+## User Story
+
+**As a** persistence engineer (Ingrid)
+**I want** the GL-owned teaching cases, time and name conventions, RDF export and runtime compatibility proven on the production release
+**So that** F0014, F0015, F0017, F0024 and F0065 can build on a GL release whose behavior has observed evidence.
+
+## Context & Background
+
+F0012 PRD assumption A4 moved Cedar Bridge cases EX-PC-016, EX-PC-018, EX-PC-019 and EX-PC-020 to F0013. EX-PC-002, EX-PC-004, EX-PC-008, EX-ONT-002 and EX-ONT-005 name F0013 as an owner. ADR-0064 and ADR-0066 assign `temporal_kind`, policy-period conventions and name kinds to F0013. Scope guard P-2 keeps time-mention resolution out of v0.1 (PM assumption A10).
+
+## Acceptance Criteria
+
+- [ ] **AC1:** EX-PC-002, EX-PC-004, EX-PC-016, EX-PC-018, EX-PC-019 and EX-PC-020 run on production insurance-core and GL IRIs with their expected and forbidden rows, and the `semantic_examples` and `semantic_rdf --require` gates pass. The illustrative namespace remains only in historical fixtures.
+- [ ] **AC2:** Every insurance-core and GL property declares `temporal_kind`. The policy-period time-of-day and time-zone conventions (for example 12:01 a.m. standard time at the named insured's address) are declared vocabulary a document's time context can cite; no time mention is resolved by this feature.
+- [ ] **AC3:** F0013 declares the name kinds (legal, trade, former, abbreviation, informal) as code values for the name carrier's `name_kind` under ADR-0066, and documents that program and other entity names use the `sys` name predicates; product names are code-value labels. A name never contributes to term or entity identity (Phase B reconciliation R3).
+- [ ] **AC4:** The composed release exports to RDF Turtle and JSON-LD that are isomorphic, and the declared subclass and inverse entailments are present. Domain and range export as validation-only annotations, so no reasoner infers a type from them.
+- [ ] **AC5:** EX-GL-001 and its cases use the production GL predicates for the each-occurrence limit, basis and currency with the same expected outcomes as before. Example and glossary entries for each new concept are maintained in `planning-mds/examples/README.md`.
+- [ ] **AC6:** The full engine test suite, F0011 contract conformance for any new or widened payload and the KG gates pass. Executable code added by this feature has at least 80% coverage, and compile and install timings are recorded.
+
+## Edge Cases & Error Scenarios
+
+An example still citing the illustrative namespace for a production concept fails AC1. A property missing `temporal_kind` fails validation (AC2). An endorsement that changes one scheduled location's limit leaves the other locations' limits unchanged in the example snapshot (§107.2).
+
+## Interaction Contract
+
+Entry points: the existing semantic example, RDF, contract-conformance and test commands, run offline or against a test PostgreSQL database by a developer or CI. No production data, editable state or user-facing save. Results are recorded as run artifacts.
+
+## Data Requirements
+
+Example records and snapshots on production IRIs, expected results, RDF exports, conformance and coverage reports. Example file layout and digests follow the existing generators.
+
+## Role-Based Visibility
+
+No new principal or grant. Test principals use existing roles only. See the [PRD role matrix](PRD.md#role-based-access).
+
+## Non-Functional Expectations
+
+Deterministic example and RDF results. Zero model calls. At least 80% changed executable-code coverage.
+
+## Dependencies
+
+S0001–S0006. The existing semantic example, RDF and contract-conformance gates.
+
+## Out of Scope
+
+Time-mention resolution, alignment and automated deciders (v0.2+, P-2); F0065 assessment execution; AGE projection (F0034); property, auto, umbrella and workers' compensation cases beyond their GL rows.
+
+## Questions & Assumptions
+
+No open business-rule question. PM assumption A10 is in the [PRD](PRD.md#risks--assumptions). Which product and program name kinds exist is a Phase B vocabulary decision.
+
+## Definition of Done
+
+- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [ ] Recorded case log, RDF isomorphism and entailment output, conformance, full-suite and coverage reports.
+- [ ] Documentation and tracker state reflect observed results.
+- [ ] Required story-level review provenance is appended to STATUS.md in the feature action.
+

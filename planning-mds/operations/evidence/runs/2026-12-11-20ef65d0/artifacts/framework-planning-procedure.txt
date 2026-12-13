@@ -1,0 +1,165 @@
+# Action: Plan
+
+## User Intent
+
+Complete planning phase (Phase A + B) by defining product requirements,
+technical architecture, and the feature's solution-ontology bindings with
+mandatory approval and synchronization gates.
+
+## Agent Flow
+
+```
+Product Manager (Phase A)
+  ↓
+[APPROVAL GATE: User reviews requirements]
+  ↓
+Architect (Phase B)
+  ↓
+[ONTOLOGY SYNC GATE: Feature mapping and canonical bindings aligned]
+  ↓
+[APPROVAL GATE: User reviews architecture]
+  ↓
+Ready for Build
+```
+
+**Flow Type:** Sequential with approval and synchronization gates
+
+---
+
+## Contract (generated — the spec is the source of truth)
+
+The fixed procedure for this action — gates, artifacts, ordering, typed commands,
+ownership, forbidden actions, stop conditions, and conflict resolution — is declared
+once in [`agents/actions/spec/plan.yaml`](spec/plan.yaml) and compiled into the
+operator/automation prompt pair at
+`agents/templates/prompts/evidence-contract/plan-operator-friendly.md` and
+`plan-automation-safe.md`. Regenerate with `python3 agents/scripts/render-prompts.py`;
+the `prompt_drift` lifecycle gate fails if the committed prompts drift from the spec.
+**Edit the spec, not this doc or the generated prompts.**
+
+Plan runs BEFORE any feature evidence package exists: it produces planning artifacts
+inside `{FEATURE_PATH}` plus a base-run evidence package (do NOT call
+`validate-feature-evidence.py` at plan). Run gates through
+`python3 agents/scripts/run-gate.py --action plan --stage <G1..G5> ...` (`--list` prints
+the runbook). The exit-validation sequence and the tracker-only closeout contract
+(`validate-trackers.py --product-root {NEBULA_PRODUCT_ROOT} --skip-feature-evidence`) are the
+G5 operations in the spec.
+
+Planning approval publication is automated by `approve-plan.py` in the action spec. Initialize with
+`init-run.py --action plan --phase A|B|A+B` to bind the phase once. A Phase A-only approval publishes
+at G3; A+B and Phase B approval publish after G5 exit checks. The helper preserves approval history,
+supersedes earlier planning approvals only, and never creates feature-completion evidence or its
+latest-run pointer. Do not manually mark a plan manifest approved. Resume the same run after a failed
+publication; `check-plan-approvals.py` supplies plan-review's read-only history check.
+
+### Gate flow
+
+G1 Clarification → G2 Tracker sync (Phase A) → G3 Phase A approval
+→ G4 Ontology sync (Phase B) → G5 Phase B approval + exit validation.
+
+Ownership in brief (full map in the spec's `ownership:`): the **product-manager** owns
+Phase A (PRD, personas, stories, STATUS skeleton); the **architect** owns Phase B
+(assembly plan, ADRs, contracts/schemas, and the canonical/ontology bindings).
+Per-step judgment follows below.
+
+## Execution Steps
+
+### Step 1: Execute Product Manager (Phase A)
+
+**Execution Instructions:**
+
+1. **Activate Product Manager agent** by reading `agents/product-manager/SKILL.md`
+
+2. **Read required context:**
+   - `{NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md` (Sections 0-2 for baseline context)
+   - `{NEBULA_PRODUCT_ROOT}/planning-mds/domain/` (domain glossary, if exists)
+   - `lookup.py <feature> --view routing` (existing concepts and raw paths)
+
+3. **Execute Product Manager responsibilities:**
+   - Define vision and explicit non-goals
+   - Create personas representing target users
+   - Decompose vision into epics and features
+   - Write user stories with clear acceptance criteria
+   - Specify screen list and responsibilities
+   - Map key workflows across screens
+   - Produce ASCII screen layouts in the PRD `## Screen Layouts (ASCII)` section whenever the feature introduces or materially modifies a user-visible screen or multi-step flow (Desktop + one narrow variant minimum). Skip only when the feature has no UI surface; record the reason in the section.
+   - Seed a minimal feature mapping stub in `{NEBULA_PRODUCT_ROOT}/planning-mds/kg-source/features/F####.yaml` for any new or materially changed feature in scope
+
+4. **Produce outputs:**
+   - Update `{NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md` Section 3 (complete, no TODOs)
+   - Create `{NEBULA_PRODUCT_ROOT}/planning-mds/examples/personas/*.md` (if detailed personas needed)
+   - Create feature folders at `{NEBULA_PRODUCT_ROOT}/planning-mds/features/F{NNNN}-{slug}/` with PRD.md, README.md, STATUS.md, GETTING-STARTED.md
+   - Create stories colocated in feature folders as `F{NNNN}-S{NNNN}-{slug}.md`
+   - Create or update a minimal feature mapping stub in `{NEBULA_PRODUCT_ROOT}/planning-mds/kg-source/features/F####.yaml`
+   - Ensure `{NEBULA_PRODUCT_ROOT}/planning-mds/features/TRACKER-GOVERNANCE.md` exists (copy from `agents/templates/tracker-governance-template.md` if missing)
+   - Update `{NEBULA_PRODUCT_ROOT}/planning-mds/features/REGISTRY.md` with new features
+   - Update `{NEBULA_PRODUCT_ROOT}/planning-mds/features/ROADMAP.md` with sequence changes (`Now / Next / Later / Completed`)
+
+5. **Validate Phase A outputs:**
+   - [ ] Vision and non-goals documented
+   - [ ] Personas defined
+   - [ ] Features listed with MVP prioritization
+   - [ ] User stories have acceptance criteria
+   - [ ] Screen responsibilities specified
+   - [ ] ASCII screen layouts present in `## Screen Layouts (ASCII)` for every UI-bearing feature (Desktop + narrow variant), or a written "No UI" justification if omitted
+   - [ ] Mutation stories include interaction contracts and distinguish display-only/read-only behavior from editable save behavior
+   - [ ] Minimal ontology stub exists for each touched feature (`id`, `path`, `status`, obvious dependencies/high-confidence affected nodes)
+   - [ ] No invented business rules (all traced to user needs)
+   - [ ] No TODOs remain in Section 3
+
+**Phase A Outputs:**
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md` Section 3 (complete)
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/examples/personas/` (optional)
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/features/F{NNNN}-{slug}/` (feature folders with PRD, README, STATUS, GETTING-STARTED, and story files)
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/kg-source/features/F####.yaml` (minimal feature/story stub for touched scope)
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/features/REGISTRY.md` (feature index)
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/features/ROADMAP.md` (prioritization/sequence view)
+
+---
+
+### Step 1.5: CLARIFICATION GATE (Requirements Clarification)
+
+**Execution Instructions:**
+
+1. **Review Phase A outputs for underspecified areas:**
+
+   Read through all Phase A deliverables and identify:
+   - Vague acceptance criteria (no numbers, no specifics)
+   - Ambiguous language ("should", "might", "probably", "easy", "fast", "secure")
+   - Missing edge cases or error scenarios
+   - Undefined dependencies
+   - Unstated assumptions
+   - Features without clear success criteria
+   - Mutation language (`capture`, `edit`, `save`, `update`, `manage`, `submit`, `approve`, `assign`, `transition`) without an interaction contract that names entry points, editable/read-only states, persistence evidence, roles, lifecycle/status constraints, validation failures, and audit/timeline expectations
+   - Phrases like "display or capture", "view or edit", or "manage" that allow render-only implementation to satisfy a save/edit requirement
+
+2. **Identify specific issues:**
+
+   Create a list of underspecified areas with specific questions:
+
+   ```markdown
+   ## Requirements Clarification Needed
+
+   ### Vague Acceptance Criteria
+
+   **Story:** "Customer search should be fast"
+   **Issue:** "Fast" is not measurable
+   **Questions:**
+   - How fast is "fast"? (< 200ms? < 1s? < 5s?)
+   - For how many results? (100? 1000? 10000?)
+   - What's acceptable if it's slower?
+
+   **Story:** "Users can upload documents"
+   **Issues:** Missing specifications
+   **Questions:**
+   - What file types allowed? (PDF, images, Office docs, all?)
+   - Max file size? (1MB? 10MB? 100MB?)
+   - What happens if upload fails? (retry? error message?)
+   - Where are files stored? (database? blob storage?)
+   - Virus scanning required?
+
+   ### Ambiguous Language
+
+   **Story:** "Dashboard should be intuitive"
+   **Issue:** "Intuitive" is subjective
+   **Questions:**

@@ -1,0 +1,20 @@
+                    },
+                ),
+            )
+        )
+        await self._session.flush()
+
+    async def slot(self, slot_id: UUID) -> StoredSlot | None:
+        row = (
+            await self._session.execute(select(*_SLOT_COLUMNS).where(FactSlotRow.id == slot_id))
+        ).first()
+        return _stored(row) if row is not None else None
+
+    async def artifact_owner(self, artifact_id: UUID) -> tuple[UUID, UUID] | None:
+        row = (
+            await self._session.execute(
+                select(ContentArtifact.tenant_id, ContentArtifact.knowledge_base_id).where(
+                    ContentArtifact.id == artifact_id
+                )
+            )
+        ).first()

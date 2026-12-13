@@ -34,6 +34,9 @@ bindings:
     - engine/apps/api/src/brain_api/routes/facts.py
     - engine/apps/api/src/brain_api/routes/reviews.py
     - engine/packages/brain-assertions/src/brain_assertions/service.py
+    # The ontology helper calls AuthorizationExecution.mutate; co-binding makes
+    # Python same-node caller resolution include this protected operation.
+    - engine/packages/brain-ontology/src/brain_ontology/service.py
     tests:
     - engine/packages/brain-security/tests/test_execution.py
     - engine/packages/brain-security/tests/test_payload_reads.py
