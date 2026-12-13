@@ -431,6 +431,10 @@ node_bindings:
         - docker-compose.yml
         - docker/DEPENDENCY-MATRIX.md
         - docker/postgres/**
+      tests:
+        - scripts/validation/tests/test_check_pins.py
+      validation:
+        - scripts/dev/check_pins.py
   - id: capability:local-inference-service
     paths:
       ai:

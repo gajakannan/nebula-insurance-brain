@@ -48,3 +48,7 @@ The lockfile update introduces no new capability, symbol, decision or shared sem
 ## Pull Request Publication Check
 
 The complete proposed PR snapshot was scanned before publishing, including feature evidence. The default scanner flagged 70 generic-key matches in four generated metadata/receipt files; all 70 values were independently recomputed as SHA-256 file-content digests from current bytes or the recorded pre-build Git baseline. A reviewed scan retains all default rules and narrowly allows only those exact 39 digest values in those four files. No credential finding remains. Evidence: artifacts/pr-secrets-triage.json, pr-gitleaks-content-digests.toml and pr-staged-secrets-reviewed.txt. Raw findings remain in the original SARIF report.
+
+## PR CI Follow-up
+
+The initial PR checks exposed two typing issues, internal Docker-stage alias handling in the image-pin validator, and insufficient Git checkout history for evidence reconciliation. These are corrected and locally verified; see [CI follow-up](ci-followup.md) for exact scope, current coverage, source bindings and retained initial diagnostics.

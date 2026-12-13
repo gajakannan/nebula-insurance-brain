@@ -412,7 +412,13 @@ class OntologyReleaseStore:
                     codes.setdefault(row.release_ref, {}).setdefault(code_of, set()).add(term_id)
         return [
             PredicateRow(
-                *row,
+                release_ref=row.release_ref,
+                term_iri=row.term_iri,
+                predicate_key=row.predicate_key,
+                cardinality=row.cardinality,
+                value_type=row.value_type,
+                temporal_kind=row.temporal_kind,
+                normalized=row.normalized,
                 qualifier_code_values={
                     code_of: frozenset(values)
                     for code_of, values in codes.get(row.release_ref, {}).items()

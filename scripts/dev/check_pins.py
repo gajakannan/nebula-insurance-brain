@@ -15,7 +15,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 IMAGE_LINE_RE = re.compile(r"^\s*image:\s*(?P<image>\S+)\s*$")
-FROM_LINE_RE = re.compile(r"^\s*FROM\s+(?P<image>\S+)", re.IGNORECASE)
+FROM_LINE_RE = re.compile(
+    r"^\s*FROM\s+(?P<image>\S+)(?:\s+AS\s+(?P<stage>[A-Za-z0-9_.-]+))?", re.IGNORECASE
+)
 
 
 def _is_unpinned(image: str) -> bool:
@@ -41,10 +43,16 @@ def check_compose_file(path: Path) -> list[str]:
 
 def check_dockerfile(path: Path) -> list[str]:
     violations = []
+    stages: set[str] = set()
     for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
         match = FROM_LINE_RE.match(line)
-        if match and _is_unpinned(match.group("image")):
+        if not match:
+            continue
+        # A previously declared stage reuses its checked base, not an external image.
+        if match.group("image").casefold() not in stages and _is_unpinned(match.group("image")):
             violations.append(f"{path}:{lineno}: unpinned FROM: {line.strip()}")
+        if stage := match.group("stage"):
+            stages.add(stage.casefold())
     return violations
 
 

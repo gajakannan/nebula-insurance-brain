@@ -395,11 +395,15 @@ def _semantic(
             if not isinstance(qualifier, Mapping):
                 continue
             qbase = [*base, "qualifiers", j]
-            name = qualifier.get("name")
-            if isinstance(name, str):
-                if name in qualifier_names:
-                    out.add([*qbase, "name"], Code.SCHEMA_INVALID, f"duplicate qualifier {name}")
-                qualifier_names.add(name)
+            qualifier_name = qualifier.get("name")
+            if isinstance(qualifier_name, str):
+                if qualifier_name in qualifier_names:
+                    out.add(
+                        [*qbase, "name"],
+                        Code.SCHEMA_INVALID,
+                        f"duplicate qualifier {qualifier_name}",
+                    )
+                qualifier_names.add(qualifier_name)
             if qualifier.get("value_type") == "code" and isinstance(qualifier.get("code_of"), str):
                 need([*qbase, "code_of"], qualifier["code_of"], kinds=classes)
             if qualifier.get("value_type") == "entity_ref" and isinstance(

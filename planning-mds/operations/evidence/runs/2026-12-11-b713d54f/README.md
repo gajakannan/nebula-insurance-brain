@@ -34,3 +34,7 @@ G7 binds all 23 touched source paths, with planning recall 1.0 (15/15 existing m
 F0013-SEC-01 was accepted as medium, non-blocking maintenance at closeout and subsequently resolved on 2026-12-12 by operator-requested repository dependency maintenance. The original December 19 target is superseded; see the [maintenance resolution](../../maintenance/2026-12-12-frontend-dev-dependencies/README.md). Original scan severities and approval records remain intact. F0013-SEC-02 was resolved at G7; no caller-trace work remains. No F0013 AC is deferred, no orphan story is archived, and no waiver is used. ADR-0084 remains Proposed.
 
 This run is complete. Historical failed attempts and helper position-label issues remain recorded for audit. No new run or additional operator approval is needed to represent this completed action.
+
+## Publication CI Follow-up
+
+PR #85 exposed a narrow typing/pin-validator/checkout-history delta after approved closeout. Its current verification and graph receipt are recorded in [the CI follow-up](../../maintenance/2026-12-12-frontend-dev-dependencies/ci-followup.md). Original G0–G8 evidence remains historical; current source reconciliation includes the extra validator files and explicitly reports the revised planning recall. No API, ontology release or business semantics changed.
