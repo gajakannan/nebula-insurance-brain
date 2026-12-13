@@ -1,0 +1,24 @@
+experience/pnpm-lock.yaml:1467:  cross-spawn@7.0.6:
+experience/pnpm-lock.yaml:1969:  minimatch@11.0.9:
+experience/pnpm-lock.yaml:2424:  ws@8.21.3:
+experience/pnpm-lock.yaml:3468:  cross-spawn@7.0.6:
+experience/pnpm-lock.yaml:3947:  minimatch@11.0.9:
+experience/pnpm-lock.yaml:4313:  ws@8.21.3: {}
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:379:    async def predicates(self, scope: Scope, release_refs: Sequence[str]) -> list[PredicateRow]:
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:319:    async def slot(self, slot_id: UUID) -> StoredSlot | None:
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:325:        return replace(_stored(row), qualifiers=await self.qualifiers(slot_id))
+scripts/validation/insurance_gl_examples.py:70:    required_links = {
+scripts/validation/insurance_gl_examples.py:78:    for field, reason in required_links:
+engine/packages/brain-ontology/src/brain_ontology/service.py:69:    async def _run(
+engine/packages/brain-ontology/src/brain_ontology/service.py:100:            return await self._execution.mutate(
+engine/packages/brain-ontology/tests/test_f0013_modules.py:132:def test_s0001_replacing_role_parent_is_refused_without_gl_history(
+engine/packages/brain-ontology/tests/test_f0013_modules.py:143:def test_s0002_required_links_declare_minima_without_new_commit_enforcement(release: Any) -> None:
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:105:    async def predicates(
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:165:        if scope != self._scope:
+engine/packages/brain-factslots/src/brain_factslots/answers.py:27:from brain_domain.fact_values import ValueType, iso4217_minor_units
+engine/packages/brain-factslots/src/brain_factslots/answers.py:118:                    minor_units = iso4217_minor_units().get(str(answer.value.canonical["currency"]))
+engine/packages/brain-factslots/src/brain_factslots/answers.py:123:                        minor_units is not None and len(fraction) > minor_units
+engine/packages/brain-factslots/src/brain_factslots/answers.py:128:                basis = next((q for q in slot.qualifiers if q.name == "basis"), None)
+engine/packages/brain-domain/src/brain_domain/fact_values.py:139:def canonical_decimal(raw: object) -> str:
+engine/packages/brain-domain/src/brain_domain/fact_values.py:196:def iso4217_minor_units() -> Mapping[str, int | None]:
+engine/packages/brain-domain/src/brain_domain/fact_values.py:207:    return MappingProxyType(json.loads(raw)["minor_units"])

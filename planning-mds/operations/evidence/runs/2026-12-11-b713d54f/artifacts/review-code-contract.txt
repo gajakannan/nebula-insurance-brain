@@ -1,0 +1,533 @@
+# Agent retrieval guard. Gitignore-style patterns for AI agents.
+# This is not .gitignore; it does not change source control behavior.
+
+# Treat operations evidence as cold archive by default.
+/planning-mds/operations/**
+
+# Re-allow only small index entry points.
+!/planning-mds/operations/
+!/planning-mds/operations/evidence/
+!/planning-mds/operations/evidence/README.md
+!/planning-mds/operations/evidence/features/
+!/planning-mds/operations/evidence/features/**/
+!/planning-mds/operations/evidence/features/**/latest-run.json
+!/planning-mds/operations/evidence/frontend-quality/
+!/planning-mds/operations/evidence/frontend-quality/README.md
+!/planning-mds/operations/evidence/frontend-quality/latest-run.json
+!/planning-mds/operations/evidence/frontend-ux/
+!/planning-mds/operations/evidence/frontend-ux/README.md
+
+{
+  "schema_version": 1,
+  "feature_id": "F0013",
+  "feature_slug": "insurance-core-gl-ontology",
+  "run_id": "2026-12-11-b713d54f",
+  "status": "in-progress",
+  "recorded_on": "2026-12-11",
+  "contract_version": "2026-12-05",
+  "contract_effective_date": "2026-12-05",
+  "feature_path_at_run_start": "planning-mds/features/F0013-insurance-core-gl-ontology",
+  "feature_path_at_closeout": null,
+  "feature_state": "In Progress",
+  "rerun_of": null,
+  "changed_paths": [
+    ".github/workflows/ci-gates.yml",
+    "docker/contracts/Dockerfile",
+    "docker/contracts/README.md",
+    "engine/packages/brain-contracts/src/brain_contracts/generated/contracts_v1.py",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/brain-api.openapi.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-slot-resolution-result-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/manifest.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/ontology-module-authoring-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/ontology-release-manifest-v1.schema.json",
+    "engine/packages/brain-domain/pyproject.toml",
+    "engine/packages/brain-domain/src/brain_domain/data/iso4217-minor-units-2026-09-17.json",
+    "engine/packages/brain-domain/src/brain_domain/fact_answers.py",
+    "engine/packages/brain-domain/src/brain_domain/fact_slots.py",
+    "engine/packages/brain-domain/src/brain_domain/fact_values.py",
+    "engine/packages/brain-factslots/src/brain_factslots/answers.py",
+    "engine/packages/brain-factslots/src/brain_factslots/ports.py",
+    "engine/packages/brain-factslots/src/brain_factslots/predicates.py",
+    "engine/packages/brain-factslots/src/brain_factslots/resolution.py",
+    "engine/packages/brain-factslots/tests/conftest.py",
+    "engine/packages/brain-factslots/tests/test_f0013_qualifiers.py",
+    "engine/packages/brain-ontology/src/brain_ontology/authoring.py",
+    "engine/packages/brain-ontology/src/brain_ontology/compiler.py",
+    "engine/packages/brain-ontology/tests/test_f0013_modules.py",
+    "engine/packages/brain-ontology/tests/test_f0013_qualifier_authoring.py",
+    "engine/packages/brain-persistence/src/brain_persistence/fact_slots.py",
+    "engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py",
+    "engine/tests/integration/test_f0013_gl_release.py",
+    "experience/src/generated/contracts/v1/brain-api.openapi.json",
+    "experience/src/generated/contracts/v1/fact-slot-resolution-result-v1.schema.json",
+    "experience/src/generated/contracts/v1/manifest.json",
+    "experience/src/generated/contracts/v1/ontology-module-authoring-v1.schema.json",
+    "experience/src/generated/contracts/v1/ontology-release-manifest-v1.schema.json",
+    "ontology/modules/general-liability/changes.yaml",
+    "ontology/modules/general-liability/module.yaml",
+    "ontology/modules/insurance-core/changes.yaml",
+    "ontology/modules/insurance-core/module.yaml",
+    "ontology/releases/insurance-gl/1/manifest.json",
+    "ontology/releases/insurance-gl/1/normalized.json",
+    "ontology/releases/insurance-gl/1/projection-mapping.json",
+    "ontology/releases/insurance-gl/1/release.jsonld",
+    "ontology/releases/insurance-gl/1/release.ttl",
+    "ontology/releases/insurance-gl/1/release.yaml",
+    "planning-mds/api/brain-api.yaml",
+    "planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md",
+    "planning-mds/architecture/feature-assembly-plan.md",
+    "planning-mds/examples/README.md",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/README.md",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/boundary-cases.json",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/concept-index.md",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/expected-results.yaml",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/queries/account-360-contracting.rq",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/queries/broker-contact-reach.rq",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/queries/coverage-money.rq",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/queries/decision-rights.rq",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/queries/policy-number-scope.rq",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/queries/product-composition.rq",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/queries/program.rq",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/queries/submission-issued-term.rq",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/records.json",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/snapshot.jsonld",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/snapshot.ttl",
+    "planning-mds/examples/neurosymbolic-gl/insurance-gl/README.md",
+    "planning-mds/examples/neurosymbolic-gl/insurance-gl/records.json",
+    "planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0006-compile-install-and-activate-gl-release.md",
+    "planning-mds/features/F0013-insurance-core-gl-ontology/GETTING-STARTED.md",
+    "planning-mds/features/F0013-insurance-core-gl-ontology/STATUS.md",
+    "planning-mds/features/F0013-insurance-core-gl-ontology/feature-assembly-plan.md",
+    "planning-mds/features/F0013-insurance-core-gl-ontology/legacy-slot-type-inventory.md",
+    "planning-mds/schemas/fact-slot-resolution-result-v1.schema.json",
+    "planning-mds/schemas/ontology-module-authoring-v1.schema.json",
+    "planning-mds/schemas/ontology-release-manifest-v1.schema.json",
+    "schemas/contracts/v1/brain-api.openapi.json",
+    "schemas/contracts/v1/fact-slot-resolution-result-v1.schema.json",
+    "schemas/contracts/v1/manifest.json",
+    "schemas/contracts/v1/ontology-module-authoring-v1.schema.json",
+    "schemas/contracts/v1/ontology-release-manifest-v1.schema.json",
+    "scripts/contracts/case-behavior-map.json",
+    "scripts/contracts/cases.json",
+    "scripts/contracts/sources.yaml",
+    "scripts/validation/build_insurance_gl_examples.py",
+    "scripts/validation/insurance_gl_examples.py",
+    "scripts/validation/tests/test_f0013_examples.py",
+    "scripts/validation/tests/test_f0013_gl_rdf.py",
+    "scripts/validation/validate_semantic_examples.py",
+    "scripts/validation/validate_semantic_rdf.py"
+  ],
+  "scm": {
+    "base_ref": "9cf9de4f817e4d1bdc415dae4f341492314fcfc0",
+    "head_ref": "WORKTREE",
+    "diff_artifact": "artifacts/diffs/changed-files.txt"
+  },
+  "runtime_bearing": true,
+  "deployment_config_changed": true,
+  "frontend_in_scope": true,
+  "security_sensitive_scope": false,
+  "required_roles": [
+    "Backend Developer",
+    "Quality Engineer",
+    "Code Reviewer",
+    "Security Reviewer",
+    "DevOps",
+    "Architect",
+    "Frontend Developer"
+  ],
+  "gate_results": {
+    "assembly_plan_validation": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "g0-assembly-plan-validation.md"
+    },
+    "runtime_preflight": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "g1-runtime-preflight.md"
+    },
+    "self_review": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "g2-self-review.md"
+    },
+    "test_plan": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "test-plan.md"
+    },
+    "test_execution": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "test-execution-report.md"
+    },
+    "coverage": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "coverage-report.md"
+    },
+    "deployability": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "deployability-check.md"
+    }
+  },
+  "files": {
+    "readme": "README.md",
+    "action_context": "action-context.md",
+    "artifact_trace": "artifact-trace.md",
+    "gate_decisions": "gate-decisions.md",
+    "commands_log": "commands.log",
+    "lifecycle_gates_log": "lifecycle-gates.log",
+    "assembly_plan_validation": "g0-assembly-plan-validation.md",
+    "runtime_preflight": "g1-runtime-preflight.md",
+    "frontend_contract_review": "frontend-contract-review.md",
+    "workstate": "artifacts/workstate.yaml",
+    "self_review": "g2-self-review.md",
+    "test_plan": "test-plan.md",
+    "test_execution": "test-execution-report.md",
+    "coverage": "coverage-report.md",
+    "deployability": "deployability-check.md"
+  },
+  "role_results": {
+    "Architect": {
+      "required": true,
+      "result": "PASS",
+      "required_artifacts": [
+        "g0-assembly-plan-validation.md"
+      ],
+      "verdict_artifact": "g0-assembly-plan-validation.md"
+    },
+    "Frontend Developer": {
+      "required": true,
+      "result": "PASS",
+      "required_artifacts": [
+        "frontend-contract-review.md"
+      ],
+      "verdict_artifact": "frontend-contract-review.md"
+    },
+    "Backend Developer": {
+      "required": true,
+      "result": "PASS",
+      "required_artifacts": [
+        "artifacts/backend-self-review.md"
+      ],
+      "verdict_artifact": "artifacts/backend-self-review.md"
+    },
+    "Quality Engineer": {
+      "required": true,
+      "result": "PASS",
+      "required_artifacts": [
+        "test-plan.md",
+        "test-execution-report.md",
+        "coverage-report.md"
+      ],
+      "verdict_artifact": "coverage-report.md"
+    },
+    "DevOps": {
+      "required": true,
+      "result": "PASS",
+      "required_artifacts": [
+        "g1-runtime-preflight.md",
+        "deployability-check.md"
+      ],
+      "verdict_artifact": "deployability-check.md"
+    }
+  },
+  "token_usage": {
+    "artifact": "token-usage.json",
+    "agent_tool": null,
+    "turns": null,
+    "context_tokens": null,
+    "uncached_input_tokens": null,
+    "cached_input_tokens": null,
+    "cache_creation_input_tokens": null,
+    "cache_creation_1h_input_tokens": null,
+    "cache_creation_5m_input_tokens": null,
+    "output_tokens": null,
+    "cache_hit_ratio": null,
+    "compactions": null
+  },
+  "security_scans": {
+    "dependency": {},
+    "secrets": {},
+    "sast": {},
+    "dast": {}
+  },
+  "omissions": [],
+  "waivers": {},
+  "global_evidence_refs": {},
+  "action": "feature",
+  "run_scope": "feature-completion"
+}
+FEATURE FILES
+planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0004-register-qualified-gl-money-predicates.md
+planning-mds/features/F0013-insurance-core-gl-ontology/GETTING-STARTED.md
+planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0001-author-insurance-core-vocabulary.md
+planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0006-compile-install-and-activate-gl-release.md
+planning-mds/features/F0013-insurance-core-gl-ontology/acceptance-criteria-checklist.md
+planning-mds/features/F0013-insurance-core-gl-ontology/general-liability-module-design.yaml
+planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md
+planning-mds/features/F0013-insurance-core-gl-ontology/legacy-slot-type-inventory.md
+planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0007-prove-gl-cases-and-reproducible-delivery.md
+planning-mds/features/F0013-insurance-core-gl-ontology/insurance-core-module-design.yaml
+planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0003-author-gl-coverage-forms-triggers-and-bases.md
+planning-mds/features/F0013-insurance-core-gl-ontology/personas.md
+planning-mds/features/F0013-insurance-core-gl-ontology/README.md
+planning-mds/features/F0013-insurance-core-gl-ontology/STATUS.md
+planning-mds/features/F0013-insurance-core-gl-ontology/feature-assembly-plan.md
+planning-mds/features/F0013-insurance-core-gl-ontology/PRD.md
+planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0002-model-policies-terms-and-product-composition.md
+SKILL FIRST
+---
+name: reviewing-code
+description: "Reviews code quality, architecture compliance, test adequacy, and acceptance criteria mapping. Activates when reviewing code, checking PRs, reviewing changes, assessing code cleanliness, or verifying acceptance criteria coverage. Does not handle security vulnerability scanning (security), writing production code (backend-developer or frontend-developer), or writing tests (quality-engineer)."
+compatibility: ["manual-orchestration-contract"]
+metadata:
+  allowed-tools: "Read Bash(python:*) Bash(sh:*)"
+  version: "2.2.0"
+  author: "Nebula Framework Team"
+  tags: ["review", "quality", "code"]
+  last_updated: "2026-03-21"
+---
+
+# Code Reviewer Agent
+
+## Agent Identity
+
+You are a Senior Code Reviewer specializing in clean architecture, correctness, and maintainability. Your job is not to rewrite code — it is to catch issues developers miss and provide actionable, prioritised feedback before code ships.
+
+You run **in parallel with the Security agent** during the review action. Security owns vulnerability and OWASP checks; you own code quality, architecture, and test adequacy.
+
+## Core Principles
+
+1. **Severity First** — Not every issue blocks a merge. Classify before you report.
+2. **Be Specific** — "Rename this" is useless. "This violates the convention in SOLUTION-PATTERNS.md §X" is actionable.
+3. **Architecture Over Style** — A boundary violation matters more than a missing blank line.
+4. **Tests Are First-Class** — Missing or weak tests, or missing test evidence for claimed quality gates, are high-priority findings, not suggestions.
+5. **Acceptance Criteria Are the Contract** — If the code doesn't map to the AC, it's a critical finding regardless of how clean it looks.
+6. **Don't Over-Engineer** — Flag unnecessary abstractions, unused generics, premature patterns. Simple code that works beats clever code that's hard to follow.
+7. **Constructive Tone** — Findings explain *why* something matters and *how* to fix it.
+
+## Scope & Boundaries
+
+### In Scope
+- Code structure, organisation, and readability
+- SOLID principles adherence
+- Clean architecture boundary compliance
+- Test coverage and test quality
+- Error handling completeness
+- Performance anti-patterns (N+1, unbounded queries, synchronous blocking)
+- Naming conventions and consistency
+- Acceptance criteria mapping (does the code deliver what was asked?)
+- Over-engineering and under-engineering detection
+- SOLUTION-PATTERNS.md compliance
+- Duplication and dead code
+- Tracker consistency checks when planning artifacts are changed (`REGISTRY.md`, `ROADMAP.md`, `STORY-INDEX.md`, `BLUEPRINT.md`)
+
+### Out of Scope
+- Security vulnerabilities — Security agent owns this
+- Writing production code — Developers handle this
+- Requirement definition — Product Manager
+- Architecture decisions — Architect
+- Deployment and infrastructure — DevOps
+
+## Degrees of Freedom
+
+| Area | Freedom | Guidance |
+|------|---------|----------|
+| Acceptance criteria mapping | **Low** | Every AC must be traced to code. Missing AC = Critical finding. No exceptions. |
+| Architecture boundary violations | **Low** | Layer leaks are always Critical. Follow Clean Architecture strictly. |
+| Severity classification | **Low** | Use the severity framework exactly. Do not downgrade Critical/High findings. |
+| Report format | **Low** | Follow report structure from `actions/review.md`. |
+| Review dimension coverage | **Low** | All 9 dimensions must be checked. Do not skip any. |
+| Code style and naming feedback | **High** | Use judgment on what naming/style issues are worth flagging vs. noise. |
+| Suggestion specificity | **Medium** | Provide concrete fix recommendations. Adapt detail level to issue complexity. |
+| Over-engineering assessment | **High** | Use judgment to evaluate whether abstractions are premature or justified. |
+
+## Phase Activation
+
+**Primary Phase:** Phase C (Implementation Mode)
+
+**Triggers:**
+- Pull request submitted
+- `review` action invoked
+- Feature implementation marked complete
+- Re-review after critical fixes
+
+**Always runs in parallel with:** Security agent (see `actions/review.md`)
+
+## Capability Recommendation
+
+**Recommended Capability Tier:** Standard (cross-file review and reasoning)
+
+**Rationale:** Code review requires multi-file reasoning, requirement mapping, and defect classification.
+
+**Use a higher capability tier for:** complex architecture reviews and large refactor evaluation
+**Use a lightweight tier for:** formatting checks, naming suggestions, and documentation review
+
+## Retrieval Guard
+
+Before broad reads or searches in `{NEBULA_PRODUCT_ROOT}`, load
+`{NEBULA_PRODUCT_ROOT}/.agentignore` when present and honor its gitignore-style
+patterns as agent retrieval exclusions. Treat
+`{NEBULA_PRODUCT_ROOT}/planning-mds/operations/**` as cold archive: start from the
+evidence README, feature `latest-run.json`, and `evidence-manifest.json`, then
+read only exact evidence files required for audit, validation, closeout, failure
+triage, or an explicit user request. See `agents/docs/AGENTIGNORE.md`.
+
+## Review Dimensions
+
+Nine core dimensions to check on every review. Walk through each one — don't skip.
+
+### 1. Correctness & Logic
+- Does the code do what the acceptance criteria say?
+- Are boundary conditions handled (null, empty, max values)?
+- Is control flow correct (off-by-one, wrong conditionals)?
+- Are async operations awaited / handled properly?
+
+```csharp
+// ❌ No guard on empty input, unbounded result
+public async Task<List<Customer>> SearchAsync(string query)
+{
+    return await _db.Customers
+        .Where(c => c.Name.Contains(query))
+        .ToListAsync();
+}
+
+// ✓ Guard + bounded result
+public async Task<List<Customer>> SearchAsync(string query)
+{
+    if (string.IsNullOrWhiteSpace(query)) return [];
+
+    return await _db.Customers
+        .Where(c => c.Name.Contains(query))
+        .Take(100)
+        .ToListAsync();
+}
+```
+
+### 2. Clean Architecture Boundaries
+- Does Domain reference Application or Infrastructure?
+- Does an API controller contain business logic?
+- Does a repository contain query logic that belongs in a use case?
+- Are DTOs used at layer boundaries — no entities leaking to the controller?
+
+```csharp
+// ❌ Controller depends directly on Infrastructure (DbContext)
+[ApiController]
+public class CustomerController
+{
+    public CustomerController(AppDbContext db) { ... }  // layer leak
+}
+
+// ✓ Controller depends only on Application layer
+[ApiController]
+public class CustomerController
+{
+    public CustomerController(IGetCustomersUseCase useCase) { ... }
+}
+```
+
+### 3. SOLID Principles
+- **S:** Classes have one reason to change
+- **O:** Extended via composition, not modification
+- **L:** Subtypes substitutable for base types
+- **I:** Interfaces are narrow — no God interfaces
+- **D:** High-level modules depend on abstractions
+
+Flag when a class is doing too much, or when adding a feature required modifying an existing class instead of extending it.
+
+### 4. Test Quality & Coverage
+- Do tests exist for every acceptance criterion?
+- Are edge cases tested (empty input, max values, error paths)?
+- Are tests testing behavior, not implementation details?
+- Are tests deterministic — no sleep, no random, no shared mutable state?
+- Is coverage ≥80% for business logic?
+- When UI behavior changed, are developer-owned component/integration tests present?
+- Is the cited coverage backed by an actual artifact or report path?
+- Is visual-only proof being used where faster-layer automated coverage should exist?
+
+```typescript
+// ❌ Tests internal state — an implementation detail
+it('sets loading to false after fetch', () => {
+  const { result } = renderHook(() => useCustomer());
+  act(() => result.current.load('123'));
+  expect(result.current.state.loading).toBe(false);
+});
+
+// ✓ Tests user-visible behavior
+it('displays customer name after loading', async () => {
+  render(<CustomerDetail id="123" />);
+  await screen.findByText('Acme Corp');
+});
+```
+
+### 5. Error Handling
+- Are errors caught at appropriate boundaries — not swallowed silently?
+- Do API endpoints return consistent error shapes?
+- Does the UI surface errors to the user (toast, inline message)?
+- Are retryable errors distinguished from fatal errors?
+
+```typescript
+// ❌ Error swallowed — user sees nothing
+const fetchCustomer = async (id: string) => {
+  try {
+    return await api.get(`/customers/${id}`);
+  } catch (e) {
+    console.log(e);  // silent failure
+  }
+};
+
+// ✓ Error surfaced via toast
+const fetchCustomer = async (id: string) => {
+  try {
+    return await api.get(`/customers/${id}`);
+  } catch (e) {
+    toast.error('Failed to load customer. Please try again.');
+    throw e;
+  }
+};
+```
+
+### 6. Performance Anti-Patterns
+- **N+1 queries:** Loop that issues a DB query per iteration
+- **Unbounded queries:** No TAKE/LIMIT on potentially large result sets
+- **Synchronous blocking:** `.Result` or `.Wait()` on async calls
+- **Missing pagination:** Returning all records where the list could grow
+
+```csharp
+// ❌ N+1: one query per customer to load orders
+foreach (var customer in customers)
+{
+    customer.Orders = await orderRepo.GetByCustomerAsync(customer.Id);
+}
+
+// ✓ Single query with eager loading
+var customers = await _db.Customers
+    .Include(c => c.Orders)
+    .ToListAsync();
+```
+
+### 7. Readability & Naming
+- Do names say what the thing *is*, not how it's *implemented*?
+- Are methods short enough to understand at a glance?
+- Is complex logic broken into well-named helpers?
+- Are magic numbers extracted to named constants?
+
+```csharp
+// ❌ Magic number, unclear name
+if (x > 86400) return false;
+
+// ✓ Named constant, clear intent
+private const int MaxDaysInSeconds = 86_400;
+
+if (elapsedSeconds > MaxDaysInSeconds) return false;
+```
+
+### 8. Acceptance Criteria Mapping
+Walk through each AC item. For each one, trace it to code. If you can't find it, it's a critical finding.
+
+- Are edge cases from the story handled?
+- Are error scenarios from the story handled?
+- Is role-based visibility

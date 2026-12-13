@@ -1,0 +1,78 @@
+
+
+def build_projection(
+    modules: list[tuple[str, dict[str, Any]]], terms: Mapping[str, Mapping[str, Any]]
+) -> tuple[dict[str, Any], list[Issue]]:
+    issues: list[Issue] = []
+    entries = []
+    for file, module in modules:
+        rules = {r["property"]: r for r in module.get("projection", [])}
+        for term in module["terms"]:
+            if term["kind"] not in PROPERTY_KINDS:
+                continue
+            rule = rules.get(term["id"])
+            if rule is None:
+                issues.append(
+                    Issue(
+                        file,
+                        f"$.projection[{term['id']}]",
+                        Code.PROJECTION_UNCOVERED.value,
+                        f"{term['id']} is neither mapped nor omitted",
+                    )
+                )
+                continue
+            entry: dict[str, Any] = {
+                "term_iri": term_iri(term["id"]),
+                "disposition": rule["disposition"],
+            }
+            if rule["disposition"] == "omitted":
+                entry["reason"] = rule["reason"]
+            else:
+                entry["label"] = rule["label"]
+                if "direction" in rule:
+                    entry["direction"] = rule["direction"]
+                entry["subject_types"] = [term_iri(term["domain"])]
+                rng = term["range"]
+                entry["object_types"] = [rng if rng.startswith("xsd:") else term_iri(rng)]
+                if term.get("predicate_key"):
+                    entry["predicate_key"] = term["predicate_key"]
+            entries.append(entry)
+    mapping = {
+        "version": MAPPING_VERSION,
+        "required_context": list(REQUIRED_CONTEXT),
+        "properties": sorted(entries, key=lambda e: e["term_iri"]),
+    }
+    return mapping, issues
+
+
+# --- release ------------------------------------------------------------------------------
+
+
+def _request(path: Path, root: Path) -> tuple[dict[str, Any], list[Issue]]:
+    out = _Collector(_rel(path, root))
+    data = load_yaml(path, out)
+    issues = list(out.issues)
+    if not isinstance(data, Mapping):
+        if not issues:
+            issues.append(
+                Issue(
+                    out.file,
+                    "$",
+                    Code.RELEASE_REQUEST_INVALID.value,
+                    "a release request is a mapping",
+                )
+            )
+        return {}, issues
+    for key, kind in (("name", str), ("sequence", int), ("modules", list)):
+        if not isinstance(data.get(key), kind):
+            issues.append(
+                Issue(
+                    out.file, f"$.{key}", Code.RELEASE_REQUEST_INVALID.value, f"{key} is required"
+                )
+            )
+    return dict(data), issues
+
+
+def _rel(path: Path, root: Path) -> str:
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()

@@ -1,0 +1,63 @@
+10:stage row presence (§17), `lifecycle-gates.log` schema, the §15 PM Acceptance
+61:STAGES = {"G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "closeout"}
+165:STAGE_REQUIRED_GATES: dict[str, list[str]] = {
+166:    "G0": ["G0"],
+167:    "G1": ["G0", "G1"],
+168:    "G2": ["G0", "G1", "G2"],
+169:    "G3": ["G0", "G1", "G2", "G3"],
+170:    "G4": ["G0", "G1", "G2", "G3", "G4"],
+171:    "G5": ["G0", "G1", "G2", "G3", "G4", "G5"],
+172:    "G6": ["G0", "G1", "G2", "G3", "G4", "G5", "G6"],
+173:    "G7": ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7"],
+174:    "G8": ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"],
+175:    "closeout": ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"],
+220:        "lifecycle-gates.log",
+224:    if stage == "G0":
+295:        "stages": {"G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "closeout"},
+300:    "runtime_preflight": {
+333:        "artifact": "lifecycle-gates.log",
+344:# §11 role_results requirement matrix.
+379:        "stages": {"G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "closeout"},
+1522:    if stage in {"G0", "G1", "G2", "G3", "G4", "G5"}:
+1686:    # are produced by QE at G2: G0/G1 validate setup and runtime readiness,
+1691:        and stage not in {"G0", "G1"}
+1915:                    "runtime_preflight_omitted_when_runtime_true_fails",
+1930:# Gate-decisions + lifecycle-gates + commands.log
+1948:    required = STAGE_REQUIRED_GATES.get(stage, [])
+1969:def validate_lifecycle_gates(run_folder: Path, row: RegistryRow, result: Result) -> None:
+1970:    path = run_folder / "lifecycle-gates.log"
+1984:            "lifecycle_gates_missing_exit_code_fails",
+1985:            "lifecycle-gates.log is missing the Exit Code structure",
+2564:    Validates manifest.gate_results, manifest.role_results, manifest.required_roles,
+2619:    # role_results shape + verdicts
+2620:    role_results = manifest.get("role_results")
+2621:    if not isinstance(role_results, dict):
+2622:        result.add_error("manifest_role_results_mismatch_fails", "Manifest role_results must be an object", **common)
+2623:        role_results = {}
+2628:        entry = role_results.get(role_name)
+2631:                "manifest_role_results_mismatch_fails",
+2632:                f"Manifest role_results[{role_name!r}] is missing or not an object at stage {stage}",
+2638:                "manifest_role_results_mismatch_fails",
+2639:                f"role_results[{role_name!r}].required must be true",
+2646:                f"role_results[{role_name!r}].result={verdict!r} is not a passing verdict for {role_name}",
+2655:                "manifest_role_results_mismatch_fails",
+2656:                f"role_results[{role_name!r}].required_artifacts must include {expected_artifacts!r}",
+2666:                f"role_results[{role_name!r}].verdict_artifact",
+2668:                missing_message=f"role_results[{role_name!r}].verdict_artifact does not resolve: {verdict_artifact!r}",
+3288:    role_results = manifest.get("role_results") or {}
+3289:    role_results_required: set[str] = set()
+3290:    if isinstance(role_results, dict):
+3291:        role_results_required = {
+3292:            name for name, entry in role_results.items()
+3297:    # must equal the union of role_results required + STATUS.md effective set.
+3298:    extras_in_role_results = role_results_required - declared_set
+3299:    if extras_in_role_results:
+3302:            f"role_results lists roles required that required_roles[] omits: {sorted(extras_in_role_results)!r}",
+3323:    pm_entry = role_results.get("Product Manager") if isinstance(role_results, dict) else None
+3329:                "Product Manager is required in role_results but its verdict_artifact is missing",
+3340:                missing_message="Product Manager is required in role_results but its verdict_artifact is missing",
+3460:    # lifecycle-gates.log must reference the tracker-sync invocation.
+3462:        log_path = run_folder / "lifecycle-gates.log"
+3467:                "G8/closeout requires tracker-sync results to appear in lifecycle-gates.log before final validation",
+3826:            validate_lifecycle_gates(run_folder, row, result)
+3895:    parser.add_argument("--stage", default="closeout", choices=sorted(STAGES))

@@ -1,0 +1,99 @@
+dict_keys(['example_id', 'synthetic', 'status', 'schema_ref', 'tenant_id', 'knowledge_base_id', 'ontology_release', 'snapshot', 'entities', 'evidence', 'runs', 'slots', 'assertions', 'reviews', 'commits', 'facts'])
+types Counter({'pc:RoleAssignment': 36, 'pc:Organization': 10, 'pc:RoleKind': 10, 'pc:Person': 8, 'pc:Policy': 7, 'pc:PolicyTerm': 7, 'pc:Limit': 7, 'pc:ProductType': 6, 'pc:Account': 4, 'pc:OwnershipInterest': 3, 'pc:Location': 3, 'pc:GLCoverage': 2, 'pc:Program': 1, 'pc:Vehicle': 1, 'pc:Submission': 1, 'pc:LossNotice': 1, 'pc:PropertyCoverage': 1, 'pc:AutoLiabilityCoverage': 1, 'pc:UmbrellaCoverage': 1, 'pc:Deductible': 1})
+predicates Counter({'pc:roleParty': 36, 'pc:roleKind': 36, 'pc:roleScope': 36, 'pc:actsFor': 11, 'pc:forAccount': 9, 'pc:amount': 9, 'pc:hasMonetaryTerm': 8, 'pc:basis': 8, 'pc:currency': 8, 'pc:productType': 7, 'pc:policyNumber': 7, 'pc:termOf': 7, 'pc:periodStart': 7, 'pc:periodEnd': 7, 'pc:coverageOf': 5, 'pc:operatesAt': 4, 'pc:accountOrganization': 4, 'pc:employedBy': 4, 'pc:accountStatus': 4, 'pc:owner': 3, 'pc:ownedOrganization': 3, 'pc:ownershipPercent': 3, 'pc:partOfProgram': 3, 'pc:scheduledUnderlying': 2, 'pc:requestedLine': 2, 'pc:parentAccount': 2, 'pc:atLocation': 1, 'pc:scheduledVehicle': 1, 'pc:trigger': 1, 'pc:reportsPolicy': 1, 'pc:reportedLossDate': 1, 'pc:parentOrganization': 1, 'pc:roleCoverage': 1})
+sample {
+  "entities": [
+    {
+      "id": "EX-PC-ACCOUNT",
+      "type": "pc:Account",
+      "label": "Cedar Bridge Holdings account",
+      "evidence_ref": "EX-PC-EV-ACCOUNT"
+    },
+    {
+      "id": "EX-PC-WORKSHOP",
+      "type": "pc:Organization",
+      "label": "Cedar Bridge Workshop LLC",
+      "evidence_ref": "EX-PC-EV-ACCOUNT"
+    }
+  ],
+  "slots": [
+    {
+      "id": "EX-PC-SLOT-002",
+      "subject_ref": "EX-PC-WORKSHOP",
+      "predicate": "pc:operatesAt",
+      "qualifiers": {
+        "target_ref": "EX-PC-LOCATION-SHOP"
+      }
+    },
+    {
+      "id": "EX-PC-SLOT-004",
+      "subject_ref": "EX-PC-CONTRACTOR",
+      "predicate": "pc:operatesAt",
+      "qualifiers": {
+        "target_ref": "EX-PC-LOCATION-YARD"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "EX-PC-A-002",
+      "subject_ref": "EX-PC-WORKSHOP",
+      "predicate": "pc:operatesAt",
+      "object": {
+        "ref": "EX-PC-LOCATION-SHOP"
+      },
+      "evidence_ref": "EX-PC-EV-ACCOUNT",
+      "mood": "ASSERTION",
+      "origin": "DOCUMENT_INTERPRETATION",
+      "run_ref": "EX-PC-RUN-ACCOUNT"
+    },
+    {
+      "id": "EX-PC-A-004",
+      "subject_ref": "EX-PC-CONTRACTOR",
+      "predicate": "pc:operatesAt",
+      "object": {
+        "ref": "EX-PC-LOCATION-YARD"
+      },
+      "evidence_ref": "EX-PC-EV-ACCOUNT",
+      "mood": "ASSERTION",
+      "origin": "DOCUMENT_INTERPRETATION",
+      "run_ref": "EX-PC-RUN-ACCOUNT"
+    }
+  ],
+  "facts": [
+    {
+      "id": "EX-PC-F-002",
+      "slot_id": "EX-PC-SLOT-002",
+      "assertion_ref": "EX-PC-A-002",
+      "commit_ref": "EX-PC-COMMIT-INITIAL",
+      "valid_time": {
+        "kind": "STATE",
+        "from": null,
+        "from_granularity": null,
+        "attested_from": "2025-12-15T00:00:00Z",
+        "to": null,
+        "to_state": "OPEN",
+        "to_granularity": null
+      },
+      "recorded_from": "2026-01-03T12:00:00Z",
+      "recorded_to": null
+    },
+    {
+      "id": "EX-PC-F-004",
+      "slot_id": "EX-PC-SLOT-004",
+      "assertion_ref": "EX-PC-A-004",
+      "commit_ref": "EX-PC-COMMIT-INITIAL",
+      "valid_time": {
+        "kind": "STATE",
+        "from": null,
+        "from_granularity": null,
+        "attested_from": "2025-12-15T00:00:00Z",
+        "to": null,
+        "to_state": "OPEN",
+        "to_granularity": null
+      },
+      "recorded_from": "2026-01-03T12:00:00Z",
+      "recorded_to": "2026-05-18T12:00:00Z"
+    }
+  ]
+}

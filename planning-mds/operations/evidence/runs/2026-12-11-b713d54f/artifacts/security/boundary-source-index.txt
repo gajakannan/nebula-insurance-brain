@@ -1,0 +1,305 @@
+engine/tests/integration/test_f0013_gl_release.py:4:These cases deliberately use fresh service/session calls and the real commit API.
+engine/tests/integration/test_f0013_gl_release.py:22:    commit,
+engine/tests/integration/test_f0013_gl_release.py:32:EACH = "insurance.limit-basis.each-occurrence"
+engine/tests/integration/test_f0013_gl_release.py:33:AGGREGATE = "insurance.limit-basis.general-aggregate"
+engine/tests/integration/test_f0013_gl_release.py:34:PER_PERSON = "insurance.limit-basis.per-person"
+engine/tests/integration/test_f0013_gl_release.py:39:def release() -> fx.Release:
+engine/tests/integration/test_f0013_gl_release.py:43:def gl_key(w: Any, ref: str, basis: str = EACH, predicate: str = GL, **extra: Any) -> dict:
+engine/tests/integration/test_f0013_gl_release.py:44:    qualifiers = {"basis": {"type": "code", "value": basis}, **extra}
+engine/tests/integration/test_f0013_gl_release.py:45:    return key(w, predicate, ref, qualifiers=qualifiers)
+engine/tests/integration/test_f0013_gl_release.py:48:def money(amount: Any = "1000000.00", currency: str = "USD", basis: str = EACH) -> dict:
+engine/tests/integration/test_f0013_gl_release.py:49:    return {"type": "money", "amount": amount, "currency": currency, "basis": basis}
+engine/tests/integration/test_f0013_gl_release.py:52:async def test_gl_install_is_atomic_idempotent_and_reuses_foundation(
+engine/tests/integration/test_f0013_gl_release.py:61:                "INSERT INTO fact_slot (id, tenant_id, knowledge_base_id, entity_id, slot_type) "
+engine/tests/integration/test_f0013_gl_release.py:63:                (uuid4(), w.a.tenant_id, w.a.knowledge_base_id, w.subject, slot_type),
+engine/tests/integration/test_f0013_gl_release.py:65:    legacy_before = w.rows(
+engine/tests/integration/test_f0013_gl_release.py:68:    assert len(legacy_before) == 3
+engine/tests/integration/test_f0013_gl_release.py:85:        == legacy_before
+engine/tests/integration/test_f0013_gl_release.py:96:async def test_gl_failed_and_denied_install_writes_no_release(
+engine/tests/integration/test_f0013_gl_release.py:107:    async def fail_after_insert(self: Any, *args: Any, **kwargs: Any) -> Any:
+engine/tests/integration/test_f0013_gl_release.py:121:async def test_gl_registry_requires_installed_scoped_recorded_release(onto_world: Any) -> None:
+engine/tests/integration/test_f0013_gl_release.py:134:async def test_gl_basis_membership_and_location_distinguish_slot_identity(onto_world: Any) -> None:
+engine/tests/integration/test_f0013_gl_release.py:138:    unknown = await resolve(w, gl_key(w, gl.ref, "insurance.limit-basis.not-a-code"))
+engine/tests/integration/test_f0013_gl_release.py:144:        await resolve(w, gl_key(w, gl.ref, basis, predicate))
+engine/tests/integration/test_f0013_gl_release.py:145:        for predicate, basis in (
+engine/tests/integration/test_f0013_gl_release.py:166:        ({"type": "money", "amount": "1", "currency": "USD"}, "basis_required"),
+engine/tests/integration/test_f0013_gl_release.py:167:        ({"type": "money", "amount": "1", "basis": EACH}, "currency_invalid"),
+engine/tests/integration/test_f0013_gl_release.py:173:        ({"type": "money", "amount": "-1", "currency": "USD"}, "basis_required"),
+engine/tests/integration/test_f0013_gl_release.py:174:        (money("-1", basis=AGGREGATE), "decimal_invalid"),
+engine/tests/integration/test_f0013_gl_release.py:175:        (money(basis=AGGREGATE), "basis_qualifier_mismatch"),
+engine/tests/integration/test_f0013_gl_release.py:178:async def test_gl_money_refusal_at_commit_writes_no_version(
+engine/tests/integration/test_f0013_gl_release.py:185:    response = await commit(w, slot, present(value), PERIOD)
+engine/tests/integration/test_f0013_gl_release.py:190:    # The same bad value under a principal lacking commit permission is hidden.
+engine/tests/integration/test_f0013_gl_release.py:191:    denied = await commit(w, slot, present(value), PERIOD, principal=w.member)
+engine/tests/integration/test_f0013_gl_release.py:192:    assert denied.status_code == 404 and denied.json()["code"] == "not_found"
+engine/tests/integration/test_f0013_gl_release.py:196:async def test_gl_exact_money_readback_and_currency_remain_separate(onto_world: Any) -> None:
+engine/tests/integration/test_f0013_gl_release.py:199:    for basis, amount, currency in (
+engine/tests/integration/test_f0013_gl_release.py:204:        slot = (await resolve(w, gl_key(w, gl.ref, basis))).slot_id
+engine/tests/integration/test_f0013_gl_release.py:205:        response = await commit(w, slot, present(money(amount, currency, basis)), PERIOD)
+engine/tests/integration/test_f0013_gl_release.py:211:        assert answer["value"] == money(amount.removesuffix(".00"), currency, basis)
+engine/tests/integration/test_f0013_gl_release.py:212:        assert w.scalar("SELECT predicate_release_ref FROM fact_slot WHERE id = %s", slot) == gl.ref
+engine/tests/integration/test_f0013_gl_release.py:213:    assert w.scalar("SELECT count(*) FROM canonical_commit") == 3
+engine/tests/integration/test_f0013_gl_release.py:217:async def test_gl_same_basis_is_one_slot_with_preserved_temporal_successors(
+engine/tests/integration/test_f0013_gl_release.py:223:    same_basis = await resolve(w, gl_key(w, gl.ref))
+engine/tests/integration/test_f0013_gl_release.py:224:    assert same_basis.slot_id == first.slot_id
+engine/tests/integration/test_f0013_gl_release.py:225:    assert (await commit(w, first.slot_id, present(money("1000000")), PERIOD)).status_code == 201
+engine/tests/integration/test_f0013_gl_release.py:230:    competing = await commit(w, same_basis.slot_id, present(money("2000000")), PERIOD)
+engine/tests/integration/test_f0013_gl_release.py:267:async def test_gl_currency_precision_is_exact_and_never_rounded(
+engine/tests/integration/test_f0013_gl_release.py:273:    response = await commit(w, slot, present(money(amount, currency)), PERIOD)
+engine/tests/integration/test_f0013_gl_release.py:283:async def test_gl_review_activation_concurrency_and_rollback_preserve_slot_pin(
+engine/tests/integration/test_f0013_gl_release.py:326:    assert (await commit(w, slot, present(money()), PERIOD)).status_code == 201
+engine/tests/integration/test_f0013_gl_release.py:328:    await w.run(lambda s: s.rollback(w.steward, w.a.scope, foundation.ref, trace_id="f0013"))
+engine/tests/integration/test_f0013_gl_release.py:335:    assert w.scalar("SELECT predicate_release_ref FROM fact_slot WHERE id = %s", slot) == gl.ref
+engine/tests/integration/test_f0013_gl_release.py:336:    history = await w.run(lambda s: s.history(w.member, w.a.scope, trace_id="f0013"))
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:6:releases installed in one tenant/KB: `prepare(scope, refs)` loads exactly the
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:9:installed for the scope, stays `PREDICATE_UNREGISTERED`; there is no fallback to
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:34:def _name(local: str, cardinality: Cardinality) -> PredicateContract:
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:37:        release_ref=SYSTEM_RELEASE,
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:60:    def __init__(self, contracts: Iterable[PredicateContract]) -> None:
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:66:            table[(contract.key, contract.release_ref)] = contract
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:69:    def contract(self, key: PredicateKey, release_ref: str) -> PredicateContract:
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:70:        found = self.find(key, release_ref)
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:75:    def find(self, key: PredicateKey, release_ref: str) -> PredicateContract | None:
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:76:        return self._table.get((key, release_ref))
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:79:def production_registry() -> StaticPredicateRegistry:
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:87:    def release_ref(self) -> str: ...
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:89:    def predicate_key(self) -> str: ...
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:91:    def cardinality(self) -> str: ...
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:93:    def value_type(self) -> str: ...
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:95:    def temporal_kind(self) -> str: ...
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:97:    def normalized(self) -> Mapping[str, Any]: ...
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:99:    def qualifier_code_values(self) -> Mapping[str, frozenset[str]]: ...
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:105:    async def predicates(
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:106:        self, scope: tuple[UUID, UUID], release_refs: Sequence[str]
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:114:def contract_from_row(row: PredicateRowLike) -> PredicateContract:
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:121:    declared = row.normalized.get("qualifiers", [])
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:122:    qualifiers = tuple(
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:128:                row.qualifier_code_values.get(item["code_of"], frozenset())
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:137:        release_ref=row.release_ref,
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:140:        qualifiers=qualifiers,
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:142:        basis_required=value_type == ValueType.MONEY,
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:148:    """Per-unit-of-work registry; one tenant/KB at a time (fail closed)."""
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:150:    def __init__(
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:160:        self._scope: tuple[UUID, UUID] | None = None
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:164:    async def prepare(self, scope: tuple[UUID, UUID], release_refs: Iterable[str | None]) -> None:
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:165:        if scope != self._scope:
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:166:            # A new scope never sees another scope's snapshot.
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:167:            self._scope, self._loaded, self._table = scope, set(), {}
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:168:        wanted = sorted({r for r in release_refs if r and r not in self._loaded})
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:171:        for row in await self._source.predicates(scope, wanted):
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:175:            self._table[(contract.key, contract.release_ref)] = contract
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:178:    def contract(self, key: PredicateKey, release_ref: str) -> PredicateContract:
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:179:        found = self.find(key, release_ref)
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:184:    def find(self, key: PredicateKey, release_ref: str) -> PredicateContract | None:
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:185:        found = self._static.find(key, release_ref)
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:188:        if self._strict and release_ref not in self._loaded:
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:189:            raise RegistryNotPrepared(f"{key}@{release_ref}")
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:190:        return self._table.get((key, release_ref))
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:193:async def prepare_registry(
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:194:    registry: object, scope: tuple[UUID, UUID], release_refs: Iterable[object]
+engine/packages/brain-factslots/src/brain_factslots/predicates.py:199:        await prepare(scope, [r for r in release_refs if isinstance(r, str)])
+engine/packages/brain-factslots/src/brain_factslots/answers.py:1:"""Typed answers at the existing commit and on read (F0007-S0003/S0004/S0005).
+engine/packages/brain-factslots/src/brain_factslots/answers.py:3:`FactAnswerPolicy` implements `brain_temporal.commit.CommitAnswerPolicy`. It runs
+engine/packages/brain-factslots/src/brain_factslots/answers.py:4:inside `CanonicalCommitService.commit` after the slot lock, so it only ever sees
+engine/packages/brain-factslots/src/brain_factslots/answers.py:5:a slot the caller is authorized to commit to. Legacy pilot slots bypass it.
+engine/packages/brain-factslots/src/brain_factslots/answers.py:34:def _uuid(raw: object) -> UUID | None:
+engine/packages/brain-factslots/src/brain_factslots/answers.py:44:    def __init__(self, registry: PredicateContractRegistry, store: FactSlotStore) -> None:
+engine/packages/brain-factslots/src/brain_factslots/answers.py:48:    async def source_keys(self, slot_id: UUID, value: Mapping[str, Any]) -> tuple[ResourceKey, ...]:
+engine/packages/brain-factslots/src/brain_factslots/answers.py:49:        """Extra READ keys for the commit's `additional_reads`: the absence scope's
+engine/packages/brain-factslots/src/brain_factslots/answers.py:54:        if slot is None or slot.legacy or not isinstance(value, Mapping):
+engine/packages/brain-factslots/src/brain_factslots/answers.py:57:        scope = value.get("scope")
+engine/packages/brain-factslots/src/brain_factslots/answers.py:58:        if isinstance(scope, Mapping):
+engine/packages/brain-factslots/src/brain_factslots/answers.py:59:            artifact = _uuid(scope.get("content_artifact_id"))
+engine/packages/brain-factslots/src/brain_factslots/answers.py:69:                        await self._store.name_evidence_artifacts(assertion, slot.knowledge_base_id)
+engine/packages/brain-factslots/src/brain_factslots/answers.py:73:    async def canonical_value(
+engine/packages/brain-factslots/src/brain_factslots/answers.py:78:        authorized_scope: tuple[UUID, UUID],
+engine/packages/brain-factslots/src/brain_factslots/answers.py:80:        """The canonical envelope to store, or `None` for a legacy slot."""
+engine/packages/brain-factslots/src/brain_factslots/answers.py:82:        if slot is None or slot.legacy:
+engine/packages/brain-factslots/src/brain_factslots/answers.py:84:        if slot.owner != authorized_scope:  # pragma: no cover - the commit lock checks it first
+engine/packages/brain-factslots/src/brain_factslots/answers.py:88:        await prepare_registry(self._registry, authorized_scope, [slot.predicate_release_ref])
+engine/packages/brain-factslots/src/brain_factslots/answers.py:90:            if slot.predicate_key and slot.predicate_release_ref:
+engine/packages/brain-factslots/src/brain_factslots/answers.py:92:                    PredicateKey.parse(slot.predicate_key), slot.predicate_release_ref
+engine/packages/brain-factslots/src/brain_factslots/answers.py:101:            basis_required=contract.basis_required,
+engine/packages/brain-factslots/src/brain_factslots/answers.py:104:        if answer.scope is not None:
+engine/packages/brain-factslots/src/brain_factslots/answers.py:105:            owner = await self._store.artifact_owner(answer.scope.content_artifact_id)
+engine/packages/brain-factslots/src/brain_factslots/answers.py:110:                spec.name == "basis" for spec in contract.qualifiers
+engine/packages/brain-factslots/src/brain_factslots/answers.py:120:                    # or exponent; count digits without Decimal context rounding.
+engine/packages/brain-factslots/src/brain_factslots/answers.py:126:                # WHY: money is committed after slot resolution, so compare
+engine/packages/brain-factslots/src/brain_factslots/answers.py:128:                basis = next((q for q in slot.qualifiers if q.name == "basis"), None)
+engine/packages/brain-factslots/src/brain_factslots/answers.py:129:                if basis is None or json.loads(basis.canonical) != answer.value.canonical.get(
+engine/packages/brain-factslots/src/brain_factslots/answers.py:130:                    "basis"
+engine/packages/brain-factslots/src/brain_factslots/answers.py:145:    async def temporal_kind(
+engine/packages/brain-factslots/src/brain_factslots/answers.py:146:        self, slot_id: UUID, *, authorized_scope: tuple[UUID, UUID]
+engine/packages/brain-factslots/src/brain_factslots/answers.py:152:        if slot is None or slot.legacy or not slot.predicate_key or not slot.predicate_release_ref:
+engine/packages/brain-factslots/src/brain_factslots/answers.py:154:        await prepare_registry(self._registry, authorized_scope, [slot.predicate_release_ref])
+engine/packages/brain-factslots/src/brain_factslots/answers.py:157:                PredicateKey.parse(slot.predicate_key), slot.predicate_release_ref
+engine/packages/brain-factslots/src/brain_factslots/answers.py:163:    async def _check_value_detail(self, slot: StoredSlot, answer: FactAnswer) -> None:
+engine/packages/brain-factslots/src/brain_factslots/answers.py:171:            slot.tenant_id, slot.knowledge_base_id, UUID(str(answer.value.identity))
+engine/packages/brain-factslots/src/brain_factslots/answers.py:181:    def __init__(self, store: FactSlotStore) -> None:
+engine/packages/brain-factslots/src/brain_factslots/answers.py:184:    async def scope_keys_for_value(self, slot_id: UUID, stored: object) -> tuple[ResourceKey, ...]:
+engine/packages/brain-factslots/src/brain_factslots/answers.py:188:        if slot is None or slot.legacy:
+engine/packages/brain-factslots/src/brain_factslots/answers.py:190:        scope = stored.get("scope") if isinstance(stored, Mapping) else None
+engine/packages/brain-factslots/src/brain_factslots/answers.py:191:        artifact = _uuid(scope.get("content_artifact_id")) if isinstance(scope, Mapping) else None
+engine/packages/brain-factslots/src/brain_factslots/answers.py:194:    async def read(self, slot_id: UUID, *, valid_at: datetime, known_at: datetime) -> FactAnswer:
+engine/packages/brain-factslots/src/brain_factslots/answers.py:199:        if slot.legacy:
+engine/packages/brain-factslots/src/brain_factslots/answers.py:202:            return FactAnswer(InformationState.PRESENT, legacy_value=dict(stored))
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:4:authorized and will commit or roll back with the authorization audit. Nothing
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:5:here commits. Every table is append-only in the database (migration 0017).
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:26:    release_ref_for,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:55:    release_ref: str
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:63:    release_ref: str
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:72:    release_ref: str
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:79:    qualifier_code_values: Mapping[str, frozenset[str]] = field(default_factory=dict)
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:86:    release_ref: str
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:110:def verify_release_content(manifest: Mapping[str, Any], normalized: Mapping[str, Any]) -> None:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:117:    if manifest["manifest_digest"] != digest or manifest["release_ref"] != release_ref_for(digest):
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:163:    def __init__(self, session: AsyncSession) -> None:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:168:    async def _lock_scope(self, scope: Scope) -> None:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:169:        """Serialize install and selection per tenant/KB (released at transaction end)."""
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:172:            {"k": f"ontology:{scope[0]}:{scope[1]}"},
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:177:    async def install(
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:179:        scope: Scope,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:187:        tenant_id, kb_id = scope
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:188:        await self._lock_scope(scope)
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:189:        existing = await self.release_by_ref(scope, manifest["release_ref"])
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:192:                "already_installed", existing.id, existing.release_ref, existing.manifest_digest, 0
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:202:                OntologyTermRow.tenant_id == tenant_id, OntologyTermRow.knowledge_base_id == kb_id
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:224:                        OntologyModuleVersionRow.tenant_id == tenant_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:225:                        OntologyModuleVersionRow.knowledge_base_id == kb_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:243:                    tenant_id=tenant_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:244:                    knowledge_base_id=kb_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:257:                tenant_id=tenant_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:258:                knowledge_base_id=kb_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:259:                release_ref=manifest["release_ref"],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:275:                    tenant_id=tenant_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:276:                    knowledge_base_id=kb_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:285:                    tenant_id=tenant_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:286:                    knowledge_base_id=kb_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:302:                    tenant_id=tenant_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:303:                    knowledge_base_id=kb_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:314:            manifest["release_ref"],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:322:    def _release(row: OntologyReleaseRow) -> InstalledRelease:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:325:            row.release_ref,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:332:    async def release_by_ref(self, scope: Scope, release_ref: str) -> InstalledRelease | None:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:336:                    OntologyReleaseRow.tenant_id == scope[0],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:337:                    OntologyReleaseRow.knowledge_base_id == scope[1],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:338:                    OntologyReleaseRow.release_ref == release_ref,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:344:    async def release_by_id(self, scope: Scope, release_id: UUID) -> InstalledRelease | None:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:348:                    OntologyReleaseRow.tenant_id == scope[0],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:349:                    OntologyReleaseRow.knowledge_base_id == scope[1],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:356:    async def terms(self, release_id: UUID) -> list[Mapping[str, Any]]:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:364:    async def constraints(self, release_id: UUID) -> list[Mapping[str, Any]]:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:379:    async def predicates(self, scope: Scope, release_refs: Sequence[str]) -> list[PredicateRow]:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:380:        """Predicate contracts of the named releases installed in this tenant/KB only
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:382:        if not release_refs:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:386:                OntologyReleaseRow.release_ref,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:396:                OntologyReleaseRow.tenant_id == scope[0],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:397:                OntologyReleaseRow.knowledge_base_id == scope[1],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:398:                OntologyReleaseRow.release_ref.in_(sorted(set(release_refs))),
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:412:                    codes.setdefault(row.release_ref, {}).setdefault(code_of, set()).add(term_id)
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:416:                qualifier_code_values={
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:418:                    for code_of, values in codes.get(row.release_ref, {}).items()
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:425:    async def head(self, scope: Scope, *, for_update: bool = False) -> Selection | None:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:427:            await self._lock_scope(scope)
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:428:        history = await self.history(scope, limit=1)
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:431:    async def history(self, scope: Scope, *, limit: int | None = None) -> list[Selection]:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:433:            select(OntologyReleaseSelectionRow, OntologyReleaseRow.release_ref)
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:438:                OntologyReleaseSelectionRow.tenant_id == scope[0],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:439:                OntologyReleaseSelectionRow.knowledge_base_id == scope[1],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:460:    async def was_activated(self, scope: Scope, release_id: UUID) -> bool:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:465:                OntologyReleaseSelectionRow.tenant_id == scope[0],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:466:                OntologyReleaseSelectionRow.knowledge_base_id == scope[1],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:475:    async def reach(self, scope: Scope, predicate_keys: Sequence[str]) -> list[dict[str, Any]]:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:477:        reference the key, each with its tenant/KB denominator."""
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:478:        tenant_id, kb_id = scope
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:484:                    FactSlotRow.tenant_id == tenant_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:485:                    FactSlotRow.knowledge_base_id == kb_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:495:                    AssertionSemantics.tenant_id == tenant_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:496:                    AssertionSemantics.knowledge_base_id == kb_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:508:                        FactSlotRow.tenant_id == tenant_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:509:                        FactSlotRow.knowledge_base_id == kb_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:520:                        AssertionSemantics.tenant_id == tenant_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:521:                        AssertionSemantics.knowledge_base_id == kb_id,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:546:    async def save_report(
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:548:        scope: Scope,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:559:                    OntologyImpactReportRow.tenant_id == scope[0],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:560:                    OntologyImpactReportRow.knowledge_base_id == scope[1],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:569:            tenant_id=scope[0],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:570:            knowledge_base_id=scope[1],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:584:    def _report(row: OntologyImpactReportRow) -> StoredReport:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:594:    async def report(self, scope: Scope, report_id: UUID) -> StoredReport | None:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:598:                    OntologyImpactReportRow.tenant_id == scope[0],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:599:                    OntologyImpactReportRow.knowledge_base_id == scope[1],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:606:    async def save_review(
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:608:        scope: Scope,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:621:                tenant_id=scope[0],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:622:                knowledge_base_id=scope[1],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:634:    async def review(self, scope: Scope, review_id: UUID) -> StoredReview | None:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:638:                    OntologyReleaseReviewRow.tenant_id == scope[0],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:639:                    OntologyReleaseReviewRow.knowledge_base_id == scope[1],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:646:    async def append_selection(
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:648:        scope: Scope,
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:661:                tenant_id=scope[0],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:662:                knowledge_base_id=scope[1],
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:676:    async def audit(
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:3:The resolver is trusted application code: the caller has already authorized the
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:5:`AuthorizationExecution.mutate` with INTERPRET). `authorized_scope` comes from that
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:7:rejected request leaves zero slot, qualifier or member rows.
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:31:    canonical_qualifiers,
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:34:    parse_release_ref,
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:53:        "knowledge_base_id",
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:56:        "predicate_release_ref",
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:57:        "qualifiers",
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:78:    def rejected(cls, reason: SlotReason) -> ResolutionResult:
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:82:    def target_slot_id(self) -> UUID | None:
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:83:        """The slot that answers are committed to: the member for MULTI."""
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:86:    def to_json(self) -> dict[str, Json]:
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:112:    qualifiers: tuple[CanonicalQualifier, ...]
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:119:def _uuid(raw: object) -> UUID | None:
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:129:    def __init__(
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:142:    def _parse(self, key: Mapping[str, object]) -> _Request:
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:143:        """Steps 2-3: predicate key, contract shape, qualifiers and member value."""
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:147:        release = parse_release_ref(key.get("predicate_release_ref"))
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:164:        qualifiers, entity_refs = canonical_qualifiers(key.get("qualifiers", {}), contract)
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:165:        declarations = {spec.name: spec for spec in contract.qualifiers}
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:166:        for qualifier in qualifiers:
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:167:            allowed = declarations[qualifier.name].allowed_codes
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:168:            if allowed is not None and json.loads(qualifier.canonical) not in allowed:
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:180:                    key["member"], expected=expected, basis_required=contract.basis_required
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:193:            qualifiers,
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:200:    async def evidence_source_keys(self, key: object) -> tuple[ResourceKey, ...]:
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:208:        knowledge_base_id = (
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:209:            _uuid(key.get("knowledge_base_id")) if isinstance(key, Mapping) else None
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:211:        if assertion is None or knowledge_base_id is None:
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:213:        artifacts = await self._store.name_evidence_artifacts(assertion, knowledge_base_id)
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:216:    async def resolve(
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:220:        authorized_scope: tuple[UUID, UUID],
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:228:        # F0012: load the pinned release's contracts for this scope before parsing.
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:229:        await prepare_registry(self._registry, authorized_scope, [key.get("predicate_release_ref")])
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:231:        tenant_id, knowledge_base_id = authorized_scope
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:233:        if subject is None or _uuid(key.get("knowledge_base_id")) != knowledge_base_id:
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:236:            await self._check_scope(request, authorized_scope, subject)
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:237:            # WHY: native callers may omit qualifiers or use noncanonical UUID
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:240:            raw_qualifiers = key.get("qualifiers")
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:241:            if raw_qualifiers is None:
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:242:                raw_qualifiers = {}
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:243:            assert isinstance(raw_qualifiers, Mapping)  # established by _parse
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:246:                "knowledge_base_id": str(knowledge_base_id),
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:249:                "predicate_release_ref": request.contract.release_ref,
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:250:                "qualifiers": {
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:251:                    name: canonical_value(item).canonical for name, item in raw_qualifiers.items()
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:265:                tenant_id,
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:266:                knowledge_base_id,
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:269:                request.qualifiers,
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:276:                await self._store.insert_qualifiers(header, request.qualifiers, at)
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:297:                tenant_id,
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:298:                knowledge_base_id,
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:331:    async def _check_scope(
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:334:        """Step 4. A subject that does not exist and one outside the authorized KB
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:336:        tenant_id, knowledge_base_id = owner
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:337:        if not await self._store.entity_in_kb(tenant_id, knowledge_base_id, subject):
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:341:            if not await self._store.entity_in_kb(tenant_id, knowledge_base_id, entity):
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:348:    async def _insert_or_verify(
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:375:            and tuple(sorted(await self._store.qualifiers(stored.id)))
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:376:            == tuple(sorted(identity.qualifiers))
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:385:def _checked_result(result: ResolutionResult) -> ResolutionResult:

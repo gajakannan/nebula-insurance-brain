@@ -95,6 +95,6 @@ The missing-limit case is owned by F0013/F0065.
 ## References
 
 - [Master blueprint](../master-blueprint.md), sections 19, 82, 112, and 116
-- [F0012](../../features/archive/F0012-foundation-ontology/README.md), [F0013](../../features/F0013-insurance-core-gl-ontology/README.md), [F0015](../../features/F0015-extraction-profile-compiler/README.md)
+- [F0012](../../features/archive/F0012-foundation-ontology/README.md), [F0013](../../features/archive/F0013-insurance-core-gl-ontology/README.md), [F0015](../../features/F0015-extraction-profile-compiler/README.md)
 - [F0065 assessment contract](../../features/F0065-grounded-gl-guideline-assessment/assessment-contract.md)
 - [ADR-0002](ADR-0002-postgresql-is-the-authoritative-runtime-store.md), [ADR-0026](ADR-0026-derived-facts-have-dependency-lineage.md)

@@ -1,0 +1,219 @@
+# F0013 Test Execution Report
+
+Reviewer: Codex / Quality Engineer. Date: 2026-12-12. Run: `2026-12-11-b713d54f`.
+
+## Commands Executed
+
+All stack-specific checks ran in the repository's engine/node/semantic validation containers. Exact commands and exit codes are in commands.log. Raw stdout, JUnit, conformance and coverage are under artifacts/. G1 and the subsequent Docker CLI/bridge preflight receipts precede the affected executions.
+
+## Pass/Fail Counts
+
+| Lane | Observed final passing cases | Evidence |
+|---|---:|---|
+| Engine regression baseline, reconciled unchanged restore retries | 2432 | engine-full.xml + engine-bridge-restored-retry.xml |
+| Refreshed Module | 31 | artifacts/test-results/architect-settled-module-tests.xml |
+| Refreshed GL PostgreSQL | 23 | artifacts/test-results/gl-passing-final.xml |
+| Refreshed Examples | 87 | artifacts/test-results/examples-settled.xml |
+| Refreshed RDF | 1 | artifacts/test-results/architect-settled-rdf-tests.xml |
+| Frontend Vitest | 60 | artifacts/test-results/frontend-test.txt |
+| Frontend contract runtime | 19 | artifacts/test-results/frontend-contracts-test.txt |
+| Shared conformance corpus | 604 cases / 1812 consumer results | artifacts/test-results/conformance.json |
+
+Focused selections overlap the full regression set; these rows are not summed. Every selected test has a passing final outcome and zero skips. Refreshed module and GL selections cover declaration changes made after the broad baseline run without repeating unrelated passing tests.
+
+## Skipped Tests And Rationale
+
+None in the executed selections. UI/browser/theme visual and AI/model execution have no changed behavior in this feature. Generated frontend contracts are explicitly in scope and independently validated. F0014/F0017/F0018/F0034/F0065 runtime consumers remain future owners; their teaching outcomes are labeled examples, not claims of executing those consumers.
+
+## Raw Test Artifact Paths
+
+- artifacts/test-results/engine-full.xml
+- artifacts/test-results/engine-bridge-restored-retry.xml
+- artifacts/test-results/ajv-results.json
+- artifacts/test-results/python-results.json
+- artifacts/test-results/conformance.json
+- artifacts/coverage/changed-lines-final.json
+- artifacts/test-results/architect-settled-module-tests.xml
+- artifacts/test-results/gl-passing-final.xml
+- artifacts/test-results/examples-settled.xml
+- artifacts/test-results/architect-settled-rdf-tests.xml
+
+## Failed / Retried Command History
+
+The first G0 attempt found evidence-format omissions, repaired before the ordered retry passed. The initial GL impact assertion was reconciled to truthful authoring-constraint tightening with unchanged foundation declarations, then passed. RDF tools were absent from the first module runtime; DevOps restored the declared semantic validation tools and the unchanged selection passed before the RDF-only test moved to the tooling lane.
+
+The broad engine run had three existing backup/restore failures: the application validation image lacked the operator Docker CLI. A restored CLI/socket probe passed; an unchanged retry then exposed Docker Desktop localhost forwarding. The repository's existing BRAIN_RESTORE_NETWORK hook, parent bridge network and scoped DNS test environment restored connectivity. The exact same three tests then passed without product or test edits. All attempts remain in durable raw artifacts. No runtime failure is waived or counted as a product pass without its successful retry.
+
+QA also challenged role-parent replacement in a fresh history root and explicit relationship minima. Architect reconciled those approved requirements declaratively, added focused refusals/positive boundaries and regenerated the candidate. The latest module/GL/example results listed above supersede older candidate-specific results.
+
+An additional same-basis test initially assumed that a second valid commit must be rejected. Architect R9 clarified that F0013 preserves the existing authorized temporal succession contract: competing values use one SINGLE slot and remain distinct nonoverlapping recorded-time versions. The corrected test proves identity, preserved history and one current version; no runtime guard was added to satisfy the mistaken assumption. The final GL selection passes in full. Scoped lint string-length issues were repaired before the final style check passed.
+
+## AC Coverage Result
+
+46/46 ACs have observed proof. The machine-readable mapping is artifacts/test-results/ac-proof-map.json. S0006 distinguishes unchanged foundation definitions/digest from the truthfully reported authoring-only disjoint constraint tightening. No new route, grant, migration or production tenant activation is claimed.
+
+| Story | AC | Observed proof | Result |
+|---|---|---|---|
+| F0013-S0001 | AC1 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0001_negative_compiles_are_stable` | PASS |
+| F0013-S0001 | AC2 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0001_section23_inventory_and_references` | PASS |
+| F0013-S0001 | AC3 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0001_negative_compiles_are_stable` | PASS |
+| F0013-S0001 | AC4 | `engine/packages/brain-ontology/tests/test_f0013_modules.py (positive closure and fresh-root role replacement refusals)` | PASS |
+| F0013-S0001 | AC5 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0001_roles_never_become_party_types` | PASS |
+| F0013-S0001 | AC6 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0001_future_classes_have_no_runtime_surfaces` | PASS |
+| F0013-S0001 | AC7 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0007_temporal_conventions_and_system_names; engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0001_negative_compiles_are_stable` | PASS |
+| F0013-S0002 | AC1 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0002_relations_identifiers_and_product_composition; scripts/validation/tests/test_f0013_examples.py::test_declared_example_constraints` | PASS |
+| F0013-S0002 | AC2 | `scripts/validation/tests/test_f0013_examples.py::test_owner_survives_ended_insured_role_on_production_graph` | PASS |
+| F0013-S0002 | AC3 | `scripts/validation/tests/test_f0013_examples.py::test_exact_production_query_rows_and_forbidden_rows` | PASS |
+| F0013-S0002 | AC4 | `scripts/validation/tests/test_f0013_examples.py::test_exact_production_query_rows_and_forbidden_rows; scripts/validation/tests/test_f0013_examples.py::test_declared_example_constraints` | PASS |
+| F0013-S0002 | AC5 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0002_relations_identifiers_and_product_composition; scripts/validation/tests/test_f0013_examples.py::test_exact_production_query_rows_and_forbidden_rows` | PASS |
+| F0013-S0002 | AC6 | `scripts/validation/tests/test_f0013_examples.py::test_exact_production_query_rows_and_forbidden_rows` | PASS |
+| F0013-S0002 | AC7 | `scripts/validation/tests/test_f0013_examples.py::test_declared_example_constraints` | PASS |
+| F0013-S0003 | AC1 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0003_all_ten_bases_both_triggers_and_forms` | PASS |
+| F0013-S0003 | AC2 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0003_all_ten_bases_both_triggers_and_forms; engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0006_projection_covers_properties_and_money_context` | PASS |
+| F0013-S0003 | AC3 | `scripts/validation/tests/test_f0013_examples.py::test_declared_example_constraints` | PASS |
+| F0013-S0003 | AC4 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0003_all_ten_bases_both_triggers_and_forms` | PASS |
+| F0013-S0003 | AC5 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0003_all_ten_bases_both_triggers_and_forms; scripts/validation/tests/test_f0013_examples.py::test_declared_example_constraints` | PASS |
+| F0013-S0003 | AC6 | `engine/tests/integration/test_f0013_gl_release.py::test_gl_exact_money_readback_and_currency_remain_separate; scripts/validation/tests/test_f0013_examples.py::test_declared_example_constraints` | PASS |
+| F0013-S0004 | AC1 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0004_manifest_declares_basis_and_optional_location; engine/packages/brain-ontology/tests/test_f0013_qualifier_authoring.py` | PASS |
+| F0013-S0004 | AC2 | `engine/tests/integration/test_f0013_gl_release.py::test_gl_registry_requires_installed_scoped_recorded_release` | PASS |
+| F0013-S0004 | AC3 | `engine/tests/integration/test_f0013_gl_release.py::test_gl_money_refusal_at_commit_writes_no_version; engine/tests/integration/test_f0013_gl_release.py::test_gl_currency_precision_is_exact_and_never_rounded` | PASS |
+| F0013-S0004 | AC4 | `engine/tests/integration/test_f0013_gl_release.py::test_gl_basis_membership_and_location_distinguish_slot_identity; engine/tests/integration/test_f0013_gl_release.py::test_gl_same_basis_is_one_slot_with_preserved_temporal_successors` | PASS |
+| F0013-S0004 | AC5 | `engine/tests/integration/test_f0013_gl_release.py::test_gl_exact_money_readback_and_currency_remain_separate` | PASS |
+| F0013-S0004 | AC6 | `full engine regressions; engine/packages/brain-factslots/tests/test_f0013_qualifiers.py::test_no_declared_basis_keeps_static_money_compatibility` | PASS |
+| F0013-S0004 | AC7 | `engine/tests/integration/test_f0013_gl_release.py::test_gl_install_is_atomic_idempotent_and_reuses_foundation; legacy-slot-type-inventory.md` | PASS |
+| F0013-S0005 | AC1 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0005_constraints_preserve_named_consumer_boundaries` | PASS |
+| F0013-S0005 | AC2 | `scripts/validation/tests/test_f0013_examples.py::test_declared_example_constraints[EX-ONT-002-missing-limit]` | PASS |
+| F0013-S0005 | AC3 | `scripts/validation/tests/test_f0013_examples.py::test_declared_example_constraints[EX-PC-008-aggregate-only]` | PASS |
+| F0013-S0005 | AC4 | `scripts/validation/tests/test_f0013_examples.py::test_supplied_value_errors_are_not_missing_inputs` | PASS |
+| F0013-S0005 | AC5 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0005_constraints_preserve_named_consumer_boundaries` | PASS |
+| F0013-S0005 | AC6 | `scripts/validation/tests/test_f0013_examples.py::test_declared_example_constraints[missing-scheduled-endorsement / complete-package]` | PASS |
+| F0013-S0006 | AC1 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0006_reproducible_composed_and_unchanged_foundation; deployability-check.md` | PASS |
+| F0013-S0006 | AC2 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0006_reproducible_composed_and_unchanged_foundation` | PASS |
+| F0013-S0006 | AC3 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0006_projection_covers_properties_and_money_context` | PASS |
+| F0013-S0006 | AC4 | `engine/tests/integration/test_f0013_gl_release.py::test_gl_install_is_atomic_idempotent_and_reuses_foundation; engine/tests/integration/test_f0013_gl_release.py::test_gl_failed_and_denied_install_writes_no_release` | PASS |
+| F0013-S0006 | AC5 | `engine/tests/integration/test_f0013_gl_release.py::test_gl_review_activation_concurrency_and_rollback_preserve_slot_pin` | PASS |
+| F0013-S0006 | AC6 | `engine/tests/integration/test_f0013_gl_release.py::test_gl_review_activation_concurrency_and_rollback_preserve_slot_pin; unchanged F0012 activation suite` | PASS |
+| F0013-S0006 | AC7 | `engine/tests/integration/test_f0013_gl_release.py::test_gl_review_activation_concurrency_and_rollback_preserve_slot_pin` | PASS |
+| F0013-S0007 | AC1 | `scripts/validation/tests/test_f0013_examples.py::test_exact_production_query_rows_and_forbidden_rows; semantic_examples; semantic_rdf --require` | PASS |
+| F0013-S0007 | AC2 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0007_temporal_conventions_and_system_names` | PASS |
+| F0013-S0007 | AC3 | `engine/packages/brain-ontology/tests/test_f0013_modules.py::test_s0007_temporal_conventions_and_system_names` | PASS |
+| F0013-S0007 | AC4 | `scripts/validation/tests/test_f0013_gl_rdf.py::test_s0007_rdf_roundtrip_and_validation_only_domain_range` | PASS |
+| F0013-S0007 | AC5 | `scripts/validation/tests/test_f0013_examples.py::test_ex_gl_001_uses_production_predicate_without_changing_outcomes; generated concept index` | PASS |
+| F0013-S0007 | AC6 | `full engine + conformance + changed-lines-final.json + measured compile/install timings` | PASS |
+
+## Result
+
+PASS. No unresolved blocking QE issue or coverage waiver.
+# F0013 Deployability Check
+
+**Feature:** F0013 — Insurance Core GL ontology
+**Run:** 2026-12-11-b713d54f
+**Reviewer:** Codex / DevOps
+**Date:** 2026-12-12
+**Verdict:** PASS
+
+## Runtime / Deployment Config Changes
+
+- `.github/workflows/ci-gates.yml` checks both committed ontology releases in the engine validation container, builds the separate semantic validation target, executes F0013 module/RDF/example proofs, checks generated GL fixtures, and runs `test_f0013_gl_release.py` against PostgreSQL. The prior foundation check is retained in the container pair; existing unrelated checks remain. Final workflow parsing passes in `artifacts/test-results/devops-final-workflow-parse.txt`.
+- `docker/contracts/Dockerfile` adds the non-root `semantic-validation` build/test target with only the root-declared pinned RDF tools: rdflib 7.1.4, pySHACL 0.30.1 and OWL-RL 7.1.4. Its healthcheck imports engine plus RDF tools; its default command runs strict semantic validation. `docker/contracts/README.md` documents live-source versus cold-image proof and the existing bridge/socket settings for isolated backup tests.
+- No deployed service, application dependency, startup topology or production tenant activation is added. Release installation/activation remains the separately authorized existing ontology operation.
+
+## Migrations / Rollback
+
+F0013 adds no migration. Existing PostgreSQL release install/activation/rollback and immutable history are exercised in the QE-owned `artifacts/test-results/gl-passing-final.xml` (23 passing cases). Rollback appends the prior selection; recorded-release GL slots/versions retain their meaning. Deployment rollback restores the coherent prior code/contracts/release inputs without rewriting existing data.
+
+## Env / Config Contract
+
+No application environment variable, secret or local config key is added. Validation uses existing disposable-test admin settings. Docker Desktop restoration required its existing daemon, a read-only native CLI mount, the existing socket's container-side group 1001, and the existing `BRAIN_RESTORE_NETWORK` hook with a matching Compose bridge for isolated restore tests. Exact commands and recovery receipts are in `g1-runtime-preflight-supplement.md`; the three unchanged affected tests pass after restoration. Main PostgreSQL and identity containers were preserved. Only this run's explicitly captured leaked restore clone was removed.
+
+## Manifest Boolean Cross-Check
+
+Observed manifest scope agrees with delivered paths: `runtime_bearing=true` (engine/ontology), `deployment_config_changed=true` (workflow and validation Dockerfile), `frontend_in_scope=true` (generated frontend contracts; existing shell regression belongs to QE), and `security_sensitive_scope=false` (no new auth/identity/grant implementation). Security Reviewer remains explicitly required by the role matrix for commit-boundary review. DevOps is listed as required. Selected-field receipt: `artifacts/devops-final-scope-and-restored-proof.txt`.
+
+## Build / Start / Smoke Results
+
+Final image `brain-f0013-semantic-final:2026-12-11-b713d54f` was built from settled source using the existing engine lock and separate RDF target. Image ID is `sha256:586051785b724991151dcd79691c451a42e3988ecb23289b8cd24414ded0d98a`; user is `app` (UID 1000), with an import healthcheck. Build and identity evidence: `artifacts/devops-final-semantic-image-build.txt`, `artifacts/devops-final-image-metadata.txt`.
+
+`artifacts/devops-no-bind-release-proof.json` records the actual offline image job (`--network none`, no source bind mount, UID 1000). Every command exits 0:
+
+| Check | Result | Measured elapsed seconds |
+|---|---|---:|
+| foundation/1 `compile --check` | PASS; original release `ontrel:sha256-3602b71f33d5283747e4545ccdc261ba1c3bfdf791a2893c9458b805011106c0` unchanged | 0.818441 |
+| insurance-gl/1 `compile --check` | PASS; settled `ontrel:sha256-ca676e33bcae4e6654dd53c2a19ad09d748e8e6a710c61e83f631a1386cfe4bd` | 0.878017 |
+| Generated production example `--check` | PASS; no stale output | 0.502870 |
+| Strict semantic RDF check | PASS; equivalence and exact/forbidden queries | 4.367047 |
+
+Times are measured around each CLI process; no unsupported performance budget is asserted. The QE integration property `gl_install_seconds=0.05071644201234449` records actual install time in `artifacts/test-results/gl-passing-final.xml`; extracted receipt: `artifacts/devops-install-timing-receipt.txt`.
+
+The settled live-source example proof also passes 87 tests with zero skips, scoped lint, generation, freshness, structural and strict RDF checks. It covers 27 authored boundary snapshots, production money values/lineage, policy inverse/minimums, form edition distinctions, retained EX-GL outcomes and archive-safe generation. Evidence: `artifacts/test-results/examples-settled-validation.txt`, `artifacts/test-results/examples-settled.xml`, `artifacts/coverage/examples.json` and XML. Every F0013 story has its needed runtime/build delivery surface exercised; root QE owns the complete AC and coverage rollup.
+
+## Runtime Warnings
+
+The RDF tools emit upstream rdflib/pyparsing deprecation warnings; all selected strict checks pass. Initial runtime failures and their unchanged retries remain visible in the run evidence. There is no unresolved runtime blocker and no deployability recommendation requiring acceptance.
+
+## Result
+
+**PASS** for all seven F0013 stories' deployability obligations. This is the DevOps role verdict; final code/security review, approval and PM closeout remain their ordered gates.
+# F0013 Coverage Report
+
+Owner: Codex / Quality Engineer. Date: 2026-12-12. Verdict: PASS.
+
+## Coverage Target And Actual Per Layer
+
+The required floor is read from the active contract's coverage_min_pct by the reproducible calculation; it is not duplicated as a separate product policy.
+
+| Scope | Executed changed statements | Changed executable statements | Actual |
+|---|---:|---:|---:|
+| Authored Python | 374 | 389 | 96.14% |
+| Generated Python models | 375 | 375 | 100.00% |
+| All changed executable Python | 749 | 764 | 98.04% |
+
+## Raw Artifact Paths
+
+- artifacts/coverage/changed-lines-final.json — per-file changed statements, missed lines, source paths and policy-derived floor.
+- artifacts/coverage/engine-with-restore-final.json and .xml — full engine plus unchanged runtime restoration retries.
+- artifacts/coverage/examples.json and .xml — example tests and CLI validations.
+- artifacts/coverage/compute-changed-coverage.py — calculation retained for review/reproduction.
+
+## Feature-Scoped Notes
+
+The baseline is 9cf9de4f817e4d1bdc415dae4f341492314fcfc0 and head is WORKTREE. Git added-line spans are intersected with coverage.py executable statements; new authored source files use all their measured statements. Tests, data and Markdown are excluded from executable-code denominators; generated Python is reported separately and also included in the all-code total. Executed-line sets are unioned across the recorded engine/example runs. No changed source file is unmeasured. Frontend changes are generated JSON/OpenAPI data with no added executable frontend statements; AJV and frontend regressions are recorded separately.
+
+## Waiver Block
+
+None. Both authored and all-code totals meet the active contract floor.
+
+## Result
+
+PASS.
+# F0013 G2 Self-Review
+
+Reviewer: Codex / Quality Engineer, consolidating owner reports. Date: 2026-12-12. Verdict: PASS.
+
+## Scope Review
+
+runtime_bearing=true (engine and authored ontology); deployment_config_changed=true (CI/validation image); frontend_in_scope=true (generated experience contract snapshots); security_sensitive_scope=false (no auth/identity/permission/secrets source change). Security Reviewer remains independently required for commit/refusal and tenant/KB invariants. Frontend signoff covers generated contract delivery, with rendering checks inapplicable. Actual changed paths are recorded in the manifest and diff inventory.
+
+## Validation Evidence
+
+- Architect: authored API/schema/module semantics, deterministic release, role disjointness/minima reconciliation and source-first generation pass; g0-assembly-plan-validation.md and artifacts/architect-delivery.md.
+- Backend Developer: release-scoped qualifier membership, authoritative stored qualifiers and answer-basis/nonnegative/precision guards pass; artifacts/backend-self-review.md.
+- Frontend Developer: generated delivery, lint/build, 60 regressions, 19 runtime tests and AJV conformance pass; frontend-contract-review.md.
+- Quality Engineer: all 46 ACs, PostgreSQL proof, examples/RDF, conformance and coverage pass; test-execution-report.md, coverage-report.md and test-plan.md.
+- DevOps: restored runtimes, CI wiring and cold image reproducibility pass; deployability-check.md and g2-deployability-check.md.
+
+## Implementation Risks
+
+Foundation declaration bytes/digest reproduce unchanged. Known insurance role classes cannot be placed beneath Party/Organization, even by replacing their Role parent in a fresh root. Required minima are explicit example-stage declarations; future canonical admission remains with its named owners. Missing GL input stays distinct from malformed supplied money and is not a universal commit gate. Matching basis values commit exactly; mismatched/unknown basis, invalid amount/currency and unauthorized attempts refuse at their proper boundaries with no version written. Legacy row snapshots, static/foundation semantics and recorded-release rollback are preserved. No runtime network fetch is added for ISO precision data.
+
+## Remaining Gates
+
+Independent Code Reviewer and Security Reviewer judgments are G3. Operator approval is G4, followed by signoff/candidate/semantic KG reconciliation/PM closeout. This self-review does not approve or archive the feature.
+
+## Result
+
+PASS. No unresolved self-review blocker; no waiver.
+
+## Acceptance Criteria Review
+
+All 46 ACs across seven stories have concrete observed proof in test-execution-report.md and artifacts/test-results/ac-proof-map.json. No AC is deferred or waived; future consumer behavior is labeled as a declaration/example, not runtime delivery.

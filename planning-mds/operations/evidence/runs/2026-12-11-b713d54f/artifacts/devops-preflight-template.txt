@@ -1,0 +1,91 @@
+# Runtime Preflight — F####-{slug} run {run-id}
+
+> File name: `g1-runtime-preflight.md`. Required at G1 when `runtime_bearing = true` per §10.
+
+## Feature
+
+- Feature ID: F####
+- Run ID: {run-id}
+- Date: YYYY-MM-DD
+- Owner: DevOps / Feature Orchestrator
+
+## Runtime Services / Containers / Jobs
+
+Enumerate the runtime surfaces this feature touches: API services, workers, scheduled jobs, frontend dev server, AI runtime.
+
+## Command Evidence
+
+Document the preflight commands that brought the surface up locally. Cite `commands.log` lines.
+
+```text
+- docker compose up engine.api → healthy in 8s
+- pnpm dev → port 5173 OK
+```
+
+## Health Status
+
+Final status table:
+
+| Service | Status | Notes |
+|---------|--------|-------|
+| engine.api | healthy | / |
+| experience.web | healthy | / |
+
+## Restore Steps If Unavailable
+
+If a runtime surface cannot be brought up, document the recovery path and the operator runbook reference.
+
+## Recommendations (when `WITH RECOMMENDATIONS`)
+
+Each item uses the §15 canonical bullet:
+
+```text
+- [severity] <recommendation text> — owner: <name-or-role>; follow-up: <ticket-id-or-deferred-no-followup>
+```
+
+Severity is one of `low`, `medium`, `high`, `critical`. `high`/`critical` items require explicit PM mitigation per §15 PM Acceptance Line Format.
+
+## Result
+
+One of: `PASS`, `PASS WITH RECOMMENDATIONS`, `FAIL`.
+# Deployability Check — F####-{slug} run {run-id}
+
+> Required per §10 for every completed terminal feature. DevOps or Feature Orchestrator owned.
+
+## Runtime / Deployment Config Changes
+
+Enumerate every changed Dockerfile, compose file, CI job, env-var contract, migration, startup script. If `deployment_config_changed = true`, this section is mandatory.
+
+## Migrations / Rollback
+
+Migration files added/altered, plus the rollback strategy. Cite the migration runner's output path.
+
+## Env / Config Contract
+
+Document every new or changed env var or config key. Note default values, secrets handling, and which environments are affected.
+
+## Manifest Boolean Cross-Check
+
+Confirm the manifest's `runtime_bearing`, `deployment_config_changed`, and `security_sensitive_scope` agree with what this report describes. Discrepancy is `scope_boolean_false_with_changed_paths_fails`.
+
+## Build / Start / Smoke Results
+
+Each artifact path resolves on disk or via cited URL.
+
+```text
+- build: docker compose build → exit 0 (artifacts/build/build.log)
+- start: docker compose up -d → all services healthy
+- smoke: scripts/smoke.sh → exit 0 (artifacts/smoke/smoke.log)
+```
+
+## Runtime Warnings
+
+Non-blocking warnings to surface to the reviewer (deprecated config, expiring cert window, etc.).
+
+## Recommendations (when `WITH RECOMMENDATIONS`)
+
+§15 canonical bullet form. Severity `low`/`medium`/`high`/`critical`.
+
+## Result
+
+One of: `PASS`, `PASS WITH RECOMMENDATIONS`, `FAIL`.

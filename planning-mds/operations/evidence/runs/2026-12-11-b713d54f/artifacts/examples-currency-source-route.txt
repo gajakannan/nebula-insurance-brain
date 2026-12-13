@@ -1,0 +1,225 @@
+1-"""Typed FactSlot values and their canonical encodings (F0007, ADR-0077 D3/D5/D6).
+2-
+3-Pure functions: no I/O, no clock, no model call. Every rejection carries one
+4-named reason from the F0007 contract so callers never have to parse messages.
+5-The JSON value shapes are the `typed_value` definitions in
+6:`planning-mds/schemas/fact-slot-key-v1.schema.json`.
+7-"""
+8-
+9-from __future__ import annotations
+10-
+11:import json
+12-import re
+13-import unicodedata
+14-from collections.abc import Mapping
+15-from dataclasses import dataclass
+16-from datetime import date
+17-from decimal import Decimal, InvalidOperation
+--
+19-from functools import cache
+20-from importlib import resources
+21-from types import MappingProxyType
+22-from typing import Any
+23-from uuid import UUID
+24-
+25:ISO4217_LIST_VERSION = "2026-01"
+26:ISO4217_MINOR_UNITS_VERSION = "2026-09-17"
+27-IDENTIFIER_NORMALIZATION_VERSION = 1
+28-DECIMAL_MAX_INPUT = 64
+29-DECIMAL_MAX_CANONICAL = DECIMAL_MAX_INPUT
+30-TEXT_MAX = 4000
+31-NAME_MAX = 1000
+32-IDENTIFIER_MAX = 256
+33-
+34-_DECIMAL = re.compile(r"^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$")
+35-_CODE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+36:_CURRENCY = re.compile(r"^[A-Z]{3}$")
+37-_SCHEME = re.compile(r"^[a-z][a-z0-9-]{0,31}(?::[A-Za-z0-9._-]{1,128})?$")
+38-_IDENTIFIER_TYPE = re.compile(r"^[a-z][a-z0-9-]{0,63}$")
+39:_ISO_DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+40:# Money keys that mark a converted amount. F0007 accepts original currency only.
+41-_CONVERSION_KEYS = frozenset(
+42-    {
+43-        "converted",
+44-        "converted_from",
+45-        "conversion",
+46-        "exchange_rate",
+47-        "fx_rate",
+48-        "original_amount",
+49:        "original_currency",
+50-    }
+51-)
+52-
+53-
+54-class ValueType(StrEnum):
+55-    TEXT = "text"
+--
+70-class ValueReason(StrEnum):
+71-    """Value-level rejection reasons shared by slot resolution and answers."""
+72-
+73-    DECIMAL_INVALID = "DECIMAL_INVALID"
+74-    TEXT_INVALID = "TEXT_INVALID"
+75-    MONEY_FLOAT_REJECTED = "MONEY_FLOAT_REJECTED"
+76:    CURRENCY_INVALID = "CURRENCY_INVALID"
+77-    BASIS_REQUIRED = "BASIS_REQUIRED"
+78-    CONVERTED_MONEY_UNSUPPORTED = "CONVERTED_MONEY_UNSUPPORTED"
+79-    IDENTIFIER_SCHEME_REQUIRED = "IDENTIFIER_SCHEME_REQUIRED"
+80-    IDENTIFIER_INVALID = "IDENTIFIER_INVALID"
+81-    NAME_EVIDENCE_REQUIRED = "NAME_EVIDENCE_REQUIRED"
+82-    VALUE_TYPE_MISMATCH = "VALUE_TYPE_MISMATCH"
+--
+93-
+94-def jcs(value: Json) -> bytes:
+95-    """RFC 8785 serialization for the JSON subset F0007 hashes.
+96-
+97-    The subset is objects with ASCII keys, strings, integers, booleans, null and
+98-    arrays; no floats ever reach it. For that subset, sorted keys, no whitespace,
+99:    literal non-ASCII and the json module's escapes match JCS byte for byte.
+100-    """
+101-    _check_jcs_subset(value)
+102:    return json.dumps(
+103-        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+104-    ).encode("utf-8")
+105-
+106-
+107-def _check_jcs_subset(value: Json) -> None:
+108-    if value is None or isinstance(value, (bool, str)):
+--
+178-        body = text[:exponent] + "." + text[exponent:]
+179-    return ("-" if sign else "") + body
+180-
+181-
+182-@cache
+183-def iso4217_codes() -> frozenset[str]:
+184:    """The pinned ISO 4217 alphabetic list (`ISO4217_LIST_VERSION`), process-cached."""
+185-    raw = (
+186-        resources.files("brain_domain")
+187:        .joinpath(f"data/iso4217-{ISO4217_LIST_VERSION}.txt")
+188-        .read_text(encoding="utf-8")
+189-    )
+190-    return frozenset(
+191-        line.strip() for line in raw.splitlines() if line.strip() and not line.startswith("#")
+192-    )
+193-
+--
+198-
+199-    This supplies the GL predicate policy only. It does not change the pinned
+200-    alphabetic allowlist or the generic exact-money carrier's precision.
+201-    """
+202-    raw = (
+203-        resources.files("brain_domain")
+204:        .joinpath(f"data/iso4217-minor-units-{ISO4217_MINOR_UNITS_VERSION}.json")
+205-        .read_text(encoding="utf-8")
+206-    )
+207:    return MappingProxyType(json.loads(raw)["minor_units"])
+208-
+209-
+210-@dataclass(frozen=True, slots=True)
+211-class Money:
+212-    amount: str
+213:    currency: str
+214-    basis: str | None = None
+215-
+216:    def to_json(self) -> dict[str, Json]:
+217:        value: dict[str, Json] = {"type": "money", "amount": self.amount, "currency": self.currency}
+218-        if self.basis is not None:
+219-            value["basis"] = self.basis
+220-        return value
+221-
+222-    def identity(self) -> dict[str, Json]:
+223:        return {k: v for k, v in self.to_json().items() if k != "type"}
+224-
+225-
+226-def canonical_money(raw: Mapping[str, object], *, basis_required: bool) -> Money:
+227:    """ADR-0039 decision 4: exact decimal string, ISO 4217 currency, required basis,
+228:    original currency only. Check order: conversion, amount, currency, basis."""
+229-    keys = set(raw) - {"type"}
+230-    if keys & _CONVERSION_KEYS or any("convert" in k or "exchange" in k for k in keys):
+231-        raise ValueRejected(ValueReason.CONVERTED_MONEY_UNSUPPORTED)
+232:    if keys - {"amount", "currency", "basis"}:
+233-        raise ValueRejected(ValueReason.VALUE_TYPE_MISMATCH)
+234-    amount = raw.get("amount")
+235-    if isinstance(amount, (int, float)) and not isinstance(amount, bool):
+236-        raise ValueRejected(ValueReason.MONEY_FLOAT_REJECTED)
+237-    canonical_amount = canonical_decimal(amount)
+238:    currency = raw.get("currency")
+239-    if (
+240:        not isinstance(currency, str)
+241:        or not _CURRENCY.match(currency)
+242:        or currency not in iso4217_codes()
+243-    ):
+244:        raise ValueRejected(ValueReason.CURRENCY_INVALID)
+245-    basis = raw.get("basis")
+246-    if basis is None:
+247-        if basis_required:
+248-            raise ValueRejected(ValueReason.BASIS_REQUIRED)
+249-    elif not isinstance(basis, str) or not _CODE.match(basis):
+250-        raise ValueRejected(ValueReason.VALUE_TYPE_MISMATCH)
+251:    return Money(canonical_amount, currency, basis)
+252-
+253-
+254-@dataclass(frozen=True, slots=True)
+255-class ScopedIdentifier:
+256-    scheme: str
+257-    identifier_type: str
+258-    value: str
+259-    normalized_value: str
+260-    effective_from: str | None = None
+261-    effective_to: str | None = None
+262-
+263:    def to_json(self) -> dict[str, Json]:
+264-        value: dict[str, Json] = {
+265-            "type": "identifier",
+266-            "scheme": self.scheme,
+267-            "identifier_type": self.identifier_type,
+268-            "value": self.value,
+269-            "normalized_value": self.normalized_value,
+--
+300-def normalize_identifier(identifier_type: str, value: str) -> str:
+301-    normalizer = _IDENTIFIER_NORMALIZERS.get(identifier_type)
+302-    return normalizer(value) if normalizer is not None else value
+303-
+304-
+305-def _iso_date(raw: object) -> str:
+306:    if not isinstance(raw, str) or not _ISO_DATE.match(raw):
+307:        raise ValueError("not an ISO date")
+308-    date.fromisoformat(raw)
+309-    return raw
+310-
+311-
+312-def canonical_identifier(raw: Mapping[str, object]) -> ScopedIdentifier:
+313-    scheme = raw.get("scheme")
+--
+365-class NameValue:
+366-    verbatim: str
+367-    normalized: str
+368-    evidence: NameEvidence
+369-    name_kind: str | None = None
+370-
+371:    def to_json(self) -> dict[str, Json]:
+372-        value: dict[str, Json] = {
+373-            "type": "name",
+374-            "verbatim": self.verbatim,
+375-            "normalized": self.normalized,
+376-            "evidence": {
+377-                "assertion_id": str(self.evidence.assertion_id),
+--
+444-    except ValueError as exc:
+445-        raise ValueRejected(ValueReason.VALUE_TYPE_MISMATCH) from exc
+446-    if expected is not None and value_type != expected:
+447-        raise ValueRejected(ValueReason.VALUE_TYPE_MISMATCH)
+448-    if value_type == ValueType.MONEY:
+449-        money = canonical_money(raw, basis_required=basis_required)
+450:        return TypedValue(value_type, money.to_json(), money.identity())
+451-    if value_type == ValueType.IDENTIFIER:
+452-        identifier = canonical_identifier(raw)
+453:        return TypedValue(value_type, identifier.to_json(), identifier.identity())
+454-    if value_type == ValueType.NAME:
+455-        name = canonical_name(raw)
+456:        return TypedValue(value_type, name.to_json(), name.normalized)
+457-    if value_type == ValueType.ENTITY_REF:
+458-        if set(raw) != {"type", "entity_id"}:
+459-            raise ValueRejected(ValueReason.VALUE_TYPE_MISMATCH)
+460-        try:
+461-            entity = str(_uuid(raw["entity_id"]))
+462-        except ValueError as exc:

@@ -1,0 +1,11 @@
+Command: docker image ls --format '{{.Repository}}:{{.Tag}} {{.ID}}'
+Execution: outside sandbox (Docker socket / WSL interop)
+Exit code: 0
+
+Relevant initial images observed:
+brain-contracts-engine:ci-local 514c7bde5139
+brain-f0011-contract-engine:2026-11-22-885e8734 e21f43231581
+brain-f0011-contract-node:2026-11-22-885e8734 4fa52230fb24
+brain-f0011-contract-neuron:2026-11-22-885e8734 958515e9a071
+nebula-kg-validation:f0010 a9c97025690b
+The old engine image lacked installed brain_ontology and was replaced for this run by the new application image.

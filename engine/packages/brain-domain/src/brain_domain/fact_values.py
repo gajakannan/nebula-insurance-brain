@@ -18,10 +18,12 @@ from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from functools import cache
 from importlib import resources
+from types import MappingProxyType
 from typing import Any
 from uuid import UUID
 
 ISO4217_LIST_VERSION = "2026-01"
+ISO4217_MINOR_UNITS_VERSION = "2026-09-17"
 IDENTIFIER_NORMALIZATION_VERSION = 1
 DECIMAL_MAX_INPUT = 64
 DECIMAL_MAX_CANONICAL = DECIMAL_MAX_INPUT
@@ -188,6 +190,21 @@ def iso4217_codes() -> frozenset[str]:
     return frozenset(
         line.strip() for line in raw.splitlines() if line.strip() and not line.startswith("#")
     )
+
+
+@cache
+def iso4217_minor_units() -> Mapping[str, int | None]:
+    """Offline SIX minor-unit snapshot; null means no declared scale bound.
+
+    This supplies the GL predicate policy only. It does not change the pinned
+    alphabetic allowlist or the generic exact-money carrier's precision.
+    """
+    raw = (
+        resources.files("brain_domain")
+        .joinpath(f"data/iso4217-minor-units-{ISO4217_MINOR_UNITS_VERSION}.json")
+        .read_text(encoding="utf-8")
+    )
+    return MappingProxyType(json.loads(raw)["minor_units"])
 
 
 @dataclass(frozen=True, slots=True)

@@ -1,0 +1,478 @@
+<class 'dict'>
+['change_records', 'contract', 'modules', 'name', 'sequence', 'terms']
+{
+  "change_records": [],
+  "contract": "ontology-release-normalized/v1",
+  "modules": [
+    {
+      "digest": "5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020",
+      "id": "foundation",
+      "normalized": {
+        "authoring_schema": "ontology-module-authoring/v1",
+        "constraints": [
+          {
+            "applicability": "designated parent chain at one coordinate",
+            "construct": "custom",
+            "consumer": "F0017/F0018 canonical admission",
+            "data_basis": "asserted",
+            "expression": "An account is never its own parent or ancestor.",
+            "id": "foundation.constraint.no-parent-cycle",
+            "on_nonconformance": "refuse the commit",
+            "property": "foundation.account.parent-account",
+            "severity": "violation",
+            "stage": "canonical-admission",
+            "subject": "foundation.account"
+          },
+          {
+            "applicability": "every account",
+            "construct": "maxCardinality",
+            "consumer": "foundation compiler",
+            "data_basis": "asserted",
+            "id": "foundation.constraint.one-account-organization",
+            "on_nonconformance": "refuse the release",
+            "property": "foundation.account.organization",
+            "severity": "violation",
+            "stage": "authoring",
+            "subject": "foundation.account",
+            "value": 1
+          },
+          {
+            "applicability": "all knowledge bases of one tenant at one valid/known coordinate",
+            "construct": "custom",
+            "consumer": "F0017/F0018 canonical admission",
+            "data_basis": "asserted",
+            "expression": "At most one account with status CURRENT per organization per tenant; missing or unknown status cannot satisfy this check.",
+            "id": "foundation.constraint.one-current-account",
+            "on_nonconformance": "refuse the second current account",
+            "severity": "violation",
+            "stage": "canonical-admission",
+            "subject": "foundation.organization"
+          },
+          {
+            "applicability": "account snapshot at one valid/known coordinate",
+            "construct": "maxCardinality",
+            "consumer": "semantic-examples gate",
+            "data_basis": "asserted",
+            "id": "foundation.constraint.one-parent-account",
+            "on_nonconformance": "fail the example",
+            "property": "foundation.account.parent-account",
+            "severity": "violation",
+            "stage": "example-validation",
+            "subject": "foundation.account",
+            "value": 1
+          },
+          {
+            "applicability": "every supplied percentage",
+            "construct": "custom",
+            "consumer": "F0017/F0018 canonical admission",
+            "data_basis": "asserted",
+            "expression": "0 < percentage <= 100.",
+            "id": "foundation.constraint.percentage-range",
+            "on_nonconformance": "refuse the malformed value",
+            "property": "foundation.ownership-interest.percentage",
+            "severity": "violation",
+            "stage": "canonical-admission",
+            "subject": "foundation.ownership-interest"
+          },
+          {
+            "applicability": "recorded ownership of one organization at one valid/known coordinate",
+            "construct": "custom",
+            "consumer": "F0017/F0018 canonical admission",
+            "data_basis": "asserted",
+            "expression": "Recorded percentages for one owned organization total at most 100; less is allowed when owners are unknown.",
+            "id": "foundation.constraint.percentage-total",
+            "on_nonconformance": "refuse the commit that would exceed 100",
+            "severity": "violation",
+            "stage": "canonical-admission",
+            "subject": "foundation.organization"
+          },
+          {
+            "applicability": "every role-assignment scope declaration",
+            "construct": "range",
+            "consumer": "foundation compiler",
+            "data_basis": "asserted",
+            "id": "foundation.constraint.role-scope-range",
+            "on_nonconformance": "refuse the release",
+            "property": "foundation.role-assignment.scope",
+            "severity": "violation",
+            "stage": "authoring",
+            "subject": "foundation.role-assignment"
+          }
+        ],
+        "module": {
+          "dependencies": [],
+          "id": "foundation",
+          "predicate_namespace": "fnd",
+          "version": 1
+        },
+        "projection": [
+          {
+            "direction": "subject-to-object",
+            "disposition": "edge",
+            "label": "ACCOUNT_ORGANIZATION",
+            "property": "foundation.account.organization"
+          },
+          {
+            "direction": "subject-to-object",
+            "disposition": "edge",
+            "label": "PARENT_ACCOUNT",
+            "property": "foundation.account.parent-account"
+          },
+          {
+            "disposition": "vertex_property",
+            "label": "account_status",
+            "property": "foundation.account.status"
+          },
+          {
+            "disposition": "omitted",
+            "property": "foundation.organization.child-organization",
+            "reason": "Inverse of parent organization; derived, never materialized as a duplicate edge."
+          },
+          {
+            "direction": "subject-to-object",
+            "disposition": "edge",
+            "label": "OPERATES_AT",
+            "property": "foundation.organization.operates-at"
+          },
+          {
+            "direction": "subject-to-object",
+            "disposition": "edge",
+            "label": "PARENT_ORGANIZATION",
+            "property": "foundation.organization.parent-organization"
+          },
+          {
+            "direction": "subject-to-object",
+            "disposition": "edge",
+            "label": "OWNED_ORGANIZATION",
+            "property": "foundation.ownership-interest.owned-organization"
+          },
+          {
+            "direction": "subject-to-object",
+            "disposition": "edge",
+            "label": "OWNER",
+            "property": "foundation.ownership-interest.owner"
+          },
+          {
+            "disposition": "vertex_property",
+            "label": "percentage",
+            "property": "foundation.ownership-interest.percentage"
+          },
+          {
+            "direction": "subject-to-object",
+            "disposition": "edge",
+            "label": "EMPLOYED_BY",
+            "property": "foundation.person.employed-by"
+          },
+          {
+            "direction": "subject-to-object",
+            "disposition": "edge",
+            "label": "ACTED_FOR",
+            "property": "foundation.role-assignment.acted-for"
+          },
+          {
+            "disposition": "vertex_property",
+            "label": "authoritative_source",
+            "property": "foundation.role-assignment.authoritative-source"
+          },
+          {
+            "direction": "subject-to-object",
+            "disposition": "edge",
+            "label": "ROLE_COVERAGE_PART",
+            "property": "foundation.role-assignment.coverage-part"
+          },
+          {
+            "direction": "subject-to-object",
+            "disposition": "edge",
+            "label": "ROLE_PARTY",
+            "property": "foundation.role-assignment.party"
+          },
+          {
+            "disposition": "vertex_property",
+            "label": "role_kind",
+            "property": "foundation.role-assignment.role-kind"
+          },
+          {
+            "direction": "subject-to-object",
+            "disposition": "edge",
+            "label": "ROLE_SCOPE",
+            "property": "foundation.role-assignment.scope"
+          }
+        ],
+        "terms": [
+          {
+            "definition": "The carrier's customer relationship with exactly one insured or prospective insured organization, with at most one designated parent account.",
+            "examples": [
+              "planning-mds/examples/commercial-pc-account/records.json"
+            ],
+            "id": "foundation.account",
+            "iri": "urn:nebula:ont:foundation.account",
+            "kind": "class",
+            "labels": {
+              "en-US": "Account"
+            },
+            "parents": [
+              "foundation.role-scope"
+            ],
+            "regression_cases": [
+              "planning-mds/examples/commercial-pc-account/cases.md"
+            ]
+          },
+          {
+            "definition": "The lifecycle state of an account in the teaching vocabulary: CURRENT means not closed.",
+            "examples": [
+              "planning-mds/examples/commercial-pc-account/records.json"
+            ],
+            "id": "foundation.account-status",
+            "iri": "urn:nebula:ont:foundation.account-status",
+            "kind": "class",
+            "labels": {
+              "en-US": "Account status"
+            },
+            "parents": [
+              "foundation.thing"
+            ],
+            "regression_cases": [
+              "planning-mds/examples/commercial-pc-account/cases.md"
+            ]
+          },
+          {
+            "code_of": "foundation.account-status",
+            "definition": "Account status CLOSED in the teaching vocabulary (ADR-0070 section 2).",
+            "examples": [
+              "planning-mds/examples/commercial-pc-account/records.json"
+            ],
+            "id": "foundation.account-status.closed",
+            "iri": "urn:nebula:ont:foundation.account-status.closed",
+            "kind": "code_value",
+            "labels": {
+              "en-US": "Closed"
+            },
+            "regression_cases": [
+              "planning-mds/examples/commercial-pc-account/cases.md"
+            ]
+          },
+          {
+            "code_of": "foundation.account-status",
+            "definition": "Account status CURRENT in the teaching vocabulary (ADR-0070 section 2).",
+            "examples": [
+              "planning-mds/examples/commercial-pc-account/records.json"
+            ],
+            "id": "foundation.account-status.current",
+            "iri": "urn:nebula:ont:foundation.account-status.current",
+            "kind": "code_value",
+            "labels": {
+              "en-US": "Current"
+            },
+            "regression_cases": [
+              "planning-mds/examples/commercial-pc-account/cases.md"
+            ]
+          },
+          {
+            "cardinality": "SINGLE",
+            "definition": "The one organization the account is the customer relationship with; the link never changes.",
+            "domain": "foundation.account",
+            "examples": [
+              "planning-mds/examples/commercial-pc-account/records.json"
+            ],
+            "id": "foundation.account.organization",
+            "iri": "urn:nebula:ont:foundation.account.organization",
+            "kind": "object_property",
+            "labels": {
+              "en-US": "Account organization"
+            },
+            "predicate_key": "fnd:accountOrganization@v1",
+            "range": "foundation.organization",
+            "regression_cases": [
+              "planning-mds/examples/commercial-pc-account/cases.md"
+            ],
+            "temporal_kind": "ETERNAL",
+            "value_type": "entity_ref"
+          },
+          {
+            "cardinality": "SINGLE",
+            "definition": "The account designated as this account's parent for roll-up; never computed from ownership.",
+            "domain": "foundation.account",
+            "examples": [
+              "planning-mds/examples/commercial-pc-account/records.json"
+            ],
+            "id": "foundation.account.parent-account",
+            "iri": "urn:nebula:ont:foundation.account.parent-account",
+            "kind": "object_property",
+            "labels": {
+              "en-US": "Parent account"
+            },
+            "predicate_key": "fnd:parentAccount@v1",
+            "range": "foundation.account",
+            "regression_cases": [
+              "planning-mds/examples/commercial-pc-account/cases.md"
+            ],
+            "temporal_kind": "STATE",
+            "value_type": "entity_ref"
+          },
+          {
+            "cardinality": "SINGLE",
+            "definition": "The account's lifecycle status at a valid and known time; unknown status is incomplete, not closed.",
+            "domain": "foundation.account",
+            "examples": [
+              "planning-mds/examples/commercial-pc-account/records.json"
+            ],
+            "id": "foundation.account.status",
+            "iri": "urn:nebula:ont:foundation.account.status",
+            "kind": "object_property",
+            "labels": {
+              "en-US": "Account status"
+            },
+            "predicate_key": "fnd:accountStatus@v1",
+            "range": "foundation.account-status",
+            "regression_cases": [
+              "planning-mds/examples/commercial-pc-account/cases.md"
+            ],
+            "temporal_kind": "STATE",
+            "value_type": "code"
+          },
+          {
+            "definition": "A binding arrangement between parties; insurance policies and programs are agreements defined by insurance modules.",
+            "examples": [
+              "planning-mds/domain/glossary.md"
+            ],
+            "id": "foundation.agreement",
+            "iri": "urn:nebula:ont:foundation.agreement",
+            "kind": "class",
+            "labels": {
+              "en-US": "Agreement"
+            },
+            "parents": [
+              "foundation.thing"
+            ],
+            "regression_cases": [
+              "planning-mds/domain/glossary.md"
+            ]
+          },
+          {
+            "definition": "A quantity with a unit or currency; money is an amount with a currency and a basis.",
+            "examples": [
+              "planning-mds/domain/glossary.md"
+            ],
+            "id": "foundation.amount",
+            "iri": "urn:nebula:ont:foundation.amount",
+            "kind": "class",
+            "labels": {
+              "en-US": "Amount"
+            },
+            "parents": [
+              "foundation.thing"
+            ],
+            "regression_cases": [
+              "planning-mds/domain/glossary.md"
+            ]
+          },
+          {
+            "definition": "An attributable choice made by a party or principal under stated authority.",
+            "examples": [
+              "planning-mds/domain/glossary.md"
+            ],
+            "id": "foundation.decision",
+            "iri": "urn:nebula:ont:foundation.decision",
+            "kind": "class",
+            "labels": {
+              "en-US": "Decision"
+            },
+            "parents": [
+              "foundation.thing"
+            ],
+            "regression_cases": [
+              "planning-mds/domain/glossary.md"
+            ]
+          },
+          {
+            "definition": "A source document whose versions are parsed once and retained as immutable evidence.",
+            "examples": [
+              "planning-mds/domain/glossary.md"
+            ],
+            "id": "foundation.document",
+            "iri": "urn:nebula:ont:foundation.document",
+            "kind": "class",
+            "labels": {
+              "en-US": "Document"
+            },
+            "parents": [
+              "foundation.thing"
+            ],
+            "regression_cases": [
+              "planning-mds/domain/glossary.md"
+            ]
+          },
+          {
+            "definition": "Something that happens at a point in time at its stated granularity.",
+            "examples": [
+              "planning-mds/domain/glossary.md"
+            ],
+            "id": "foundation.event",
+            "iri": "urn:nebula:ont:foundation.event",
+            "kind": "class",
+            "labels": {
+              "en-US": "Event"
+            },
+            "parents": [
+              "foundation.thing"
+            ],
+            "regression_cases": [
+              "planning-mds/domain/glossary.md"
+            ]
+          },
+          {
+            "definition": "A value that identifies a thing within a named issuing scheme.",
+            "examples": [
+              "planning-mds/domain/glossary.md"
+            ],
+            "id": "foundation.identifier",
+            "iri": "urn:nebula:ont:foundation.identifier",
+            "kind": "class",
+            "labels": {
+              "en-US": "Identifier"
+            },
+            "parents": [
+              "foundation.thing"
+            ],
+            "regression_cases": [
+              "planning-mds/domain/glossary.md"
+            ]
+          },
+          {
+            "definition": "An observed or reported quantity with its unit, method and observation time.",
+            "examples": [
+              "planning-mds/domain/glossary.md"
+            ],
+            "id": "foundation.measurement",
+            "iri": "urn:nebula:ont:foundation.measurement",
+            "kind": "class",
+            "labels": {
+              "en-US": "Measurement"
+            },
+            "parents": [
+              "foundation.thing"
+            ],
+            "regression_cases": [
+              "planning-mds/domain/glossary.md"
+            ]
+          },
+          {
+            "definition": "An identified organization. Broker, carrier, MGA and insured are roles it plays in a scope, not kinds of organization.",
+            "examples": [
+              "planning-mds/examples/commercial-pc-account/records.json"
+            ],
+            "id": "foundation.organization",
+            "iri": "urn:nebula:ont:foundation.organization",
+            "kind": "class",
+            "labels": {
+              "en-US": "Organization"
+            },
+            "parents": [
+              "foundation.party"
+            ],
+            "regression_cases": [
+              "planning-mds/examples/commercial-pc-account/cases.md"
+            ]
+          },
+          {
+   

@@ -1,8 +1,8 @@
 id: feature:F0013
 name: Insurance Core GL ontology
-path: planning-mds/features/F0013-insurance-core-gl-ontology
-status: planned
-registry_section: Planned
+path: planning-mds/features/archive/F0013-insurance-core-gl-ontology
+status: archived-done
+registry_section: Archived
 affects:
 - entity:account
 - entity:policy-term
@@ -24,31 +24,34 @@ affects:
 - capability:typed-fact-answer
 - capability:offline-contract-bundle
 notes:
-- 'Plan run 2026-12-11-f7db6927 G1 operator decisions D1-D4: author+install+prove on foundation@1; all section 23 classes
-  (predicates only for the GL slice); Occurrence/ClaimsMade and all ten section 24 limit bases; schedule-driven expected forms
-  executed by F0014.'
+- 'Plan run 2026-12-11-f7db6927 G1 operator decisions D1-D4: author+install+prove on foundation@1; all section 23
+  classes (predicates only for the GL slice); Occurrence/ClaimsMade and all ten section 24 limit bases; schedule-driven
+  expected forms executed by F0014.'
 - 'Phase A approved 2026-12-12 (operator reply approve phase a). Phase B approved 2026-12-12 (operator token approve-phase-b;
-  story amendments R1-R3 confirmed): ADR-0084 (Proposed), assembly plan, insurance-core and general-liability module designs
-  (trial compile byte-identical, 40 predicates). No implementation or feature evidence index; plan-review precedes the feature
-  action.'
-- GL limits/deductibles/retentions are SINGLE money predicates qualified by basis (required) and location (optional); a missing
-  limit is an F0065 assessment precondition (UNKNOWN), never a canonical-admission failure.
-- Role-like section 23 classes (Insured, Broker, Carrier, MGA, Underwriter) are foundation.role subclasses and never type
-  a party (ADR-0070). Account is reused from foundation.
-- Read planning-mds/architecture/commercial-pc-example-handoff.md and ontology-planning-handoff.md for example ownership and
-  retrieval verification. Dependency evidence (F0007, F0012 approved manifests) recorded in plan run artifact-trace; downstream
-  consumers audit pending.
-- 'Phase B rework run 2026-12-11-55bce0f4 re-approved 2026-12-12 (approve-phase-b): BASIS_QUALIFIER_MISMATCH enforced in FactAnswerPolicy
-  at commit (store loads slot qualifiers; OpenAPI answer reasons widened); QUALIFIER_CODE_UNKNOWN stays at slot resolution;
-  S0004 AC3 amended (R4); typed-fact-answer and offline-contract-bundle added to scope.'
+  story amendments R1-R3 confirmed): ADR-0084 (Proposed), assembly plan, insurance-core and general-liability module
+  designs (trial compile byte-identical, 40 predicates). No implementation or feature evidence index; plan-review
+  precedes the feature action.'
+- GL limits/deductibles/retentions are SINGLE money predicates qualified by basis (required) and location (optional);
+  a missing limit is an F0065 assessment precondition (UNKNOWN), never a canonical-admission failure.
+- Role-like section 23 classes (Insured, Broker, Carrier, MGA, Underwriter) are foundation.role subclasses and never
+  type a party (ADR-0070). Account is reused from foundation.
+- Read planning-mds/architecture/commercial-pc-example-handoff.md and ontology-planning-handoff.md for example ownership
+  and retrieval verification. Dependency evidence (F0007, F0012 approved manifests) recorded in plan run artifact-trace;
+  downstream consumers audit pending.
+- 'Phase B rework run 2026-12-11-55bce0f4 re-approved 2026-12-12 (approve-phase-b): BASIS_QUALIFIER_MISMATCH enforced
+  in FactAnswerPolicy at commit (store loads slot qualifiers; OpenAPI answer reasons widened); QUALIFIER_CODE_UNKNOWN
+  stays at slot resolution; S0004 AC3 amended (R4); typed-fact-answer and offline-contract-bundle added to scope.'
+- 'PM G8 closeout 2026-12-12: operator approved with approve; feature run 2026-12-11-b713d54f, seven stories/46
+  ACs delivered. Source semantics and bindings reconciled by Architect at G7; PM changes only lifecycle path/status.
+  ADR-0084 remains Proposed. F0013-SEC-01 is owned non-blocking maintenance; SEC-02 caller trace repaired.'
 phase: v0.1A
-roadmap_section: Now
-roadmap_order: 2
-rationale: 'Now (2026-11-29 roadmap review, after F0021): dependency-ready (F0007, F0012 done) and heads the ontology/extraction
-  path F0013 -> F0015/F0017 -> F0016. The General Liability module of the insurance core ontology supplies the coverage, limit,
-  and trigger concepts the v0.1 slice extracts (sections 23, 24, 107).'
-validation_gate: Plan action Phase A and Phase B approved, then plan-review READY (or High findings accepted with owner and
-  date), before the feature action.
+roadmap_section: Completed
+roadmap_order: 14
+rationale: 'Completed and archived 2026-12-12 in feature run 2026-12-11-b713d54f: two composed ontology modules,
+  release-scoped qualified GL money, exact commit/refusal/readback, reproducible examples and CI proof; all seven
+  stories and 46 ACs pass, 49 role signoffs. No migration or new route/grant/screen/model call; ADR-0084 Proposed.'
+validation_gate: "Met in feature run 2026-12-11-b713d54f: G0\u2013G7 passing, operator G4 approve, all required\
+  \ signoffs, final PM closeout checks recorded in the run."
 depends_on:
 - feature:F0007
 - feature:F0012
@@ -74,7 +77,7 @@ uses_schema:
 - schema:commercial-pc-example
 story_mappings:
 - id: story:F0013-S0001
-  path: planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0001-author-insurance-core-vocabulary.md
+  path: planning-mds/features/archive/F0013-insurance-core-gl-ontology/F0013-S0001-author-insurance-core-vocabulary.md
   affects:
   - capability:insurance-gl-ontology-release
   - entity:account
@@ -86,7 +89,7 @@ story_mappings:
   uses_schema:
   - schema:ontology-module-authoring-v1
 - id: story:F0013-S0002
-  path: planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0002-model-policies-terms-and-product-composition.md
+  path: planning-mds/features/archive/F0013-insurance-core-gl-ontology/F0013-S0002-model-policies-terms-and-product-composition.md
   affects:
   - entity:policy-term
   - entity:account
@@ -100,7 +103,7 @@ story_mappings:
   - schema:ontology-module-authoring-v1
   - schema:commercial-pc-example
 - id: story:F0013-S0003
-  path: planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0003-author-gl-coverage-forms-triggers-and-bases.md
+  path: planning-mds/features/archive/F0013-insurance-core-gl-ontology/F0013-S0003-author-gl-coverage-forms-triggers-and-bases.md
   affects:
   - capability:insurance-gl-ontology-release
   - glossary_term:ontology-projection-mapping
@@ -110,7 +113,7 @@ story_mappings:
   uses_schema:
   - schema:ontology-module-authoring-v1
 - id: story:F0013-S0004
-  path: planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0004-register-qualified-gl-money-predicates.md
+  path: planning-mds/features/archive/F0013-insurance-core-gl-ontology/F0013-S0004-register-qualified-gl-money-predicates.md
   affects:
   - capability:release-backed-predicate-registry
   - capability:factslot-identity-resolution
@@ -128,7 +131,7 @@ story_mappings:
   - schema:fact-slot-resolution-result-v1
   - schema:ontology-release-manifest-v1
 - id: story:F0013-S0005
-  path: planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md
+  path: planning-mds/features/archive/F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md
   affects:
   - glossary_term:constraint-execution-context
   - capability:insurance-gl-ontology-release
@@ -139,7 +142,7 @@ story_mappings:
   uses_schema:
   - schema:ontology-module-authoring-v1
 - id: story:F0013-S0006
-  path: planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0006-compile-install-and-activate-gl-release.md
+  path: planning-mds/features/archive/F0013-insurance-core-gl-ontology/F0013-S0006-compile-install-and-activate-gl-release.md
   affects:
   - entity:ontology-release
   - entity:ontology-module-version
@@ -154,7 +157,7 @@ story_mappings:
   - schema:ontology-release-manifest-v1
   - schema:ontology-impact-report-v1
 - id: story:F0013-S0007
-  path: planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0007-prove-gl-cases-and-reproducible-delivery.md
+  path: planning-mds/features/archive/F0013-insurance-core-gl-ontology/F0013-S0007-prove-gl-cases-and-reproducible-delivery.md
   affects:
   - capability:semantic-example-validation
   - schema:commercial-pc-example
@@ -168,3 +171,6 @@ story_mappings:
   uses_schema:
   - schema:commercial-pc-example
   - schema:ontology-release-manifest-v1
+archived_date: '2026-12-12'
+completion_state: Done / Archived; accepted existing development-tool maintenance follow-up F0013-SEC-01 due 2026-12-19;
+  caller trace F0013-SEC-02 resolved at G7.

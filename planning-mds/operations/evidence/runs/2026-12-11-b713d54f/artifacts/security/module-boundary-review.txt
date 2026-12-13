@@ -1,0 +1,491 @@
+ontology/modules/general-liability/module.yaml-3-module:
+ontology/modules/general-liability/module.yaml-4-  id: general-liability
+ontology/modules/general-liability/module.yaml-5-  version: 1
+ontology/modules/general-liability/module.yaml:6:  predicate_namespace: gl
+ontology/modules/general-liability/module.yaml:7:  dependencies:
+ontology/modules/general-liability/module.yaml-8-  - foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020
+ontology/modules/general-liability/module.yaml-9-  - insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5
+ontology/modules/general-liability/module.yaml-10-terms:
+ontology/modules/general-liability/module.yaml-11-- id: insurance.gl.coverage
+ontology/modules/general-liability/module.yaml-12-  kind: class
+ontology/modules/general-liability/module.yaml-13-  labels:
+ontology/modules/general-liability/module.yaml-14-    en-US: Commercial general liability coverage
+ontology/modules/general-liability/module.yaml-15-  definition: General liability coverage for bodily injury, property damage and personal and advertising injury,
+ontology/modules/general-liability/module.yaml-16-    whether standalone or a liability section of a package.
+ontology/modules/general-liability/module.yaml-17-  parents:
+--
+ontology/modules/general-liability/module.yaml-45-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-46-- id: insurance.limit-basis.each-occurrence
+ontology/modules/general-liability/module.yaml-47-  kind: code_value
+ontology/modules/general-liability/module.yaml:48:  code_of: insurance.limit-basis
+ontology/modules/general-liability/module.yaml-49-  labels:
+ontology/modules/general-liability/module.yaml-50-    en-US: Each occurrence
+ontology/modules/general-liability/module.yaml-51-  definition: The most paid for all damages from one occurrence; usual in commercial general liability.
+ontology/modules/general-liability/module.yaml-52-  examples:
+ontology/modules/general-liability/module.yaml-53-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-54-  regression_cases:
+ontology/modules/general-liability/module.yaml-55-  - planning-mds/examples/neurosymbolic-gl/cases.md
+ontology/modules/general-liability/module.yaml-56-- id: insurance.limit-basis.general-aggregate
+ontology/modules/general-liability/module.yaml-57-  kind: code_value
+ontology/modules/general-liability/module.yaml:58:  code_of: insurance.limit-basis
+ontology/modules/general-liability/module.yaml-59-  labels:
+ontology/modules/general-liability/module.yaml-60-    en-US: General aggregate
+ontology/modules/general-liability/module.yaml-61-  definition: The most paid in a policy term for all damages except those under a separate aggregate; usual in commercial
+ontology/modules/general-liability/module.yaml-62-    general liability.
+ontology/modules/general-liability/module.yaml-63-  examples:
+ontology/modules/general-liability/module.yaml-64-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-65-  regression_cases:
+ontology/modules/general-liability/module.yaml-66-  - planning-mds/examples/neurosymbolic-gl/cases.md
+ontology/modules/general-liability/module.yaml-67-- id: insurance.limit-basis.products-completed-operations-aggregate
+ontology/modules/general-liability/module.yaml-68-  kind: code_value
+ontology/modules/general-liability/module.yaml:69:  code_of: insurance.limit-basis
+ontology/modules/general-liability/module.yaml-70-  labels:
+ontology/modules/general-liability/module.yaml-71-    en-US: Products-completed operations aggregate
+ontology/modules/general-liability/module.yaml-72-  definition: The most paid in a policy term for products-completed operations damages; usual in commercial general
+ontology/modules/general-liability/module.yaml-73-    liability.
+ontology/modules/general-liability/module.yaml-74-  examples:
+ontology/modules/general-liability/module.yaml-75-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-76-  regression_cases:
+ontology/modules/general-liability/module.yaml-77-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-78-- id: insurance.limit-basis.personal-advertising-injury
+ontology/modules/general-liability/module.yaml-79-  kind: code_value
+ontology/modules/general-liability/module.yaml:80:  code_of: insurance.limit-basis
+ontology/modules/general-liability/module.yaml-81-  labels:
+ontology/modules/general-liability/module.yaml-82-    en-US: Personal and advertising injury
+ontology/modules/general-liability/module.yaml-83-  definition: The most paid for personal and advertising injury to any one person or organization; usual in commercial
+ontology/modules/general-liability/module.yaml-84-    general liability.
+ontology/modules/general-liability/module.yaml-85-  examples:
+ontology/modules/general-liability/module.yaml-86-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-87-  regression_cases:
+ontology/modules/general-liability/module.yaml-88-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-89-- id: insurance.limit-basis.damage-to-premises-rented
+ontology/modules/general-liability/module.yaml-90-  kind: code_value
+ontology/modules/general-liability/module.yaml:91:  code_of: insurance.limit-basis
+ontology/modules/general-liability/module.yaml-92-  labels:
+ontology/modules/general-liability/module.yaml-93-    en-US: Damage to premises rented
+ontology/modules/general-liability/module.yaml-94-  definition: The most paid for damage to premises rented to the insured; usual in commercial general liability.
+ontology/modules/general-liability/module.yaml-95-  examples:
+ontology/modules/general-liability/module.yaml-96-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-97-  regression_cases:
+ontology/modules/general-liability/module.yaml-98-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-99-- id: insurance.limit-basis.medical-expense
+ontology/modules/general-liability/module.yaml-100-  kind: code_value
+ontology/modules/general-liability/module.yaml:101:  code_of: insurance.limit-basis
+ontology/modules/general-liability/module.yaml-102-  labels:
+ontology/modules/general-liability/module.yaml-103-    en-US: Medical expense
+ontology/modules/general-liability/module.yaml-104-  definition: The most paid for medical expenses of any one person; usual in commercial general liability.
+ontology/modules/general-liability/module.yaml-105-  examples:
+ontology/modules/general-liability/module.yaml-106-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-107-  regression_cases:
+ontology/modules/general-liability/module.yaml-108-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-109-- id: insurance.limit-basis.per-person
+ontology/modules/general-liability/module.yaml-110-  kind: code_value
+ontology/modules/general-liability/module.yaml:111:  code_of: insurance.limit-basis
+ontology/modules/general-liability/module.yaml-112-  labels:
+ontology/modules/general-liability/module.yaml-113-    en-US: Per person
+ontology/modules/general-liability/module.yaml-114-  definition: The most paid for one person's injury; usual in auto and medical coverages, declared for breadth.
+ontology/modules/general-liability/module.yaml-115-  examples:
+ontology/modules/general-liability/module.yaml-116-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-117-  regression_cases:
+ontology/modules/general-liability/module.yaml-118-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-119-- id: insurance.limit-basis.per-accident
+ontology/modules/general-liability/module.yaml-120-  kind: code_value
+ontology/modules/general-liability/module.yaml:121:  code_of: insurance.limit-basis
+ontology/modules/general-liability/module.yaml-122-  labels:
+ontology/modules/general-liability/module.yaml-123-    en-US: Per accident
+ontology/modules/general-liability/module.yaml-124-  definition: The most paid for one accident; usual in auto coverages, declared for breadth.
+ontology/modules/general-liability/module.yaml-125-  examples:
+ontology/modules/general-liability/module.yaml-126-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-127-  regression_cases:
+ontology/modules/general-liability/module.yaml-128-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-129-- id: insurance.limit-basis.per-claim
+ontology/modules/general-liability/module.yaml-130-  kind: code_value
+ontology/modules/general-liability/module.yaml:131:  code_of: insurance.limit-basis
+ontology/modules/general-liability/module.yaml-132-  labels:
+ontology/modules/general-liability/module.yaml-133-    en-US: Per claim
+ontology/modules/general-liability/module.yaml-134-  definition: The most paid, or the amount borne, for one claim; used by claims-made limits, deductibles and retentions.
+ontology/modules/general-liability/module.yaml-135-  examples:
+ontology/modules/general-liability/module.yaml-136-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-137-  regression_cases:
+ontology/modules/general-liability/module.yaml-138-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-139-- id: insurance.limit-basis.aggregate
+ontology/modules/general-liability/module.yaml-140-  kind: code_value
+ontology/modules/general-liability/module.yaml:141:  code_of: insurance.limit-basis
+ontology/modules/general-liability/module.yaml-142-  labels:
+ontology/modules/general-liability/module.yaml-143-    en-US: Aggregate
+ontology/modules/general-liability/module.yaml-144-  definition: The most paid in a policy term for all claims under a coverage without a more specific aggregate.
+ontology/modules/general-liability/module.yaml-145-  examples:
+ontology/modules/general-liability/module.yaml-146-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml-147-  regression_cases:
+ontology/modules/general-liability/module.yaml-148-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/general-liability/module.yaml:149:- id: insurance.gl.coverage.limit
+ontology/modules/general-liability/module.yaml-150-  kind: datatype_property
+ontology/modules/general-liability/module.yaml-151-  labels:
+ontology/modules/general-liability/module.yaml-152-    en-US: Has limit
+ontology/modules/general-liability/module.yaml-153-  definition: A limit of this coverage (hasLimit). Its money value carries exact amount, ISO 4217 currency and basis;
+ontology/modules/general-liability/module.yaml-154-    the basis qualifier selects the slot (ADR-0084 D3).
+ontology/modules/general-liability/module.yaml-155-  domain: insurance.gl.coverage
+ontology/modules/general-liability/module.yaml-156-  range: xsd:string
+ontology/modules/general-liability/module.yaml-157-  temporal_kind: STATE
+ontology/modules/general-liability/module.yaml-158-  examples:
+ontology/modules/general-liability/module.yaml-159-  - planning-mds/examples/ontology-interchange/README.md
+--
+ontology/modules/general-liability/module.yaml-164-    major: 1
+ontology/modules/general-liability/module.yaml-165-  value_type: money
+ontology/modules/general-liability/module.yaml-166-  cardinality: SINGLE
+ontology/modules/general-liability/module.yaml:167:  qualifiers:
+ontology/modules/general-liability/module.yaml-168-  - name: basis
+ontology/modules/general-liability/module.yaml-169-    value_type: code
+ontology/modules/general-liability/module.yaml-170-    required: true
+ontology/modules/general-liability/module.yaml:171:    code_of: insurance.limit-basis
+ontology/modules/general-liability/module.yaml-172-  - name: location
+ontology/modules/general-liability/module.yaml-173-    value_type: entity_ref
+ontology/modules/general-liability/module.yaml-174-    required: false
+ontology/modules/general-liability/module.yaml-175-    range: insurance.location
+ontology/modules/general-liability/module.yaml:176:- id: insurance.gl.coverage.deductible
+ontology/modules/general-liability/module.yaml-177-  kind: datatype_property
+ontology/modules/general-liability/module.yaml-178-  labels:
+ontology/modules/general-liability/module.yaml-179-    en-US: Deductible
+ontology/modules/general-liability/module.yaml-180-  definition: A deductible of this coverage. Its money value carries exact amount, ISO 4217 currency and basis;
+ontology/modules/general-liability/module.yaml-181-    the basis qualifier selects the slot (ADR-0084 D3).
+ontology/modules/general-liability/module.yaml-182-  domain: insurance.gl.coverage
+ontology/modules/general-liability/module.yaml-183-  range: xsd:string
+ontology/modules/general-liability/module.yaml-184-  temporal_kind: STATE
+ontology/modules/general-liability/module.yaml-185-  examples:
+ontology/modules/general-liability/module.yaml-186-  - planning-mds/examples/commercial-pc-account/records.json
+--
+ontology/modules/general-liability/module.yaml-191-    major: 1
+ontology/modules/general-liability/module.yaml-192-  value_type: money
+ontology/modules/general-liability/module.yaml-193-  cardinality: SINGLE
+ontology/modules/general-liability/module.yaml:194:  qualifiers:
+ontology/modules/general-liability/module.yaml-195-  - name: basis
+ontology/modules/general-liability/module.yaml-196-    value_type: code
+ontology/modules/general-liability/module.yaml-197-    required: true
+ontology/modules/general-liability/module.yaml:198:    code_of: insurance.limit-basis
+ontology/modules/general-liability/module.yaml-199-  - name: location
+ontology/modules/general-liability/module.yaml-200-    value_type: entity_ref
+ontology/modules/general-liability/module.yaml-201-    required: false
+ontology/modules/general-liability/module.yaml-202-    range: insurance.location
+ontology/modules/general-liability/module.yaml:203:- id: insurance.gl.coverage.retention
+ontology/modules/general-liability/module.yaml-204-  kind: datatype_property
+ontology/modules/general-liability/module.yaml-205-  labels:
+ontology/modules/general-liability/module.yaml-206-    en-US: Retention
+ontology/modules/general-liability/module.yaml-207-  definition: A self-insured retention of this coverage; never the same slot as a deductible. Its money value carries
+ontology/modules/general-liability/module.yaml-208-    exact amount, ISO 4217 currency and basis; the basis qualifier selects the slot (ADR-0084 D3).
+ontology/modules/general-liability/module.yaml-209-  domain: insurance.gl.coverage
+ontology/modules/general-liability/module.yaml-210-  range: xsd:string
+ontology/modules/general-liability/module.yaml-211-  temporal_kind: STATE
+ontology/modules/general-liability/module.yaml-212-  examples:
+ontology/modules/general-liability/module.yaml-213-  - planning-mds/architecture/master-blueprint.md
+--
+ontology/modules/general-liability/module.yaml-218-    major: 1
+ontology/modules/general-liability/module.yaml-219-  value_type: money
+ontology/modules/general-liability/module.yaml-220-  cardinality: SINGLE
+ontology/modules/general-liability/module.yaml:221:  qualifiers:
+ontology/modules/general-liability/module.yaml-222-  - name: basis
+ontology/modules/general-liability/module.yaml-223-    value_type: code
+ontology/modules/general-liability/module.yaml-224-    required: true
+ontology/modules/general-liability/module.yaml:225:    code_of: insurance.limit-basis
+ontology/modules/general-liability/module.yaml-226-  - name: location
+ontology/modules/general-liability/module.yaml-227-    value_type: entity_ref
+ontology/modules/general-liability/module.yaml-228-    required: false
+ontology/modules/general-liability/module.yaml-229-    range: insurance.location
+ontology/modules/general-liability/module.yaml-230-- id: insurance.gl.coverage.retroactive-date
+ontology/modules/general-liability/module.yaml-231-  kind: datatype_property
+ontology/modules/general-liability/module.yaml-232-  labels:
+ontology/modules/general-liability/module.yaml-233-    en-US: Retroactive date
+ontology/modules/general-liability/module.yaml-234-  definition: The date before which injury or damage is not covered under a claims-made trigger.
+ontology/modules/general-liability/module.yaml-235-  domain: insurance.gl.coverage
+--
+ontology/modules/general-liability/module.yaml-248-- id: insurance.gl.constraint.complete-limit
+ontology/modules/general-liability/module.yaml-249-  construct: minCardinality
+ontology/modules/general-liability/module.yaml-250-  subject: insurance.gl.coverage
+ontology/modules/general-liability/module.yaml:251:  stage: assessment-preconditions
+ontology/modules/general-liability/module.yaml:252:  consumer: F0065 guideline assessment
+ontology/modules/general-liability/module.yaml-253-  applicability: the selected GL coverage and requested basis after authorization, scope and conflict checks
+ontology/modules/general-liability/module.yaml-254-  severity: violation
+ontology/modules/general-liability/module.yaml-255-  on_nonconformance: report the missing input; the assessment outcome is UNKNOWN
+ontology/modules/general-liability/module.yaml-256-  data_basis: asserted
+ontology/modules/general-liability/module.yaml-257-  property: insurance.gl.coverage.limit
+ontology/modules/general-liability/module.yaml-258-  value: 1
+ontology/modules/general-liability/module.yaml-259-- id: insurance.gl.constraint.supplied-limit-well-formed
+ontology/modules/general-liability/module.yaml-260-  construct: custom
+ontology/modules/general-liability/module.yaml-261-  subject: insurance.gl.coverage
+ontology/modules/general-liability/module.yaml:262:  stage: example-validation
+ontology/modules/general-liability/module.yaml:263:  consumer: semantic-examples gate
+ontology/modules/general-liability/module.yaml-264-  applicability: every supplied limit, deductible and retention value in an example snapshot
+ontology/modules/general-liability/module.yaml-265-  severity: violation
+ontology/modules/general-liability/module.yaml-266-  on_nonconformance: fail the example; a malformed value is not a missing value
+ontology/modules/general-liability/module.yaml-267-  data_basis: asserted
+ontology/modules/general-liability/module.yaml-268-  property: insurance.gl.coverage.limit
+ontology/modules/general-liability/module.yaml-269-  expression: A supplied amount is an exact non-negative decimal with an ISO 4217 currency and a basis equal to
+ontology/modules/general-liability/module.yaml-270-    its basis qualifier.
+ontology/modules/general-liability/module.yaml-271-- id: insurance.gl.constraint.one-trigger
+ontology/modules/general-liability/module.yaml-272-  construct: maxCardinality
+ontology/modules/general-liability/module.yaml-273-  subject: insurance.gl.coverage
+ontology/modules/general-liability/module.yaml:274:  stage: example-validation
+ontology/modules/general-liability/module.yaml:275:  consumer: semantic-examples gate
+ontology/modules/general-liability/module.yaml-276-  applicability: every GL coverage in an example snapshot
+ontology/modules/general-liability/module.yaml-277-  severity: violation
+ontology/modules/general-liability/module.yaml-278-  on_nonconformance: fail the example
+ontology/modules/general-liability/module.yaml-279-  data_basis: asserted
+ontology/modules/general-liability/module.yaml-280-  property: insurance.coverage.trigger
+ontology/modules/general-liability/module.yaml-281-  value: 1
+ontology/modules/general-liability/module.yaml-282-- id: insurance.gl.constraint.retro-date-claims-made-only
+ontology/modules/general-liability/module.yaml-283-  construct: custom
+ontology/modules/general-liability/module.yaml-284-  subject: insurance.gl.coverage
+ontology/modules/general-liability/module.yaml:285:  stage: example-validation
+ontology/modules/general-liability/module.yaml:286:  consumer: semantic-examples gate
+ontology/modules/general-liability/module.yaml-287-  applicability: every GL coverage with a retroactive date
+ontology/modules/general-liability/module.yaml-288-  severity: violation
+ontology/modules/general-liability/module.yaml-289-  on_nonconformance: fail the example
+ontology/modules/general-liability/module.yaml-290-  data_basis: asserted
+ontology/modules/general-liability/module.yaml-291-  property: insurance.gl.coverage.retroactive-date
+ontology/modules/general-liability/module.yaml-292-  expression: A retroactive date is allowed only when the coverage trigger is claims-made.
+ontology/modules/general-liability/module.yaml-293-- id: insurance.gl.constraint.expected-forms
+ontology/modules/general-liability/module.yaml-294-  construct: custom
+ontology/modules/general-liability/module.yaml-295-  subject: insurance.gl.coverage
+ontology/modules/general-liability/module.yaml:296:  stage: consumer-defined
+ontology/modules/general-liability/module.yaml:297:  consumer: F0014 package completeness
+ontology/modules/general-liability/module.yaml-298-  applicability: a GL policy package received for one policy term
+ontology/modules/general-liability/module.yaml-299-  severity: violation
+ontology/modules/general-liability/module.yaml-300-  on_nonconformance: report each missing component as INCOMPLETE; never create a negative coverage fact
+ontology/modules/general-liability/module.yaml-301-  data_basis: asserted
+ontology/modules/general-liability/module.yaml-302-  expression: A GL package expects its declarations, the coverage form matching its trigger (CG 00 01 for occurrence,
+ontology/modules/general-liability/module.yaml-303-    CG 00 02 for claims-made) and every form or endorsement its forms schedule lists. An unknown trigger leaves
+ontology/modules/general-liability/module.yaml-304-    the coverage form undetermined, not missing.
+ontology/modules/general-liability/module.yaml-305-projection:
+ontology/modules/general-liability/module.yaml-306-- property: insurance.gl.coverage.limit
+ontology/modules/general-liability/module.yaml-307-  disposition: edge
+--
+ontology/modules/insurance-core/module.yaml-3-module:
+ontology/modules/insurance-core/module.yaml-4-  id: insurance-core
+ontology/modules/insurance-core/module.yaml-5-  version: 1
+ontology/modules/insurance-core/module.yaml:6:  predicate_namespace: ins
+ontology/modules/insurance-core/module.yaml:7:  dependencies:
+ontology/modules/insurance-core/module.yaml-8-  - foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020
+ontology/modules/insurance-core/module.yaml-9-terms:
+ontology/modules/insurance-core/module.yaml-10-- id: insurance.policy
+ontology/modules/insurance-core/module.yaml-11-  kind: class
+ontology/modules/insurance-core/module.yaml-12-  labels:
+ontology/modules/insurance-core/module.yaml-13-    en-US: Policy
+ontology/modules/insurance-core/module.yaml-14-  definition: A carrier-issued insurance contract with a stable identity across its terms; it belongs to exactly
+ontology/modules/insurance-core/module.yaml-15-    one account.
+ontology/modules/insurance-core/module.yaml-16-  parents:
+ontology/modules/insurance-core/module.yaml-17-  - foundation.agreement
+--
+ontology/modules/insurance-core/module.yaml-227-  - planning-mds/domain/glossary.md
+ontology/modules/insurance-core/module.yaml-228-  regression_cases:
+ontology/modules/insurance-core/module.yaml-229-  - planning-mds/architecture/master-blueprint.md
+ontology/modules/insurance-core/module.yaml:230:- id: insurance.insured
+ontology/modules/insurance-core/module.yaml-231-  kind: class
+ontology/modules/insurance-core/module.yaml-232-  labels:
+ontology/modules/insurance-core/module.yaml-233-    en-US: Insured
+ontology/modules/insurance-core/module.yaml-234-  definition: A role played by a party through a role assignment naming it an insured on a policy term; it never
+ontology/modules/insurance-core/module.yaml-235-    types the party.
+ontology/modules/insurance-core/module.yaml-236-  parents:
+ontology/modules/insurance-core/module.yaml-237-  - foundation.role
+ontology/modules/insurance-core/module.yaml-238-  examples:
+ontology/modules/insurance-core/module.yaml-239-  - planning-mds/examples/commercial-pc-account/records.json
+ontology/modules/insurance-core/module.yaml-240-  regression_cases:
+ontology/modules/insurance-core/module.yaml-241-  - planning-mds/examples/commercial-pc-account/cases.md
+ontology/modules/insurance-core/module.yaml:242:- id: insurance.broker
+ontology/modules/insurance-core/module.yaml-243-  kind: class
+ontology/modules/insurance-core/module.yaml-244-  labels:
+ontology/modules/insurance-core/module.yaml-245-    en-US: Broker
+ontology/modules/insurance-core/module.yaml-246-  definition: A role played by an organization or person through a broker-of-record or placement-broker assignment;
+ontology/modules/insurance-core/module.yaml-247-    it never types the party.
+ontology/modules/insurance-core/module.yaml-248-  parents:
+ontology/modules/insurance-core/module.yaml-249-  - foundation.role
+ontology/modules/insurance-core/module.yaml-250-  examples:
+ontology/modules/insurance-core/module.yaml-251-  - planning-mds/examples/commercial-pc-account/records.json
+ontology/modules/insurance-core/module.yaml-252-  regression_cases:
+ontology/modules/insurance-core/module.yaml-253-  - planning-mds/examples/commercial-pc-account/cases.md
+ontology/modules/insurance-core/module.yaml:254:- id: insurance.carrier
+ontology/modules/insurance-core/module.yaml-255-  kind: class
+ontology/modules/insurance-core/module.yaml-256-  labels:
+ontology/modules/insurance-core/module.yaml-257-    en-US: Carrier
+ontology/modules/insurance-core/module.yaml-258-  definition: A role played by an organization through an issuing-carrier assignment on a policy term; it never
+ontology/modules/insurance-core/module.yaml-259-    types the party.
+ontology/modules/insurance-core/module.yaml-260-  parents:
+ontology/modules/insurance-core/module.yaml-261-  - foundation.role
+ontology/modules/insurance-core/module.yaml-262-  examples:
+ontology/modules/insurance-core/module.yaml-263-  - planning-mds/examples/commercial-pc-account/records.json
+ontology/modules/insurance-core/module.yaml-264-  regression_cases:
+ontology/modules/insurance-core/module.yaml-265-  - planning-mds/examples/commercial-pc-account/cases.md
+ontology/modules/insurance-core/module.yaml:266:- id: insurance.mga
+ontology/modules/insurance-core/module.yaml-267-  kind: class
+ontology/modules/insurance-core/module.yaml-268-  labels:
+ontology/modules/insurance-core/module.yaml-269-    en-US: Managing general agent
+ontology/modules/insurance-core/module.yaml-270-  definition: A role played by an organization through a managing-general-agent assignment; it never types the party.
+ontology/modules/insurance-core/module.yaml-271-  parents:
+ontology/modules/insurance-core/module.yaml-272-  - foundation.role
+ontology/modules/insurance-core/module.yaml-273-  examples:
+ontology/modules/insurance-core/module.yaml-274-  - planning-mds/examples/commercial-pc-account/records.json
+ontology/modules/insurance-core/module.yaml-275-  regression_cases:
+ontology/modules/insurance-core/module.yaml-276-  - planning-mds/examples/commercial-pc-account/cases.md
+ontology/modules/insurance-core/module.yaml:277:- id: insurance.underwriter
+ontology/modules/insurance-core/module.yaml-278-  kind: class
+ontology/modules/insurance-core/module.yaml-279-  labels:
+ontology/modules/insurance-core/module.yaml-280-    en-US: Underwriter role
+ontology/modules/insurance-core/module.yaml-281-  definition: A role played by a person through an underwriter assignment scoped to an account, term or coverage;
+ontology/modules/insurance-core/module.yaml-282-    it never types the person.
+ontology/modules/insurance-core/module.yaml-283-  parents:
+ontology/modules/insurance-core/module.yaml-284-  - foundation.role
+ontology/modules/insurance-core/module.yaml-285-  examples:
+ontology/modules/insurance-core/module.yaml-286-  - planning-mds/examples/commercial-pc-account/records.json
+ontology/modules/insurance-core/module.yaml-287-  regression_cases:
+--
+ontology/modules/insurance-core/module.yaml-953-- id: insurance.constraint.one-policy-per-term
+ontology/modules/insurance-core/module.yaml-954-  construct: maxCardinality
+ontology/modules/insurance-core/module.yaml-955-  subject: insurance.policy-term
+ontology/modules/insurance-core/module.yaml:956:  stage: canonical-admission
+ontology/modules/insurance-core/module.yaml:957:  consumer: F0017/F0018 canonical admission
+ontology/modules/insurance-core/module.yaml-958-  applicability: every policy term at one valid/known coordinate
+ontology/modules/insurance-core/module.yaml-959-  severity: violation
+ontology/modules/insurance-core/module.yaml-960-  on_nonconformance: refuse the commit
+ontology/modules/insurance-core/module.yaml-961-  data_basis: asserted
+ontology/modules/insurance-core/module.yaml-962-  property: insurance.policy-term.policy
+ontology/modules/insurance-core/module.yaml-963-  value: 1
+ontology/modules/insurance-core/module.yaml-964-- id: insurance.constraint.one-account-per-policy
+ontology/modules/insurance-core/module.yaml-965-  construct: maxCardinality
+ontology/modules/insurance-core/module.yaml-966-  subject: insurance.policy
+ontology/modules/insurance-core/module.yaml:967:  stage: canonical-admission
+ontology/modules/insurance-core/module.yaml:968:  consumer: F0017/F0018 canonical admission
+ontology/modules/insurance-core/module.yaml-969-  applicability: every policy at one valid/known coordinate
+ontology/modules/insurance-core/module.yaml-970-  severity: violation
+ontology/modules/insurance-core/module.yaml-971-  on_nonconformance: refuse the commit
+ontology/modules/insurance-core/module.yaml-972-  data_basis: asserted
+ontology/modules/insurance-core/module.yaml-973-  property: insurance.policy.account
+ontology/modules/insurance-core/module.yaml-974-  value: 1
+ontology/modules/insurance-core/module.yaml-975-- id: insurance.constraint.policy-has-account
+ontology/modules/insurance-core/module.yaml-976-  construct: minCardinality
+ontology/modules/insurance-core/module.yaml-977-  subject: insurance.policy
+ontology/modules/insurance-core/module.yaml:978:  stage: example-validation
+ontology/modules/insurance-core/module.yaml:979:  consumer: semantic-examples gate
+ontology/modules/insurance-core/module.yaml-980-  applicability: policy snapshots in the Cedar Bridge example
+ontology/modules/insurance-core/module.yaml-981-  severity: violation
+ontology/modules/insurance-core/module.yaml-982-  on_nonconformance: fail the example
+ontology/modules/insurance-core/module.yaml-983-  data_basis: asserted
+ontology/modules/insurance-core/module.yaml-984-  property: insurance.policy.account
+ontology/modules/insurance-core/module.yaml-985-  value: 1
+ontology/modules/insurance-core/module.yaml-986-- id: insurance.constraint.one-program-per-policy
+ontology/modules/insurance-core/module.yaml-987-  construct: maxCardinality
+ontology/modules/insurance-core/module.yaml-988-  subject: insurance.policy
+ontology/modules/insurance-core/module.yaml:989:  stage: canonical-admission
+ontology/modules/insurance-core/module.yaml:990:  consumer: F0017/F0018 canonical admission
+ontology/modules/insurance-core/module.yaml-991-  applicability: every policy at one valid/known coordinate
+ontology/modules/insurance-core/module.yaml-992-  severity: violation
+ontology/modules/insurance-core/module.yaml-993-  on_nonconformance: refuse the commit
+ontology/modules/insurance-core/module.yaml-994-  data_basis: asserted
+ontology/modules/insurance-core/module.yaml-995-  property: insurance.policy.program
+ontology/modules/insurance-core/module.yaml-996-  value: 1
+ontology/modules/insurance-core/module.yaml-997-- id: insurance.constraint.policy-number-scoped
+ontology/modules/insurance-core/module.yaml-998-  construct: custom
+ontology/modules/insurance-core/module.yaml-999-  subject: insurance.policy-term
+ontology/modules/insurance-core/module.yaml:1000:  stage: example-validation
+ontology/modules/insurance-core/module.yaml:1001:  consumer: semantic-examples gate
+ontology/modules/insurance-core/module.yaml-1002-  applicability: every policy number in an example snapshot
+ontology/modules/insurance-core/module.yaml-1003-  severity: violation
+ontology/modules/insurance-core/module.yaml-1004-  on_nonconformance: fail the example
+ontology/modules/insurance-core/module.yaml-1005-  data_basis: asserted
+ontology/modules/insurance-core/module.yaml-1006-  property: insurance.policy-term.policy-number
+ontology/modules/insurance-core/module.yaml-1007-  expression: A policy number carries its issuing carrier scheme and identifier type; a bare number is malformed.
+ontology/modules/insurance-core/module.yaml-1008-- id: insurance.constraint.endorsement-complete
+ontology/modules/insurance-core/module.yaml-1009-  construct: minCardinality
+ontology/modules/insurance-core/module.yaml-1010-  subject: insurance.endorsement
+ontology/modules/insurance-core/module.yaml:1011:  stage: example-validation
+ontology/modules/insurance-core/module.yaml:1012:  consumer: semantic-examples gate
+ontology/modules/insurance-core/module.yaml-1013-  applicability: every endorsement in an example snapshot
+ontology/modules/insurance-core/module.yaml-1014-  severity: violation
+ontology/modules/insurance-core/module.yaml-1015-  on_nonconformance: fail the example
+ontology/modules/insurance-core/module.yaml-1016-  data_basis: asserted
+ontology/modules/insurance-core/module.yaml-1017-  property: insurance.endorsement.operation
+ontology/modules/insurance-core/module.yaml-1018-  value: 1
+ontology/modules/insurance-core/module.yaml-1019-- id: insurance.constraint.endorsement-amends-term
+ontology/modules/insurance-core/module.yaml-1020-  construct: minCardinality
+ontology/modules/insurance-core/module.yaml-1021-  subject: insurance.endorsement
+ontology/modules/insurance-core/module.yaml:1022:  stage: example-validation
+ontology/modules/insurance-core/module.yaml:1023:  consumer: semantic-examples gate
+ontology/modules/insurance-core/module.yaml-1024-  applicability: every endorsement in an example snapshot
+ontology/modules/insurance-core/module.yaml-1025-  severity: violation
+ontology/modules/insurance-core/module.yaml-1026-  on_nonconformance: fail the example
+ontology/modules/insurance-core/module.yaml-1027-  data_basis: asserted
+ontology/modules/insurance-core/module.yaml-1028-  property: insurance.endorsement.amends
+ontology/modules/insurance-core/module.yaml-1029-  value: 1
+ontology/modules/insurance-core/module.yaml:1030:- id: insurance.constraint.role-classes-not-party-types
+ontology/modules/insurance-core/module.yaml-1031-  construct: disjoint
+ontology/modules/insurance-core/module.yaml-1032-  subject: foundation.party
+ontology/modules/insurance-core/module.yaml:1033:  stage: authoring
+ontology/modules/insurance-core/module.yaml:1034:  consumer: insurance-core compiler
+ontology/modules/insurance-core/module.yaml-1035-  applicability: the composed release closure
+ontology/modules/insurance-core/module.yaml-1036-  severity: violation
+ontology/modules/insurance-core/module.yaml-1037-  on_nonconformance: refuse the release
+ontology/modules/insurance-core/module.yaml-1038-  data_basis: asserted
+ontology/modules/insurance-core/module.yaml-1039-  with:
+ontology/modules/insurance-core/module.yaml-1040-  - foundation.role
+ontology/modules/insurance-core/module.yaml-1041-  - insurance.insured
+ontology/modules/insurance-core/module.yaml-1042-  - insurance.broker
+ontology/modules/insurance-core/module.yaml-1043-  - insurance.carrier
+ontology/modules/insurance-core/module.yaml-1044-  - insurance.mga
+--
+ontology/modules/insurance-core/module.yaml-1046-- id: insurance.constraint.policy-has-term
+ontology/modules/insurance-core/module.yaml-1047-  construct: minCardinality
+ontology/modules/insurance-core/module.yaml-1048-  subject: insurance.policy
+ontology/modules/insurance-core/module.yaml:1049:  stage: example-validation
+ontology/modules/insurance-core/module.yaml:1050:  consumer: semantic-examples gate
+ontology/modules/insurance-core/module.yaml-1051-  applicability: policy snapshots in the insurance-core and GL teaching cases
+ontology/modules/insurance-core/module.yaml-1052-  severity: violation
+ontology/modules/insurance-core/module.yaml-1053-  on_nonconformance: fail the example
+ontology/modules/insurance-core/module.yaml-1054-  data_basis:
+ontology/modules/insurance-core/module.yaml-1055-    inferred: nebula-tbox-subset/v1
+ontology/modules/insurance-core/module.yaml-1056-  property: insurance.policy.term
+ontology/modules/insurance-core/module.yaml-1057-  value: 1
+ontology/modules/insurance-core/module.yaml-1058-- id: insurance.constraint.term-has-policy
+ontology/modules/insurance-core/module.yaml-1059-  construct: minCardinality
+ontology/modules/insurance-core/module.yaml-1060-  subject: insurance.policy-term
+ontology/modules/insurance-core/module.yaml:1061:  stage: example-validation
+ontology/modules/insurance-core/module.yaml:1062:  consumer: semantic-examples gate
+ontology/modules/insurance-core/module.yaml-1063-  applicability: policy-term snapshots in the insurance-core and GL teaching cases
+ontology/modules/insurance-core/module.yaml-1064-  severity: violation
+ontology/modules/insurance-core/module.yaml-1065-  on_nonconformance: fail the example
+ontology/modules/insurance-core/module.yaml-1066-  data_basis: asserted
+ontology/modules/insurance-core/module.yaml-1067-  property: insurance.policy-term.policy
+ontology/modules/insurance-core/module.yaml-1068-  value: 1
+ontology/modules/insurance-core/module.yaml-1069-- id: insurance.constraint.program-has-account
+ontology/modules/insurance-core/module.yaml-1070-  construct: minCardinality
+ontology/modules/insurance-core/module.yaml-1071-  subject: insurance.program
+ontology/modules/insurance-core/module.yaml:1072:  stage: example-validation
+ontology/modules/insurance-core/module.yaml:1073:  consumer: semantic-examples gate
+ontology/modules/insurance-core/module.yaml-1074-  applicability: program snapshots in the insurance-core and GL teaching cases
+ontology/modules/insurance-core/module.yaml-1075-  severity: violation
+ontology/modules/insurance-core/module.yaml-1076-  on_nonconformance: fail the example
+ontology/modules/insurance-core/module.yaml-1077-  data_basis: asserted
+ontology/modules/insurance-core/module.yaml-1078-  property: insurance.program.account
+ontology/modules/insurance-core/module.yaml-1079-  value: 1
+ontology/modules/insurance-core/module.yaml-1080-- id: insurance.constraint.form-has-identifier
+ontology/modules/insurance-core/module.yaml-1081-  construct: minCardinality
+ontology/modules/insurance-core/module.yaml-1082-  subject: insurance.coverage-form
+ontology/modules/insurance-core/module.yaml:1083:  stage: example-validation
+ontology/modules/insurance-core/module.yaml:1084:  consumer: semantic-examples gate
+ontology/modules/insurance-core/module.yaml-1085-  applicability: coverage-form identity snapshots in the insurance-core and GL teaching cases
+ontology/modules/insurance-core/module.yaml-1086-  severity: violation
+ontology/modules/insurance-core/module.yaml-1087-  on_nonconformance: fail the example
+ontology/modules/insurance-core/module.yaml-1088-  data_basis: asserted
+ontology/modules/insurance-core/module.yaml-1089-  property: insurance.coverage-form.form-identifier
+ontology/modules/insurance-core/module.yaml-1090-  value: 1
+ontology/modules/insurance-core/module.yaml-1091-- id: insurance.constraint.form-has-edition
+ontology/modules/insurance-core/module.yaml-1092-  construct: minCardinality
+ontology/modules/insurance-core/module.yaml-1093-  subject: insurance.coverage-form
+ontology/modules/insurance-core/module.yaml:1094:  stage: example-validation
+ontology/modules/insurance-core/module.yaml:1095:  consumer: semantic-examples gate
+ontology/modules/insurance-core/module.yaml-1096-  applicability: coverage-form identity snapshots in the insurance-core and GL teaching cases
+ontology/modules/insurance-core/module.yaml-1097-  severity: violation
+ontology/modules/insurance-core/module.yaml-1098-  on_nonconformance: fail the example
+ontology/modules/insurance-core/module.yaml-1099-  data_basis: asserted
+ontology/modules/insurance-core/module.yaml-1100-  property: insurance.coverage-form.edition
+ontology/modules/insurance-core/module.yaml-1101-  value: 1
+ontology/modules/insurance-core/module.yaml-1102-projection:
+ontology/modules/insurance-core/module.yaml-1103-- property: insurance.policy-term.policy
+ontology/modules/insurance-core/module.yaml-1104-  disposition: edge
+ontology/modules/insurance-core/module.yaml-1105-  label: TERM_OF_POLICY

@@ -1,0 +1,37 @@
+3:from __future__ import annotations
+5:import json
+6:from decimal import Decimal, InvalidOperation
+7:from pathlib import Path
+9:import build_insurance_gl_examples as build
+10:import yaml
+11:from jsonschema import Draft202012Validator
+14:def example_outcome(root: Path, data: dict) -> dict:
+16:    schema = json.loads(
+17:        (root / "planning-mds/schemas/fact-slot-key-v1.schema.json").read_text()
+19:    terms = json.loads((root / build.RELEASE / "normalized.json").read_text())["terms"]
+31:            if Decimal(value["amount"]) < 0:
+61:        identifier_schema = json.loads(
+62:            (root / "planning-mds/schemas/fact-slot-key-v1.schema.json").read_text()
+119:def validate_structure(root: Path) -> list[str]:
+122:    projected = json.loads((folder / "records.json").read_text())
+127:    if json.loads((root / build.GL_TARGET).read_text()) != build.gl_projection(root):
+131:    normalized = json.loads((root / build.RELEASE / "normalized.json").read_text())
+139:        for row in json.loads((root / build.RELEASE / "normalized.json").read_text())[
+175:    for case in json.loads((folder / "boundary-cases.json").read_text())["cases"]:
+180:                    f"F0013 {case['id']}: contextual minimum is not declared for example-validation"
+187:    source = json.loads((root / build.GL_SOURCE).read_text())
+188:    gl = json.loads((root / build.GL_TARGET).read_text())
+196:def check_rdf(root: Path) -> list[str]:
+197:    from rdflib import Graph
+198:    from rdflib.compare import isomorphic
+201:    graph = Graph().parse(folder / "snapshot.ttl", format="turtle")
+204:        graph, Graph().parse(folder / "snapshot.jsonld", format="json-ld")
+208:        if (root / path).read_text() != content:
+210:    expected = yaml.safe_load((folder / "expected-results.yaml").read_text())
+211:    from validate_semantic_rdf import render
+213:    for query in expected["queries"]:
+216:            for row in graph.query((folder / query["file"]).read_text())
+218:        wanted = sorted([[str(value) for value in row] for row in query["rows"]])
+220:            findings.append(f"F0013 {query['file']}: expected {wanted}, got {rows}")
+221:        for pattern in query.get("forbidden", []):
+227:                findings.append(f"F0013 {query['file']}: forbidden row {pattern}")

@@ -1,0 +1,64 @@
+
+
+def normalize_term(term: Mapping[str, Any], namespace: str) -> dict[str, Any]:
+    out: dict[str, Any] = {k: v for k, v in term.items() if k != "predicate"}
+    out["iri"] = term_iri(term["id"])
+    for name in _SET_FIELDS:
+        if name in out:
+            out[name] = sorted(out[name])
+    if "aliases" in out:
+        out["aliases"] = sorted(out["aliases"], key=lambda a: (a["tag"], a["value"]))
+    predicate = term.get("predicate")
+    if predicate is not None:
+        out["predicate_key"] = f"{namespace}:{predicate['local_name']}@v{predicate['major']}"
+    return out
+
+
+def normalize_module(module: Mapping[str, Any]) -> dict[str, Any]:
+    meta = dict(module["module"])
+    meta["dependencies"] = sorted(meta.get("dependencies", []))
+    namespace = meta["predicate_namespace"]
+    terms = sorted((normalize_term(t, namespace) for t in module["terms"]), key=lambda t: t["iri"])
+    constraints = []
+    for constraint in module.get("constraints", []):
+        item = dict(constraint)
+        if "with" in item:
+            item["with"] = sorted(item["with"])
+        constraints.append(item)
+    return {
+        "authoring_schema": AUTHORING_SCHEMA,
+        "module": meta,
+        "terms": terms,
+        "constraints": sorted(constraints, key=lambda c: c["id"]),
+        "projection": sorted(module.get("projection", []), key=lambda r: r["property"]),
+    }
+
+
+def predicate_entry(term: Mapping[str, Any]) -> dict[str, Any]:
+    cardinality = term["cardinality"]
+    value_type = term["value_type"]
+    member = None
+    if cardinality == "MULTI":
+        member = "entity" if value_type == "entity_ref" else "value"
+    return {
+        "term_iri": term["iri"],
+        "predicate_key": term["predicate_key"],
+        "cardinality": cardinality,
+        "value_type": value_type,
+        "temporal_kind": term["temporal_kind"],
+        "qualifiers": [],
+        "member_key_source": member,
+        "basis_required": value_type == "money",
+    }
+
+
+# --- history ----------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class LockedTerm:
+    iri: str
+    digest: str
+    release: str
+
+

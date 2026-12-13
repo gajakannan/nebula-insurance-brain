@@ -1,0 +1,125 @@
+scripts/validation/insurance_gl_examples.py 8dc4dfa0032a2d0aea1b07c1ba1fb4f0309c0f80858c17911cf925287a9e4e01
+1: """F0013 teaching-only checks over production-IRI projections and counterfactual examples."""
+2: 
+3: from __future__ import annotations
+4: 
+5: import json
+6: from decimal import Decimal, InvalidOperation
+7: from pathlib import Path
+8: 
+9: import build_insurance_gl_examples as build
+10: import yaml
+11: from jsonschema import Draft202012Validator
+12: 
+13: # The exact alphabetic resource consumed by brain_domain.fact_values.iso4217_codes.
+14: # Read it directly so root planning checks remain usable without importing engine packages.
+15: KERNEL_CURRENCY_CODES = Path(
+16:     "engine/packages/brain-domain/src/brain_domain/data/iso4217-2026-01.txt"
+17: )
+18: 
+19: 
+20: def currency_codes(root: Path) -> frozenset[str]:
+21:     raw = (root / KERNEL_CURRENCY_CODES).read_text(encoding="utf-8")
+22:     return frozenset(
+23:         line.strip()
+24:         for line in raw.splitlines()
+25:         if line.strip() and not line.startswith("#")
+26:     )
+27: 
+28: 
+29: def example_outcome(root: Path, data: dict) -> dict:
+30:     """Execute declared example checks, not the deferred F0014/F0065 consumers."""
+31:     definitions = json.loads(
+32:         (root / "planning-mds/schemas/fact-slot-key-v1.schema.json").read_text()
+33:     )["$defs"]
+34:     schema = definitions["money_value"]
+35:     identifier_schema = definitions["identifier_value"]
+36:     terms = json.loads((root / build.RELEASE / "normalized.json").read_text())["terms"]
+37:     bases = {
+38:         t["term"]["id"]
+39:         for t in terms
+40:         if t["term"].get("code_of") == "insurance.limit-basis"
+41:     }
+42:     errors = []
+43:     supported_currencies = currency_codes(root)
+44:     for value in data.get("limits", []):
+45:         if list(Draft202012Validator(schema).iter_errors(value)):
+46:             errors.append("MALFORMED_AMOUNT")
+47:             continue
+48:         try:
+49:             if Decimal(value["amount"]) < 0:
+50:                 errors.append("MALFORMED_AMOUNT")
+51:         except InvalidOperation:
+52:             errors.append("MALFORMED_AMOUNT")
+53:         if value["currency"] not in supported_currencies:
+54:             errors.append("CURRENCY_INVALID")
+55:         if not value.get("basis"):
+56:             errors.append("BASIS_REQUIRED")
+57:         elif value["basis"] not in bases:
+58:             errors.append("QUALIFIER_CODE_UNKNOWN")
+59:     triggers = data.get(
+60:         "triggers", [data.get("trigger", "insurance.coverage-trigger.occurrence")]
+61:     )
+62:     if len(triggers) > 1:
+63:         errors.append("MULTIPLE_TRIGGERS")
+64:     trigger = triggers[0] if triggers else None
+65:     if (
+66:         data.get("retroactive_date")
+67:         and trigger == "insurance.coverage-trigger.occurrence"
+68:     ):
+69:         errors.append("RETRO_DATE_OCCURRENCE")
+70:     required_links = {
+71:         "policy": (
+72:             ("terms", "POLICY_TERMS_MISSING"),
+73:             ("accounts", "POLICY_ACCOUNT_MISSING"),
+74:         ),
+75:         "policy-term": (("policies", "TERM_POLICY_MISSING"),),
+76:         "program": (("accounts", "PROGRAM_ACCOUNT_MISSING"),),
+77:     }.get(data.get("entity_kind"), ())
+78:     for field, reason in required_links:
+79:         if not data.get(field):
+80:             errors.append(reason)
+81:     if "policy_number" in data:
+82:         number = data["policy_number"]
+83:         if (
+84:             list(Draft202012Validator(identifier_schema).iter_errors(number))
+85:             or number.get("identifier_type") != "policy-number"
+86:             or not number.get("scheme", "").startswith("carrier:")
+87:         ):
+88:             errors.append("POLICY_NUMBER_UNSCOPED")
+89:     form_identity = None
+90:     if data.get("entity_kind") == "coverage-form":
+91:         identifier = data.get("form_identifier")
+92:         edition = data.get("edition")
+93:         if not identifier:
+94:             errors.append("FORM_IDENTIFIER_MISSING")
+95:         elif list(Draft202012Validator(identifier_schema).iter_errors(identifier)):
+96:             errors.append("FORM_IDENTIFIER_MALFORMED")
+97:         if not edition:
+98:             errors.append("FORM_EDITION_MISSING")
+99:         if identifier and edition and not errors:
+100:             # Teaching identity tuple only; F0017 owns runtime entity resolution.
+101:             form_identity = [identifier["scheme"], identifier["value"], edition]
+102:     for field, code in (
+103:         ("policies", "TERM_MULTIPLE_POLICIES"),
+104:         ("accounts", "POLICY_MULTIPLE_ACCOUNTS"),
+105:         ("programs", "POLICY_MULTIPLE_PROGRAMS"),
+106:     ):
+107:         if len(data.get(field, [])) > 1:
+108:             errors.append(code)
+109:     if data.get("endorsement") and (
+110:         not data.get("operation") or not data.get("amended_term")
+111:     ):
+112:         errors.append("ENDORSEMENT_INCOMPLETE")
+113:     wanted = data.get("requested_basis", "insurance.limit-basis.each-occurrence")
+114:     complete = any(value.get("basis") == wanted for value in data.get("limits", []))
+115:     result = {
+116:         "structural": "FAIL" if errors else "PASS",
+117:         "errors": sorted(set(errors)),
+118:         "complete_limit": "INVALID_INPUT"
+119:         if errors
+120:         else ("PRESENT" if complete else "MISSING_INPUT"),
+scripts/validation/tests/test_f0013_examples.py 555fe2a85e577348929fbdecdd5121da2b9cff760c95b48ef93ff45a7c1e96e5
+
+planning-mds/examples/commercial-pc-account/insurance-gl/boundary-cases.json 88087cd4d6cc8117fe82d3f64aa7c0d5cc8893407a240f39fff485a9cf22c418
+

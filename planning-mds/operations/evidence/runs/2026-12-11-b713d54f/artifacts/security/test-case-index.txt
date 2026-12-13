@@ -1,0 +1,74 @@
+52:async def test_gl_install_is_atomic_idempotent_and_reuses_foundation(
+68:    assert len(legacy_before) == 3
+73:    assert installed.status == "installed"
+75:    assert counts["ontology_module_version"] == 3
+76:    assert counts["ontology_release"] == 2
+77:    assert counts["ontology_release_module"] == 4
+78:    assert counts["ontology_release_selection"] == 0
+79:    assert w.table_counts(fx.CANONICAL_TABLES) == canonical_before
+80:    assert (
+88:    assert again.status == "already_installed" and w.table_counts() == counts
+89:    assert [row[0] for row in w.audit_events("ontology_release_install")] == [
+96:async def test_gl_failed_and_denied_install_writes_no_release(
+103:    assert set(w.table_counts().values()) == {0}
+104:    assert len(w.audit_events("ontology_release_install")) == 3
+114:    assert set(w.table_counts().values()) == {0}
+115:    assert w.rows(
+121:async def test_gl_registry_requires_installed_scoped_recorded_release(onto_world: Any) -> None:
+124:    assert before.reason.value == "PREDICATE_UNREGISTERED"
+126:    assert (await resolve(w, gl_key(w, gl.ref))).reason.value == "PREDICATE_UNREGISTERED"
+128:    assert (await resolve(w, gl_key(w, gl.ref))).outcome == "CREATED"
+131:        assert result.reason.value == "PREDICATE_UNREGISTERED"
+134:async def test_gl_basis_membership_and_location_distinguish_slot_identity(onto_world: Any) -> None:
+139:    assert unknown.reason.value == "QUALIFIER_CODE_UNKNOWN"
+140:    assert w.scalar("SELECT count(*) FROM fact_slot") == before
+142:    assert missing.outcome == "REJECTED"
+153:    assert len({s.slot_id for s in slots}) == 5
+158:    assert located.slot_id not in {s.slot_id for s in slots}
+160:    assert again.outcome == "RESOLVED" and again.slot_id == slots[0].slot_id
+163:@pytest.mark.parametrize(
+178:async def test_gl_money_refusal_at_commit_writes_no_version(
+186:    assert response.status_code == 422, response.text
+187:    assert response.json()["code"] == reason
+188:    assert response.json().get("detail") is None
+189:    assert w.scalar("SELECT count(*) FROM canonical_fact_version") == before
+192:    assert denied.status_code == 404 and denied.json()["code"] == "not_found"
+193:    assert w.scalar("SELECT count(*) FROM canonical_fact_version") == before
+196:async def test_gl_exact_money_readback_and_currency_remain_separate(onto_world: Any) -> None:
+206:        assert response.status_code == 201, response.text
+209:        assert read.status_code == 200, read.text
+211:        assert answer["value"] == money(amount.removesuffix(".00"), currency, basis)
+212:        assert w.scalar("SELECT predicate_release_ref FROM fact_slot WHERE id = %s", slot) == gl.ref
+213:    assert w.scalar("SELECT count(*) FROM canonical_commit") == 3
+214:    assert w.scalar("SELECT count(*) FROM audit_event WHERE decision = true") >= 3
+217:async def test_gl_same_basis_is_one_slot_with_preserved_temporal_successors(
+224:    assert same_basis.slot_id == first.slot_id
+225:    assert (await commit(w, first.slot_id, present(money("1000000")), PERIOD)).status_code == 201
+231:    assert competing.status_code == 201, competing.text
+237:    assert len(versions) == 2
+238:    assert versions[0][:3] == before[0]
+239:    assert versions[0][3] == versions[1][2]
+240:    assert versions[1][3] is None
+241:    assert w.scalar("SELECT cardinality FROM fact_slot WHERE id = %s", first.slot_id) == "SINGLE"
+242:    assert (
+252:    assert current.status_code == 200
+253:    assert current.json()["value"]["value"] == money("2000000")
+256:@pytest.mark.parametrize(
+267:async def test_gl_currency_precision_is_exact_and_never_rounded(
+274:    assert response.status_code == 201, response.text
+275:    assert (
+283:async def test_gl_review_activation_concurrency_and_rollback_preserve_slot_pin(
+293:    assert missing_review.value.reason is OntologyReason.ACTIVATION_REPORT_REQUIRED
+295:    assert report.status == "complete"
+297:    assert len(changes) >= 89
+303:    assert foundation_changes == [
+310:    assert all(c["class"] == "additive" for c in changes if c not in foundation_changes)
+317:    assert candidate_foundation == foundation_terms
+318:    assert report.report["unexamined"]
+322:    assert sum(not isinstance(r, BaseException) for r in outcomes) == 1
+324:    assert len(failures) == 1 and failures[0].reason is OntologyReason.SELECTION_CONFLICT
+326:    assert (await commit(w, slot, present(money()), PERIOD)).status_code == 201
+329:    assert (
+334:    assert again.slot_id == slot and again.outcome == "RESOLVED"
+335:    assert w.scalar("SELECT predicate_release_ref FROM fact_slot WHERE id = %s", slot) == gl.ref
+337:    assert [(h.sequence, h.action) for h in history] == [

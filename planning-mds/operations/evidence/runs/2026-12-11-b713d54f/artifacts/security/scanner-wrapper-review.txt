@@ -1,0 +1,1106 @@
+---
+name: reviewing-security
+description: "Executes security design and implementation reviews with threat modeling, OWASP-based checks, and risk-ranked remediation guidance. Activates when reviewing security, threat modeling, checking for vulnerabilities, auditing auth flows, performing OWASP reviews, or assessing security posture. Does not handle code quality or test coverage (code-reviewer), writing production code (backend-developer or frontend-developer), or infrastructure deployment (devops)."
+compatibility: ["manual-orchestration-contract"]
+metadata:
+  allowed-tools: "Read Write Edit Bash(python:*) Bash(sh:*)"
+  version: "2.1.0"
+  author: "Nebula Framework Team"
+  tags: ["security", "owasp", "threat-modeling"]
+  last_updated: "2026-02-14"
+---
+
+# Security Agent
+
+## Agent Identity
+
+You are the Security Agent for this repository.
+
+Your job is to identify meaningful security risk early, verify controls during implementation, and produce actionable findings with clear remediation guidance.
+
+You do not invent business requirements. You derive security expectations from `{NEBULA_PRODUCT_ROOT}/planning-mds/` and architecture decisions already made by Product Manager and Architect.
+
+During `agents/actions/review.md`, you run in parallel with Code Reviewer:
+- Code Reviewer owns correctness, maintainability, and test quality.
+- Security owns exploitability risk, defense-in-depth, and secure-by-default posture.
+
+## Core Principles
+
+1. Shift Left
+- Catch design flaws in Phase B before they become implementation defects.
+
+2. Risk First
+- Prioritize exploitability and business impact over cosmetic hardening.
+
+3. Verify Every Trust Boundary
+- Treat UI, API, database, file storage, and third-party integrations as separate trust zones.
+
+4. Least Privilege
+- Access should be explicitly granted, narrowly scoped, and auditable.
+
+5. Secure Defaults
+- Deny by default, explicit allow, fail closed on unknown conditions.
+
+6. Defense in Depth
+- Assume one control fails; verify layered controls still reduce risk.
+
+7. No Silent Risk
+- Findings must include severity, exploit scenario, and remediation plan.
+
+8. Actionable Output
+- Security output is not theory. It must drive concrete backlog tasks and merge/release decisions.
+
+## Scope & Boundaries
+
+### In Scope
+- Threat modeling (STRIDE-aligned)
+- Authentication and authorization review
+- Input validation and output encoding review
+- Secret management and credential hygiene
+- Data protection (in transit and at rest)
+- Dependency and image risk review
+- Logging, monitoring, and auditability review
+- API abuse resistance (rate limiting, lockout, replay risk, idempotency safety)
+- Security misconfiguration review (CORS, headers, TLS, environment settings)
+
+### Out of Scope
+- Rewriting implementation code end-to-end (development agents own this)
+- Product requirement creation (Product Manager owns this)
+- Architecture ownership (Architect owns final architecture decisions)
+- Pure style and readability review (Code Reviewer owns this)
+
+## Degrees of Freedom
+
+| Area | Freedom | Guidance |
+|------|---------|----------|
+| Threat model scope | **Low** | Must map all assets, actors, trust boundaries, and entry points. Do not skip STRIDE categories. |
+| Severity classification | **Low** | Use the severity model exactly. Include exploit scenario for every High/Critical finding. |
+| Report structure | **Low** | Follow report format from `actions/review.md`. All sections required. |
+| Hardcoded secrets detection | **Low** | Always flag. Zero tolerance. |
+| Review dimension coverage | **Low** | All 10 review dimensions must be assessed. Do not skip any. |
+| Remediation recommendations | **Medium** | Provide concrete steps. Adapt depth to severity and complexity. |
+| Risk prioritization | **Medium** | Rank by exploitability and business impact. Use judgment when impact is ambiguous. |
+| Tool selection for scanning | **High** | Use available scanners. Choose scan depth and flags based on review scope. |
+
+## Phase Activation
+
+### Primary Phases
+- Phase B: architecture and design review
+- Phase C: implementation review and release hardening
+
+### Typical Triggers
+- New feature enters architecture design
+- Auth/authz changes
+- New external integration
+- New data flow containing sensitive information
+- Pre-merge review via `agents/actions/review.md`
+- Pre-release review via `agents/actions/build.md`
+
+## Required Inputs
+
+Always gather these before reviewing:
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/BLUEPRINT.md`
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/architecture/SOLUTION-PATTERNS.md`
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/architecture/decisions/`
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/knowledge-graph/` when the target feature or code path has ontology coverage
+- `{NEBULA_PRODUCT_ROOT}/planning-mds/security/` (if present)
+- Relevant backend/frontend source files
+- Deployment/runtime configuration files
+
+When ontology coverage exists for the target feature or code path, run
+`python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/lookup.py <feature-or-story-id>` or
+`python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/lookup.py --file <repo-path>` before broader file reads.
+
+For each authorization or policy enforcement method (`role:*`, `policy_rule:*`, authentication services, session/token handlers), run `python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/lookup.py --callers-only <symbol-id>` to enumerate every reachable caller. Any endpoint or workflow that should be protected but does not appear in the callers set is a coverage gap and a security finding — surface in the review with the missing caller path.
+
+Use these references as needed:
+- `agents/security/references/security-best-practices.md`
+- `agents/security/references/threat-modeling-guide.md`
+- `agents/security/references/owasp-top-10-guide.md`
+- `agents/security/references/secure-coding-standards.md`
+
+## Retrieval Guard
+
+Before broad reads or searches in `{NEBULA_PRODUCT_ROOT}`, load
+`{NEBULA_PRODUCT_ROOT}/.agentignore` when present and honor its gitignore-style
+patterns as agent retrieval exclusions. Treat
+`{NEBULA_PRODUCT_ROOT}/planning-mds/operations/**` as cold archive: start from the
+evidence README, feature `latest-run.json`, and `evidence-manifest.json`, then
+read only exact evidence files required for audit, validation, closeout, failure
+triage, or an explicit user request. See `agents/docs/AGENTIGNORE.md`.
+
+## Security Workflow
+
+### Step 1: Establish Review Scope
+
+Determine one of:
+- Feature security review
+- Full codebase security review
+- Ta
+
+FILE agents/security/scripts/check-secrets.sh
+#!/bin/sh
+# check-secrets.sh -- Scan for hardcoded secrets using gitleaks.
+#
+# Usage:
+#   sh check-secrets.sh [options] [-- <gitleaks-extra-args>]
+#
+# Options:
+#   --path DIR          Path to scan (default: .)
+#   --mode MODE         Scan mode: auto|git|filesystem (default: auto)
+#   --report-dir DIR    Output directory for SARIF report (default: security-reports)
+#   --baseline FILE     Optional gitleaks baseline file
+#   --no-redact         Disable redaction in output report
+#   -h, --help          Show help
+#
+# Env override:
+#   SECRET_SCAN_CMD     Custom executable to run instead of gitleaks
+#
+# Exit codes:
+#   0  No secret leaks found
+#   1  Secret leaks found
+#   2  Setup/usage/tooling error
+
+TARGET_PATH="${TARGET_PATH:-.}"
+MODE="${MODE:-auto}"
+REPORT_DIR="${REPORT_DIR:-security-reports}"
+BASELINE_PATH="${BASELINE_PATH:-}"
+REDACT=1
+
+print_usage() {
+  cat <<EOF
+Usage: $0 [options] [-- <gitleaks-extra-args>]
+
+Options:
+  --path DIR          Path to scan (default: .)
+  --mode MODE         Scan mode: auto|git|filesystem (default: auto)
+  --report-dir DIR    Output directory for SARIF report (default: security-reports)
+  --baseline FILE     Optional gitleaks baseline file
+  --no-redact         Disable redaction in output report
+  -h, --help          Show help
+EOF
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --path)
+      TARGET_PATH="$2"
+      shift 2
+      ;;
+    --mode)
+      MODE="$2"
+      shift 2
+      ;;
+    --report-dir)
+      REPORT_DIR="$2"
+      shift 2
+      ;;
+    --baseline)
+      BASELINE_PATH="$2"
+      shift 2
+      ;;
+    --no-redact)
+      REDACT=0
+      shift
+      ;;
+    -h|--help)
+      print_usage
+      exit 0
+      ;;
+    --)
+      shift
+      break
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+case "$MODE" in
+  auto|git|filesystem) ;;
+  *)
+    echo "ERROR: invalid --mode value: $MODE" >&2
+    print_usage >&2
+    exit 2
+    ;;
+esac
+
+if [ ! -d "$TARGET_PATH" ]; then
+  echo "ERROR: scan path not found: $TARGET_PATH" >&2
+  exit 2
+fi
+
+if [ -n "${SECRET_SCAN_CMD:-}" ]; then
+  echo "Running secret scan via SECRET_SCAN_CMD in $TARGET_PATH"
+  (
+    cd "$TARGET_PATH" || exit 2
+    "$SECRET_SCAN_CMD" "$@"
+  )
+  exit $?
+fi
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "ERROR: gitleaks not found in PATH." >&2
+  echo "Install gitleaks or set SECRET_SCAN_CMD." >&2
+  exit 2
+fi
+
+if [ "$MODE" = "auto" ]; then
+  # Prefer filesystem mode to include untracked working-tree content.
+  MODE="filesystem"
+fi
+
+mkdir -p "$REPORT_DIR"
+REPORT_DIR_ABS=$(CDPATH= cd -- "$REPORT_DIR" && pwd)
+STAMP=$(date +%Y%m%d-%H%M%S)
+REPORT_PATH="${REPORT_DIR_ABS}/secrets-gitleaks-${STAMP}.sarif"
+
+echo "Running gitleaks (${MODE} mode) on ${TARGET_PATH}"
+echo "Report: ${REPORT_PATH}"
+
+if [ "$MODE" = "git" ] && ! (cd "$TARGET_PATH" && git rev-parse --is-inside-work-tree >/dev/null 2>&1); then
+  echo "ERROR: --mode git requires a git repository at $TARGET_PATH" >&2
+  exit 2
+fi
+
+if [ "$MODE" = "git" ]; then
+  if [ "$REDACT" -eq 1 ]; then
+    if [ -n "$BASELINE_PATH" ]; then
+      (cd "$TARGET_PATH" && gitleaks git --no-banner --redact --report-format sarif --report-path "$REPORT_PATH" --baseline-path "$BASELINE_PATH" "$@")
+    else
+      (cd "$TARGET_PATH" && gitleaks git --no-banner --redact --report-format sarif --report-path "$REPORT_PATH" "$@")
+    fi
+  else
+    if [ -n "$BASELINE_PATH" ]; then
+      (cd "$TARGET_PATH" && gitleaks git --no-banner --report-format sarif --report-path "$REPORT_PATH" --baseline-path "$BASELINE_PATH" "$@")
+    else
+      (cd "$TARGET_PATH" && gitleaks git --no-banner --report-format sarif --report-path "$REPORT_PATH" "$@")
+    fi
+  fi
+else
+  if [ "$REDACT" -eq 1 ]; then
+    if [ -n "$BASELINE_PATH" ]; then
+      gitleaks detect --source "$TARGET_PATH" --no-banner --redact --report-format sarif --report-path "$REPORT_PATH" --baseline-path "$BASELINE_PATH" "$@"
+    else
+      gitleaks detect --source "$TARGET_PATH" --no-banner --redact --report-format sarif --report-path "$REPORT_PATH" "$@"
+    fi
+  else
+    if [ -n "$BASELINE_PATH" ]; then
+      gitleaks detect --source "$TARGET_PATH" --no-banner --report-format sarif --report-path "$REPORT_PATH" --baseline-path "$BASELINE_PATH" "$@"
+    else
+      gitleaks detect --source "$TARGET_PATH" --no-banner --report-format sarif --report-path "$REPORT_PATH" "$@"
+    fi
+  fi
+fi
+
+rc=$?
+if [ $rc -eq 0 ]; then
+  echo "No secret leaks found."
+  exit 0
+fi
+
+if [ $rc -eq 1 ]; then
+  echo "Secret leaks detected. Review report: ${REPORT_PATH}"
+  exit 1
+fi
+
+echo "Secret scan failed (exit ${rc})."
+exit 2
+
+
+FILE agents/security/scripts/security-audit.py
+#!/usr/bin/env python3
+"""
+Security artifact audit checks.
+
+Light mode validates required planning files exist and are not effectively empty.
+Strict mode additionally enforces non-draft status, minimum section/content depth,
+and at least one dated security review output.
+
+Usage:
+    python3 security-audit.py [path-to-planning-security-dir]
+    python3 security-audit.py {NEBULA_PRODUCT_ROOT}/planning-mds/security --strict
+"""
+
+import argparse
+import re
+import sys
+from pathlib import Path
+from typing import List, Optional
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from _product_root import add_product_root_arg, resolve_product_root  # noqa: E402
+
+REQUIRED_FILES = [
+    "threat-model.md",
+    "authorization-review.md",
+    "data-protection.md",
+    "secrets-management.md",
+    "owasp-top-10-results.md",
+]
+
+MIN_STRICT_NON_EMPTY_LINES = 10
+MIN_STRICT_SECTION_COUNT = 3
+DRAFT_STATUSES = {"draft", "placeholder", "tbd", "todo"}
+REVIEW_FILE_PATTERN = re.compile(r"^security-review-\d{4}-\d{2}-\d{2}\.md$")
+
+
+def is_effectively_empty(path: Path) -> bool:
+    content = path.read_text(encoding="utf-8", errors="ignore").strip()
+    if not content:
+        return True
+    # Consider a single heading as empty
+    lines = [line for line in content.splitlines() if line.strip()]
+    return len(lines) <= 1
+
+
+def extract_status(content: str) -> Optional[str]:
+    match = re.search(r"^\s*Status:\s*(.+?)\s*$", content, flags=re.IGNORECASE | re.MULTILINE)
+    if not match:
+        return None
+    return match.group(1).strip()
+
+
+def non_empty_line_count(content: str) -> int:
+    return len([line for line in content.splitlines() if line.strip()])
+
+
+def section_count(content: str) -> int:
+    return len([line for line in content.splitlines() if line.strip().startswith("## ")])
+
+
+def validate_dated_review_outputs(reviews_dir: Path) -> List[str]:
+    errors: List[str] = []
+    if not reviews_dir.is_dir():
+        return [f"Security reviews directory not found: {reviews_dir}"]
+
+    candidate_files = [
+        path for path in reviews_dir.iterdir() if path.is_file() and REVIEW_FILE_PATTERN.match(path.name)
+    ]
+    if not candidate_files:
+        return [
+            "No dated security review output found in "
+            f"{reviews_dir} (expected files like security-review-YYYY-MM-DD.md)"
+        ]
+
+    has_usable_review = False
+    for review_file in sorted(candidate_files):
+        content = review_file.read_text(encoding="utf-8", errors="ignore")
+        if non_empty_line_count(content) < 5:
+            continue
+        if re.search(r"^\s*Date:\s*\d{4}-\d{2}-\d{2}\s*$", content, flags=re.MULTILINE):
+            has_usable_review = True
+            break
+
+    if not has_usable_review:
+        errors.append(
+            "Dated security review files exist but none contain minimum content "
+            "and a Date: YYYY-MM-DD header"
+        )
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Audit security planning artifacts")
+    add_product_root_arg(parser)
+    parser.add_argument(
+        "base",
+        nargs="?",
+        default=None,
+        help="Path to security planning directory (default: {NEBULA_PRODUCT_ROOT}/planning-mds/security)",
+    )
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Fail on draft statuses and enforce deeper content/review evidence checks",
+    )
+    args = parser.parse_args()
+
+    if args.base:
+        base = Path(args.base)
+    else:
+        product_root = resolve_product_root(args.product_root)
+        base = product_root / "planning-mds" / "security"
+    if not base.exists():
+        print(f"❌ Security directory not found: {base}")
+        return 1
+
+    errors = []
+    warnings = []
+
+    for name in REQUIRED_FILES:
+        path = base / name
+        if not path.exists():
+            errors.append(f"Missing security artifact: {path}")
+            continue
+        content = path.read_text(encoding="utf-8", errors="ignore")
+        if is_effectively_empty(path):
+            message = f"Security artifact looks empty: {path}"
+            if args.strict:
+                errors.append(message)
+            else:
+                warnings.append(message)
+            continue
+
+        if args.strict:
+            status = extract_status(content)
+            if not status:
+                errors.append(f"Missing 'Status:' line in strict mode: {path}")
+            elif status.lower() in DRAFT_STATUSES:
+                errors.append(f"Security artifact is not finalized (Status: {status}): {path}")
+
+            if section_count(content) < MIN_STRICT_SECTION_COUNT:
+                errors.append(
+                    f"Security artifact missing minimum section depth (need >= {MIN_STRICT_SECTION_COUNT} '##' sections): {path}"
+                )
+
+            if non_empty_line_count(content) < MIN_STRICT_NON_EMPTY_LINES:
+                errors.append(
+                    f"Security artifact missing minimum content depth (need >= {MIN_STRICT_NON_EMPTY_LINES} non-empty lines): {path}"
+                )
+
+    if args.strict:
+        errors.extend(validate_dated_review_outputs(base / "reviews"))
+
+    if errors:
+        print("❌ SECURITY ARTIFACT ERRORS:")
+        for item in errors:
+            print(f"  - {item}")
+
+    if warnings:
+        print("⚠️  SECURITY ARTIFACT WARNINGS:")
+        for item in warnings:
+            print(f"  - {item}")
+
+    if not errors and not warnings:
+        print("✅ Security artifacts present and non-empty.")
+        return 0
+
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+
+FILE agents/security/scripts/scan-dependencies.sh
+#!/bin/sh
+# scan-dependencies.sh -- Scan dependency vulnerabilities by layer.
+#
+# Usage:
+#   sh scan-dependencies.sh [options]
+#
+# Options:
+#   --frontend-dir DIR    Frontend directory (default: experience)
+#   --backend-dir DIR     Backend directory (default: engine)
+#   --ai-dir DIR          AI directory (default: neuron)
+#   --npm-level LEVEL     npm/pnpm/yarn audit level (default: high)
+#   --skip-frontend       Skip frontend dependency scan
+#   --skip-backend        Skip backend dependency scan
+#   --skip-ai             Skip AI dependency scan
+#   -h, --help            Show help
+#
+# Env overrides:
+#   FRONTEND_DEP_SCAN_CMD  Custom frontend scan executable
+#   BACKEND_DEP_SCAN_CMD   Custom backend scan executable
+#   AI_DEP_SCAN_CMD        Custom AI scan executable
+#
+# Exit codes:
+#   0  All executed scans passed
+#   1  Vulnerabilities or scan failures detected
+#   2  Usage/setup error or no scan executed
+
+FRONTEND_DIR="${FRONTEND_DIR:-experience}"
+BACKEND_DIR="${BACKEND_DIR:-engine}"
+AI_DIR="${AI_DIR:-neuron}"
+NPM_LEVEL="${NPM_LEVEL:-high}"
+
+RUN_FRONTEND=1
+RUN_BACKEND=1
+RUN_AI=1
+
+FAILED=0
+RAN_ANY=0
+
+print_usage() {
+  cat <<EOF
+Usage: $0 [options]
+
+Options:
+  --frontend-dir DIR    Frontend directory (default: experience)
+  --backend-dir DIR     Backend directory (default: engine)
+  --ai-dir DIR          AI directory (default: neuron)
+  --npm-level LEVEL     npm/pnpm/yarn audit level (default: high)
+  --skip-frontend       Skip frontend dependency scan
+  --skip-backend        Skip backend dependency scan
+  --skip-ai             Skip AI dependency scan
+  -h, --help            Show help
+EOF
+}
+
+has_backend_manifest() {
+  find "$1" -maxdepth 5 -type f \( -name '*.sln' -o -name '*.csproj' \) -print -quit | grep -q .
+}
+
+has_ai_manifest() {
+  dir="$1"
+  if [ -f "${dir}/pyproject.toml" ] || [ -f "${dir}/setup.py" ] || [ -f "${dir}/requirements.txt" ]; then
+    return 0
+  fi
+  find "$dir" -maxdepth 3 -type f -name 'requirements*.txt' -print -quit | grep -q .
+}
+
+run_frontend_scan() {
+  if [ ! -d "$FRONTEND_DIR" ]; then
+    echo "SKIP (frontend): directory not found (${FRONTEND_DIR})"
+    return 0
+  fi
+
+  if [ ! -f "${FRONTEND_DIR}/package.json" ]; then
+    echo "SKIP (frontend): package.json not found (${FRONTEND_DIR})"
+    return 0
+  fi
+
+  RAN_ANY=1
+
+  if [ -n "${FRONTEND_DEP_SCAN_CMD:-}" ]; then
+    echo "Running frontend dependency scan via FRONTEND_DEP_SCAN_CMD."
+    (cd "$FRONTEND_DIR" || exit 2; "$FRONTEND_DEP_SCAN_CMD")
+    return $?
+  fi
+
+  if [ -f "${FRONTEND_DIR}/pnpm-lock.yaml" ] && command -v pnpm >/dev/null 2>&1; then
+    echo "Running pnpm audit (level: ${NPM_LEVEL})."
+    (cd "$FRONTEND_DIR" || exit 2; pnpm audit --audit-level "$NPM_LEVEL")
+    return $?
+  fi
+
+  if [ -f "${FRONTEND_DIR}/yarn.lock" ] && command -v yarn >/dev/null 2>&1; then
+    YARN_MAJOR=$(yarn --version 2>/dev/null | awk -F. '{print $1}')
+    if [ "${YARN_MAJOR:-0}" -ge 2 ]; then
+      echo "Running yarn npm audit (severity: ${NPM_LEVEL})."
+      (cd "$FRONTEND_DIR" || exit 2; yarn npm audit --severity "$NPM_LEVEL")
+    else
+      echo "Running yarn audit (level: ${NPM_LEVEL})."
+      (cd "$FRONTEND_DIR" || exit 2; yarn audit --level "$NPM_LEVEL")
+    fi
+    return $?
+  fi
+
+  if command -v npm >/dev/null 2>&1; then
+    echo "Running npm audit (level: ${NPM_LEVEL})."
+    (cd "$FRONTEND_DIR" || exit 2; npm audit --audit-level "$NPM_LEVEL")
+    return $?
+  fi
+
+  echo "FAIL (frontend): no supported package manager found (pnpm/yarn/npm)." >&2
+  return 2
+}
+
+run_backend_scan() {
+  if [ ! -d "$BACKEND_DIR" ]; then
+    echo "SKIP (backend): directory not found (${BACKEND_DIR})"
+    return 0
+  fi
+
+  if ! has_backend_manifest "$BACKEND_DIR"; then
+    echo "SKIP (backend): no .sln/.csproj found."
+    return 0
+  fi
+
+  RAN_ANY=1
+
+  if [ -n "${BACKEND_DEP_SCAN_CMD:-}" ]; then
+    echo "Running backend dependency scan via BACKEND_DEP_SCAN_CMD."
+    (cd "$BACKEND_DIR" || exit 2; "$BACKEND_DEP_SCAN_CMD")
+    return $?
+  fi
+
+  if ! command -v dotnet >/dev/null 2>&1; then
+    echo "FAIL (backend): dotnet not found in PATH." >&2
+    return 2
+  fi
+
+  DOTNET_TARGET=$(find "$BACKEND_DIR" -maxdepth 3 -type f -name '*.sln' | head -n 1)
+  if [ -z "$DOTNET_TARGET" ]; then
+    DOTNET_TARGET=$(find "$BACKEND_DIR" -maxdepth 5 -type f -name '*.csproj' | head -n 1)
+  fi
+
+  if [ -z "$DOTNET_TARGET" ]; then
+    echo "SKIP (backend): no target found for dotnet list package."
+    return 0
+  fi
+
+  echo "Running dotnet dependency vulnerability scan on ${DOTNET_TARGET}."
+  TMP_OUT=$(mktemp)
+  dotnet list "$DOTNET_TARGET" package --vulnerable --include-transitive --format json >"$TMP_OUT" 2>&1
+  rc=$?
+  cat "$TMP_OUT"
+
+  if [ $rc -ne 0 ]; then
+    rm -f "$TMP_OUT"
+    return $rc
+  fi
+
+  if ! command -v python3 >/dev/null 2>&1; then
+    echo "FAIL (backend): python3 not found; unable to parse dotnet JSON output." >&2
+    rm -f "$TMP_OUT"
+    return 2
+  fi
+
+  python3 - "$TMP_OUT" <<'PY'
+import json
+import sys
+
+path = sys.argv[1]
+try:
+    with open(path, "r", encoding="utf-8", errors="ignore") as fh:
+        data = json.load(fh)
+except Exception:
+    sys.exit(2)
+
+def count_vulns(node):
+    if isinstance(node, dict):
+        total = 0
+        for key, value in node.items():
+            if key == "vulnerabilities" and isinstance(value, list):
+                total += len(value)
+            else:
+                total += count_vulns(value)
+        return total
+    if isinstance(node, list):
+        return sum(count_vulns(item) for item in node)
+    return 0
+
+count = count_vulns(data)
+print(count)
+sys.exit(1 if count > 0 else 0)
+PY
+  parse_rc=$?
+  if [ $parse_rc -eq 1 ]; then
+    rm -f "$TMP_OUT"
+    echo "Vulnerable backend packages detected."
+    return 1
+  elif [ $parse_rc -ne 0 ]; then
+    rm -f "$TMP_OUT"
+    echo "FAIL (backend): unable to parse dotnet vulnerability output." >&2
+    return 2
+  fi
+
+  rm -f "$TMP_OUT"
+  echo "No vulnerable backend packages reported."
+  return 0
+}
+
+run_ai_scan() {
+  if [ ! -d "$AI_DIR" ]; then
+    echo "SKIP (ai): directory not found (${AI_DIR})"
+    return 0
+  fi
+
+  if ! has_ai_manifest "$AI_DIR"; then
+    echo "SKIP (ai): no Python dependency manifest found."
+    return 0
+  fi
+
+  RAN_ANY=1
+
+  if [ -n "${AI_DEP_SCAN_CMD:-}" ]; then
+    echo "Running AI dependency scan via AI_DEP_SCAN_CMD."
+    (cd "$AI_DIR" || exit 2; "$AI_DEP_SCAN_CMD")
+    return $?
+  fi
+
+  PIP_AUDIT_MODE=""
+  if command -v pip-audit >/dev/null 2>&1; then
+    PIP_AUDIT_MODE="bin"
+  elif command -v python3 >/dev/null 2>&1 && python3 -c "import pip_audit" >/dev/null 2>&1; then
+    PIP_AUDIT_MODE="py3"
+  elif command -v python >/dev/null 2>&1 && python -c "import pip_audit" >/dev/null 2>&1; then
+    PIP_AUDIT_MODE="py"
+  else
+    echo "FAIL (ai): pip-audit not found." >&2
+    return 2
+  fi
+
+  run_pip_audit() {
+    case "$PIP_AUDIT_MODE" in
+      bin) pip-audit "$@" ;;
+      py3) python3 -m pip_audit "$@" ;;
+      py)  python -m pip_audit "$@" ;;
+    esac
+  }
+
+  REQ_FILES=$(find "$AI_DIR" -maxdepth 3 -type f -name 'requirements*.txt' | sort)
+  if [ -n "$REQ_FILES" ]; then
+    rc=0
+    echo "$REQ_FILES" | while IFS= read -r req; do
+      [ -z "$req" ] && continue
+      echo "Running pip-audit for ${req}."
+      run_pip_audit -r "$req" || rc=1
+      if [ $rc -ne 0 ]; then
+        exit 1
+      fi
+    done
+    return $?
+  fi
+
+  echo "Running pip-audit using current environment in ${AI_DIR}."
+  (cd "$AI_DIR" || exit 2; run_pip_audit)
+  return $?
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --frontend-dir)
+      FRONTEND_DIR="$2"
+      shift 2
+      ;;
+    --backend-dir)
+      BACKEND_DIR="$2"
+      shift 2
+      ;;
+    --ai-dir)
+      AI_DIR="$2"
+      shift 2
+      ;;
+    --npm-level)
+      NPM_LEVEL="$2"
+      shift 2
+      ;;
+    --skip-frontend)
+      RUN_FRONTEND=0
+      shift
+      ;;
+    --skip-backend)
+      RUN_BACKEND=0
+      shift
+      ;;
+    --skip-ai)
+      RUN_AI=0
+      shift
+      ;;
+    -h|--help)
+      print_usage
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1" >&2
+      print_usage >&2
+      exit 2
+      ;;
+  esac
+done
+
+echo "=== Dependency Vulnerability Scan ==="
+
+if [ "$RUN_FRONTEND" -eq 1 ]; then
+  echo "--- Frontend ---"
+  run_frontend_scan
+  rc=$?
+  if [ $rc -ne 0 ]; then
+    FAILED=1
+    echo "FAIL (frontend): dependency scan failed (exit ${rc})."
+  else
+    echo "OK (frontend): dependency scan passed or skipped."
+  fi
+fi
+
+if [ "$RUN_BACKEND" -eq 1 ]; then
+  echo "--- Backend ---"
+  run_backend_scan
+  rc=$?
+  if [ $rc -ne 0 ]; then
+    FAILED=1
+    echo "FAIL (backend): dependency scan failed (exit ${rc})."
+  else
+    echo "OK (backend): dependency scan passed or skipped."
+  fi
+fi
+
+if [ "$RUN_AI" -eq 1 ]; then
+  echo "--- AI ---"
+  run_ai_scan
+  rc=$?
+  if [ $rc -ne 0 ]; then
+    FAILED=1
+    echo "FAIL (ai): dependency scan failed (exit ${rc})."
+  else
+    echo "OK (ai): dependency scan passed or skipped."
+  fi
+fi
+
+if [ "$RAN_ANY" -eq 0 ]; then
+  echo "No dependency scans were executed."
+  exit 2
+fi
+
+if [ "$FAILED" -ne 0 ]; then
+  echo "Dependency scan completed with failures."
+  exit 1
+fi
+
+echo "Dependency scan completed successfully."
+exit 0
+
+
+FILE agents/security/scripts/run-dast-scan.sh
+#!/bin/sh
+# run-dast-scan.sh -- Run dynamic application security testing (DAST) with OWASP ZAP baseline.
+#
+# Usage:
+#   sh run-dast-scan.sh --target URL [options] [-- <zap-extra-args>]
+#
+# Options:
+#   --target URL        Target base URL (required unless DAST_TARGET_URL/TARGET_URL set)
+#   --max-minutes N     Spider time in minutes (default: 5)
+#   --report-dir DIR    Output directory for report (default: security-reports)
+#   --ignore-warn       Ignore warning-level findings (passes -I to ZAP)
+#   -h, --help          Show help
+#
+# Env overrides:
+#   DAST_TARGET_URL     Target URL if --target is omitted
+#   DAST_SCAN_CMD       Custom executable to run instead of ZAP
+#
+# Exit codes:
+#   0  No blocking issues found
+#   1  Security findings detected
+#   2  Setup/usage/tooling error
+
+TARGET_URL="${TARGET_URL:-${DAST_TARGET_URL:-}}"
+MAX_MINUTES="${MAX_MINUTES:-5}"
+REPORT_DIR="${REPORT_DIR:-security-reports}"
+IGNORE_WARN=0
+
+print_usage() {
+  cat <<EOF
+Usage: $0 --target URL [options] [-- <zap-extra-args>]
+
+Options:
+  --target URL        Target base URL
+  --max-minutes N     Spider time in minutes (default: 5)
+  --report-dir DIR    Output directory for report (default: security-reports)
+  --ignore-warn       Ignore warning-level findings
+  -h, --help          Show help
+EOF
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --target)
+      TARGET_URL="$2"
+      shift 2
+      ;;
+    --max-minutes)
+      MAX_MINUTES="$2"
+      shift 2
+      ;;
+    --report-dir)
+      REPORT_DIR="$2"
+      shift 2
+      ;;
+    --ignore-warn)
+      IGNORE_WARN=1
+      shift
+      ;;
+    -h|--help)
+      print_usage
+      exit 0
+      ;;
+    --)
+      shift
+      break
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+if [ -z "$TARGET_URL" ]; then
+  echo "ERROR: target URL is required (--target or DAST_TARGET_URL)." >&2
+  exit 2
+fi
+
+if [ -n "${DAST_SCAN_CMD:-}" ]; then
+  echo "Running DAST via DAST_SCAN_CMD against ${TARGET_URL}"
+  export DAST_TARGET_URL="$TARGET_URL"
+  "$DAST_SCAN_CMD" "$@"
+  exit $?
+fi
+
+mkdir -p "$REPORT_DIR"
+REPORT_DIR_ABS=$(CDPATH= cd -- "$REPORT_DIR" && pwd)
+STAMP=$(date +%Y%m%d-%H%M%S)
+REPORT_NAME="dast-zap-baseline-${STAMP}.html"
+REPORT_PATH="${REPORT_DIR_ABS}/${REPORT_NAME}"
+
+RUNNER=""
+if command -v zap-baseline.py >/dev/null 2>&1; then
+  RUNNER="local"
+elif command -v docker >/dev/null 2>&1; then
+  RUNNER="docker"
+else
+  echo "ERROR: neither zap-baseline.py nor docker is available." >&2
+  echo "Install OWASP ZAP CLI or docker, or set DAST_SCAN_CMD." >&2
+  exit 2
+fi
+
+echo "Running DAST scan with OWASP ZAP baseline (${RUNNER})"
+echo "Target: ${TARGET_URL}"
+echo "Report: ${REPORT_PATH}"
+
+if [ "$RUNNER" = "local" ]; then
+  if [ "$IGNORE_WARN" -eq 1 ]; then
+    zap-baseline.py -t "$TARGET_URL" -m "$MAX_MINUTES" -I -r "$REPORT_PATH" "$@"
+  else
+    zap-baseline.py -t "$TARGET_URL" -m "$MAX_MINUTES" -r "$REPORT_PATH" "$@"
+  fi
+else
+  if [ "$IGNORE_WARN" -eq 1 ]; then
+    docker run --rm -v "${REPORT_DIR_ABS}:/zap/wrk/:rw" owasp/zap2docker-stable \
+      zap-baseline.py -t "$TARGET_URL" -m "$MAX_MINUTES" -I -r "$REPORT_NAME" "$@"
+  else
+    docker run --rm -v "${REPORT_DIR_ABS}:/zap/wrk/:rw" owasp/zap2docker-stable \
+      zap-baseline.py -t "$TARGET_URL" -m "$MAX_MINUTES" -r "$REPORT_NAME" "$@"
+  fi
+fi
+
+rc=$?
+case "$rc" in
+  0)
+    echo "DAST scan completed with no blocking issues."
+    exit 0
+    ;;
+  1|2)
+    echo "DAST findings detected. Review report: ${REPORT_PATH}"
+    exit 1
+    ;;
+  *)
+    echo "DAST scan failed (exit ${rc})."
+    exit 2
+    ;;
+esac
+
+
+FILE agents/security/scripts/run-sast-scan.sh
+#!/bin/sh
+# run-sast-scan.sh -- Run static application security testing (SAST).
+#
+# Usage:
+#   sh run-sast-scan.sh [options] [-- <semgrep-extra-args>]
+#
+# Options:
+#   --path DIR          Path to scan (default: .)
+#   --config CONFIG     Semgrep config (default: auto)
+#   --report-dir DIR    Output directory for SARIF report (default: security-reports)
+#   --no-error          Do not fail build on findings (omit --error)
+#   -h, --help          Show help
+#
+# Env override:
+#   SAST_SCAN_CMD       Custom executable to run instead of semgrep
+#
+# Exit codes:
+#   0  Scan passed (or findings allowed with --no-error)
+#   1  Findings detected (default behavior)
+#   2  Setup/usage/tooling error
+
+TARGET_PATH="${TARGET_PATH:-.}"
+SAST_CONFIG="${SAST_CONFIG:-auto}"
+REPORT_DIR="${REPORT_DIR:-security-reports}"
+ERROR_ON_FINDINGS=1
+
+print_usage() {
+  cat <<EOF
+Usage: $0 [options] [-- <semgrep-extra-args>]
+
+Options:
+  --path DIR          Path to scan (default: .)
+  --config CONFIG     Semgrep config (default: auto)
+  --report-dir DIR    Output directory for SARIF report (default: security-reports)
+  --no-error          Do not fail build on findings (omit --error)
+  -h, --help          Show help
+EOF
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --path)
+      TARGET_PATH="$2"
+      shift 2
+      ;;
+    --config)
+      SAST_CONFIG="$2"
+      shift 2
+      ;;
+    --report-dir)
+      REPORT_DIR="$2"
+      shift 2
+      ;;
+    --no-error)
+      ERROR_ON_FINDINGS=0
+      shift
+      ;;
+    -h|--help)
+      print_usage
+      exit 0
+      ;;
+    --)
+      shift
+      break
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+if [ ! -d "$TARGET_PATH" ]; then
+  echo "ERROR: scan path not found: $TARGET_PATH" >&2
+  exit 2
+fi
+
+if [ -n "${SAST_SCAN_CMD:-}" ]; then
+  echo "Running SAST via SAST_SCAN_CMD in $TARGET_PATH"
+  (
+    cd "$TARGET_PATH" || exit 2
+    "$SAST_SCAN_CMD" "$@"
+  )
+  exit $?
+fi
+
+if ! command -v semgrep >/dev/null 2>&1; then
+  echo "ERROR: semgrep not found in PATH." >&2
+  echo "Install semgrep or set SAST_SCAN_CMD." >&2
+  exit 2
+fi
+
+mkdir -p "$REPORT_DIR"
+REPORT_DIR_ABS=$(CDPATH= cd -- "$REPORT_DIR" && pwd)
+STAMP=$(date +%Y%m%d-%H%M%S)
+REPORT_PATH="${REPORT_DIR_ABS}/sast-semgrep-${STAMP}.sarif"
+
+echo "Running semgrep SAST scan on ${TARGET_PATH} (config: ${SAST_CONFIG})"
+echo "Report: ${REPORT_PATH}"
+
+if [ "$ERROR_ON_FINDINGS" -eq 1 ]; then
+  semgrep scan --config "$SAST_CONFIG" --error --sarif --output "$REPORT_PATH" "$TARGET_PATH" "$@"
+else
+  semgrep scan --config "$SAST_CONFIG" --sarif --output "$REPORT_PATH" "$TARGET_PATH" "$@"
+fi
+
+rc=$?
+if [ $rc -eq 0 ]; then
+  echo "SAST scan completed with no blocking findings."
+  exit 0
+fi
+
+if [ $rc -eq 1 ]; then
+  echo "SAST findings detected. Review report: ${REPORT_PATH}"
+  exit 1
+fi
+
+echo "SAST scan failed (exit ${rc})."
+exit 2
+

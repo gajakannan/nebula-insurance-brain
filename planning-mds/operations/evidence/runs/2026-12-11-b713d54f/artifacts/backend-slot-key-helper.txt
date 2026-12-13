@@ -1,0 +1,46 @@
+    key=_key("hasTaxId"),
+    release_ref=TEST_RELEASE,
+    cardinality=Cardinality.SINGLE,
+    value_type=ValueType.IDENTIFIER,
+)
+RELATED_TO = PredicateContract(
+    key=_key("relatedTo"),
+    release_ref=TEST_RELEASE,
+    cardinality=Cardinality.RELATIONSHIP,
+    value_type=ValueType.DECIMAL,
+    qualifiers=(QualifierSpec("role", ValueType.CODE),),
+)
+AGGREGATE_LIMIT = PredicateContract(
+    key=_key("hasAggregateLimit"),
+    release_ref=TEST_RELEASE,
+    cardinality=Cardinality.SINGLE,
+    value_type=ValueType.MONEY,
+)
+EFFECTIVE_DATE = PredicateContract(
+    key=_key("hasEffectiveDate"),
+    release_ref=TEST_RELEASE,
+    cardinality=Cardinality.SINGLE,
+    value_type=ValueType.DATE,
+)
+BAD_CARDINALITY = PredicateContract(
+    key=_key("hasBadCardinality"),
+    release_ref=TEST_RELEASE,
+    cardinality="PAIR",
+    value_type=ValueType.TEXT,
+)
+
+TEST_PREDICATES: tuple[PredicateContract, ...] = (
+    LIMIT_AMOUNT,
+    LIMIT_AMOUNT_AS_MULTI,
+    ADDITIONAL_INSURED,
+    POLICY_NUMBER,
+    TAX_ID,
+    RELATED_TO,
+    AGGREGATE_LIMIT,
+    EFFECTIVE_DATE,
+    BAD_CARDINALITY,
+)
+
+
+def test_registry(extra: Iterable[PredicateContract] = ()) -> StaticPredicateRegistry:
+    """System predicates plus the `test` namespace (test composition only)."""

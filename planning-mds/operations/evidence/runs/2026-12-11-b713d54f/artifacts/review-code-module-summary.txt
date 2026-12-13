@@ -1,0 +1,2109 @@
+{
+  "authoring_schema": "ontology-module-authoring/v1",
+  "constraints": [
+    {
+      "applicability": "the selected GL coverage and requested basis after authorization, scope and conflict checks",
+      "construct": "minCardinality",
+      "consumer": "F0065 guideline assessment",
+      "data_basis": "asserted",
+      "id": "insurance.gl.constraint.complete-limit",
+      "on_nonconformance": "report the missing input; the assessment outcome is UNKNOWN",
+      "property": "insurance.gl.coverage.limit",
+      "severity": "violation",
+      "stage": "assessment-preconditions",
+      "subject": "insurance.gl.coverage",
+      "value": 1
+    },
+    {
+      "applicability": "a GL policy package received for one policy term",
+      "construct": "custom",
+      "consumer": "F0014 package completeness",
+      "data_basis": "asserted",
+      "expression": "A GL package expects its declarations, the coverage form matching its trigger (CG 00 01 for occurrence, CG 00 02 for claims-made) and every form or endorsement its forms schedule lists. An unknown trigger leaves the coverage form undetermined, not missing.",
+      "id": "insurance.gl.constraint.expected-forms",
+      "on_nonconformance": "report each missing component as INCOMPLETE; never create a negative coverage fact",
+      "severity": "violation",
+      "stage": "consumer-defined",
+      "subject": "insurance.gl.coverage"
+    },
+    {
+      "applicability": "every GL coverage in an example snapshot",
+      "construct": "maxCardinality",
+      "consumer": "semantic-examples gate",
+      "data_basis": "asserted",
+      "id": "insurance.gl.constraint.one-trigger",
+      "on_nonconformance": "fail the example",
+      "property": "insurance.coverage.trigger",
+      "severity": "violation",
+      "stage": "example-validation",
+      "subject": "insurance.gl.coverage",
+      "value": 1
+    },
+    {
+      "applicability": "every GL coverage with a retroactive date",
+      "construct": "custom",
+      "consumer": "semantic-examples gate",
+      "data_basis": "asserted",
+      "expression": "A retroactive date is allowed only when the coverage trigger is claims-made.",
+      "id": "insurance.gl.constraint.retro-date-claims-made-only",
+      "on_nonconformance": "fail the example",
+      "property": "insurance.gl.coverage.retroactive-date",
+      "severity": "violation",
+      "stage": "example-validation",
+      "subject": "insurance.gl.coverage"
+    },
+    {
+      "applicability": "every supplied limit, deductible and retention value in an example snapshot",
+      "construct": "custom",
+      "consumer": "semantic-examples gate",
+      "data_basis": "asserted",
+      "expression": "A supplied amount is an exact non-negative decimal with an ISO 4217 currency and a basis equal to its basis qualifier.",
+      "id": "insurance.gl.constraint.supplied-limit-well-formed",
+      "on_nonconformance": "fail the example; a malformed value is not a missing value",
+      "property": "insurance.gl.coverage.limit",
+      "severity": "violation",
+      "stage": "example-validation",
+      "subject": "insurance.gl.coverage"
+    }
+  ],
+  "module": {
+    "dependencies": [
+      "foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020",
+      "insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5"
+    ],
+    "id": "general-liability",
+    "predicate_namespace": "gl",
+    "version": 1
+  },
+  "projection": [
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "HAS_DEDUCTIBLE",
+      "property": "insurance.gl.coverage.deductible"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "HAS_LIMIT",
+      "property": "insurance.gl.coverage.limit"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "HAS_RETENTION",
+      "property": "insurance.gl.coverage.retention"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "retroactive_date",
+      "property": "insurance.gl.coverage.retroactive-date"
+    }
+  ],
+  "terms": [
+    {
+      "code_of": "insurance.coverage-trigger",
+      "definition": "Coverage applies to claims first made during the policy period for injury or damage after the retroactive date.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.coverage-trigger.claims-made",
+      "iri": "urn:nebula:ont:insurance.coverage-trigger.claims-made",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Claims-made"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.coverage-trigger",
+      "definition": "Coverage applies to injury or damage that happens during the policy period, whenever the claim is made.",
+      "examples": [
+        "planning-mds/examples/ontology-interchange/README.md"
+      ],
+      "id": "insurance.coverage-trigger.occurrence",
+      "iri": "urn:nebula:ont:insurance.coverage-trigger.occurrence",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Occurrence"
+      },
+      "regression_cases": [
+        "planning-mds/examples/neurosymbolic-gl/cases.md"
+      ]
+    },
+    {
+      "definition": "General liability coverage for bodily injury, property damage and personal and advertising injury, whether standalone or a liability section of a package.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.gl.coverage",
+      "iri": "urn:nebula:ont:insurance.gl.coverage",
+      "kind": "class",
+      "labels": {
+        "en-US": "Commercial general liability coverage"
+      },
+      "parents": [
+        "insurance.coverage"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md",
+        "planning-mds/examples/neurosymbolic-gl/cases.md"
+      ]
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "A deductible of this coverage. Its money value carries exact amount, ISO 4217 currency and basis; the basis qualifier selects the slot (ADR-0084 D3).",
+      "domain": "insurance.gl.coverage",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.gl.coverage.deductible",
+      "iri": "urn:nebula:ont:insurance.gl.coverage.deductible",
+      "kind": "datatype_property",
+      "labels": {
+        "en-US": "Deductible"
+      },
+      "predicate_key": "gl:deductible@v1",
+      "qualifiers": [
+        {
+          "code_of": "insurance.limit-basis",
+          "name": "basis",
+          "required": true,
+          "value_type": "code"
+        },
+        {
+          "name": "location",
+          "range": "insurance.location",
+          "required": false,
+          "value_type": "entity_ref"
+        }
+      ],
+      "range": "xsd:string",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "STATE",
+      "value_type": "money"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "A limit of this coverage (hasLimit). Its money value carries exact amount, ISO 4217 currency and basis; the basis qualifier selects the slot (ADR-0084 D3).",
+      "domain": "insurance.gl.coverage",
+      "examples": [
+        "planning-mds/examples/ontology-interchange/README.md"
+      ],
+      "id": "insurance.gl.coverage.limit",
+      "iri": "urn:nebula:ont:insurance.gl.coverage.limit",
+      "kind": "datatype_property",
+      "labels": {
+        "en-US": "Has limit"
+      },
+      "predicate_key": "gl:limit@v1",
+      "qualifiers": [
+        {
+          "code_of": "insurance.limit-basis",
+          "name": "basis",
+          "required": true,
+          "value_type": "code"
+        },
+        {
+          "name": "location",
+          "range": "insurance.location",
+          "required": false,
+          "value_type": "entity_ref"
+        }
+      ],
+      "range": "xsd:string",
+      "regression_cases": [
+        "planning-mds/examples/neurosymbolic-gl/cases.md"
+      ],
+      "temporal_kind": "STATE",
+      "value_type": "money"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "A self-insured retention of this coverage; never the same slot as a deductible. Its money value carries exact amount, ISO 4217 currency and basis; the basis qualifier selects the slot (ADR-0084 D3).",
+      "domain": "insurance.gl.coverage",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.gl.coverage.retention",
+      "iri": "urn:nebula:ont:insurance.gl.coverage.retention",
+      "kind": "datatype_property",
+      "labels": {
+        "en-US": "Retention"
+      },
+      "predicate_key": "gl:retention@v1",
+      "qualifiers": [
+        {
+          "code_of": "insurance.limit-basis",
+          "name": "basis",
+          "required": true,
+          "value_type": "code"
+        },
+        {
+          "name": "location",
+          "range": "insurance.location",
+          "required": false,
+          "value_type": "entity_ref"
+        }
+      ],
+      "range": "xsd:string",
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "temporal_kind": "STATE",
+      "value_type": "money"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The date before which injury or damage is not covered under a claims-made trigger.",
+      "domain": "insurance.gl.coverage",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.gl.coverage.retroactive-date",
+      "iri": "urn:nebula:ont:insurance.gl.coverage.retroactive-date",
+      "kind": "datatype_property",
+      "labels": {
+        "en-US": "Retroactive date"
+      },
+      "predicate_key": "gl:retroactiveDate@v1",
+      "range": "xsd:date",
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "temporal_kind": "STATE",
+      "value_type": "date"
+    },
+    {
+      "code_of": "insurance.limit-basis",
+      "definition": "The most paid in a policy term for all claims under a coverage without a more specific aggregate.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.limit-basis.aggregate",
+      "iri": "urn:nebula:ont:insurance.limit-basis.aggregate",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Aggregate"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.limit-basis",
+      "definition": "The most paid for damage to premises rented to the insured; usual in commercial general liability.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.limit-basis.damage-to-premises-rented",
+      "iri": "urn:nebula:ont:insurance.limit-basis.damage-to-premises-rented",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Damage to premises rented"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.limit-basis",
+      "definition": "The most paid for all damages from one occurrence; usual in commercial general liability.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.limit-basis.each-occurrence",
+      "iri": "urn:nebula:ont:insurance.limit-basis.each-occurrence",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Each occurrence"
+      },
+      "regression_cases": [
+        "planning-mds/examples/neurosymbolic-gl/cases.md"
+      ]
+    },
+    {
+      "code_of": "insurance.limit-basis",
+      "definition": "The most paid in a policy term for all damages except those under a separate aggregate; usual in commercial general liability.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.limit-basis.general-aggregate",
+      "iri": "urn:nebula:ont:insurance.limit-basis.general-aggregate",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "General aggregate"
+      },
+      "regression_cases": [
+        "planning-mds/examples/neurosymbolic-gl/cases.md"
+      ]
+    },
+    {
+      "code_of": "insurance.limit-basis",
+      "definition": "The most paid for medical expenses of any one person; usual in commercial general liability.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.limit-basis.medical-expense",
+      "iri": "urn:nebula:ont:insurance.limit-basis.medical-expense",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Medical expense"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.limit-basis",
+      "definition": "The most paid for one accident; usual in auto coverages, declared for breadth.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.limit-basis.per-accident",
+      "iri": "urn:nebula:ont:insurance.limit-basis.per-accident",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Per accident"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.limit-basis",
+      "definition": "The most paid, or the amount borne, for one claim; used by claims-made limits, deductibles and retentions.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.limit-basis.per-claim",
+      "iri": "urn:nebula:ont:insurance.limit-basis.per-claim",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Per claim"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.limit-basis",
+      "definition": "The most paid for one person's injury; usual in auto and medical coverages, declared for breadth.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.limit-basis.per-person",
+      "iri": "urn:nebula:ont:insurance.limit-basis.per-person",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Per person"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.limit-basis",
+      "definition": "The most paid for personal and advertising injury to any one person or organization; usual in commercial general liability.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.limit-basis.personal-advertising-injury",
+      "iri": "urn:nebula:ont:insurance.limit-basis.personal-advertising-injury",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Personal and advertising injury"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.limit-basis",
+      "definition": "The most paid in a policy term for products-completed operations damages; usual in commercial general liability.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.limit-basis.products-completed-operations-aggregate",
+      "iri": "urn:nebula:ont:insurance.limit-basis.products-completed-operations-aggregate",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Products-completed operations aggregate"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    }
+  ]
+}
+{
+  "authoring_schema": "ontology-module-authoring/v1",
+  "constraints": [
+    {
+      "applicability": "every endorsement in an example snapshot",
+      "construct": "minCardinality",
+      "consumer": "semantic-examples gate",
+      "data_basis": "asserted",
+      "id": "insurance.constraint.endorsement-amends-term",
+      "on_nonconformance": "fail the example",
+      "property": "insurance.endorsement.amends",
+      "severity": "violation",
+      "stage": "example-validation",
+      "subject": "insurance.endorsement",
+      "value": 1
+    },
+    {
+      "applicability": "every endorsement in an example snapshot",
+      "construct": "minCardinality",
+      "consumer": "semantic-examples gate",
+      "data_basis": "asserted",
+      "id": "insurance.constraint.endorsement-complete",
+      "on_nonconformance": "fail the example",
+      "property": "insurance.endorsement.operation",
+      "severity": "violation",
+      "stage": "example-validation",
+      "subject": "insurance.endorsement",
+      "value": 1
+    },
+    {
+      "applicability": "coverage-form identity snapshots in the insurance-core and GL teaching cases",
+      "construct": "minCardinality",
+      "consumer": "semantic-examples gate",
+      "data_basis": "asserted",
+      "id": "insurance.constraint.form-has-edition",
+      "on_nonconformance": "fail the example",
+      "property": "insurance.coverage-form.edition",
+      "severity": "violation",
+      "stage": "example-validation",
+      "subject": "insurance.coverage-form",
+      "value": 1
+    },
+    {
+      "applicability": "coverage-form identity snapshots in the insurance-core and GL teaching cases",
+      "construct": "minCardinality",
+      "consumer": "semantic-examples gate",
+      "data_basis": "asserted",
+      "id": "insurance.constraint.form-has-identifier",
+      "on_nonconformance": "fail the example",
+      "property": "insurance.coverage-form.form-identifier",
+      "severity": "violation",
+      "stage": "example-validation",
+      "subject": "insurance.coverage-form",
+      "value": 1
+    },
+    {
+      "applicability": "every policy at one valid/known coordinate",
+      "construct": "maxCardinality",
+      "consumer": "F0017/F0018 canonical admission",
+      "data_basis": "asserted",
+      "id": "insurance.constraint.one-account-per-policy",
+      "on_nonconformance": "refuse the commit",
+      "property": "insurance.policy.account",
+      "severity": "violation",
+      "stage": "canonical-admission",
+      "subject": "insurance.policy",
+      "value": 1
+    },
+    {
+      "applicability": "every policy term at one valid/known coordinate",
+      "construct": "maxCardinality",
+      "consumer": "F0017/F0018 canonical admission",
+      "data_basis": "asserted",
+      "id": "insurance.constraint.one-policy-per-term",
+      "on_nonconformance": "refuse the commit",
+      "property": "insurance.policy-term.policy",
+      "severity": "violation",
+      "stage": "canonical-admission",
+      "subject": "insurance.policy-term",
+      "value": 1
+    },
+    {
+      "applicability": "every policy at one valid/known coordinate",
+      "construct": "maxCardinality",
+      "consumer": "F0017/F0018 canonical admission",
+      "data_basis": "asserted",
+      "id": "insurance.constraint.one-program-per-policy",
+      "on_nonconformance": "refuse the commit",
+      "property": "insurance.policy.program",
+      "severity": "violation",
+      "stage": "canonical-admission",
+      "subject": "insurance.policy",
+      "value": 1
+    },
+    {
+      "applicability": "policy snapshots in the Cedar Bridge example",
+      "construct": "minCardinality",
+      "consumer": "semantic-examples gate",
+      "data_basis": "asserted",
+      "id": "insurance.constraint.policy-has-account",
+      "on_nonconformance": "fail the example",
+      "property": "insurance.policy.account",
+      "severity": "violation",
+      "stage": "example-validation",
+      "subject": "insurance.policy",
+      "value": 1
+    },
+    {
+      "applicability": "policy snapshots in the insurance-core and GL teaching cases",
+      "construct": "minCardinality",
+      "consumer": "semantic-examples gate",
+      "data_basis": {
+        "inferred": "nebula-tbox-subset/v1"
+      },
+      "id": "insurance.constraint.policy-has-term",
+      "on_nonconformance": "fail the example",
+      "property": "insurance.policy.term",
+      "severity": "violation",
+      "stage": "example-validation",
+      "subject": "insurance.policy",
+      "value": 1
+    },
+    {
+      "applicability": "every policy number in an example snapshot",
+      "construct": "custom",
+      "consumer": "semantic-examples gate",
+      "data_basis": "asserted",
+      "expression": "A policy number carries its issuing carrier scheme and identifier type; a bare number is malformed.",
+      "id": "insurance.constraint.policy-number-scoped",
+      "on_nonconformance": "fail the example",
+      "property": "insurance.policy-term.policy-number",
+      "severity": "violation",
+      "stage": "example-validation",
+      "subject": "insurance.policy-term"
+    },
+    {
+      "applicability": "program snapshots in the insurance-core and GL teaching cases",
+      "construct": "minCardinality",
+      "consumer": "semantic-examples gate",
+      "data_basis": "asserted",
+      "id": "insurance.constraint.program-has-account",
+      "on_nonconformance": "fail the example",
+      "property": "insurance.program.account",
+      "severity": "violation",
+      "stage": "example-validation",
+      "subject": "insurance.program",
+      "value": 1
+    },
+    {
+      "applicability": "the composed release closure",
+      "construct": "disjoint",
+      "consumer": "insurance-core compiler",
+      "data_basis": "asserted",
+      "id": "insurance.constraint.role-classes-not-party-types",
+      "on_nonconformance": "refuse the release",
+      "severity": "violation",
+      "stage": "authoring",
+      "subject": "foundation.party",
+      "with": [
+        "foundation.role",
+        "insurance.broker",
+        "insurance.carrier",
+        "insurance.insured",
+        "insurance.mga",
+        "insurance.underwriter"
+      ]
+    },
+    {
+      "applicability": "policy-term snapshots in the insurance-core and GL teaching cases",
+      "construct": "minCardinality",
+      "consumer": "semantic-examples gate",
+      "data_basis": "asserted",
+      "id": "insurance.constraint.term-has-policy",
+      "on_nonconformance": "fail the example",
+      "property": "insurance.policy-term.policy",
+      "severity": "violation",
+      "stage": "example-validation",
+      "subject": "insurance.policy-term",
+      "value": 1
+    }
+  ],
+  "module": {
+    "dependencies": [
+      "foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020"
+    ],
+    "id": "insurance-core",
+    "predicate_namespace": "ins",
+    "version": 1
+  },
+  "projection": [
+    {
+      "disposition": "omitted",
+      "property": "insurance.coverage-form.coverage",
+      "reason": "Inverse of has form; derived, never materialized as a duplicate edge."
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "edition",
+      "property": "insurance.coverage-form.edition"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "form_identifier",
+      "property": "insurance.coverage-form.form-identifier"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "HAS_FORM",
+      "property": "insurance.coverage.form"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "COVERAGE_OF_TERM",
+      "property": "insurance.coverage.policy-term"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "HAS_TRIGGER",
+      "property": "insurance.coverage.trigger"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "AFFECTS_COVERAGE",
+      "property": "insurance.endorsement.affected-coverage"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "AFFECTS_LOCATION",
+      "property": "insurance.endorsement.affected-location"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "AMENDS",
+      "property": "insurance.endorsement.amends"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "effective_date",
+      "property": "insurance.endorsement.effective-date"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "operation",
+      "property": "insurance.endorsement.operation"
+    },
+    {
+      "disposition": "omitted",
+      "property": "insurance.name",
+      "reason": "Names are served by the system name predicates and the entity_alias projection (ADR-0066), not by this mapping."
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "effective_date",
+      "property": "insurance.policy-term.effective-date"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "expiration_date",
+      "property": "insurance.policy-term.expiration-date"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "period_convention",
+      "property": "insurance.policy-term.period-convention"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "TERM_OF_POLICY",
+      "property": "insurance.policy-term.policy"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "policy_number",
+      "property": "insurance.policy-term.policy-number"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "product",
+      "property": "insurance.policy-term.product"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "POLICY_ACCOUNT",
+      "property": "insurance.policy.account"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "POLICY_PROGRAM",
+      "property": "insurance.policy.program"
+    },
+    {
+      "disposition": "omitted",
+      "property": "insurance.policy.term",
+      "reason": "Inverse of term of policy; derived, never materialized as a duplicate edge."
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "PROGRAM_ACCOUNT",
+      "property": "insurance.program.account"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "SUBMISSION_ACCOUNT",
+      "property": "insurance.submission.account"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "REQUESTS_TERM",
+      "property": "insurance.submission.requested-term"
+    }
+  ],
+  "terms": [
+    {
+      "definition": "A temporary agreement that provides coverage until a policy is issued. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.binder",
+      "iri": "urn:nebula:ont:insurance.binder",
+      "kind": "class",
+      "labels": {
+        "en-US": "Binder"
+      },
+      "parents": [
+        "foundation.agreement"
+      ],
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "definition": "A role played by an organization or person through a broker-of-record or placement-broker assignment; it never types the party.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.broker",
+      "iri": "urn:nebula:ont:insurance.broker",
+      "kind": "class",
+      "labels": {
+        "en-US": "Broker"
+      },
+      "parents": [
+        "foundation.role"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "definition": "A role played by an organization through an issuing-carrier assignment on a policy term; it never types the party.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.carrier",
+      "iri": "urn:nebula:ont:insurance.carrier",
+      "kind": "class",
+      "labels": {
+        "en-US": "Carrier"
+      },
+      "parents": [
+        "foundation.role"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "definition": "A demand made under a policy for a loss. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the claims module owns its runtime semantics.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.claim",
+      "iri": "urn:nebula:ont:insurance.claim",
+      "kind": "class",
+      "labels": {
+        "en-US": "Claim"
+      },
+      "parents": [
+        "foundation.event"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "definition": "A grant of insurance within one policy term, with its own form, trigger and monetary terms.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.coverage",
+      "iri": "urn:nebula:ont:insurance.coverage",
+      "kind": "class",
+      "labels": {
+        "en-US": "Coverage"
+      },
+      "parents": [
+        "foundation.thing"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "definition": "A standard or manuscript form identified by issuer, form number and edition; its wording is never stored.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.coverage-form",
+      "iri": "urn:nebula:ont:insurance.coverage-form",
+      "kind": "class",
+      "labels": {
+        "en-US": "Coverage form"
+      },
+      "parents": [
+        "foundation.document"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "definition": "A coverage written on this form; derived as the inverse of has form.",
+      "domain": "insurance.coverage-form",
+      "examples": [
+        "planning-mds/examples/ontology-interchange/README.md"
+      ],
+      "id": "insurance.coverage-form.coverage",
+      "inverse_of": "insurance.coverage.form",
+      "iri": "urn:nebula:ont:insurance.coverage-form.coverage",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Form of coverage"
+      },
+      "range": "insurance.coverage",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "STATE"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The edition of the form as printed on it, kept verbatim.",
+      "domain": "insurance.coverage-form",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.coverage-form.edition",
+      "iri": "urn:nebula:ont:insurance.coverage-form.edition",
+      "kind": "datatype_property",
+      "labels": {
+        "en-US": "Form edition"
+      },
+      "predicate_key": "ins:formEdition@v1",
+      "range": "xsd:string",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "ETERNAL",
+      "value_type": "text"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The scoped identifier of a form: issuer scheme, form-number type and form number.",
+      "domain": "insurance.coverage-form",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.coverage-form.form-identifier",
+      "iri": "urn:nebula:ont:insurance.coverage-form.form-identifier",
+      "kind": "datatype_property",
+      "labels": {
+        "en-US": "Form identifier"
+      },
+      "predicate_key": "ins:formIdentifier@v1",
+      "range": "xsd:string",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "ETERNAL",
+      "value_type": "identifier"
+    },
+    {
+      "definition": "A monetary or conditional term of a coverage, such as a limit, deductible or retention.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.coverage-term",
+      "iri": "urn:nebula:ont:insurance.coverage-term",
+      "kind": "class",
+      "labels": {
+        "en-US": "Coverage term"
+      },
+      "parents": [
+        "foundation.thing"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/neurosymbolic-gl/cases.md"
+      ]
+    },
+    {
+      "definition": "The event that brings a claim within a coverage's policy period, such as occurrence or claims-made.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.coverage-trigger",
+      "iri": "urn:nebula:ont:insurance.coverage-trigger",
+      "kind": "class",
+      "labels": {
+        "en-US": "Coverage trigger"
+      },
+      "parents": [
+        "foundation.thing"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/neurosymbolic-gl/cases.md"
+      ]
+    },
+    {
+      "cardinality": "RELATIONSHIP",
+      "definition": "A coverage form this coverage is written on (hasForm).",
+      "domain": "insurance.coverage",
+      "examples": [
+        "planning-mds/examples/ontology-interchange/README.md"
+      ],
+      "id": "insurance.coverage.form",
+      "iri": "urn:nebula:ont:insurance.coverage.form",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Has form"
+      },
+      "predicate_key": "ins:coverageForm@v1",
+      "range": "insurance.coverage-form",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "STATE",
+      "value_type": "entity_ref"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The policy term this coverage is granted in; a product's composition is the set of its terms' coverages.",
+      "domain": "insurance.coverage",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.coverage.policy-term",
+      "iri": "urn:nebula:ont:insurance.coverage.policy-term",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Coverage term"
+      },
+      "predicate_key": "ins:coveragePolicyTerm@v1",
+      "range": "insurance.policy-term",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "ETERNAL",
+      "value_type": "entity_ref"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The trigger that brings a claim within this coverage (hasTrigger).",
+      "domain": "insurance.coverage",
+      "examples": [
+        "planning-mds/examples/ontology-interchange/README.md"
+      ],
+      "id": "insurance.coverage.trigger",
+      "iri": "urn:nebula:ont:insurance.coverage.trigger",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Has trigger"
+      },
+      "predicate_key": "ins:coverageTrigger@v1",
+      "range": "insurance.coverage-trigger",
+      "regression_cases": [
+        "planning-mds/examples/neurosymbolic-gl/cases.md"
+      ],
+      "temporal_kind": "STATE",
+      "value_type": "code"
+    },
+    {
+      "definition": "An amount the insurer pays and then recovers from the insured, or subtracts from a loss, on a stated basis.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.deductible",
+      "iri": "urn:nebula:ont:insurance.deductible",
+      "kind": "class",
+      "labels": {
+        "en-US": "Deductible"
+      },
+      "parents": [
+        "insurance.coverage-term"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "definition": "A document that amends one policy term by adding, replacing, deleting or amending a specified provision, with its own effective date.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.endorsement",
+      "iri": "urn:nebula:ont:insurance.endorsement",
+      "kind": "class",
+      "labels": {
+        "en-US": "Endorsement"
+      },
+      "parents": [
+        "foundation.agreement"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "definition": "The kind of change an endorsement makes to the provision it names.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.endorsement-operation",
+      "iri": "urn:nebula:ont:insurance.endorsement-operation",
+      "kind": "class",
+      "labels": {
+        "en-US": "Endorsement operation"
+      },
+      "parents": [
+        "foundation.thing"
+      ],
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.endorsement-operation",
+      "definition": "The endorsement adds a provision, coverage, location or insured to the term.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.endorsement-operation.add",
+      "iri": "urn:nebula:ont:insurance.endorsement-operation.add",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Add"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.endorsement-operation",
+      "definition": "The endorsement changes part of a named provision while the rest of it stays in force.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.endorsement-operation.amend",
+      "iri": "urn:nebula:ont:insurance.endorsement-operation.amend",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Amend"
+      },
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "code_of": "insurance.endorsement-operation",
+      "definition": "The endorsement removes a named provision, coverage, location or insured from the term.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.endorsement-operation.delete",
+      "iri": "urn:nebula:ont:insurance.endorsement-operation.delete",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Delete"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.endorsement-operation",
+      "definition": "The endorsement replaces a named provision of the term with new wording or values.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.endorsement-operation.replace",
+      "iri": "urn:nebula:ont:insurance.endorsement-operation.replace",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Replace"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "cardinality": "RELATIONSHIP",
+      "definition": "A coverage whose provision this endorsement changes.",
+      "domain": "insurance.endorsement",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.endorsement.affected-coverage",
+      "iri": "urn:nebula:ont:insurance.endorsement.affected-coverage",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Affected coverage"
+      },
+      "predicate_key": "ins:endorsementAffectedCoverage@v1",
+      "range": "insurance.coverage",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "ETERNAL",
+      "value_type": "entity_ref"
+    },
+    {
+      "cardinality": "RELATIONSHIP",
+      "definition": "A scheduled location the endorsement's change is limited to; other locations keep their terms.",
+      "domain": "insurance.endorsement",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.endorsement.affected-location",
+      "iri": "urn:nebula:ont:insurance.endorsement.affected-location",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Affected location"
+      },
+      "predicate_key": "ins:endorsementAffectedLocation@v1",
+      "range": "insurance.location",
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "temporal_kind": "ETERNAL",
+      "value_type": "entity_ref"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The one policy term this endorsement amends; the term itself is never rewritten.",
+      "domain": "insurance.endorsement",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.endorsement.amends",
+      "iri": "urn:nebula:ont:insurance.endorsement.amends",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Amends term"
+      },
+      "predicate_key": "ins:endorsementAmends@v1",
+      "range": "insurance.policy-term",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "ETERNAL",
+      "value_type": "entity_ref"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The date from which the endorsement's change applies, read with the term's period convention.",
+      "domain": "insurance.endorsement",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.endorsement.effective-date",
+      "iri": "urn:nebula:ont:insurance.endorsement.effective-date",
+      "kind": "datatype_property",
+      "labels": {
+        "en-US": "Endorsement effective date"
+      },
+      "predicate_key": "ins:endorsementEffectiveDate@v1",
+      "range": "xsd:date",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "ETERNAL",
+      "value_type": "date"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "Whether the endorsement adds, replaces, deletes or amends the provision it names.",
+      "domain": "insurance.endorsement",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.endorsement.operation",
+      "iri": "urn:nebula:ont:insurance.endorsement.operation",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Endorsement operation"
+      },
+      "predicate_key": "ins:endorsementOperation@v1",
+      "range": "insurance.endorsement-operation",
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "temporal_kind": "ETERNAL",
+      "value_type": "code"
+    },
+    {
+      "definition": "A measured basis of risk, such as payroll, revenue or area, with its unit and period. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.exposure",
+      "iri": "urn:nebula:ont:insurance.exposure",
+      "kind": "class",
+      "labels": {
+        "en-US": "Exposure"
+      },
+      "parents": [
+        "foundation.measurement"
+      ],
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "definition": "A role played by a party through a role assignment naming it an insured on a policy term; it never types the party.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.insured",
+      "iri": "urn:nebula:ont:insurance.insured",
+      "kind": "class",
+      "labels": {
+        "en-US": "Insured"
+      },
+      "parents": [
+        "foundation.role"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "definition": "The most a coverage pays for a stated basis; recorded as a qualified money value with its basis and currency.",
+      "examples": [
+        "planning-mds/examples/ontology-interchange/README.md"
+      ],
+      "id": "insurance.limit",
+      "iri": "urn:nebula:ont:insurance.limit",
+      "kind": "class",
+      "labels": {
+        "en-US": "Limit"
+      },
+      "parents": [
+        "insurance.coverage-term"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/neurosymbolic-gl/cases.md"
+      ]
+    },
+    {
+      "definition": "What a limit, deductible or retention amount is measured against, such as each occurrence or general aggregate.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.limit-basis",
+      "iri": "urn:nebula:ont:insurance.limit-basis",
+      "kind": "class",
+      "labels": {
+        "en-US": "Limit basis"
+      },
+      "parents": [
+        "foundation.thing"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/neurosymbolic-gl/cases.md"
+      ]
+    },
+    {
+      "definition": "A place named by a policy or schedule as a premises or operation location.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.location",
+      "iri": "urn:nebula:ont:insurance.location",
+      "kind": "class",
+      "labels": {
+        "en-US": "Insured location"
+      },
+      "parents": [
+        "foundation.place"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "definition": "An event that causes damage or liability that may be claimed. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the claims module owns its runtime semantics.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.loss",
+      "iri": "urn:nebula:ont:insurance.loss",
+      "kind": "class",
+      "labels": {
+        "en-US": "Loss"
+      },
+      "parents": [
+        "foundation.event"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "definition": "A role played by an organization through a managing-general-agent assignment; it never types the party.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.mga",
+      "iri": "urn:nebula:ont:insurance.mga",
+      "kind": "class",
+      "labels": {
+        "en-US": "Managing general agent"
+      },
+      "parents": [
+        "foundation.role"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "definition": "A name fact of a party, program or other entity, served by the system name predicates and qualified by its name kind (ADR-0066); it never decides identity.",
+      "domain": "foundation.thing",
+      "examples": [
+        "planning-mds/domain/glossary.md"
+      ],
+      "id": "insurance.name",
+      "iri": "urn:nebula:ont:insurance.name",
+      "kind": "datatype_property",
+      "labels": {
+        "en-US": "Name"
+      },
+      "range": "xsd:string",
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "temporal_kind": "STATE"
+    },
+    {
+      "definition": "The kind of a name fact, qualifying a system name predicate value (ADR-0066).",
+      "examples": [
+        "planning-mds/domain/glossary.md"
+      ],
+      "id": "insurance.name-kind",
+      "iri": "urn:nebula:ont:insurance.name-kind",
+      "kind": "class",
+      "labels": {
+        "en-US": "Name kind"
+      },
+      "parents": [
+        "foundation.thing"
+      ],
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.name-kind",
+      "definition": "An abbreviated name, served by sys:knownAs@v1.",
+      "examples": [
+        "planning-mds/domain/glossary.md"
+      ],
+      "id": "insurance.name-kind.abbreviation",
+      "iri": "urn:nebula:ont:insurance.name-kind.abbreviation",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Abbreviation"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.name-kind",
+      "definition": "A name that has ended, served by sys:hasFormerName@v1.",
+      "examples": [
+        "planning-mds/domain/glossary.md"
+      ],
+      "id": "insurance.name-kind.former",
+      "iri": "urn:nebula:ont:insurance.name-kind.former",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Former name"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.name-kind",
+      "definition": "An informal name, served by sys:knownAs@v1.",
+      "examples": [
+        "planning-mds/domain/glossary.md"
+      ],
+      "id": "insurance.name-kind.informal",
+      "iri": "urn:nebula:ont:insurance.name-kind.informal",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Informal name"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.name-kind",
+      "definition": "The legal name, served by sys:hasLegalName@v1; single-valued per valid time.",
+      "examples": [
+        "planning-mds/domain/glossary.md"
+      ],
+      "id": "insurance.name-kind.legal",
+      "iri": "urn:nebula:ont:insurance.name-kind.legal",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Legal name"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.name-kind",
+      "definition": "A doing-business-as name, served by sys:hasTradeName@v1.",
+      "examples": [
+        "planning-mds/domain/glossary.md"
+      ],
+      "id": "insurance.name-kind.trade",
+      "iri": "urn:nebula:ont:insurance.name-kind.trade",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Trade name"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "definition": "A carrier-issued insurance contract with a stable identity across its terms; it belongs to exactly one account.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.policy",
+      "iri": "urn:nebula:ont:insurance.policy",
+      "kind": "class",
+      "labels": {
+        "en-US": "Policy"
+      },
+      "parents": [
+        "foundation.agreement"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "definition": "The time-of-day and time-zone rule a document states for when its policy period starts and ends.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.policy-period-convention",
+      "iri": "urn:nebula:ont:insurance.policy-period-convention",
+      "kind": "class",
+      "labels": {
+        "en-US": "Policy period convention"
+      },
+      "parents": [
+        "foundation.thing"
+      ],
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.policy-period-convention",
+      "definition": "The document states an explicit time of day and time zone for the period; the stated values apply.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.policy-period-convention.as-stated",
+      "iri": "urn:nebula:ont:insurance.policy-period-convention.as-stated",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Time and zone as stated"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "insurance.policy-period-convention",
+      "definition": "The period starts and ends at 12:01 a.m. standard time at the address of the named insured, as the document states (ADR-0064).",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.policy-period-convention.standard-time-at-insured-address",
+      "iri": "urn:nebula:ont:insurance.policy-period-convention.standard-time-at-insured-address",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "12:01 a.m. standard time at the named insured's address"
+      },
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "definition": "One period of a policy with its own effective and expiration dates, named insureds, product and coverages.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.policy-term",
+      "iri": "urn:nebula:ont:insurance.policy-term",
+      "kind": "class",
+      "labels": {
+        "en-US": "Policy term"
+      },
+      "parents": [
+        "foundation.agreement"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The stated first date of the policy period, read with its period convention.",
+      "domain": "insurance.policy-term",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.policy-term.effective-date",
+      "iri": "urn:nebula:ont:insurance.policy-term.effective-date",
+      "kind": "datatype_property",
+      "labels": {
+        "en-US": "Effective date"
+      },
+      "predicate_key": "ins:termEffectiveDate@v1",
+      "range": "xsd:date",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "ETERNAL",
+      "value_type": "date"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The stated last date of the policy period, read with its period convention.",
+      "domain": "insurance.policy-term",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.policy-term.expiration-date",
+      "iri": "urn:nebula:ont:insurance.policy-term.expiration-date",
+      "kind": "datatype_property",
+      "labels": {
+        "en-US": "Expiration date"
+      },
+      "predicate_key": "ins:termExpirationDate@v1",
+      "range": "xsd:date",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "ETERNAL",
+      "value_type": "date"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The time-of-day and time-zone convention the document states for the policy period.",
+      "domain": "insurance.policy-term",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.policy-term.period-convention",
+      "iri": "urn:nebula:ont:insurance.policy-term.period-convention",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Period convention"
+      },
+      "predicate_key": "ins:termPeriodConvention@v1",
+      "range": "insurance.policy-period-convention",
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "temporal_kind": "ETERNAL",
+      "value_type": "code"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The policy this term is a period of; a term belongs to exactly one policy.",
+      "domain": "insurance.policy-term",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.policy-term.policy",
+      "iri": "urn:nebula:ont:insurance.policy-term.policy",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Term of policy"
+      },
+      "predicate_key": "ins:termPolicy@v1",
+      "range": "insurance.policy",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "ETERNAL",
+      "value_type": "entity_ref"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The scoped identifier (issuing carrier scheme, identifier type, value) of this term's policy number.",
+      "domain": "insurance.policy-term",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.policy-term.policy-number",
+      "iri": "urn:nebula:ont:insurance.policy-term.policy-number",
+      "kind": "datatype_property",
+      "labels": {
+        "en-US": "Policy number"
+      },
+      "predicate_key": "ins:policyNumber@v1",
+      "range": "xsd:string",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "ETERNAL",
+      "value_type": "identifier"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The product this policy term is issued as; it implies no coverage.",
+      "domain": "insurance.policy-term",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.policy-term.product",
+      "iri": "urn:nebula:ont:insurance.policy-term.product",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Term product"
+      },
+      "predicate_key": "ins:termProduct@v1",
+      "range": "insurance.product",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "ETERNAL",
+      "value_type": "code"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The one account a policy belongs to, normally the first named insured's (ADR-0070).",
+      "domain": "insurance.policy",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.policy.account",
+      "iri": "urn:nebula:ont:insurance.policy.account",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Policy account"
+      },
+      "predicate_key": "ins:policyAccount@v1",
+      "range": "foundation.account",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "STATE",
+      "value_type": "entity_ref"
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The program this policy is linked to, at most one; the program never becomes the policy's account.",
+      "domain": "insurance.policy",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.policy.program",
+      "iri": "urn:nebula:ont:insurance.policy.program",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Policy program"
+      },
+      "predicate_key": "ins:policyProgram@v1",
+      "range": "insurance.program",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "STATE",
+      "value_type": "entity_ref"
+    },
+    {
+      "cardinality": "RELATIONSHIP",
+      "definition": "A term of this policy; derived as the inverse of the term's policy.",
+      "domain": "insurance.policy",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.policy.term",
+      "inverse_of": "insurance.policy-term.policy",
+      "iri": "urn:nebula:ont:insurance.policy.term",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Policy term"
+      },
+      "range": "insurance.policy-term",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "ETERNAL"
+    },
+    {
+      "definition": "The amount charged for a policy term or coverage. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.premium",
+      "iri": "urn:nebula:ont:insurance.premium",
+      "kind": "class",
+      "labels": {
+        "en-US": "Premium"
+      },
+      "parents": [
+        "foundation.amount"
+      ],
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "definition": "A marketed package or monoline offering, such as a businessowners policy or standalone general liability; a product label never implies a coverage.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.product",
+      "iri": "urn:nebula:ont:insurance.product",
+      "kind": "class",
+      "labels": {
+        "en-US": "Insurance product"
+      },
+      "parents": [
+        "foundation.thing"
+      ],
+      "regression_cases": [
+        "planning-mds/domain/glossary.md",
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "code_of": "insurance.product",
+      "definition": "A package product combining property and liability sections in one policy term.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.product.businessowners",
+      "iri": "urn:nebula:ont:insurance.product.businessowners",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Businessowners policy"
+      },
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "code_of": "insurance.product",
+      "definition": "A product whose policy term carries commercial general liability coverage only.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.product.monoline-general-liability",
+      "iri": "urn:nebula:ont:insurance.product.monoline-general-liability",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Monoline general liability"
+      },
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "definition": "An arrangement that links a master policy and local policies; it belongs to one account and never owns its policies.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.program",
+      "iri": "urn:nebula:ont:insurance.program",
+      "kind": "class",
+      "labels": {
+        "en-US": "Program"
+      },
+      "parents": [
+        "foundation.agreement"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The one account a program belongs to.",
+      "domain": "insurance.program",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.program.account",
+      "iri": "urn:nebula:ont:insurance.program.account",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Program account"
+      },
+      "predicate_key": "ins:programAccount@v1",
+      "range": "foundation.account",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "STATE",
+      "value_type": "entity_ref"
+    },
+    {
+      "definition": "An offer of terms in response to a submission. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.quote",
+      "iri": "urn:nebula:ont:insurance.quote",
+      "kind": "class",
+      "labels": {
+        "en-US": "Quote"
+      },
+      "parents": [
+        "foundation.decision"
+      ],
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "definition": "A price per unit of exposure used to compute premium. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.rate",
+      "iri": "urn:nebula:ont:insurance.rate",
+      "kind": "class",
+      "labels": {
+        "en-US": "Rate"
+      },
+      "parents": [
+        "foundation.measurement"
+      ],
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "definition": "The event that links a policy term to the term that succeeds it. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.renewal",
+      "iri": "urn:nebula:ont:insurance.renewal",
+      "kind": "class",
+      "labels": {
+        "en-US": "Renewal"
+      },
+      "parents": [
+        "foundation.event"
+      ],
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "definition": "An amount the insured bears before the insurer's obligation begins, on a stated basis; distinct from a deductible.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.retention",
+      "iri": "urn:nebula:ont:insurance.retention",
+      "kind": "class",
+      "labels": {
+        "en-US": "Retention"
+      },
+      "parents": [
+        "insurance.coverage-term"
+      ],
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "definition": "A person, property or operation exposed to loss that a coverage may insure. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.risk",
+      "iri": "urn:nebula:ont:insurance.risk",
+      "kind": "class",
+      "labels": {
+        "en-US": "Risk"
+      },
+      "parents": [
+        "foundation.thing"
+      ],
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    },
+    {
+      "code_of": "foundation.role-kind",
+      "definition": "The carrier that issues a policy term; confers no access by itself.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "external_codes": {
+        "PartyRoleTypeCode": null,
+        "PartyRoleTypeCode_status": "unmapped"
+      },
+      "id": "insurance.role-kind.issuing-carrier",
+      "iri": "urn:nebula:ont:insurance.role-kind.issuing-carrier",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Issuing carrier"
+      },
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "code_of": "foundation.role-kind",
+      "definition": "An organization acting under carrier authority on submissions or terms; confers no access by itself.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "external_codes": {
+        "PartyRoleTypeCode": null,
+        "PartyRoleTypeCode_status": "unmapped"
+      },
+      "id": "insurance.role-kind.managing-general-agent",
+      "iri": "urn:nebula:ont:insurance.role-kind.managing-general-agent",
+      "kind": "code_value",
+      "labels": {
+        "en-US": "Managing general agent"
+      },
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "definition": "A request to a carrier or MGA for terms on an account's risks; requested terms are never issued terms.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.submission",
+      "iri": "urn:nebula:ont:insurance.submission",
+      "kind": "class",
+      "labels": {
+        "en-US": "Submission"
+      },
+      "parents": [
+        "foundation.process"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "cardinality": "SINGLE",
+      "definition": "The account a submission requests terms for.",
+      "domain": "insurance.submission",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.submission.account",
+      "iri": "urn:nebula:ont:insurance.submission.account",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Submission account"
+      },
+      "predicate_key": "ins:submissionAccount@v1",
+      "range": "foundation.account",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "ETERNAL",
+      "value_type": "entity_ref"
+    },
+    {
+      "cardinality": "RELATIONSHIP",
+      "definition": "A policy term a submission requests; it does not make the term issued.",
+      "domain": "insurance.submission",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.submission.requested-term",
+      "iri": "urn:nebula:ont:insurance.submission.requested-term",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Requested term"
+      },
+      "predicate_key": "ins:submissionRequestedTerm@v1",
+      "range": "insurance.policy-term",
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "temporal_kind": "STATE",
+      "value_type": "entity_ref"
+    },
+    {
+      "definition": "A role played by a person through an underwriter assignment scoped to an account, term or coverage; it never types the person.",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "id": "insurance.underwriter",
+      "iri": "urn:nebula:ont:insurance.underwriter",
+      "kind": "class",
+      "labels": {
+        "en-US": "Underwriter role"
+      },
+      "parents": [
+        "foundation.role"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ]
+    },
+    {
+      "definition": "An authorized decision on a submission, quote or term, with actor, authority and reason. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics.",
+      "examples": [
+        "planning-mds/architecture/master-blueprint.md"
+      ],
+      "id": "insurance.underwriting-decision",
+      "iri": "urn:nebula:ont:insurance.underwriting-decision",
+      "kind": "class",
+      "labels": {
+        "en-US": "Underwriting decision"
+      },
+      "parents": [
+        "foundation.decision"
+      ],
+      "regression_cases": [
+        "planning-mds/architecture/master-blueprint.md"
+      ]
+    }
+  ]
+}

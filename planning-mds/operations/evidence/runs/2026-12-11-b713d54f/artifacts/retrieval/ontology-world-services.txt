@@ -1,0 +1,113 @@
+            for owner in (self.a, self.b, self.c):
+                self.provision_scope(session, owner)
+
+    @staticmethod
+    def provision_scope(session: Session, owner: Owner) -> None:
+        provision_resource_access(
+            session,
+            ResourceKey(ResourceType.ONTOLOGY_RELEASE, owner.knowledge_base_id),
+            tenant_id=owner.tenant_id,
+            knowledge_base_id=owner.knowledge_base_id,
+            classifications=["internal"],
+            actor_id=fixtures.SYNTHETIC_OPERATOR,
+            at=datetime.now(UTC),
+        )
+
+    @asynccontextmanager
+    async def ontology(self) -> AsyncIterator[OntologyReleaseService]:
+        async with AsyncSession(self.engine, expire_on_commit=False) as session:
+            execution = AuthorizationExecution(
+                SqlAlchemyAuthorityStore(session), self.policy, self.policy.release
+            )
+            yield OntologyReleaseService(
+                execution, OntologyReleaseStore(session), commit=session.commit
+            )
+
+    async def install(
+        self, release: Release, *, principal: Principal | None = None, owner: Owner | None = None
+    ):  # type: ignore[no-untyped-def]
+        async with self.ontology() as service:
+            return await service.install(
+                principal or self.service,
+                (owner or self.a).scope,
+                release.manifest,
+                release.normalized,
+                trace_id="f0012-test",
+            )
+
+    async def run(self, fn: Callable[[OntologyReleaseService], Any]) -> Any:
+        async with self.ontology() as service:
+            return await fn(service)
+
+    async def approve(
+        self, release: Release, owner: Owner | None = None, decision: str = "approve"
+    ) -> tuple[Any, UUID]:
+        scope = (owner or self.a).scope
+        steward = self.steward if owner in (None, self.a) else self.steward_c
+        report = await self.run(lambda s: s.report(steward, scope, release.ref, trace_id="t"))
+        review = await self.run(
+            lambda s: s.review(
+                steward, scope, report.id, decision, "reviewed in test", trace_id="t"
+            )
+        )
+        return report, review
+
+    async def activate(self, release: Release, review_id: UUID, owner: Owner | None = None):  # type: ignore[no-untyped-def]
+        scope = (owner or self.a).scope
+        steward = self.steward if owner in (None, self.a) else self.steward_c
+        return await self.run(
+            lambda s: s.activate(steward, scope, release.ref, review_id, trace_id="t")
+        )
+
+    def release_registry(self) -> Callable[..., ReleasePredicateRegistry]:
+        def build(session: AsyncSession = Depends(get_db_session)) -> ReleasePredicateRegistry:
+            return ReleasePredicateRegistry(test_registry(), OntologyReleaseStore(session))
+
+        return build
+
+    def release_client(self, principal: Principal):  # type: ignore[no-untyped-def]
+        """The real route with the production-shaped release-backed registry."""
+        app = create_app()
+
+        async def session_override():  # type: ignore[no-untyped-def]
+            async with AsyncSession(self.engine, expire_on_commit=False) as session:
+                yield session
+
+        app.dependency_overrides[get_db_session] = session_override
+        app.dependency_overrides[current_principal] = lambda: principal
+        app.dependency_overrides[get_predicate_registry] = self.release_registry()
+        return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test")
+
+    @asynccontextmanager
+    async def release_slots(self):  # type: ignore[no-untyped-def]
+        async with AsyncSession(self.engine, expire_on_commit=False) as session:
+            registry = ReleasePredicateRegistry(
+                test_registry(), OntologyReleaseStore(session), strict=False
+            )
+            async with self.slots(registry=registry) as service:
+                yield service
+
+    def table_counts(self, tables: tuple[str, ...] = ONTOLOGY_TABLES) -> dict[str, int]:
+        return {t: self.scalar(f"SELECT count(*) FROM {t}") for t in tables}
+
+    def audit_events(self, event_type: str) -> list[tuple]:
+        return self.rows(
+            "SELECT reason_code, operation_outcome, payload::text, decision_id FROM audit_event "
+            "WHERE event_type = %s ORDER BY occurred_at, id",
+            event_type,
+        )
+
+
+@pytest.fixture
+async def onto_world(database):  # type: ignore[no-untyped-def]
+    command.upgrade(configuration(), "head")
+    world = OntologyWorld(database)
+    try:
+        yield world
+    finally:
+        await world.close()
+
+
+@pytest.fixture
+def builder(tmp_path: Path) -> ReleaseBuilder:
+    return ReleaseBuilder(tmp_path)

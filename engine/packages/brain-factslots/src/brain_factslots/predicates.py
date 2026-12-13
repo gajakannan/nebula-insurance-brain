@@ -12,14 +12,15 @@ an active release.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
-from typing import Literal, Protocol
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any, Literal, Protocol
 from uuid import UUID
 
 from brain_domain.fact_slots import (
     Cardinality,
     PredicateContract,
     PredicateKey,
+    QualifierSpec,
     SlotReason,
     SlotRejected,
 )
@@ -92,6 +93,10 @@ class PredicateRowLike(Protocol):
     def value_type(self) -> str: ...
     @property
     def temporal_kind(self) -> str: ...
+    @property
+    def normalized(self) -> Mapping[str, Any]: ...
+    @property
+    def qualifier_code_values(self) -> Mapping[str, frozenset[str]]: ...
 
 
 class ReleasePredicateSource(Protocol):
@@ -113,11 +118,26 @@ def contract_from_row(row: PredicateRowLike) -> PredicateContract:
     member: Literal["value", "entity"] | None = None
     if cardinality == Cardinality.MULTI:
         member = "entity" if value_type == ValueType.ENTITY_REF else "value"
+    declared = row.normalized.get("qualifiers", [])
+    qualifiers = tuple(
+        QualifierSpec(
+            name=item["name"],
+            value_type=ValueType(item["value_type"]),
+            required=item["required"],
+            allowed_codes=(
+                row.qualifier_code_values.get(item["code_of"], frozenset())
+                if item["value_type"] == "code"
+                else None
+            ),
+        )
+        for item in declared
+    )
     return PredicateContract(
         key=PredicateKey.parse(row.predicate_key),
         release_ref=row.release_ref,
         cardinality=cardinality,
         value_type=value_type,
+        qualifiers=qualifiers,
         member_key_source=member,
         basis_required=value_type == ValueType.MONEY,
         temporal_kind=TemporalKind(row.temporal_kind),

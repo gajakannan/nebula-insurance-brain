@@ -1,0 +1,264 @@
+rg: scripts/contracts/README.md: No such file or directory (os error 2)
+docker/contracts/Dockerfile-1-# Reproducible F0011 validation/build runtimes; these are not deployed services.
+docker/contracts/Dockerfile-2-FROM ghcr.io/astral-sh/uv:0.11.31 AS uv
+docker/contracts/Dockerfile:3:FROM python:3.14.4-slim AS engine-validation
+docker/contracts/Dockerfile-4-COPY --from=uv /uv /uvx /usr/local/bin/
+docker/contracts/Dockerfile-5-RUN useradd --create-home --uid 1000 app \
+docker/contracts/Dockerfile-6-    && mkdir -p /app/brain /opt/venvs \
+docker/contracts/Dockerfile-7-    && chown app:app /app/brain /opt/venvs
+docker/contracts/Dockerfile-8-ENV UV_PYTHON_DOWNLOADS=never XDG_CACHE_HOME=/tmp/cache PYTHONDONTWRITEBYTECODE=1
+docker/contracts/Dockerfile-9-WORKDIR /app/brain
+--
+docker/contracts/Dockerfile-14-RUN uv sync --project engine --group contract-build --locked
+docker/contracts/Dockerfile-15-HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
+docker/contracts/Dockerfile-16-    CMD uv run --no-sync --project engine --group contract-build python -c "import jsonschema,pydantic,datamodel_code_generator"
+docker/contracts/Dockerfile:17:CMD ["uv", "run", "--no-sync", "--project", "engine", "--group", "contract-build", "python", "scripts/contracts/generate.py", "--check"]
+docker/contracts/Dockerfile-18-
+docker/contracts/Dockerfile-19-FROM python:3.14.4-slim AS neuron-validation
+docker/contracts/Dockerfile-20-COPY --from=uv /uv /uvx /usr/local/bin/
+docker/contracts/Dockerfile-21-RUN useradd --create-home --uid 1000 app \
+docker/contracts/Dockerfile-22-    && mkdir -p /app/brain /opt/venvs \
+docker/contracts/Dockerfile-23-    && chown app:app /app/brain /opt/venvs
+--
+docker/contracts/Dockerfile-29-RUN uv sync --project neuron --locked
+docker/contracts/Dockerfile-30-HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
+docker/contracts/Dockerfile-31-    CMD uv run --no-sync --project neuron python -c "import brain_contracts,brain_content"
+docker/contracts/Dockerfile:32:CMD ["uv", "run", "--no-sync", "--project", "neuron", "python", "-m", "pytest", "neuron/tests/integration/test_f0011_shared_bundle.py", "-q"]
+docker/contracts/Dockerfile-33-
+docker/contracts/Dockerfile-34-FROM node:22.23.1-slim AS node-validation
+docker/contracts/Dockerfile-35-ENV XDG_CACHE_HOME=/tmp/cache COREPACK_HOME=/tmp/corepack PNPM_HOME=/tmp/pnpm COREPACK_DEFAULT_TO_LATEST=0
+docker/contracts/Dockerfile-36-WORKDIR /app/brain
+docker/contracts/Dockerfile-37-COPY --chown=node:node . .
+docker/contracts/Dockerfile-38-USER node
+--
+.github/workflows/ci-gates.yml-4-# lifecycle stage; it needs only this repo. Job 2 runs the framework-owned planning
+.github/workflows/ci-gates.yml-5-# validators (trackers, feature evidence) against this repo with the sibling framework
+.github/workflows/ci-gates.yml-6-# checked out at the commit pinned in planning-mds/BLUEPRINT.md section 0. Job 3 runs the
+.github/workflows/ci-gates.yml:7:# engine/ and neuron/ uv-workspace runtime suites (ruff, mypy, pytest+coverage) added at
+.github/workflows/ci-gates.yml-8-# F0001-S0001; it uses Python 3.13 (the runtime roots' own `requires-python`), distinct
+.github/workflows/ci-gates.yml-9-# from the 3.12 used by the planning tooling in job 1. Job 4 (added F0001-S0002) builds and
+.github/workflows/ci-gates.yml-10-# boots the local dependency stack (PostgreSQL 18 + pgvector/AGE, authentik) as an ephemeral
+.github/workflows/ci-gates.yml-11-# CI stack and verifies it end to end. Job 5 (added F0001-S0004) builds and tests the
+.github/workflows/ci-gates.yml-12-# proof-scope experience/ Review Panel (tsc, eslint, vitest, vite build) — the full
+.github/workflows/ci-gates.yml-13-# frontend toolchain (theme lint, Playwright, Lighthouse) is F0021's, not this job's.
+--
+.github/workflows/ci-gates.yml-28-      - uses: actions/checkout@v4
+.github/workflows/ci-gates.yml-29-      - name: Build the pinned F0011 application validation runtimes
+.github/workflows/ci-gates.yml-30-        run: |
+.github/workflows/ci-gates.yml:31:          docker build -f docker/contracts/Dockerfile --target engine-validation -t brain-contracts-engine:ci .
+.github/workflows/ci-gates.yml-32-          docker build -f docker/contracts/Dockerfile --target node-validation -t brain-contracts-node:ci .
+.github/workflows/ci-gates.yml-33-          docker build -f docker/contracts/Dockerfile --target neuron-validation -t brain-contracts-neuron:ci .
+.github/workflows/ci-gates.yml-34-      - name: Prepare shared machine-result directory
+.github/workflows/ci-gates.yml-35-        run: |
+.github/workflows/ci-gates.yml-36-          mkdir -p artifacts/contracts
+.github/workflows/ci-gates.yml-37-          chmod 0777 artifacts/contracts
+--
+.github/workflows/ci-gates.yml-47-          docker run --rm brain-contracts-engine:ci \
+.github/workflows/ci-gates.yml-48-            uv run --no-sync --project engine --group contract-build python -m brain_ontology.cli \
+.github/workflows/ci-gates.yml-49-            --root /app/brain compile --check ontology/releases/insurance-gl/1/release.yaml
+.github/workflows/ci-gates.yml:50:      - name: Prove strict JavaScript decoding and shared AJV conformance
+.github/workflows/ci-gates.yml-51-        run: |
+.github/workflows/ci-gates.yml-52-          docker run --rm brain-contracts-node:ci
+.github/workflows/ci-gates.yml-53-          docker run --rm -v "$PWD/artifacts/contracts:/app/brain/artifacts/contracts" brain-contracts-node:ci \
+.github/workflows/ci-gates.yml-54-            corepack pnpm --dir experience contracts:check --cases ../scripts/contracts/cases.json \
+.github/workflows/ci-gates.yml-55-            --output ../artifacts/contracts/ajv-results.json
+.github/workflows/ci-gates.yml-56-      - name: Join every Python, generated-model and JavaScript case without skips
+--
+.github/workflows/ci-gates.yml-58-          docker run --rm -v "$PWD/artifacts/contracts:/app/brain/artifacts/contracts" brain-contracts-engine:ci
+.github/workflows/ci-gates.yml-59-          uv run --no-sync --project engine --group contract-build python scripts/contracts/check.py
+.github/workflows/ci-gates.yml-60-          --cases scripts/contracts/cases.json --ajv-results artifacts/contracts/ajv-results.json
+.github/workflows/ci-gates.yml:61:          --python-output artifacts/contracts/python-results.json --output artifacts/contracts/conformance.json
+.github/workflows/ci-gates.yml-62-      - name: Prove bundle integrity, typed round trips, route parity and outside-checkout installation
+.github/workflows/ci-gates.yml-63-        run: >
+.github/workflows/ci-gates.yml-64-          docker run --rm -v "$PWD/artifacts/contracts:/app/brain/artifacts/contracts" brain-contracts-engine:ci
+.github/workflows/ci-gates.yml:65:          uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
+.github/workflows/ci-gates.yml-66-          engine/packages/brain-contracts/tests engine/apps/api/tests/test_contract_openapi.py
+.github/workflows/ci-gates.yml-67-          scripts/contracts/tests -q --junitxml=artifacts/contracts/unit-and-install.xml
+.github/workflows/ci-gates.yml-68-      - name: Build exact wheel and source archive installation inputs
+.github/workflows/ci-gates.yml-69-        run: >
+.github/workflows/ci-gates.yml-70-          docker run --rm -v "$PWD/artifacts/contracts:/app/brain/artifacts/contracts" brain-contracts-engine:ci
+.github/workflows/ci-gates.yml-71-          uv run --no-sync --project engine --group contract-build python scripts/contracts/install_smoke.py
+--
+.github/workflows/ci-gates.yml-81-        if: always()
+.github/workflows/ci-gates.yml-82-        uses: actions/upload-artifact@v4
+.github/workflows/ci-gates.yml-83-        with:
+.github/workflows/ci-gates.yml:84:          name: contract-conformance
+.github/workflows/ci-gates.yml-85-          path: artifacts/contracts/
+.github/workflows/ci-gates.yml-86-          if-no-files-found: error
+.github/workflows/ci-gates.yml-87-
+.github/workflows/ci-gates.yml-88-  product-gates:
+.github/workflows/ci-gates.yml-89-    runs-on: ubuntu-latest
+.github/workflows/ci-gates.yml-90-    steps:
+--
+.github/workflows/ci-gates.yml-94-          python-version: "3.12"
+.github/workflows/ci-gates.yml-95-      - run: python -m pip install -e '.[test,semantic-rdf]'
+.github/workflows/ci-gates.yml-96-      - name: Local planning validator regression tests
+.github/workflows/ci-gates.yml:97:        run: python -m pytest -q scripts/validation/tests
+.github/workflows/ci-gates.yml-98-      - name: Local planning readiness (structural checks only)
+.github/workflows/ci-gates.yml-99-        run: python scripts/validation/validate_plan_readiness.py --plan-scope project --target project
+.github/workflows/ci-gates.yml-100-      - name: Teaching RDF/OWL/SHACL expectations (strict; tools installed above)
+.github/workflows/ci-gates.yml-101-        run: python scripts/validation/validate_semantic_rdf.py --require
+.github/workflows/ci-gates.yml-102-      # F0012-S0003 AC7: the foundation-IRI Cedar Bridge fixtures are generated; fail if stale.
+.github/workflows/ci-gates.yml-103-      - name: Foundation example fixtures are current
+--
+.github/workflows/ci-gates.yml-132-          packages/brain-review/src packages/brain-temporal/src packages/brain-testing/src
+.github/workflows/ci-gates.yml-133-          packages/brain-jobs/src packages/brain-contracts/src packages/brain-factslots/src
+.github/workflows/ci-gates.yml-134-          packages/brain-provenance/src packages/brain-ontology/src
+.github/workflows/ci-gates.yml:135:      - name: engine/ — pytest, all packages (>=80% coverage each, checked per-package below)
+.github/workflows/ci-gates.yml-136-        working-directory: engine
+.github/workflows/ci-gates.yml:137:        run: uv run pytest -q
+.github/workflows/ci-gates.yml-138-      # brain_api's coverage gate runs in runtime-stack (F0021): the BFF routes, the cookie
+.github/workflows/ci-gates.yml-139-      # request path and renewal are only exercised against PostgreSQL.
+.github/workflows/ci-gates.yml:140:      - name: engine/ — pytest brain_content coverage gate (>=80%)
+.github/workflows/ci-gates.yml-141-        working-directory: engine
+.github/workflows/ci-gates.yml:142:        run: uv run pytest packages/brain-content/tests --cov=brain_content --cov-fail-under=80
+.github/workflows/ci-gates.yml:143:      - name: engine/ — pytest brain_domain coverage gate (>=80%)
+.github/workflows/ci-gates.yml-144-        working-directory: engine
+.github/workflows/ci-gates.yml:145:        run: uv run pytest packages/brain-domain/tests --cov=brain_domain --cov-fail-under=80
+.github/workflows/ci-gates.yml:146:      - name: engine/ — pytest brain_security coverage gate (>=80%)
+.github/workflows/ci-gates.yml-147-        working-directory: engine
+.github/workflows/ci-gates.yml:148:        run: uv run pytest packages/brain-security/tests --cov=brain_security --cov-fail-under=80
+.github/workflows/ci-gates.yml:149:      - name: engine/ — pytest brain_review coverage gate (>=80%)
+.github/workflows/ci-gates.yml-150-        working-directory: engine
+.github/workflows/ci-gates.yml:151:        run: uv run pytest packages/brain-review/tests --cov=brain_review --cov-fail-under=80
+.github/workflows/ci-gates.yml:152:      - name: engine/ — pytest brain_temporal coverage gate (>=80%)
+.github/workflows/ci-gates.yml-153-        working-directory: engine
+.github/workflows/ci-gates.yml:154:        run: uv run pytest packages/brain-temporal/tests --cov=brain_temporal --cov-fail-under=80
+.github/workflows/ci-gates.yml:155:      - name: engine/ — pytest brain_jobs coverage gate (>=80%)
+.github/workflows/ci-gates.yml-156-        working-directory: engine
+.github/workflows/ci-gates.yml:157:        run: uv run pytest packages/brain-jobs/tests --cov=brain_jobs --cov-fail-under=80
+.github/workflows/ci-gates.yml-158-      # F0009: reader orchestration with in-memory ports; PostgreSQL proof in runtime-stack.
+.github/workflows/ci-gates.yml:159:      - name: engine/ — pytest brain_provenance coverage gate (>=80%)
+.github/workflows/ci-gates.yml-160-        working-directory: engine
+.github/workflows/ci-gates.yml:161:        run: uv run pytest packages/brain-provenance/tests --cov=brain_provenance --cov-fail-under=80
+.github/workflows/ci-gates.yml-162-      # F0012: offline authoring, compile, impact and CLI; PostgreSQL proof in runtime-stack.
+.github/workflows/ci-gates.yml:163:      - name: engine/ — pytest brain_ontology coverage gate (>=80%)
+.github/workflows/ci-gates.yml-164-        working-directory: engine
+.github/workflows/ci-gates.yml:165:        run: uv run pytest packages/brain-ontology/tests --cov=brain_ontology --cov-fail-under=80
+.github/workflows/ci-gates.yml-166-      # F0007: pure and in-memory service tests; the PostgreSQL proof runs in runtime-stack.
+.github/workflows/ci-gates.yml:167:      - name: engine/ — pytest brain_factslots coverage gate (>=80%)
+.github/workflows/ci-gates.yml-168-        working-directory: engine
+.github/workflows/ci-gates.yml:169:        run: uv run pytest packages/brain-factslots/tests --cov=brain_factslots --cov-fail-under=80
+.github/workflows/ci-gates.yml-170-      - name: neuron/ — sync
+.github/workflows/ci-gates.yml-171-        working-directory: neuron
+.github/workflows/ci-gates.yml-172-        run: uv sync --locked
+.github/workflows/ci-gates.yml-173-      - name: neuron/ — ruff check
+.github/workflows/ci-gates.yml-174-        working-directory: neuron
+.github/workflows/ci-gates.yml-175-        run: uv run ruff check .
+--
+.github/workflows/ci-gates.yml-179-      - name: neuron/ — mypy
+.github/workflows/ci-gates.yml-180-        working-directory: neuron
+.github/workflows/ci-gates.yml-181-        run: uv run mypy
+.github/workflows/ci-gates.yml:182:      - name: neuron/ — pytest
+.github/workflows/ci-gates.yml-183-        working-directory: neuron
+.github/workflows/ci-gates.yml:184:        run: uv run pytest -q
+.github/workflows/ci-gates.yml-185-      - name: Upload coverage reports
+.github/workflows/ci-gates.yml-186-        if: always()
+.github/workflows/ci-gates.yml-187-        uses: actions/upload-artifact@v4
+.github/workflows/ci-gates.yml-188-        with:
+.github/workflows/ci-gates.yml-189-          name: runtime-coverage
+.github/workflows/ci-gates.yml-190-          path: |
+--
+.github/workflows/ci-gates.yml-239-      - name: Prove PostgreSQL document-job concurrency and fencing
+.github/workflows/ci-gates.yml-240-        env:
+.github/workflows/ci-gates.yml-241-          BRAIN_TEST_POSTGRES_URL: postgresql+psycopg://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml:242:        run: engine/.venv/bin/python -m pytest engine/packages/brain-jobs/tests/test_postgres.py -q
+.github/workflows/ci-gates.yml-243-      # The persistence gate includes real F0004 migrations/date concurrency and
+.github/workflows/ci-gates.yml-244-      # isolated DB+bytes restore, so it belongs with PostgreSQL and Docker.
+.github/workflows/ci-gates.yml-245-      # WHY repo root: the F0006 assertion suites import `engine.tests.fixtures`,
+.github/workflows/ci-gates.yml-246-      # and they are the only exercise of brain_persistence.assertions.
+.github/workflows/ci-gates.yml-247-      # F0009 provenance/correction lineage (ADR-0080) runs here too: its suites are
+.github/workflows/ci-gates.yml-248-      # the only exercise of brain_persistence.provenance and the reservation/attempt
+--
+.github/workflows/ci-gates.yml-259-        env:
+.github/workflows/ci-gates.yml-260-          BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml-261-        run: >
+.github/workflows/ci-gates.yml:262:          engine/.venv/bin/python -m pytest
+.github/workflows/ci-gates.yml-263-          engine/packages/brain-persistence/tests
+.github/workflows/ci-gates.yml-264-          engine/tests/integration/test_content_migration_states.py
+.github/workflows/ci-gates.yml-265-          engine/tests/integration/test_content_restore_v2.py
+.github/workflows/ci-gates.yml-266-          engine/tests/integration/test_assertion_admission.py
+.github/workflows/ci-gates.yml-267-          engine/tests/integration/test_assertion_authority_projection.py
+.github/workflows/ci-gates.yml-268-          engine/tests/integration/test_assertion_consumers.py
+--
+.github/workflows/ci-gates.yml-287-        env:
+.github/workflows/ci-gates.yml-288-          BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml-289-        run: >
+.github/workflows/ci-gates.yml:290:          engine/.venv/bin/python -m pytest
+.github/workflows/ci-gates.yml-291-          engine/packages/brain-factslots/tests
+.github/workflows/ci-gates.yml-292-          engine/tests/integration/test_factslot_migration.py
+.github/workflows/ci-gates.yml-293-          engine/tests/integration/test_factslot_identity_guard_migration.py
+.github/workflows/ci-gates.yml-294-          engine/tests/integration/test_factslot_authorized_reads.py
+.github/workflows/ci-gates.yml-295-          engine/tests/integration/test_factslot_resolution.py
+.github/workflows/ci-gates.yml-296-          engine/tests/integration/test_factslot_ownership.py
+--
+.github/workflows/ci-gates.yml-307-        env:
+.github/workflows/ci-gates.yml-308-          BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml-309-        run: >
+.github/workflows/ci-gates.yml:310:          engine/.venv/bin/python -m pytest
+.github/workflows/ci-gates.yml-311-          engine/packages/brain-temporal/tests
+.github/workflows/ci-gates.yml-312-          engine/tests/integration/test_temporal_v1_commit.py
+.github/workflows/ci-gates.yml-313-          engine/tests/integration/test_temporal_immutability.py
+.github/workflows/ci-gates.yml-314-          engine/tests/integration/test_temporal_concurrency.py
+.github/workflows/ci-gates.yml-315-          engine/tests/integration/test_temporal_reads.py
+.github/workflows/ci-gates.yml-316-          engine/tests/integration/test_temporal_migration.py
+.github/workflows/ci-gates.yml-317-          --cov=brain_temporal --cov-fail-under=80 --cov-report=term-missing -q
+.github/workflows/ci-gates.yml-318-      - name: Build the F0011 application integration runtime
+.github/workflows/ci-gates.yml:319:        run: docker build -f docker/contracts/Dockerfile --target engine-validation -t brain-contracts-engine:ci .
+.github/workflows/ci-gates.yml-320-      - name: Prove F0011 consumer guards and atomicity against PostgreSQL
+.github/workflows/ci-gates.yml-321-        timeout-minutes: 10
+.github/workflows/ci-gates.yml-322-        run: >
+.github/workflows/ci-gates.yml-323-          docker run --rm --network host
+.github/workflows/ci-gates.yml-324-          -e BRAIN_DATABASE_URL=postgresql+asyncpg://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml-325-          -e BRAIN_MIGRATION_ADMIN_URL=postgresql://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml-326-          brain-contracts-engine:ci
+.github/workflows/ci-gates.yml:327:          uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
+.github/workflows/ci-gates.yml-328-          engine/tests/integration/test_f0011_consumer_contracts.py -q
+.github/workflows/ci-gates.yml-329-      # F0013 (ADR-0084): install/activation/rollback and qualified GL money
+.github/workflows/ci-gates.yml-330-      # predicates use real PostgreSQL in the application validation runtime.
+.github/workflows/ci-gates.yml-331-      - name: Prove F0013 insurance-GL release and qualified money commits against PostgreSQL
+.github/workflows/ci-gates.yml-332-        timeout-minutes: 10
+.github/workflows/ci-gates.yml-333-        run: >
+.github/workflows/ci-gates.yml-334-          docker run --rm --network host
+.github/workflows/ci-gates.yml-335-          -e BRAIN_MIGRATION_ADMIN_URL=postgresql://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml-336-          brain-contracts-engine:ci
+.github/workflows/ci-gates.yml:337:          uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
+.github/workflows/ci-gates.yml-338-          engine/tests/integration/test_f0013_gl_release.py -q
+.github/workflows/ci-gates.yml-339-      - name: Install the locked neuron dependencies for delivery recovery
+.github/workflows/ci-gates.yml-340-        run: uv sync --locked --project neuron
+.github/workflows/ci-gates.yml-341-      - name: Prove worker and importer recovery against PostgreSQL
+.github/workflows/ci-gates.yml-342-        timeout-minutes: 5
+.github/workflows/ci-gates.yml-343-        env:
+--
+.github/workflows/ci-gates.yml-346-          HF_HUB_OFFLINE: "1"
+.github/workflows/ci-gates.yml-347-          OMP_NUM_THREADS: "2"
+.github/workflows/ci-gates.yml-348-        run: >
+.github/workflows/ci-gates.yml:349:          neuron/.venv/bin/python -m pytest
+.github/workflows/ci-gates.yml-350-          neuron/tests/integration/test_document_process_recovery.py -k postgresql -q
+.github/workflows/ci-gates.yml-351-      # These PostgreSQL suites skipped silently before: without the URL they never ran in
+.github/workflows/ci-gates.yml-352-      # CI, which hid a fixture-dependent failure in test_content_worker_v2 from F0005 on.
+.github/workflows/ci-gates.yml-353-      # The v2 worker test parses a real fixture, so layout weights must be downloadable.
+.github/workflows/ci-gates.yml-354-      - name: Prove v2 content publication and CLI enqueue against PostgreSQL
+.github/workflows/ci-gates.yml-355-        timeout-minutes: 15
+--
+.github/workflows/ci-gates.yml-358-          LITELLM_LOCAL_MODEL_COST_MAP: "True"
+.github/workflows/ci-gates.yml-359-          OMP_NUM_THREADS: "2"
+.github/workflows/ci-gates.yml-360-        run: >
+.github/workflows/ci-gates.yml:361:          neuron/.venv/bin/python -m pytest
+.github/workflows/ci-gates.yml-362-          neuron/tests/integration/test_content_worker_v2.py
+.github/workflows/ci-gates.yml-363-          neuron/tests/integration/test_worker_cli_enqueue.py -q -rs
+.github/workflows/ci-gates.yml-364-      # Server liveness does not imply that the worker has applied the custom blueprint,
+.github/workflows/ci-gates.yml-365-      # and the worker can stall mid-queue while still healthy. The script restarts a
+.github/workflows/ci-gates.yml-366-      # silent worker and applies the blueprint synchronously (at most twice).
+.github/workflows/ci-gates.yml-367-      - name: Wait for OIDC application readiness (up to 300s, recovers a stalled worker)
+--
+.github/workflows/ci-gates.yml-388-        env:
+.github/workflows/ci-gates.yml-389-          BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
+.github/workflows/ci-gates.yml-390-        run: >
+.github/workflows/ci-gates.yml:391:          .venv/bin/python -m pytest
+.github/workflows/ci-gates.yml-392-          apps/api/tests tests/security tests/integration/test_authx_migration.py
+.github/workflows/ci-gates.yml-393-          tests/integration/test_browser_session_store.py
+.github/workflows/ci-gates.yml-394-          tests/integration/test_credential_throttle_store.py
+.github/workflows/ci-gates.yml-395-          tests/integration/test_browser_session_migration.py
+.github/workflows/ci-gates.yml-396-          --cov=brain_api --cov-report=term-missing
+.github/workflows/ci-gates.yml-397-          --cov-report=xml:coverage/coverage.xml --cov-fail-under=80 -q

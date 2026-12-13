@@ -1,0 +1,47 @@
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cases", type=pathlib.Path, default=HERE / "cases.json")
+    parser.add_argument("--ajv-results", type=pathlib.Path)
+    parser.add_argument("--python-output", type=pathlib.Path)
+    parser.add_argument("--output", type=pathlib.Path)
+    args = parser.parse_args()
+    try:
+        cases = cases_from(args.cases)
+        coverage = behavior_coverage(cases)
+        python = python_results(cases)
+        if args.python_output:
+            args.python_output.write_text(json.dumps(python, indent=2) + "\n")
+        if args.ajv_results:
+            ajv = json.loads(args.ajv_results.read_bytes())
+        else:
+            with tempfile.TemporaryDirectory(prefix="nebula-ajv-") as directory:
+                target = pathlib.Path(directory) / "results.json"
+                subprocess.run(
+                    [
+                        "node",
+                        str(ROOT / "experience/scripts/contracts/check.mjs"),
+                        "--cases",
+                        str(HERE / "cases.json"),
+                        "--output",
+                        str(target),
+                    ],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                ajv = json.loads(target.read_bytes())
+        result = join(cases, python, ajv)
+        result["behavior_coverage"] = coverage
+    except Exception as error:  # noqa: BLE001 - CLI failures expose only fixed codes/type.
+        result = {
+            "status": "fail",
+            "code": getattr(error, "code", "CONTRACT_CONFORMANCE_INCOMPLETE"),
+            "error_type": type(error).__name__,
+        }
+    raw = json.dumps(result, indent=2) + "\n"
+    if args.output:
+        args.output.write_text(raw)
+    print(json.dumps({k: v for k, v in result.items() if k != "cases"}))
+    return 0 if result["status"] == "pass" else 1
+
+

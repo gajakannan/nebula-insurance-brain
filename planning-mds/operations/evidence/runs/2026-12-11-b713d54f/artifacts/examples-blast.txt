@@ -1,0 +1,58 @@
+{
+  "query": {
+    "file": "scripts/validation/validate_semantic_examples.py"
+  },
+  "direct_nodes": [
+    "capability:semantic-example-validation"
+  ],
+  "neighbor_nodes": [],
+  "impacted_by_type": {
+    "capability": [
+      "capability:semantic-example-validation"
+    ]
+  },
+  "features": [
+    {
+      "id": "feature:F0013",
+      "path": "planning-mds/features/F0013-insurance-core-gl-ontology",
+      "status": "planned"
+    }
+  ],
+  "stories": [
+    {
+      "id": "story:F0013-S0007",
+      "path": "planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0007-prove-gl-cases-and-reproducible-delivery.md"
+    }
+  ],
+  "indirect_features": [],
+  "indirect_stories": [],
+  "policy_rules": [],
+  "code_bindings": {
+    "capability:semantic-example-validation": {
+      "tests": [
+        "scripts/validation/tests/test_semantic_examples.py"
+      ],
+      "validation": [
+        "scripts/validation/build_commercial_pc_snapshot.py",
+        "scripts/validation/validate_semantic_examples.py",
+        "scripts/validation/validate_semantic_rdf.py"
+      ]
+    }
+  },
+  "resolved_files": [
+    "scripts/validation/build_commercial_pc_snapshot.py",
+    "scripts/validation/tests/test_semantic_examples.py",
+    "scripts/validation/validate_semantic_examples.py",
+    "scripts/validation/validate_semantic_rdf.py"
+  ],
+  "summary": {
+    "direct_node_count": 1,
+    "neighbor_node_count": 0,
+    "feature_count": 1,
+    "indirect_feature_count": 0,
+    "story_count": 1,
+    "indirect_story_count": 0,
+    "policy_rule_count": 0,
+    "resolved_file_count": 4
+  }
+}

@@ -308,6 +308,7 @@ node_bindings:
         - engine/apps/api/src/brain_api/routes/reviews.py
         - engine/packages/brain-assertions/src/brain_assertions/service.py
         - engine/packages/brain-domain/src/brain_domain/audit.py
+        - engine/packages/brain-ontology/src/brain_ontology/service.py
         - engine/packages/brain-security/src/brain_security/audit.py
         - engine/packages/brain-security/src/brain_security/execution.py
       tests:
@@ -386,6 +387,18 @@ node_bindings:
         - planning-mds/architecture/governed-evidence-retrieval-design.md
       examples:
         - planning-mds/examples/governed-evidence-retrieval.md
+  - id: capability:insurance-gl-ontology-release
+    paths:
+      content:
+        - ontology/modules/general-liability/**
+        - ontology/modules/insurance-core/**
+        - ontology/releases/insurance-gl/**
+      infra:
+        - .github/workflows/ci-gates.yml
+      tests:
+        - engine/packages/brain-factslots/tests/test_f0013_*.py
+        - engine/packages/brain-ontology/tests/test_f0013_*.py
+        - engine/tests/integration/test_f0013_*.py
   - id: capability:learning-candidate-reservation
     paths:
       architecture:
@@ -647,9 +660,14 @@ node_bindings:
         - engine/packages/brain-testing/src/brain_testing/fixtures.py
   - id: capability:semantic-example-validation
     paths:
+      examples:
+        - planning-mds/examples/commercial-pc-account/insurance-gl/**
+        - planning-mds/examples/neurosymbolic-gl/insurance-gl/**
       tests:
+        - scripts/validation/tests/test_f0013_*.py
         - scripts/validation/tests/test_semantic_examples.py
       validation:
+        - scripts/validation/*insurance_gl*.py
         - scripts/validation/build_commercial_pc_snapshot.py
         - scripts/validation/validate_semantic_examples.py
         - scripts/validation/validate_semantic_rdf.py

@@ -1,0 +1,363 @@
+# Agent retrieval guard. Gitignore-style patterns for AI agents.
+# This is not .gitignore; it does not change source control behavior.
+
+# Treat operations evidence as cold archive by default.
+/planning-mds/operations/**
+
+# Re-allow only small index entry points.
+!/planning-mds/operations/
+!/planning-mds/operations/evidence/
+!/planning-mds/operations/evidence/README.md
+!/planning-mds/operations/evidence/features/
+!/planning-mds/operations/evidence/features/**/
+!/planning-mds/operations/evidence/features/**/latest-run.json
+!/planning-mds/operations/evidence/frontend-quality/
+!/planning-mds/operations/evidence/frontend-quality/README.md
+!/planning-mds/operations/evidence/frontend-quality/latest-run.json
+!/planning-mds/operations/evidence/frontend-ux/
+!/planning-mds/operations/evidence/frontend-ux/README.md
+# Operations Evidence
+
+This directory stores evidence packages produced by `nebula-agents` action runs against this product repo.
+
+Effective `2026-05-19` (the framework default for the Feature Evidence Contract; see the framework `CONSUMER-CONTRACT.md`). Runs initialized on or after 2026-09-05 are stamped with the active policy version `2026-07-11` in `evidence-manifest.json`.
+
+## Base Run Profile (§8)
+
+Non-feature, manual, init, plan, and validate-action runs produce the base package only:
+
+```text
+planning-mds/operations/evidence/runs/{run-id}/
+  README.md
+  action-context.md
+  artifact-trace.md
+  gate-decisions.md
+  commands.log
+  lifecycle-gates.log
+```
+
+Base runs do not require an `evidence-manifest.json`. The validate action additionally writes `pm-validation-report.md`, `architect-validation-report.md`, and `implementation-validation-report.md` alongside the base files.
+
+## Feature Evidence Profile (§9, §10)
+
+`feature` and `build` closeouts write the full artifact matrix:
+
+```text
+planning-mds/operations/evidence/features/F####-{slug}/
+  latest-run.json                       # only after PM closeout + supersession patch
+
+planning-mds/operations/evidence/runs/{run-id}/
+  <§8 base files>
+  evidence-manifest.json                # §11 schema
+  feature-action-execution.md
+  g0-assembly-plan-validation.md
+  g1-runtime-preflight.md               # when runtime_bearing = true
+  g2-self-review.md
+  test-plan.md
+  test-execution-report.md
+  coverage-report.md
+  deployability-check.md
+  code-review-report.md
+  security-review-report.md             # when security_sensitive_scope or required
+  signoff-ledger.md
+  pm-closeout.md
+  kg-reconciliation.md                  # G7
+  artifacts/{coverage,diffs,test-results,security,screenshots}/
+```
+
+Run ID format: `YYYY-MM-DD-XXXXXXXX` (`secrets.token_hex(4)` suffix, never uuid4). Templates for each artifact live under `nebula-agents/agents/templates/`.
+
+## Effective-Date Boundary (§6)
+
+- This product has no pre-contract features: every feature that reaches `Done`, `Completed`, or `Archived` requires the canonical feature evidence package.
+- Retired features (`Terminal Status = Abandoned` or `Superseded`) are registry-only and never satisfy completion-evidence requirements.
+
+## Path Class Extensions (§7)
+
+The framework default path classes (in `nebula-agents/agents/product-manager/scripts/validate-feature-evidence.py` `DEFAULT_PATH_CLASSES`) cover `engine/**` and `experience/**`, plus `**/migrations/**`, container and CI files, and capitalized `Auth*`, `Identity*`, `Permissions`, `Security`, and `Secrets` directories. This product extends them additively as declared in `planning-mds/BLUEPRINT.md` section 2.4:
+
+| Path class (glob) | Forces |
+|-------------------|--------|
+| `neuron/**` | `runtime_bearing = true` |
+| `neuron/**/migrations/**` | `runtime_bearing = true` and `deployment_config_changed = true` |
+| `ontology/**` | `runtime_bearing = true` |
+| `profiles/**` | `runtime_bearing = true` |
+| `schemas/**` | `runtime_bearing = true` |
+| `knowledge-packs/**` | `runtime_bearing = true` |
+| `golden-corpus/**` | `runtime_bearing = true` |
+| `**/brain_security/**` | `security_sensitive_scope = true` |
+| `**/brain-security/**` | `security_sensitive_scope = true` |
+| `**/auth/**` | `security_sensitive_scope = true` |
+| `**/authz/**` | `security_sensitive_scope = true` |
+| `**/identity/**` | `security_sensitive_scope = true` |
+| `**/principals/**` | `security_sensitive_scope = true` |
+
+Rationale: `neuron/` hosts the AI and semantic runtime (Docling ingestion, extraction, interpretation, conversation, learning, MCP tools) and is runtime-bearing; the authored semantic assets (`ontology/`, `profiles/`, `schemas/`, `knowledge-packs/`) drive interpretation at runtime; the Golden Corpus is executable test input; Python security and identity packages use lowercase directory names that the capitalized framework defaults do not match. The extension is additive; framework defaults are not overridden (`path_class_extension_conflict_fails`).
+
+## Global Lanes (§20)
+
+- `planning-mds/operations/evidence/frontend-quality/` is the global frontend quality lane once `experience/` exists; the lifecycle gate consumes its `latest-run.json`.
+- `planning-mds/operations/evidence/frontend-ux/` is the rolling UX audit lane (`ux-audit-YYYY-MM-DD.md`).
+
+Both lanes may be referenced from a feature evidence package via `manifest.global_evidence_refs`. They do not substitute for feature-level role reports. Neither lane exists yet.
+
+## Validators
+
+Run from the framework repo (`nebula-agents`) with `NEBULA_PRODUCT_ROOT` exported:
+
+```text
+python3 agents/product-manager/scripts/validate-trackers.py --product-root /path/to/nebula-insurance-brain
+python3 agents/product-manager/scripts/validate-feature-evidence.py --product-root /path/to/nebula-insurance-brain --json
+```
+
+Closeout (`--stage closeout`) is run by the closeout action after tracker results are appended to `lifecycle-gates.log`.
+
+## Runs
+
+| Run | Action | Scope | Outcome |
+|-----|--------|-------|---------|
+| `runs/2026-09-05-6823e66e/` | init | bootstrap | PASS (I0 to I6; five I6 validators exit 0) |
+{
+  "schema_version": 1,
+  "feature_id": "F0013",
+  "feature_slug": "insurance-core-gl-ontology",
+  "run_id": "2026-12-11-b713d54f",
+  "status": "in-progress",
+  "recorded_on": "2026-12-11",
+  "contract_version": "2026-12-05",
+  "contract_effective_date": "2026-12-05",
+  "feature_path_at_run_start": "planning-mds/features/F0013-insurance-core-gl-ontology",
+  "feature_path_at_closeout": null,
+  "feature_state": "In Progress",
+  "rerun_of": null,
+  "changed_paths": [
+    ".github/workflows/ci-gates.yml",
+    "docker/contracts/Dockerfile",
+    "docker/contracts/README.md",
+    "engine/packages/brain-contracts/src/brain_contracts/generated/contracts_v1.py",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/brain-api.openapi.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-slot-resolution-result-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/manifest.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/ontology-module-authoring-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/ontology-release-manifest-v1.schema.json",
+    "engine/packages/brain-domain/pyproject.toml",
+    "engine/packages/brain-domain/src/brain_domain/data/iso4217-minor-units-2026-09-17.json",
+    "engine/packages/brain-domain/src/brain_domain/fact_answers.py",
+    "engine/packages/brain-domain/src/brain_domain/fact_slots.py",
+    "engine/packages/brain-domain/src/brain_domain/fact_values.py",
+    "engine/packages/brain-factslots/src/brain_factslots/answers.py",
+    "engine/packages/brain-factslots/src/brain_factslots/ports.py",
+    "engine/packages/brain-factslots/src/brain_factslots/predicates.py",
+    "engine/packages/brain-factslots/src/brain_factslots/resolution.py",
+    "engine/packages/brain-factslots/tests/conftest.py",
+    "engine/packages/brain-factslots/tests/test_f0013_qualifiers.py",
+    "engine/packages/brain-ontology/src/brain_ontology/authoring.py",
+    "engine/packages/brain-ontology/src/brain_ontology/compiler.py",
+    "engine/packages/brain-ontology/tests/test_f0013_modules.py",
+    "engine/packages/brain-ontology/tests/test_f0013_qualifier_authoring.py",
+    "engine/packages/brain-persistence/src/brain_persistence/fact_slots.py",
+    "engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py",
+    "engine/tests/integration/test_f0013_gl_release.py",
+    "experience/src/generated/contracts/v1/brain-api.openapi.json",
+    "experience/src/generated/contracts/v1/fact-slot-resolution-result-v1.schema.json",
+    "experience/src/generated/contracts/v1/manifest.json",
+    "experience/src/generated/contracts/v1/ontology-module-authoring-v1.schema.json",
+    "experience/src/generated/contracts/v1/ontology-release-manifest-v1.schema.json",
+    "ontology/modules/general-liability/changes.yaml",
+    "ontology/modules/general-liability/module.yaml",
+    "ontology/modules/insurance-core/changes.yaml",
+    "ontology/modules/insurance-core/module.yaml",
+    "ontology/releases/insurance-gl/1/manifest.json",
+    "ontology/releases/insurance-gl/1/normalized.json",
+    "ontology/releases/insurance-gl/1/projection-mapping.json",
+    "ontology/releases/insurance-gl/1/release.jsonld",
+    "ontology/releases/insurance-gl/1/release.ttl",
+    "ontology/releases/insurance-gl/1/release.yaml",
+    "planning-mds/api/brain-api.yaml",
+    "planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md",
+    "planning-mds/architecture/feature-assembly-plan.md",
+    "planning-mds/examples/README.md",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/README.md",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/boundary-cases.json",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/concept-index.md",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/expected-results.yaml",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/queries/account-360-contracting.rq",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/queries/broker-contact-reach.rq",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/queries/coverage-money.rq",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/queries/decision-rights.rq",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/queries/policy-number-scope.rq",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/queries/product-composition.rq",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/queries/program.rq",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/queries/submission-issued-term.rq",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/records.json",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/snapshot.jsonld",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/snapshot.ttl",
+    "planning-mds/examples/neurosymbolic-gl/insurance-gl/README.md",
+    "planning-mds/examples/neurosymbolic-gl/insurance-gl/records.json",
+    "planning-mds/features/F0013-insurance-core-gl-ontology/F0013-S0006-compile-install-and-activate-gl-release.md",
+    "planning-mds/features/F0013-insurance-core-gl-ontology/GETTING-STARTED.md",
+    "planning-mds/features/F0013-insurance-core-gl-ontology/STATUS.md",
+    "planning-mds/features/F0013-insurance-core-gl-ontology/feature-assembly-plan.md",
+    "planning-mds/features/F0013-insurance-core-gl-ontology/legacy-slot-type-inventory.md",
+    "planning-mds/schemas/fact-slot-resolution-result-v1.schema.json",
+    "planning-mds/schemas/ontology-module-authoring-v1.schema.json",
+    "planning-mds/schemas/ontology-release-manifest-v1.schema.json",
+    "schemas/contracts/v1/brain-api.openapi.json",
+    "schemas/contracts/v1/fact-slot-resolution-result-v1.schema.json",
+    "schemas/contracts/v1/manifest.json",
+    "schemas/contracts/v1/ontology-module-authoring-v1.schema.json",
+    "schemas/contracts/v1/ontology-release-manifest-v1.schema.json",
+    "scripts/contracts/case-behavior-map.json",
+    "scripts/contracts/cases.json",
+    "scripts/contracts/sources.yaml",
+    "scripts/validation/build_insurance_gl_examples.py",
+    "scripts/validation/insurance_gl_examples.py",
+    "scripts/validation/tests/test_f0013_examples.py",
+    "scripts/validation/tests/test_f0013_gl_rdf.py",
+    "scripts/validation/validate_semantic_examples.py",
+    "scripts/validation/validate_semantic_rdf.py"
+  ],
+  "scm": {
+    "base_ref": "9cf9de4f817e4d1bdc415dae4f341492314fcfc0",
+    "head_ref": "WORKTREE",
+    "diff_artifact": "artifacts/diffs/changed-files.txt"
+  },
+  "runtime_bearing": true,
+  "deployment_config_changed": true,
+  "frontend_in_scope": true,
+  "security_sensitive_scope": false,
+  "required_roles": [
+    "Backend Developer",
+    "Quality Engineer",
+    "Code Reviewer",
+    "Security Reviewer",
+    "DevOps",
+    "Architect",
+    "Frontend Developer"
+  ],
+  "gate_results": {
+    "assembly_plan_validation": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "g0-assembly-plan-validation.md"
+    },
+    "runtime_preflight": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "g1-runtime-preflight.md"
+    },
+    "self_review": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "g2-self-review.md"
+    },
+    "test_plan": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "test-plan.md"
+    },
+    "test_execution": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "test-execution-report.md"
+    },
+    "coverage": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "coverage-report.md"
+    },
+    "deployability": {
+      "required": true,
+      "result": "PASS",
+      "artifact": "deployability-check.md"
+    }
+  },
+  "files": {
+    "readme": "README.md",
+    "action_context": "action-context.md",
+    "artifact_trace": "artifact-trace.md",
+    "gate_decisions": "gate-decisions.md",
+    "commands_log": "commands.log",
+    "lifecycle_gates_log": "lifecycle-gates.log",
+    "assembly_plan_validation": "g0-assembly-plan-validation.md",
+    "runtime_preflight": "g1-runtime-preflight.md",
+    "frontend_contract_review": "frontend-contract-review.md",
+    "workstate": "artifacts/workstate.yaml",
+    "self_review": "g2-self-review.md",
+    "test_plan": "test-plan.md",
+    "test_execution": "test-execution-report.md",
+    "coverage": "coverage-report.md",
+    "deployability": "deployability-check.md"
+  },
+  "role_results": {
+    "Architect": {
+      "required": true,
+      "result": "PASS",
+      "required_artifacts": [
+        "g0-assembly-plan-validation.md"
+      ],
+      "verdict_artifact": "g0-assembly-plan-validation.md"
+    },
+    "Frontend Developer": {
+      "required": true,
+      "result": "PASS",
+      "required_artifacts": [
+        "frontend-contract-review.md"
+      ],
+      "verdict_artifact": "frontend-contract-review.md"
+    },
+    "Backend Developer": {
+      "required": true,
+      "result": "PASS",
+      "required_artifacts": [
+        "artifacts/backend-self-review.md"
+      ],
+      "verdict_artifact": "artifacts/backend-self-review.md"
+    },
+    "Quality Engineer": {
+      "required": true,
+      "result": "PASS",
+      "required_artifacts": [
+        "test-plan.md",
+        "test-execution-report.md",
+        "coverage-report.md"
+      ],
+      "verdict_artifact": "coverage-report.md"
+    },
+    "DevOps": {
+      "required": true,
+      "result": "PASS",
+      "required_artifacts": [
+        "g1-runtime-preflight.md",
+        "deployability-check.md"
+      ],
+      "verdict_artifact": "deployability-check.md"
+    }
+  },
+  "token_usage": {
+    "artifact": "token-usage.json",
+    "agent_tool": null,
+    "turns": null,
+    "context_tokens": null,
+    "uncached_input_tokens": null,
+    "cached_input_tokens": null,
+    "cache_creation_input_tokens": null,
+    "cache_creation_1h_input_tokens": null,
+    "cache_creation_5m_input_tokens": null,
+    "output_tokens": null,
+    "cache_hit_ratio": null,
+    "compactions": null
+  },
+  "security_scans": {
+    "dependency": {},
+    "secrets": {},
+    "sast": {},
+    "dast": {}
+  },
+  "omissions": [],
+  "waivers": {},
+  "global_evidence_refs": {},
+  "action": "feature",
+  "run_scope": "feature-completion"
+}
+cat: planning-mds/features/F0013-insurance-core-gl-ontology/latest-run.json: No such file or directory

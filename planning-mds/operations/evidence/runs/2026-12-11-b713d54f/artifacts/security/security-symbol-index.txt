@@ -1,0 +1,31 @@
+engine/apps/api/src/brain_api/deps.py:39:from brain_security.execution import AuthorizationExecution
+engine/apps/api/src/brain_api/deps.py:485:) -> AuthorizationExecution:
+engine/apps/api/src/brain_api/deps.py:488:    return AuthorizationExecution(
+engine/apps/api/src/brain_api/deps.py:495:    execution: AuthorizationExecution = Depends(get_authorization_execution),
+engine/apps/api/src/brain_api/deps.py:505:    execution: AuthorizationExecution = Depends(get_authorization_execution),
+engine/apps/api/src/brain_api/routes/content.py:12:from brain_security.execution import AuthorizationExecution
+engine/apps/api/src/brain_api/routes/content.py:62:    execution: AuthorizationExecution = Depends(get_authorization_execution),
+engine/apps/api/src/brain_api/routes/content.py:88:    execution: AuthorizationExecution = Depends(get_authorization_execution),
+engine/packages/brain-domain/src/brain_domain/fact_values.py:433:def canonical_value(
+engine/apps/api/src/brain_api/routes/reviews.py:33:from brain_security.execution import AuthorizationExecution
+engine/apps/api/src/brain_api/routes/reviews.py:93:    execution: AuthorizationExecution = Depends(get_authorization_execution),
+engine/apps/api/src/brain_api/routes/reviews.py:116:    execution: AuthorizationExecution = Depends(get_authorization_execution),
+engine/apps/api/src/brain_api/routes/reviews.py:157:        if set(await repository.source_keys([item.id for item in items])) != authorized_sources:
+engine/apps/api/src/brain_api/routes/reviews.py:228:    async def source_keys() -> Sequence[ResourceKey]:
+engine/apps/api/src/brain_api/routes/reviews.py:229:        return await repository.source_keys([d.review_item_id for d in batch.decisions])
+engine/packages/brain-domain/src/brain_domain/fact_slots.py:191:            value = canonical_value(item, expected=spec.value_type)
+engine/packages/brain-domain/src/brain_domain/fact_answers.py:212:            value = canonical_value(
+engine/packages/brain-domain/src/brain_domain/fact_answers.py:226:        value = canonical_value(item, basis_required=False)
+engine/apps/api/src/brain_api/routes/facts.py:27:from brain_security.execution import AuthorizationExecution
+engine/apps/api/src/brain_api/routes/facts.py:92:    execution: AuthorizationExecution = Depends(get_authorization_execution),
+engine/apps/api/src/brain_api/routes/facts.py:146:                    keys.extend(await repository.attestation_source_keys(version.id, scope=slot))
+engine/apps/api/src/brain_api/routes/facts.py:176:async def commit_fact(
+engine/apps/api/src/brain_api/routes/facts.py:180:    execution: AuthorizationExecution = Depends(get_authorization_execution),
+engine/apps/api/src/brain_api/routes/facts.py:259:    async def source_keys() -> Sequence[ResourceKey]:
+engine/apps/api/src/brain_api/routes/facts.py:262:            await repository.commit_source_keys(
+engine/apps/api/src/brain_api/routes/facts.py:267:        answer_keys = set(await answer_policy.source_keys(fact_slot_id, proposal.value))
+engine/packages/brain-security/src/brain_security/execution.py:3:`AuthorizationExecution` is the only way an async consumer performs a protected
+engine/packages/brain-security/src/brain_security/execution.py:107:    """Async unit of work used by `AuthorizationExecution`."""
+engine/packages/brain-security/src/brain_security/execution.py:115:    async def commit(self) -> None: ...
+engine/packages/brain-security/src/brain_security/execution.py:264:class AuthorizationExecution:
+engine/packages/brain-security/src/brain_security/execution.py:473:    async def mutate(

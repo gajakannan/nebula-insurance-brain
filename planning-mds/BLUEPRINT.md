@@ -289,14 +289,14 @@ The runtime epic inventory is the master blueprint section 95 roadmap (original 
 
 **v0.1A (remaining — Now: F0013, F0014; Next: F0017, F0015, F0016)**
 
-- [F0013 — Insurance Core GL ontology](features/F0013-insurance-core-gl-ontology/README.md) - Planned (plan run `2026-12-11-f7db6927`; Phase A and Phase B approved 2026-12-12)
-  - [F0013-S0001 — Author the insurance-core vocabulary](features/F0013-insurance-core-gl-ontology/F0013-S0001-author-insurance-core-vocabulary.md) — Draft
-  - [F0013-S0002 — Model policies, terms and product composition](features/F0013-insurance-core-gl-ontology/F0013-S0002-model-policies-terms-and-product-composition.md) — Draft
-  - [F0013-S0003 — Author GL coverage, forms, triggers and limit bases](features/F0013-insurance-core-gl-ontology/F0013-S0003-author-gl-coverage-forms-triggers-and-bases.md) — Draft
-  - [F0013-S0004 — Register qualified GL money predicates](features/F0013-insurance-core-gl-ontology/F0013-S0004-register-qualified-gl-money-predicates.md) — Draft
-  - [F0013-S0005 — Declare GL completeness and expected forms](features/F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md) — Draft
-  - [F0013-S0006 — Compile, install and activate the GL release](features/F0013-insurance-core-gl-ontology/F0013-S0006-compile-install-and-activate-gl-release.md) — Draft
-  - [F0013-S0007 — Prove GL cases and reproducible delivery](features/F0013-insurance-core-gl-ontology/F0013-S0007-prove-gl-cases-and-reproducible-delivery.md) — Draft
+- [F0013 — Insurance Core GL ontology](features/archive/F0013-insurance-core-gl-ontology/README.md) - Done / Archived 2026-12-12 (plan run `2026-12-11-f7db6927`; Phase A and Phase B approved 2026-12-12)
+  - [F0013-S0001 — Author the insurance-core vocabulary](features/archive/F0013-insurance-core-gl-ontology/F0013-S0001-author-insurance-core-vocabulary.md) — Draft
+  - [F0013-S0002 — Model policies, terms and product composition](features/archive/F0013-insurance-core-gl-ontology/F0013-S0002-model-policies-terms-and-product-composition.md) — Draft
+  - [F0013-S0003 — Author GL coverage, forms, triggers and limit bases](features/archive/F0013-insurance-core-gl-ontology/F0013-S0003-author-gl-coverage-forms-triggers-and-bases.md) — Draft
+  - [F0013-S0004 — Register qualified GL money predicates](features/archive/F0013-insurance-core-gl-ontology/F0013-S0004-register-qualified-gl-money-predicates.md) — Draft
+  - [F0013-S0005 — Declare GL completeness and expected forms](features/archive/F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md) — Draft
+  - [F0013-S0006 — Compile, install and activate the GL release](features/archive/F0013-insurance-core-gl-ontology/F0013-S0006-compile-install-and-activate-gl-release.md) — Draft
+  - [F0013-S0007 — Prove GL cases and reproducible delivery](features/archive/F0013-insurance-core-gl-ontology/F0013-S0007-prove-gl-cases-and-reproducible-delivery.md) — Draft
 - [F0014 — Document Profile model](features/F0014-document-profile-model/README.md) - Planned
 - [F0015 — Extraction Profile compiler](features/F0015-extraction-profile-compiler/README.md) - Planned
 - [F0016 — Semantic interpretation runs](features/F0016-semantic-interpretation-runs/README.md) - Planned
@@ -683,9 +683,11 @@ The operator approved Phase B with `approve-phase-b` on 2026-11-27, confirming r
 
 ADR-0051 and ADR-0082 were accepted on 2026-11-29 after S0009 passed.
 
-### 4.21 F0013 insurance core and GL ontology (Phase B approved 2026-12-12)
+### 4.21 F0013 insurance core and GL ontology (implemented and archived 2026-12-12)
 
-Plan run `2026-12-11-f7db6927`; Phase A approved 2026-12-12 by operator reply `approve phase a` (seven stories, 46 ACs; G1 decisions D1–D4). The [assembly plan](features/F0013-insurance-core-gl-ontology/feature-assembly-plan.md) and proposed [ADR-0084](architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md) add `insurance-core@1` (`ins`) and `general-liability@1` (`gl`) on `foundation@1`, composed as `insurance-gl@1`. GL limits, deductibles and retentions are SINGLE money predicates qualified by a required `basis` and an optional `location`; `QUALIFIER_CODE_UNKNOWN` (slot resolution) and `BASIS_QUALIFIER_MISMATCH` (answer canonicalization in `FactAnswerPolicy`, per rework run `2026-12-11-55bce0f4`) keep the value basis and qualifier aligned. No migration, route, screen or grant is added. Phase B approved by operator token `approve-phase-b` and re-approved after the D3 rework; plan-review precedes the feature action.
+Plan run `2026-12-11-f7db6927`; Phase A approved 2026-12-12 by operator reply `approve phase a` (seven stories, 46 ACs; G1 decisions D1–D4). The [assembly plan](features/archive/F0013-insurance-core-gl-ontology/feature-assembly-plan.md) and proposed [ADR-0084](architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md) add `insurance-core@1` (`ins`) and `general-liability@1` (`gl`) on `foundation@1`, composed as `insurance-gl@1`. GL limits, deductibles and retentions are SINGLE money predicates qualified by a required `basis` and an optional `location`; `QUALIFIER_CODE_UNKNOWN` (slot resolution) and `BASIS_QUALIFIER_MISMATCH` (answer canonicalization in `FactAnswerPolicy`, per rework run `2026-12-11-55bce0f4`) keep the value basis and qualifier aligned. No migration, route, screen or grant is added. Phase B approved by operator token `approve-phase-b` and re-approved after the D3 rework; plan-review precedes the feature action.
+
+Feature run `2026-12-11-b713d54f` implemented and archived F0013 on 2026-12-12 after explicit G4 operator approval `approve`. All seven stories / 46 ACs and 49 required role signoffs pass. The composed insurance-gl@1 release reproduces unchanged foundation definitions, records qualified GL money against the named installed release, preserves exact amounts/legacy history, and supplies production-IRI example/RDF/CI proofs. Authored changed-line coverage is 96.04%; no new migration, route, grant, screen, model call or production activation. G7 graph/caller reconciliation passes. Accepted non-blocking development-tool advisory maintenance is owned by Frontend Developer + DevOps due 2026-12-19; ADR-0084 remains Proposed. [PM closeout](operations/evidence/runs/2026-12-11-b713d54f/pm-closeout.md).
 
 ---
 
@@ -718,12 +720,12 @@ Current position (2026-11-20): F0001 to F0008 are done and archived; ADR-0078 wa
 
    Now (2026-11-29 roadmap review, after F0021): three lanes, all dependency-ready, each running `plan` → `plan-review` → `feature`.
    - **F0010** (change/retraction semantics) completed 2026-11-30 in feature run `2026-11-30-119eb5ab` (migration 0019; remediation `2026-12-07-f3dec3e8` approved 2026-12-07; ADR-0083 Accepted 2026-12-07); the temporal/commit path continues F0018 → F0019/F0020.
-   - **F0013** (Insurance Core GL ontology) heads the ontology/extraction path F0013 → F0015/F0017 → F0016.
+   - **F0013** (Insurance Core GL ontology) completed and archived 2026-12-12 in feature run `2026-12-11-b713d54f`; F0015/F0017 → F0016 consume its shipped release contracts.
    - **F0014** (Document Profile model) is independent of F0013; together they unblock F0015.
 
    Next, by dependency readiness: F0017, F0015, F0016.
 2. Carry ADR-0070 (account, party and role model, Proposed) into F0012/F0013 Phase B. The operator aligns the data contracts and CRM separately, following the [cross-repository plan](architecture/account-model-cross-repo-plan.md).
-3. F0012 is done (2026-11-26); F0013 plans against the shipped foundation release, as described in the [ontology planning handoff](architecture/ontology-planning-handoff.md) and the [commercial P&C handoff](architecture/commercial-pc-example-handoff.md).
+3. F0012 is done (2026-11-26); F0013 composes its shipped GL release on the foundation release, as described in the [ontology planning handoff](architecture/ontology-planning-handoff.md) and the [commercial P&C handoff](architecture/commercial-pc-example-handoff.md).
 4. Once per clone: `git config core.hooksPath .githooks`, and `pip install -e '.[test,semantic-rdf]'` so the `semantic_rdf` gate runs instead of skipping.
 
 

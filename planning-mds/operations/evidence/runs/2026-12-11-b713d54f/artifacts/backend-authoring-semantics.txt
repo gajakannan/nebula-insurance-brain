@@ -1,0 +1,141 @@
+                f"term {term_id} is declared more than once",
+            )
+            continue
+        local[term_id] = term
+    known = {**external, **local}
+
+    def need(path: list[object], ref: str, *, kinds: frozenset[str] | None = None) -> None:
+        target = known.get(ref)
+        if target is None:
+            out.add(path, Code.REFERENCE_UNRESOLVED, f"{ref} does not resolve to a term")
+        elif kinds is not None and target.get("kind") not in kinds:
+            out.add(path, Code.REFERENCE_UNRESOLVED, f"{ref} is not a {'/'.join(sorted(kinds))}")
+
+    classes = frozenset({"class"})
+    keys: dict[str, str] = {}
+    meta = module.get("module")
+    namespace = meta.get("predicate_namespace") if isinstance(meta, Mapping) else None
+    if namespace in RESERVED_PREDICATE_NAMESPACES:
+        out.add(
+            ["module", "predicate_namespace"],
+            Code.PREDICATE_KEY_INVALID,
+            f"predicate namespace {namespace!r} is reserved for the static registry",
+        )
+    for index, term in _terms(module):
+        tid = term.get("id")
+        kind = term.get("kind")
+        base: list[object] = ["terms", index]
+        for name in ("examples", "regression_cases"):
+            for j, ref in enumerate(_strings(term.get(name))):
+                if not resolve_reference(ref, repo_root):
+                    out.add(
+                        [*base, name, j],
+                        Code.REFERENCE_UNRESOLVED,
+                        f"term {tid}: {name} reference {ref!r} does not resolve",
+                    )
+        for j, tag in enumerate(
+            a.get("tag") for a in term.get("aliases", []) if isinstance(a, Mapping)
+        ):
+            if not isinstance(tag, str) or not BCP47.match(tag):
+                out.add(
+                    [*base, "aliases", j, "tag"], Code.LABEL_TAG_INVALID, f"invalid tag {tag!r}"
+                )
+        for j, parent in enumerate(_strings(term.get("parents"))):
+            need([*base, "parents", j], parent, kinds=classes)
+        if kind in PROPERTY_KINDS:
+            if isinstance(term.get("domain"), str):
+                need([*base, "domain"], term["domain"], kinds=classes)
+            rng = term.get("range")
+            if isinstance(rng, str) and not rng.startswith(TENANT_PREFIX):
+                if kind == "datatype_property":
+                    if not rng.startswith("xsd:"):
+                        out.add(
+                            [*base, "range"], Code.REFERENCE_UNRESOLVED, "a datatype range is xsd:*"
+                        )
+                elif not rng.startswith("xsd:"):
+                    need([*base, "range"], rng, kinds=classes)
+                else:
+                    out.add(
+                        [*base, "range"], Code.REFERENCE_UNRESOLVED, "an object range is a class"
+                    )
+            if isinstance(term.get("inverse_of"), str):
+                need([*base, "inverse_of"], term["inverse_of"], kinds=PROPERTY_KINDS)
+            for j, sup in enumerate(_strings(term.get("sub_property_of"))):
+                need([*base, "sub_property_of", j], sup, kinds=PROPERTY_KINDS)
+        else:
+            for name in ("domain", "range", "inverse_of", "sub_property_of", "temporal_kind"):
+                if name in term:
+                    out.add(
+                        [*base, name],
+                        Code.UNSUPPORTED_CONSTRUCT,
+                        f"{name} applies to properties only",
+                    )
+        if kind == "code_value":
+            if isinstance(term.get("code_of"), str):
+                need([*base, "code_of"], term["code_of"], kinds=classes)
+            else:
+                out.add(
+                    [*base, "code_of"], Code.SCHEMA_INVALID, "a code value names its code_of class"
+                )
+        predicate = term.get("predicate")
+        if isinstance(predicate, Mapping):
+            key = f"{namespace}:{predicate.get('local_name')}@v{predicate.get('major')}"
+            if kind not in PROPERTY_KINDS or "inverse_of" in term:
+                out.add(
+                    [*base, "predicate"],
+                    Code.PREDICATE_KEY_INVALID,
+                    "only a stored (non-inverse) property declares a predicate",
+                )
+            elif not PREDICATE_KEY.match(key):
+                out.add([*base, "predicate"], Code.PREDICATE_KEY_INVALID, f"invalid key {key}")
+            elif key in keys:
+                out.add(
+                    [*base, "predicate"],
+                    Code.PREDICATE_KEY_DUPLICATE,
+                    f"{key} is declared by {keys[key]} and {tid}",
+                )
+            else:
+                keys[key] = str(tid)
+            value_type = term.get("value_type")
+            if term.get("cardinality") == "RELATIONSHIP" and value_type != "entity_ref":
+                out.add(
+                    [*base, "value_type"], Code.SCHEMA_INVALID, "a RELATIONSHIP slot is entity_ref"
+                )
+            if (value_type == "entity_ref") != (kind == "object_property") and value_type != "code":
+                out.add(
+                    [*base, "value_type"],
+                    Code.SCHEMA_INVALID,
+                    "entity_ref values belong to object properties only",
+                )
+
+    constraints = module.get("constraints")
+    for index, constraint in enumerate(constraints if isinstance(constraints, list) else []):
+        if not isinstance(constraint, Mapping):
+            continue
+        base = ["constraints", index]
+        construct = constraint.get("construct")
+        if isinstance(constraint.get("subject"), str):
+            need([*base, "subject"], constraint["subject"])
+        if isinstance(constraint.get("property"), str):
+            need([*base, "property"], constraint["property"], kinds=PROPERTY_KINDS)
+        for j, other in enumerate(_strings(constraint.get("with"))):
+            need([*base, "with", j], other)
+        if (
+            construct in {"domain", "range", "minCardinality", "maxCardinality"}
+            and "property" not in constraint
+        ):
+            out.add(
+                [*base, "property"],
+                Code.CONSTRAINT_CONTEXT_INCOMPLETE,
+                f"{construct} names a property",
+            )
+        if construct in {"minCardinality", "maxCardinality"} and "value" not in constraint:
+            out.add(
+                [*base, "value"], Code.CONSTRAINT_CONTEXT_INCOMPLETE, f"{construct} names a value"
+            )
+        if construct == "disjoint" and not constraint.get("with"):
+            out.add(
+                [*base, "with"],
+                Code.CONSTRAINT_CONTEXT_INCOMPLETE,
+                "disjoint names the other class",
+            )

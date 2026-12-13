@@ -55,6 +55,7 @@ TERM_FIELDS = frozenset(
         "value_type",
         "cardinality",
         "predicate",
+        "qualifiers",
         "code_of",
         "external_codes",
     }
@@ -382,6 +383,29 @@ def _semantic(
                     [*base, "code_of"], Code.SCHEMA_INVALID, "a code value names its code_of class"
                 )
         predicate = term.get("predicate")
+        qualifiers = term.get("qualifiers")
+        if "qualifiers" in term and not isinstance(predicate, Mapping):
+            out.add(
+                [*base, "qualifiers"],
+                Code.UNSUPPORTED_CONSTRUCT,
+                "only a predicate-bearing property declares qualifiers",
+            )
+        qualifier_names: set[str] = set()
+        for j, qualifier in enumerate(qualifiers if isinstance(qualifiers, list) else []):
+            if not isinstance(qualifier, Mapping):
+                continue
+            qbase = [*base, "qualifiers", j]
+            name = qualifier.get("name")
+            if isinstance(name, str):
+                if name in qualifier_names:
+                    out.add([*qbase, "name"], Code.SCHEMA_INVALID, f"duplicate qualifier {name}")
+                qualifier_names.add(name)
+            if qualifier.get("value_type") == "code" and isinstance(qualifier.get("code_of"), str):
+                need([*qbase, "code_of"], qualifier["code_of"], kinds=classes)
+            if qualifier.get("value_type") == "entity_ref" and isinstance(
+                qualifier.get("range"), str
+            ):
+                need([*qbase, "range"], qualifier["range"], kinds=classes)
         if isinstance(predicate, Mapping):
             key = f"{namespace}:{predicate.get('local_name')}@v{predicate.get('major')}"
             if kind not in PROPERTY_KINDS or "inverse_of" in term:

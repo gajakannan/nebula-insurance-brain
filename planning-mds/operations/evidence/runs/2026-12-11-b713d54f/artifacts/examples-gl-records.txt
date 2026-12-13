@@ -1,0 +1,309 @@
+{
+  "example_id": "EX-GL-001",
+  "synthetic": true,
+  "status": "illustrative-not-executed",
+  "phase": "v0.1B",
+  "schema_ref": "../../schemas/semantic-example.schema.json",
+  "feature_ref": "../../features/F0065-grounded-gl-guideline-assessment/PRD.md",
+  "concepts": [
+    {
+      "id": "insurance.coverage",
+      "label": "Coverage",
+      "kind": "concept"
+    }
+  ],
+  "entities": [
+    {
+      "id": "EX-COV-001",
+      "concept_ref": "insurance.coverage",
+      "policy_term_id": "EX-POL-001/2026",
+      "label": "Example GL coverage"
+    }
+  ],
+  "slots": [
+    {
+      "id": "EX-SLOT-001",
+      "subject_ref": "EX-COV-001",
+      "predicate": "hasLimitAmount",
+      "basis": "EachOccurrence",
+      "currency": "USD"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EX-EV-001",
+      "source_ref": "source-package.md#policy-declarations",
+      "artifact_id": "EX-ARTIFACT-001",
+      "precision": "illustrative_excerpt",
+      "quote": "Each-occurrence limit: USD 500,000.00."
+    },
+    {
+      "id": "EX-EV-002",
+      "source_ref": "source-package.md#endorsement",
+      "artifact_id": "EX-ARTIFACT-002",
+      "precision": "illustrative_excerpt",
+      "quote": "USD 2,000,000.00 effective July 1, 2026 at 00:00 UTC."
+    },
+    {
+      "id": "EX-EV-003",
+      "source_ref": "source-package.md#fictional-guideline",
+      "artifact_id": "EX-ARTIFACT-003",
+      "precision": "illustrative_excerpt",
+      "quote": "at least USD 1,000,000.00"
+    }
+  ],
+  "runs": [
+    {
+      "id": "EX-RUN-001",
+      "profile": "example-gl-limits/v1",
+      "ontology_release": "example-insurance/v1",
+      "model": "illustrative-model-output-not-executed",
+      "artifact_id": "EX-ARTIFACT-001"
+    },
+    {
+      "id": "EX-RUN-002",
+      "profile": "example-gl-limits/v1",
+      "ontology_release": "example-insurance/v1",
+      "model": "illustrative-model-output-not-executed",
+      "artifact_id": "EX-ARTIFACT-002"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "EX-A-001",
+      "subject_ref": "EX-COV-001",
+      "run_ref": "EX-RUN-001",
+      "evidence_ref": "EX-EV-001",
+      "predicate": "hasLimitAmount",
+      "amount": "500000.00",
+      "basis": "EachOccurrence",
+      "currency": "USD",
+      "mode": "ASSERTED",
+      "origin": "DOCUMENT_INTERPRETATION",
+      "interpretation_basis": "EXPLICIT",
+      "model_confidence": 0.94
+    },
+    {
+      "id": "EX-A-002",
+      "subject_ref": "EX-COV-001",
+      "run_ref": "EX-RUN-002",
+      "evidence_ref": "EX-EV-002",
+      "predicate": "hasLimitAmount",
+      "amount": "2000000.00",
+      "basis": "EachOccurrence",
+      "currency": "USD",
+      "mode": "ASSERTED",
+      "origin": "DOCUMENT_INTERPRETATION",
+      "interpretation_basis": "EXPLICIT",
+      "model_confidence": 0.94
+    }
+  ],
+  "reviews": [
+    {
+      "id": "EX-REVIEW-001",
+      "assertion_ref": "EX-A-001",
+      "decision": "ACCEPT_SOURCE_READING",
+      "actor_id": "EX-REVIEWER-001"
+    },
+    {
+      "id": "EX-REVIEW-002",
+      "assertion_ref": "EX-A-002",
+      "decision": "ACCEPT_SOURCE_READING",
+      "actor_id": "EX-REVIEWER-001"
+    }
+  ],
+  "commits": [
+    {
+      "id": "EX-COMMIT-001",
+      "assertion_ref": "EX-A-001",
+      "review_ref": "EX-REVIEW-001",
+      "actor_id": "EX-COMMITTER-001",
+      "accepted_at": "2026-01-03T12:00:00Z",
+      "authority_ref": "example-source-resolution/v1"
+    },
+    {
+      "id": "EX-COMMIT-002",
+      "assertion_ref": "EX-A-002",
+      "review_ref": "EX-REVIEW-002",
+      "actor_id": "EX-COMMITTER-001",
+      "accepted_at": "2026-07-10T12:00:00Z",
+      "authority_ref": "example-source-resolution/v1"
+    }
+  ],
+  "facts": [
+    {
+      "id": "EX-F-001",
+      "slot_ref": "EX-SLOT-001",
+      "assertion_ref": "EX-A-001",
+      "commit_ref": "EX-COMMIT-001",
+      "amount": "500000.00",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_to": "2027-01-01T00:00:00Z",
+      "recorded_from": "2026-01-03T12:00:00Z",
+      "recorded_to": "2026-07-10T12:00:00Z"
+    },
+    {
+      "id": "EX-F-002",
+      "slot_ref": "EX-SLOT-001",
+      "assertion_ref": "EX-A-001",
+      "commit_ref": "EX-COMMIT-002",
+      "amount": "500000.00",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_to": "2026-07-01T00:00:00Z",
+      "recorded_from": "2026-07-10T12:00:00Z",
+      "recorded_to": null
+    },
+    {
+      "id": "EX-F-003",
+      "slot_ref": "EX-SLOT-001",
+      "assertion_ref": "EX-A-002",
+      "commit_ref": "EX-COMMIT-002",
+      "amount": "2000000.00",
+      "valid_from": "2026-07-01T00:00:00Z",
+      "valid_to": "2027-01-01T00:00:00Z",
+      "recorded_from": "2026-07-10T12:00:00Z",
+      "recorded_to": null
+    }
+  ],
+  "rules": [
+    {
+      "id": "EX-RULE-001-v1",
+      "rule_id": "EX-RULE-001",
+      "version": 1,
+      "ontology_release": "example-insurance/v1",
+      "evidence_ref": "EX-EV-003",
+      "authority_ref": "Example GL Guideline Steward",
+      "tenant_id": "EX-TENANT-001",
+      "knowledge_base_id": "EX-KB-001",
+      "subject_ref": "EX-COV-001",
+      "operation": "money_gte_minimum",
+      "basis": "EachOccurrence",
+      "currency": "USD",
+      "minimum": "1000000.00",
+      "released_at": "2026-01-02T12:00:00Z",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_to": "2027-01-01T00:00:00Z"
+    }
+  ],
+  "assessments": [
+    {
+      "id": "EX-ASSESS-001",
+      "subject_ref": "EX-COV-001",
+      "fact_ref": "EX-F-001",
+      "rule_ref": "EX-RULE-001-v1",
+      "tenant_id": "EX-TENANT-001",
+      "knowledge_base_id": "EX-KB-001",
+      "outcome": "BELOW_GUIDELINE",
+      "valid_as_of": "2026-02-01T00:00:00Z",
+      "known_as_of": "2026-02-02T00:00:00Z",
+      "created_at": "2026-07-11T15:00:00Z",
+      "semantic_snapshot": "EX-SNAPSHOT-2026-02-02",
+      "ontology_release": "example-insurance/v1",
+      "evaluator_version": "illustrative-bounded-evaluator/v1",
+      "actor_id": "EX-UNDERWRITER-001",
+      "audit_ref": "EX-AUDIT-001",
+      "comparison": {
+        "amount": "500000.00",
+        "minimum": "1000000.00",
+        "currency": "USD",
+        "operation": "money_gte_minimum"
+      }
+    },
+    {
+      "id": "EX-ASSESS-002",
+      "subject_ref": "EX-COV-001",
+      "fact_ref": "EX-F-001",
+      "rule_ref": "EX-RULE-001-v1",
+      "tenant_id": "EX-TENANT-001",
+      "knowledge_base_id": "EX-KB-001",
+      "outcome": "BELOW_GUIDELINE",
+      "valid_as_of": "2026-07-05T00:00:00Z",
+      "known_as_of": "2026-07-08T00:00:00Z",
+      "created_at": "2026-07-11T15:00:00Z",
+      "semantic_snapshot": "EX-SNAPSHOT-2026-07-08",
+      "ontology_release": "example-insurance/v1",
+      "evaluator_version": "illustrative-bounded-evaluator/v1",
+      "actor_id": "EX-UNDERWRITER-001",
+      "audit_ref": "EX-AUDIT-002",
+      "comparison": {
+        "amount": "500000.00",
+        "minimum": "1000000.00",
+        "currency": "USD",
+        "operation": "money_gte_minimum"
+      }
+    },
+    {
+      "id": "EX-ASSESS-003",
+      "subject_ref": "EX-COV-001",
+      "fact_ref": "EX-F-003",
+      "rule_ref": "EX-RULE-001-v1",
+      "tenant_id": "EX-TENANT-001",
+      "knowledge_base_id": "EX-KB-001",
+      "outcome": "MEETS_GUIDELINE",
+      "valid_as_of": "2026-07-05T00:00:00Z",
+      "known_as_of": "2026-07-11T00:00:00Z",
+      "created_at": "2026-07-11T15:00:00Z",
+      "semantic_snapshot": "EX-SNAPSHOT-2026-07-11",
+      "ontology_release": "example-insurance/v1",
+      "evaluator_version": "illustrative-bounded-evaluator/v1",
+      "actor_id": "EX-UNDERWRITER-001",
+      "audit_ref": "EX-AUDIT-003",
+      "comparison": {
+        "amount": "2000000.00",
+        "minimum": "1000000.00",
+        "currency": "USD",
+        "operation": "money_gte_minimum"
+      }
+    },
+    {
+      "id": "EX-ASSESS-004",
+      "subject_ref": "EX-COV-001",
+      "fact_ref": "EX-F-002",
+      "rule_ref": "EX-RULE-001-v1",
+      "tenant_id": "EX-TENANT-001",
+      "knowledge_base_id": "EX-KB-001",
+      "outcome": "BELOW_GUIDELINE",
+      "valid_as_of": "2026-06-30T00:00:00Z",
+      "known_as_of": "2026-07-11T00:00:00Z",
+      "created_at": "2026-07-11T15:00:00Z",
+      "semantic_snapshot": "EX-SNAPSHOT-2026-07-11",
+      "ontology_release": "example-insurance/v1",
+      "evaluator_version": "illustrative-bounded-evaluator/v1",
+      "actor_id": "EX-UNDERWRITER-001",
+      "audit_ref": "EX-AUDIT-004",
+      "comparison": {
+        "amount": "500000.00",
+        "minimum": "1000000.00",
+        "currency": "USD",
+        "operation": "money_gte_minimum"
+      }
+    }
+  ]
+}
+# EX-GL-001 challenge cases
+
+**Status:** Independently authored expected behavior for synthetic variations; no cases below claim observed runtime execution. The main timeline records are in [records.json](records.json). Variations isolate one changed condition unless stated otherwise.
+
+| Case | Given / when | Expected outcome or error | Owner |
+|---|---|---|---|
+| CASE-01 | Accepted each-occurrence USD 500,000; minimum USD 1,000,000 | BELOW_GUIDELINE, exact input/rule/evidence links | F0065 S0002/S0003; F0024 |
+| CASE-02 | Accepted amount equals USD 1,000,000 | MEETS_GUIDELINE; equality is included | F0065 S0002 |
+| CASE-03 | Amount USD 999,999.99, then USD 1,000,000.01 | BELOW_GUIDELINE, then MEETS_GUIDELINE; exact decimal comparison | F0065 S0002 |
+| CASE-04 | Required amount/qualifier missing or page extraction failed | UNKNOWN; no zero value, explicit negative, or guessed comparison | F0065 S0002; F0006 |
+| CASE-05 | Wrong USD 5,000,000 extraction at illustrative confidence 0.99, corrected against USD 500,000 source | Corrected assertion plus review/commit lineage; assessment uses accepted USD 500,000, BELOW_GUIDELINE | F0022/F0024; F0065 S0003 |
+| CASE-06 | High-confidence assertion exists but no canonical acceptance | UNKNOWN; confidence grants no commit authority | F0018; F0065 S0002 |
+| CASE-07 | Authorized source explicitly states applicable coverage absent, accepted with evidence | NOT_APPLICABLE with supported reason; differs from unknown coverage presence | F0006; F0065 S0002 |
+| CASE-08 | Relevant unresolved conflict between source values | CONFLICT; no highest-confidence/newest-source shortcut | F0018; F0065 S0002 |
+| CASE-09 | An aggregate canonical limit is deliberately passed at the internal evaluator boundary for an each-occurrence rule | NOT_APPLICABLE for the mismatched input; a public subject lookup with no each-occurrence value is UNKNOWN. Clients never supply arbitrary fact values. | F0007/F0013; F0065 S0002 |
+| CASE-10 | EUR amount supplied for a USD guideline | NOT_APPLICABLE; no implicit conversion | F0065 S0002 |
+| CASE-11 | July 5 assessed as known July 8 versus July 11 | BELOW_GUIDELINE on EX-F-001, then MEETS_GUIDELINE on EX-F-003 | F0025; F0065 S0004 |
+| CASE-12 | June 30 assessed as known July 11 | BELOW_GUIDELINE on EX-F-002; unaffected valid interval preserved | F0025; F0065 S0004 |
+| CASE-13 | Accepted fact retracted without replacement | New current assessment UNKNOWN; prior assessment remains historical | F0010; F0065 S0004 |
+| CASE-14 | Concurrent canonical commit during assessment | One consistent snapshot; no mixed input versions | F0065 S0003/S0004 |
+| CASE-15 | New guideline minimum USD 3,000,000 released July 12; current July 13 on USD 2,000,000 | BELOW_GUIDELINE under v2; historical v1 result unchanged; requesting v2 as known July 11 is an error | F0065 S0001/S0004 |
+| CASE-16 | `forall x: ValidPolicy(x) -> Approved(x)` or unsupported operator submitted as executable rule | Definition rejected; no approval inference or assessment success | F0065 S0001 |
+| CASE-17 | Duplicate save with identical idempotency key/request/snapshot; then changed request | One assessment/audit effect for duplicate; changed-content reuse rejected | F0065 S0003 |
+| CASE-18 | Result evidence permission revoked; policy entity remains visible | Access error; no protected result/title/count/explanation/history/citation or revealing gap reason | F0065 S0005; F0026 |
+| CASE-19 | Forged tenant, principal, or rule-authority fields; cross-tenant assessment ID | Denied under verified current grants; no record existence leak | F0002/F0018; F0065 S0003/S0005 |
+
+F0026 maps every case to runtime evidence and adds an independent holdout with sample sizes and measured extraction quality. Cases 01–03 check the evaluator independently of neural extraction; F0024 must also exercise actual model interpretation through governed acceptance to CASE-01. A hand-authored expected record or a mocked model alone cannot satisfy that end-to-end gate.

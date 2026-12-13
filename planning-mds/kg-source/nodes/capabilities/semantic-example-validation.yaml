@@ -1,17 +1,20 @@
 id: capability:semantic-example-validation
 label: Teaching-example validation
-notes: >-
-  Planning tooling, not runtime. validate_semantic_examples.py checks both teaching bundles
-  (EX-GL-001 and Cedar Bridge) for schema, references, evidence quotes, lineage and fixture digests.
-  build_commercial_pc_snapshot.py generates the Cedar Bridge snapshot.ttl/.jsonld/index from
-  records.json, and the structural check fails when they drift. validate_semantic_rdf.py executes the
-  Cedar Bridge RDF/OWL-RL/SHACL/query expectations; it skips locally without the optional
-  semantic-rdf tools and is strict in CI. Gotcha that motivated the generator change: rdflib and
-  pySHACL compare literal terms, so sh:hasValue "X" does not match "X"^^xsd:string even though RDF 1.1
-  treats them as one value; generated snapshots emit strings as simple literals.
+notes: 'Planning tooling, not runtime. validate_semantic_examples.py checks both teaching bundles (EX-GL-001 and
+  Cedar Bridge) for schema, references, evidence quotes, lineage and fixture digests. build_commercial_pc_snapshot.py
+  generates the Cedar Bridge snapshot.ttl/.jsonld/index from records.json, and the structural check fails when they
+  drift. validate_semantic_rdf.py executes the Cedar Bridge RDF/OWL-RL/SHACL/query expectations; it skips locally
+  without the optional semantic-rdf tools and is strict in CI. Gotcha that motivated the generator change: rdflib
+  and pySHACL compare literal terms, so sh:hasValue "X" does not match "X"^^xsd:string even though RDF 1.1 treats
+  them as one value; generated snapshots emit strings as simple literals. F0013 adds reproducible production-IRI
+  insurance-gl projections with exact/forbidden RDF query rows and contextual account/term/program/form boundaries.
+  Supplied policy numbers use the existing carrier-scoped identifier schema; money uses the kernel alphabetic currency
+  resource. Unknown coverage trigger remains UNDETERMINED for forms, and the examples do not execute deferred F0014/F0065
+  runtime consumers. Logical story IDs keep the generated concept index stable across feature archive.'
 source_docs:
 - planning-mds/architecture/commercial-pc-example-handoff.md
 - planning-mds/architecture/ontology-planning-handoff.md
+- F0013/feature-assembly-plan.md
 related_nodes:
 - schema:semantic-example
 - schema:commercial-pc-example

@@ -1,0 +1,245 @@
+# Active action specification: feature (single governed vertical slice).
+#
+# FAITHFUL encoding of the Feature Evidence Contract (see agents/actions/feature.md
+# and CONSUMER-CONTRACT.md). Fixed procedure is data here; judgment is free-text
+# `judgment`/`notes` (rendered into prompts, never executed). render-prompts.py
+# compiles both prompt variants from this file; run prompt_drift after any edit.
+action: feature
+action_doc: agents/actions/feature.md
+contract:
+  name: Feature Evidence Contract
+  scope: feature-completion
+  version: "2026-12-05"
+
+run_id:
+  scheme: contract
+  var: RUN_ID
+
+inputs:
+  required:
+    - {name: FEATURE_ID, format: "F####"}
+  optional:
+    - {name: MODE, enum: [clean, drift-reconcile], default: clean}
+    - {name: SLICE_ORDER_SOURCE, enum: [assembly-plan, override], default: assembly-plan}
+    - {name: SLICE_ORDER, required_when: "SLICE_ORDER_SOURCE=override"}
+    - {name: NEBULA_PRODUCT_ROOT, default: "environment; required if unset"}
+
+auto_resolved:
+  FEATURE_SLUG: "kebab-case slug for {FEATURE_ID} from REGISTRY.md"
+  FEATURE_PATH: "{NEBULA_PRODUCT_ROOT}/planning-mds/features/{FEATURE_ID}-{FEATURE_SLUG}"
+  ARCHIVE_FEATURE_PATH: "{NEBULA_PRODUCT_ROOT}/planning-mds/features/archive/{FEATURE_ID}-{FEATURE_SLUG}"
+  FEATURE_INDEX_ROOT: "{NEBULA_PRODUCT_ROOT}/planning-mds/operations/evidence/features/{FEATURE_ID}-{FEATURE_SLUG}"
+  RUN_FOLDER: "{NEBULA_PRODUCT_ROOT}/planning-mds/operations/evidence/runs/{RUN_ID}"
+  RUN_ID_PRIOR: "prior approved run_id from {FEATURE_INDEX_ROOT}/latest-run.json (null if absent)"
+  RERUN_OF: "null, or {RUN_ID_PRIOR} when this run regenerates evidence only"
+
+retrieval:
+  tier_defaults: {clean: [1, 2], drift-reconcile: [3, 4]}
+
+context_load:
+  - "agents/ROUTER.md"
+  - "agents/agent-map.yaml"
+  - "agents/docs/AGENT-USE.md"
+  - "agents/actions/feature.md"
+  - "python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/lookup.py {FEATURE_ID} --view routing --run-id {RUN_ID}"
+  - "{FEATURE_PATH}"
+
+ownership:
+  product-manager: [pm-closeout.md, signoff-ledger.md, latest-run.json, "STATUS.md final state", "trackers + archive move", "manifest finalize (status approved)", "prior-manifest supersession"]
+  architect: [feature-assembly-plan.md, g0-assembly-plan-validation.md, kg-reconciliation.md, "ADRs", "canonical shared semantics", "API contracts + schemas"]
+  quality-engineer: [test-plan.md, test-execution-report.md, coverage-report.md]
+  code-reviewer: [code-review-report.md]
+  security: [security-review-report.md]
+  devops: [g1-runtime-preflight.md, g2-deployability-check.md]
+
+gates:
+  - id: G0
+    title: Architect assembly plan authoring and validation
+    role: architect
+    artifacts: [g0-assembly-plan-validation.md]
+    manifest_status_after: in-progress
+    operations:
+      - run:
+          id: kg-routing-receipt
+          argv: [python3, "{NEBULA_PRODUCT_ROOT}/scripts/kg/lookup.py", "{FEATURE_ID}", --view, routing,
+                 --run-id, "{RUN_ID}", --output, "{RUN_FOLDER}/artifacts/kg-routing.json"]
+          cwd: product
+          timeout_seconds: 120
+          mutates: [run-folder]
+      - run:
+          id: kg-prebuild-snapshot
+          argv: [python3, "{NEBULA_PRODUCT_ROOT}/scripts/kg/reconcile.py", --capture-prebuild,
+                 "{RUN_FOLDER}/artifacts/pre-build-graph.json"]
+          cwd: product
+          timeout_seconds: 120
+          mutates: [run-folder]
+      - run:
+          id: validate-g0
+          argv: [python3, agents/product-manager/scripts/validate-feature-evidence.py,
+                 --product-root, "{NEBULA_PRODUCT_ROOT}", --feature, "{FEATURE_ID}", --run-id, "{RUN_ID}", --stage, G0]
+          cwd: framework
+          timeout_seconds: 300
+    judgment: |
+      Step 0 (author): if PRIMARY_SPEC (feature-assembly-plan.md) is absent, author it from the
+      template using the feature stories, BLUEPRINT.md, SOLUTION-PATTERNS.md, and API contracts; on
+      drift-reconcile/rerun, reconcile the existing plan instead of overwriting. Step 0.5 (validate):
+      check scope split, agent dependencies, integration checkpoints, and artifact ownership, and
+      initialize the Required Signoff Roles matrix in STATUS.md. Flip manifest status to in-progress
+      after G0 passes.
+
+  - id: G1
+    title: Runtime preflight
+    role: devops
+    artifacts: [g1-runtime-preflight.md]
+    operations:
+      - run:
+          id: validate-g1
+          argv: [python3, agents/product-manager/scripts/validate-feature-evidence.py,
+                 --product-root, "{NEBULA_PRODUCT_ROOT}", --feature, "{FEATURE_ID}", --run-id, "{RUN_ID}", --stage, G1]
+          cwd: framework
+          timeout_seconds: 300
+    judgment: |
+      Write g1-runtime-preflight.md when runtime_bearing=true; otherwise record the manifest omission.
+
+  - id: G2
+    title: Self-review, QE, and deployability
+    role: quality-engineer
+    artifacts: [g2-self-review.md, test-plan.md, test-execution-report.md, coverage-report.md, g2-deployability-check.md]
+    operations:
+      - run:
+          id: validate-g2
+          argv: [python3, agents/product-manager/scripts/validate-feature-evidence.py,
+                 --product-root, "{NEBULA_PRODUCT_ROOT}", --feature, "{FEATURE_ID}", --run-id, "{RUN_ID}", --stage, G2]
+          cwd: framework
+          timeout_seconds: 600
+    judgment: |
+      Reconcile the manifest conditional booleans against discovered scope FIRST (see
+      notes.scope_booleans). Any false->true flip forces the corresponding required role and artifact.
+      coverage-report.md must exist even when waived. Booleans that change after G2 force re-running G2.
+      Coverage floor is `coverage_min_pct` (owned by _contract.yaml); do not restate the number.
+      Keep the STATUS.md Story x Role Progress matrix current (see notes.story_progress): flip each
+      story's Backend/Frontend/AI cell as its slice is built and QA/DevOps when its tests/deployability pass.
+
+  - id: G3
+    title: Code and security review (parallel)
+    role: code-reviewer
+    artifacts: [code-review-report.md, security-review-report.md]
+    operations:
+      - run:
+          id: validate-g3
+          argv: [python3, agents/product-manager/scripts/validate-feature-evidence.py,
+                 --product-root, "{NEBULA_PRODUCT_ROOT}", --feature, "{FEATURE_ID}", --run-id, "{RUN_ID}", --stage, G3]
+          cwd: framework
+          timeout_seconds: 300
+    judgment: |
+      Code Reviewer and Security Reviewer run in parallel. security-review-report.md is required when
+      security_sensitive_scope=true or Security is required in STATUS.md. Record each story's Code Review
+      and Security cell (PASS/FAIL) in the STATUS.md Story x Role Progress matrix.
+
+  - id: G4
+    title: Approval
+    role: product-manager
+    artifacts: [gate-decisions.md]
+    operations:
+      - run:
+          id: validate-g4
+          argv: [python3, agents/product-manager/scripts/validate-feature-evidence.py,
+                 --product-root, "{NEBULA_PRODUCT_ROOT}", --feature, "{FEATURE_ID}", --run-id, "{RUN_ID}", --stage, G4]
+          cwd: framework
+          timeout_seconds: 300
+    judgment: |
+      Approval requires critical=0; any high requires an explicit mitigation token recorded in
+      gate-decisions.md. Compute the allowed outcome with gate_policy.py (profile `standard`).
+
+  - id: G5
+    title: Signoff
+    role: product-manager
+    artifacts: [signoff-ledger.md]
+    operations:
+      - run:
+          id: validate-g5
+          argv: [python3, agents/product-manager/scripts/validate-feature-evidence.py,
+                 --product-root, "{NEBULA_PRODUCT_ROOT}", --feature, "{FEATURE_ID}", --run-id, "{RUN_ID}", --stage, G5]
+          cwd: framework
+          timeout_seconds: 300
+    judgment: |
+      Every Required=Yes role records verdict, reviewer, ISO date, and an evidence path under
+      RUN_FOLDER. A `WITH RECOMMENDATIONS` verdict must satisfy all five §15 closeout-passing conditions
+      in the underlying role report (non-blocking/deferred, severity, owner+follow-up, named PM
+      acceptance, no blocking language with a passing verdict).
+
+  - id: G6
+    title: Candidate evidence validation
+    role: quality-engineer
+    artifacts: [feature-action-execution.md]
+    operations:
+      - run:
+          id: validate-g6
+          argv: [python3, agents/product-manager/scripts/validate-feature-evidence.py,
+                 --product-root, "{NEBULA_PRODUCT_ROOT}", --feature, "{FEATURE_ID}", --run-id, "{RUN_ID}", --stage, G6]
+          cwd: framework
+          timeout_seconds: 300
+      - run:
+          id: validate-trackers-g6
+          argv: [python3, agents/product-manager/scripts/validate-trackers.py,
+                 --product-root, "{NEBULA_PRODUCT_ROOT}", --feature, "{FEATURE_ID}", --run-id, "{RUN_ID}"]
+          cwd: framework
+          timeout_seconds: 300
+    judgment: |
+      Pre-closeout candidate: no pm_closeout, no tracker_sync, no latest-run.json yet. Confirm G0–G5
+      evidence present and passing; changed_paths[] populated; conditional booleans cross-check against
+      the §7 path-class globs; non-required absent artifacts appear in manifest omissions[].
+
+  - id: G7
+    title: Architect knowledge-graph reconciliation
+    role: architect
+    role_switch: agents/architect/SKILL.md
+    artifacts: [kg-reconciliation.md]
+    operations:
+      - run:
+          id: kg-compile
+          argv: [python3, "{NEBULA_PRODUCT_ROOT}/scripts/kg/compile.py"]
+          cwd: product
+          timeout_seconds: 300
+          mutates: [kg-source, kg-projection]
+      - run:
+          id: kg-symbols-decisions
+          argv: [python3, "{NEBULA_PRODUCT_ROOT}/scripts/kg/validate.py", --regenerate-symbols, --check-symbols,
+                 --regenerate-decisions, --check-decisions]
+          cwd: product
+          timeout_seconds: 300
+          mutates: [kg-projection]
+      - run:
+          id: kg-check-drift
+          argv: [python3, "{NEBULA_PRODUCT_ROOT}/scripts/kg/validate.py", --check-drift]
+          cwd: product
+          timeout_seconds: 300
+    constraints:
+      - forbid: "--write-coverage-report"
+        reason: "path-sensitive; deferred to G8 after the archive move relocates evidence paths"
+    judgment: |
+      MUST switch role (read agents/architect/SKILL.md). Bind the as-built source into the SEMANTIC
+      graph via kg-source/bindings/** and kg-source/nodes/** shards, then compile.py regenerates the
+      projection trio + tracker regions — never hand-edit knowledge-graph/*.yaml. CODE paths only
+      (stable across the G8 archive move). Manifest stays in-progress; record gate_results.kg_reconciliation. Run reconcile.py with explicit
+      --base and --head (WORKTREE for uncommitted delivery), --plan-snapshot pointing to the G0 receipt,
+      --feature {FEATURE_ID} and --output {RUN_FOLDER}/artifacts/kg-reconciliation.json; report plan_snapshot.planning_recall
+      (share of existing source files modified that the pre-build slice named) and its missed files. Verify every changed source path
+      against current bindings or approved exemptions; unresolved touched source blocks G7.
+
+  - id: G8
+    title: PM closeout
+    role: product-manager
+    role_switch: agents/product-manager/SKILL.md
+    artifacts: [pm-closeout.md]
+    operations:
+      - checkpoint:
+          id: archive-move
+          description: "VERIFY (do not re-author) the G7 graph, update trackers (STATUS/REGISTRY/ROADMAP/BLUEPRINT + kg-source feature shard), and move the feature folder to its archived path when Done/Completed."
+          requires: [pm-closeout.md, signoff-ledger.md, kg-reconciliation.md]
+          produces: [archived-feature-folder]
+      - run:
+          id: kg-compile-closeout
+          argv: [python3, "{NEBULA_PRODUCT_ROOT}/scripts/kg/compile.py"]
+          cwd: product
+          timeout_seconds: 300

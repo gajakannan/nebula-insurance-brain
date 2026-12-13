@@ -1,0 +1,45 @@
+scripts/validation/build_insurance_gl_examples.py:21:ROOT = Path(__file__).resolve().parents[2]
+scripts/validation/build_insurance_gl_examples.py:94:    data = json.loads((root / SOURCE / "records.json").read_text())
+scripts/validation/build_insurance_gl_examples.py:95:    release = json.loads((root / RELEASE / "manifest.json").read_text())
+scripts/validation/build_insurance_gl_examples.py:229:            (root / SOURCE / "records.json").read_bytes()
+scripts/validation/build_insurance_gl_examples.py:299:    data = json.loads((root / GL_SOURCE).read_text())
+scripts/validation/build_insurance_gl_examples.py:300:    release = json.loads((root / RELEASE / "manifest.json").read_text())["release_ref"]
+scripts/validation/build_insurance_gl_examples.py:326:    terms = json.loads((root / RELEASE / "normalized.json").read_text())["terms"]
+scripts/validation/build_insurance_gl_examples.py:363:            canonical_jsonld(json.loads(graph.serialize(format="json-ld")))
+scripts/validation/build_insurance_gl_examples.py:375:    root = args.product_root.resolve()
+scripts/validation/build_insurance_gl_examples.py:380:            if not path.is_file() or path.read_text() != text:
+engine/packages/brain-ontology/src/brain_ontology/authoring.py:156:        text = path.read_text(encoding="utf-8")
+engine/packages/brain-ontology/src/brain_ontology/authoring.py:160:        return yaml.safe_load(text)
+engine/packages/brain-ontology/src/brain_ontology/authoring.py:247:    text = file.read_text(encoding="utf-8", errors="replace")
+engine/packages/brain-ontology/src/brain_ontology/authoring.py:552:        return path.resolve().relative_to(repo_root.resolve()).as_posix()
+scripts/validation/insurance_gl_examples.py:16:    schema = json.loads(
+scripts/validation/insurance_gl_examples.py:17:        (root / "planning-mds/schemas/fact-slot-key-v1.schema.json").read_text()
+scripts/validation/insurance_gl_examples.py:19:    terms = json.loads((root / build.RELEASE / "normalized.json").read_text())["terms"]
+scripts/validation/insurance_gl_examples.py:61:        identifier_schema = json.loads(
+scripts/validation/insurance_gl_examples.py:62:            (root / "planning-mds/schemas/fact-slot-key-v1.schema.json").read_text()
+scripts/validation/insurance_gl_examples.py:122:    projected = json.loads((folder / "records.json").read_text())
+scripts/validation/insurance_gl_examples.py:127:    if json.loads((root / build.GL_TARGET).read_text()) != build.gl_projection(root):
+scripts/validation/insurance_gl_examples.py:131:    normalized = json.loads((root / build.RELEASE / "normalized.json").read_text())
+scripts/validation/insurance_gl_examples.py:139:        for row in json.loads((root / build.RELEASE / "normalized.json").read_text())[
+scripts/validation/insurance_gl_examples.py:175:    for case in json.loads((folder / "boundary-cases.json").read_text())["cases"]:
+scripts/validation/insurance_gl_examples.py:187:    source = json.loads((root / build.GL_SOURCE).read_text())
+scripts/validation/insurance_gl_examples.py:188:    gl = json.loads((root / build.GL_TARGET).read_text())
+scripts/validation/insurance_gl_examples.py:208:        if (root / path).read_text() != content:
+scripts/validation/insurance_gl_examples.py:210:    expected = yaml.safe_load((folder / "expected-results.yaml").read_text())
+scripts/validation/insurance_gl_examples.py:216:            for row in graph.query((folder / query["file"]).read_text())
+engine/packages/brain-ontology/src/brain_ontology/compiler.py:162:    normalized = json.loads((directory / "normalized.json").read_text(encoding="utf-8"))
+engine/packages/brain-ontology/src/brain_ontology/compiler.py:163:    manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+engine/packages/brain-ontology/src/brain_ontology/compiler.py:180:        if exclude is not None and directory.resolve() == exclude.resolve():
+engine/packages/brain-ontology/src/brain_ontology/compiler.py:182:        normalized = json.loads((directory / "normalized.json").read_text(encoding="utf-8"))
+engine/packages/brain-ontology/src/brain_ontology/compiler.py:423:        return path.resolve().relative_to(root.resolve()).as_posix()
+engine/packages/brain-ontology/src/brain_ontology/compiler.py:439:        path = (base / entry).resolve() if not Path(entry).is_absolute() else Path(entry)
+engine/packages/brain-ontology/src/brain_ontology/compiler.py:579:        predecessor_terms = read_lock((base / request["predecessor"]).resolve())
+engine/packages/brain-ontology/src/brain_ontology/compiler.py:715:        if not target.is_file() or target.read_bytes() != data:
+engine/packages/brain-ontology/src/brain_ontology/service.py:164:        return await self._run(principal, scope, Action.INSTALL, "install", payload, work, trace_id)
+engine/packages/brain-ontology/src/brain_ontology/service.py:178:                principal, scope, Action.INSTALL, "install-extension", payload, work, trace_id
+engine/packages/brain-ontology/src/brain_ontology/service.py:222:        return await self._run(principal, scope, Action.REVIEW, "report", payload, work, trace_id)
+engine/packages/brain-ontology/src/brain_ontology/service.py:262:        return await self._run(principal, scope, Action.REVIEW, "review", payload, work, trace_id)
+engine/packages/brain-ontology/src/brain_ontology/service.py:315:            principal, scope, Action.ACTIVATE, "activate", payload, work, trace_id
+engine/packages/brain-ontology/src/brain_ontology/service.py:337:            principal, scope, Action.ACTIVATE, "rollback", payload, work, trace_id
+engine/packages/brain-ontology/src/brain_ontology/service.py:381:        async def load(decision: AuthorizationDecision) -> list[Selection]:
+engine/packages/brain-ontology/src/brain_ontology/service.py:390:            principal, scope_key(scope), Action.READ, trace_id=trace_id, load=load

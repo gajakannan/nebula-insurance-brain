@@ -1,0 +1,159 @@
+
+F0013-S0001-author-insurance-core-vocabulary.md
+
+
+- [ ] **AC1:** An `insurance-core` module, authored against `ontology-module-authoring/v1`, validates with zero errors and declares an exact `module@version#sha256` dependency on `foundation@1`. A range, `latest` or missing digest is rejected with `DEPENDENCY_UNRESOLVED`.
+- [ ] **AC2:** Each master blueprint §23 class other than Account is declared exactly once, with a non-empty definition, an `en-US` preferred label, parents, at least one example reference and at least one regression-case reference that resolve. A checked list maps every §23 name to its term ID, or to the reused foundation term for Account.
+- [ ] **AC3:** Account is not redeclared: insurance-core terms reference `foundation.account`. A module that declares a second term whose definition digest or preferred label duplicates a foundation term is rejected with a stable error naming both terms.
+- [ ] **AC4:** Insured, Broker, Carrier, MGA and Underwriter are subclasses of `foundation.role`, not of `foundation.party` or `foundation.organization`, and their definitions state that a party plays them through a role assignment. A closure query over the release shows no party, person or organization is inferred to be any of these classes.
+- [ ] **AC5:** Role kinds that foundation lacks (carrier, MGA) are declared in insurance-core as values of `foundation.role-kind`. Existing foundation role kinds (first named insured, broker of record, underwriter and others) are reused, not duplicated.
+- [ ] **AC6:** Quote, Binder, Renewal, Claim, Loss, Premium, Rate, Exposure, Risk and UnderwritingDecision declare no property, predicate, constraint or projection row. Each definition states that runtime semantics are not yet assigned and names the §21 module expected to own them.
+- [ ] **AC7:** Location specializes `foundation.place`. Every insurance-core property declares `temporal_kind` (`STATE`, `EVENT` or `ETERNAL`), and validation lists every error in deterministic order with no partial output.
+
+
+
+F0013-S0002-model-policies-terms-and-product-composition.md
+
+
+- [ ] **AC1:** A policy has one or more policy terms, and each policy term belongs to exactly one policy. Both are declared with `temporal_kind`, domain, range and cardinality. A second policy on one term is a declared `maxCardinality` violation at stage `canonical-admission`, and an example snapshot with one is rejected by example validation.
+- [ ] **AC2:** Each policy belongs to exactly one account (`foundation.account`). The constraint is declared with consumer, stage `canonical-admission`, applicability, severity and data basis. An example snapshot with a policy in two accounts fails it, and one with no named-insured role still keeps its owning account (EX-PC-016, EX-PC-020).
+- [ ] **AC3:** A policy number is a scoped identifier with issuer (carrier), identifier type and value (ADR-0039 rule 5). Two policies with the same number from different carriers remain two policies with distinct identities in the example snapshot (EX-PC-003).
+- [ ] **AC4:** A program links to its master and local policies and belongs to one account. A policy links to at most one program. The program never becomes the policy's account (EX-PC-019).
+- [ ] **AC5:** A product (for example a BOP or standalone GL) is composed of coverages through a declared composition relation. A product is not a subclass of Coverage, and no coverage is inferred from a product label (EX-PC-002).
+- [ ] **AC6:** A submission links to its account and the policy terms it requests. Requested terms stay distinct from issued terms: no relation infers an issued term from a submission (EX-PC-005).
+- [ ] **AC7:** An endorsement amends exactly one policy term and declares an operation (`add`, `replace`, `delete` or `amend`) and the affected provision or scope. An endorsement with no operation or no amended term is rejected by example validation; the endorsement never rewrites the term it amends. Offline validation reads files only, so it writes no audit record and makes no authorization decision.
+
+
+
+F0013-S0003-author-gl-coverage-forms-triggers-and-bases.md
+
+
+- [ ] **AC1:** A `general-liability` module validates with zero errors and declares exact dependencies on `foundation@1` and `insurance-core@1`. GL coverage is a subclass of the insurance-core Coverage class, and standalone GL and a BOP liability section both use it without sharing a contract identity (EX-PC-002).
+- [ ] **AC2:** GL coverage has `hasForm`, `hasTrigger` and `hasLimit`, each with domain, range, cardinality and `temporal_kind`. `hasForm` has an inverse that is declared but derived; `hasLimit` is the qualified money predicate of S0004 and has no inverse (Phase B reconciliation R1, ADR-0084 D3).
+- [ ] **AC3:** `Occurrence` and `ClaimsMade` are the two trigger values. A `ClaimsMade` coverage has a retroactive-date property with its own `temporal_kind`. An `Occurrence` coverage with a retroactive date is rejected as a declared violation at stage `example-validation`.
+- [ ] **AC4:** All ten §24 limit basis values (EachOccurrence, GeneralAggregate, ProductsCompletedOperationsAggregate, PersonalAdvertisingInjury, DamageToPremisesRented, MedicalExpense, PerPerson, PerAccident, PerClaim, Aggregate) are declared as distinct values with definitions. Each definition names the lines the basis usually applies to. The values are disjoint: no basis is inferred to be another.
+- [ ] **AC5:** A form is identified by issuer, form number and edition. CG 00 01 and CG 00 02 are recorded as form identifiers only. No form wording is stored in the module, release or examples.
+- [ ] **AC6:** No admission rule restricts a basis by coverage. An example GL limit with basis `PerPerson` validates structurally, and its consumer-defined applicability is documented as an F0065 `NOT_APPLICABLE` case rather than a module error.
+
+
+
+F0013-S0004-register-qualified-gl-money-predicates.md
+
+
+- [ ] **AC1:** GL limit, deductible and retention properties each declare an explicit predicate (namespace, local name, major), cardinality, value type `money`, declared qualifiers, member-key source and `temporal_kind`. Each key is valid under the ADR-0077 grammar and unique in the release.
+- [ ] **AC2:** After the release is installed in a tenant/KB and prepared, each GL key resolves to its contract. The same key with an uninstalled release reference, or any undeclared GL key, stays `PREDICATE_UNREGISTERED`.
+- [ ] **AC3:** A FactSlot commit for a GL money predicate without a basis is rejected with `BASIS_REQUIRED` before any write. A missing currency, a binary floating-point amount or a negative amount is rejected with its stable error code. A value whose `basis` differs from its slot's `basis` qualifier (for example an aggregate amount committed to an each-occurrence slot) is rejected with `BASIS_QUALIFIER_MISMATCH` when the answer is canonicalized. No row is written on rejection, and a commit by a principal without the existing commit permission is denied before slot resolution (Phase B rework amendment R4).
+- [ ] **AC4:** Limits with different bases on one coverage occupy different FactSlots (EachOccurrence and GeneralAggregate are separate). A deductible and a retention are different predicates, never the same slot with a flag.
+- [ ] **AC5:** A valid commit stores the exact decimal amount, currency and basis under the existing commit audit record, and a fresh read returns the same values. Two values in different currencies are never converted or combined.
+- [ ] **AC6:** Committing to `sys` and `fnd` predicates and existing STATE commits behaves exactly as before; the F0007, F0008 and F0012 suites pass unchanged.
+- [ ] **AC7:** The legacy slot types `limit`, `each_occurrence_limit` and `general_aggregate_limit` are each mapped to a GL predicate key, or marked unmapped with a reason, in an inventory. No legacy `fact_slot` row is backfilled or rewritten.
+
+
+
+F0013-S0005-declare-gl-completeness-and-expected-forms.md
+
+
+- [ ] **AC1:** The complete-limit requirement is a constraint with stage `assessment-preconditions`, consumer F0065 guideline assessment, applicability (the selected GL coverage and basis), severity and data basis `asserted`. No GL constraint has stage `canonical-admission` for an absent limit, so a commit is never rejected because a limit is absent.
+- [ ] **AC2:** On an example snapshot with a GL coverage and no limit, structural validation passes and the complete-limit constraint reports a missing input. The documented outcome for the consumer is `UNKNOWN`, never zero, false or a negative fact (EX-ONT-002).
+- [ ] **AC3:** On an example snapshot with a valid aggregate but no each-occurrence limit, the supplied-value checks pass and the complete-limit constraint for an each-occurrence requirement fails; the aggregate never satisfies it (EX-PC-008).
+- [ ] **AC4:** A malformed supplied amount is rejected by the supplied-value check, which is distinct from the missing-input result in AC2 (malformed-amount versus missing-limit boundary). Example validation reads files only, so it writes no audit record.
+- [ ] **AC5:** The expected-forms rule is a constraint with stage `consumer-defined`, consumer F0014 package completeness, and this content: a GL package expects its declarations, the coverage form matching its trigger (CG 00 01 for `Occurrence`, CG 00 02 for `ClaimsMade`) and every form or endorsement its forms schedule lists.
+- [ ] **AC6:** On example snapshots, a package whose schedule lists an endorsement that was not supplied is reported incomplete for that component; a complete package reports no missing component. Neither result creates a negative coverage fact (§107.4 acceptance example).
+
+
+
+F0013-S0006-compile-install-and-activate-gl-release.md
+
+
+- [ ] **AC1:** Compiling the composed release twice from the same sources gives byte-identical `manifest.json`, `normalized.json`, `projection-mapping.json`, `release.ttl` and `release.jsonld`, committed under `ontology/releases/`. CI recompiles and compares.
+- [ ] **AC2:** The dependency lock pins `foundation@1` by its committed digest. Changing any foundation byte without a new foundation version is rejected with `DEPENDENCY_UNRESOLVED`; the foundation release is not modified.
+- [ ] **AC3:** The projection mapping lists every GL and insurance-core property as mapped (edge label, direction, endpoint types, required context) or omitted with a reason. `hasLimit`, `hasForm` and `hasTrigger` map to `HAS_LIMIT`, `HAS_FORM` and `HAS_TRIGGER`; derived inverses are omitted.
+- [ ] **AC4:** Install by a principal holding `ontology_release:install` writes all rows for the release in one transaction; reinstalling the same release reference is an idempotent no-op; an injected failure leaves no partial rows; a principal without the authorization grant is denied and the denial is audited.
+- [ ] **AC5:** The impact report against the tenant/KB's active predecessor is `complete`, lists every added term and constraint and reports unexamined populations (profiles, assessments, projections). Foundation term declarations and module digests show no change. The newly declared authoring-only role/party disjoint constraint on its current subject `foundation.party` is truthfully reported as `constraint_tightening` and included in the steward's reviewed report (feature-run reconciliations R6/R7).
+- [ ] **AC6:** Activation without an approved review whose digests match the installed candidate is rejected. An `OntologySteward` review and activation appends one selection row each, audited; a concurrent activation loser is refused with `SELECTION_CONFLICT`.
+- [ ] **AC7:** Rollback to the previous selection appends a new selection row; GL slots and versions committed under the GL release are not rewritten, and predicates still resolve by their recorded release reference.
+
+
+
+F0013-S0007-prove-gl-cases-and-reproducible-delivery.md
+
+
+- [ ] **AC1:** EX-PC-002, EX-PC-004, EX-PC-016, EX-PC-018, EX-PC-019 and EX-PC-020 run on production insurance-core and GL IRIs with their expected and forbidden rows, and the `semantic_examples` and `semantic_rdf --require` gates pass. The illustrative namespace remains only in historical fixtures.
+- [ ] **AC2:** Every insurance-core and GL property declares `temporal_kind`. The policy-period time-of-day and time-zone conventions (for example 12:01 a.m. standard time at the named insured's address) are declared vocabulary a document's time context can cite; no time mention is resolved by this feature.
+- [ ] **AC3:** F0013 declares the name kinds (legal, trade, former, abbreviation, informal) as code values for the name carrier's `name_kind` under ADR-0066, and documents that program and other entity names use the `sys` name predicates; product names are code-value labels. A name never contributes to term or entity identity (Phase B reconciliation R3).
+- [ ] **AC4:** The composed release exports to RDF Turtle and JSON-LD that are isomorphic, and the declared subclass and inverse entailments are present. Domain and range export as validation-only annotations, so no reasoner infers a type from them.
+- [ ] **AC5:** EX-GL-001 and its cases use the production GL predicates for the each-occurrence limit, basis and currency with the same expected outcomes as before. Example and glossary entries for each new concept are maintained in `planning-mds/examples/README.md`.
+- [ ] **AC6:** The full engine test suite, F0011 contract conformance for any new or widened payload and the KG gates pass. Executable code added by this feature has at least 80% coverage, and compile and install timings are recorded.
+
+
+# ADR-0084: Insurance-Core and GL Modules and Qualified Money Predicates
+
+## Status
+
+- [x] Proposed
+- [ ] Accepted
+- [ ] Superseded
+- [ ] Rejected
+
+**Date:** 2026-12-12
+**Deciders:** Architect (F0013 plan run `2026-12-11-f7db6927`); operator decisions D1–D4 at G1 and Phase A approval `approve phase a` (2026-12-12)
+**Builds on:** [ADR-0081](ADR-0081-foundation-ontology-authoring-and-release-runtime.md) (Proposed; authoring, release and registry runtime, as built by F0012), [ADR-0039](ADR-0039-typed-insurance-values-and-completeness.md) (Proposed; qualified money, scoped identifiers, completeness), [ADR-0070](ADR-0070-account-party-and-role-model.md) (Proposed; account, party and role), [ADR-0077](ADR-0077-factslot-identity-and-typed-answer-carriers.md) D2/D3 (Accepted; predicate keys, qualifiers), [ADR-0064](ADR-0064-time-interpretation-and-valid-time-precision.md) and [ADR-0066](ADR-0066-names-are-time-bounded-claims.md) (Proposed).
+**Plan approval:** Phase B approved 2026-12-12 by operator token `approve-phase-b` (approves the plan, not formal ADR acceptance); D3 boundary rework re-approved 2026-12-12 in run `2026-12-11-55bce0f4`.
+**Feature:** [F0013](../../features/F0013-insurance-core-gl-ontology/README.md); [assembly plan](../../features/F0013-insurance-core-gl-ontology/feature-assembly-plan.md).
+
+## Context
+
+F0012 shipped `foundation@1` and the authoring/compile/install/activation runtime. F0013 must add the master blueprint §23 insurance-core classes (operator D2), the §24 GL vocabulary with both triggers and all ten limit bases (D3), schedule-driven expected forms (D4), and GL money predicates that a commit cannot store without currency and basis (D1).
+
+Two as-built facts shape the design:
+
+1. A money value carries its basis as a free code inside the value (`fact_values.canonical_money`). Nothing ties the basis to a slot, so two limits with different bases on one coverage would collide in one SINGLE slot.
+2. Release-backed predicate contracts carry no qualifiers: the compiler emits `qualifiers: []` and `contract_from_row` builds none. The ADR-0077 D3 qualifier machinery (`QualifierSpec`, `canonical_qualifiers`, `QUALIFIER_*` reasons) exists for static contracts only.
+
+## Decision
+
+### D1. Modules and composed release
+
+- `ontology/modules/insurance-core/module.yaml` (`insurance-core@1`, predicate namespace `ins`) depends on `foundation@1#sha256:5a057c7a…f48f020`. `ontology/modules/general-liability/module.yaml` (`general-liability@1`, namespace `gl`) depends on foundation and insurance-core at exact digests.
+- Term IDs: insurance-core terms use `insurance.<class>` and `insurance.<class>.<property>`; GL coverage terms use `insurance.gl.*`; code values use their class prefix (`insurance.limit-basis.each-occurrence`, `insurance.coverage-trigger.claims-made`). The longest code value ID is 61 characters, inside the 64-character code grammar of money bases and qualifiers.
+- Composed release `insurance-gl`, sequence 1, members foundation@1 + insurance-core@1 + general-liability@1, `predecessor: ../../foundation/1`, committed under `ontology/releases/insurance-gl/1/`. Foundation is a locked member at its committed digest; installing the composed release never installs different foundation content, and an existing `foundation@1` module version is reused by digest.
+- The plan-time trial compile of the [design files](../../features/F0013-insurance-core-gl-ontology/insurance-core-module-design.yaml) passed and was byte-identical on `--check`: 89 new terms, 40 predicates (15 `fnd`, 21 `ins`, 4 `gl`), 13 constraints, every new property projected or omitted. The plan-time trial release reference is `ontrel:sha256-3dcc8b3a…4eb6`. It is not committed, and it changes when D3 adds qualifiers.
+
+### D2. Vocabulary boundaries
+
+- Every §23 class is declared once. `Account` reuses `foundation.account`. `Location` specializes `foundation.place`.
+- Insured, Broker, Carrier, MGA and Underwriter are subclasses of `foundation.role`, which sits under `foundation.thing`, not `foundation.party`. One `disjoint` constraint (stage `authoring`) targets `foundation.party` and names `foundation.role` plus all five known insurance role-class IDs. This preserves general role/party disjointness and refuses a known role class under party/organization even when its role parent is replaced, rather than merely adding dual ancestry. Production positive ancestry remains tested. Two role kinds are added as `foundation.role-kind` code values: `issuing-carrier` and `managing-general-agent` (`PartyRoleTypeCode` unmapped).
+- Quote, Binder, Renewal, Claim, Loss, Premium, Rate, Exposure, Risk and UnderwritingDecision are classes only, and their definitions name the owning future module.
+- A product is a code class (`businessowners`, `monoline-general-liability`) carried by `ins:termProduct@v1`. Composition is the set of a term's coverages (`ins:coveragePolicyTerm@v1`); no rule infers a coverage from a product.
+- Forms are `insurance.coverage-form` entities with a scoped `ins:formIdentifier@v1` (issuer scheme, form-number type, number) and a verbatim `ins:formEdition@v1`. No form wording is stored.
+- Names: `insurance.name` (no predicate) documents that names are served by the four `sys` name predicates. `insurance.name-kind` code values (`legal`, `trade`, `former`, `abbreviation`, `informal`) are the values of the name carrier's existing `name_kind` field. Product names are code-value labels, not name facts.
+- Feature proof disambiguates the new `insurance.underwriter` class preferred label to `Underwriter role` because `foundation.role-kind.underwriter` already uses `Underwriter`. Its IRI, definition and parent are unchanged; labels do not establish identity.
+
+### D3. Qualified money predicates
+
+- **Authoring:** `ontology-module-authoring/v1` gains an optional `qualifiers` array on predicate-bearing properties: `{name, value_type: code|entity_ref, required, code_of | range}`. This is an additive widening. Normalization omits an absent `qualifiers` field, so the foundation module and release digests are unchanged, and `compile --check` of `ontology/releases/foundation/1` stays green.
+- **Manifest and registry:** compiled predicate entries carry the declared qualifiers (the manifest schema already allows a `qualifiers` array; its items gain a closed shape). `contract_from_row` builds `QualifierSpec`s from `ontology_term.normalized`, so no DDL change is needed.
+- **GL predicates:** `gl:limit@v1`, `gl:deductible@v1` and `gl:retention@v1` are SINGLE, `money`, `STATE`, with subject `insurance.gl.coverage`. Each declares the qualifiers `basis` (required, `code_of: insurance.limit-basis`) and `location` (optional, `entity_ref` to `insurance.location`). Slot identity is therefore (coverage, predicate, basis[, location]). Two each-occurrence amounts compete within the same SINGLE slot; an authorized later commit follows the shipped F0008/F0010 temporal succession rules, preserving history and one current value at each valid/known coordinate. F0013 adds no blanket refusal of a second valid commit. An each-occurrence limit never shares a slot with an aggregate; proposal/conflict orchestration stays F0018.
+- **Slot resolution (`SlotReason`):** a `code` qualifier value must be a `code_value` of its `code_of` class in the slot's predicate release, or resolution is rejected with `QUALIFIER_CODE_UNKNOWN` before any slot is created. `fact-slot-resolution-result-v1` widens its reason enumeration by this value.
+- **Answer canonicalization (`AnswerReason`, rework run `2026-12-11-55bce0f4`):** committed values are validated by `FactAnswerPolicy.canonical_value`, not by slot resolution, so the basis check belongs there. `FactSlotStore.slot()` loads the slot's authoritative `fact_slot_qualifier` rows into `StoredSlot.qualifiers`. When the slot's contract declares a `basis` qualifier, a present money value whose `basis` differs from the slot's stored `basis` qualifier is rejected with `FactAnswerRejected(BASIS_QUALIFIER_MISMATCH)` before any version is written. It is ordered after `BASIS_REQUIRED` in the value-detail precedence. Slots without a declared `basis` qualifier (every `sys`/`fnd` predicate) skip the check. `AnswerReason` gains the value. The existing API exception mapping emits lowercase `basis_qualifier_mismatch` through the unchanged 422 `ProblemDetails.code` string, without detail. Document the reason in the authored `planning-mds/api/brain-api.yaml` commit-response description and regenerate OpenAPI. No answer-rejection enum exists in `fact-answer-v1`, and no generated file or slot-resolution enum is edited for this answer-only reason (feature G0 clarification AR-M1, run `2026-12-11-b713d54f`).
+- Existing `BASIS_REQUIRED`, `CURRENCY_INVALID` and `MONEY_FLOAT_REJECTED` remain unchanged. No rule restricts a basis by coverage (PRD A4).
+- **Approved negative/scale requirements (feature G0 supplement, run `2026-12-11-b713d54f`):** S0004 AC3 and its amount-scale edge require nonnegative GL money and refusal of excess currency precision, but shipped generic money deliberately permits negatives and arbitrary decimal precision. Apply the extra check only to the new `gl:limit@v1`, `gl:deductible@v1` and `gl:retention@v1` money contracts with a declared basis qualifier. In `FactAnswerPolicy.canonical_value`, after `parse_answer` has preserved the existing conversion/amount/currency/basis precedence and before basis-equality validation, reject a negative exact amount or one not expressible in the currency's declared minor unit with the existing `DECIMAL_INVALID` reason (public `decimal_invalid`). Never round, convert, or change generic, static, foundation or legacy money semantics. Compare the canonical exact value, so insignificant trailing zeros do not constitute rounding. Minor units come from a checked-in, source-digested snapshot of the official ISO 4217 maintenance agency SIX List One `CcyMnrUnts`; numeric declarations are integer scales and `N.A.` is `null` (no declared decimal-scale bound, never an invented two digits). The existing pinned alphabetic currency allowlist remains unchanged. Runtime reads only the installed local snapshot; no network lookup participates in commit.
+- Contract-version handling for both widenings follows ADR-0079 and is confirmed at feature G0.
+
+### D4. Constraints and consumers
+
+| Constraint | Construct / stage | Consumer | Effect |
+|---|---|---|---|
+| `insurance.gl.constraint.complete-limit` | minCardinality / `assessment-preconditions` | F0065 | Missing input → `UNKNOWN` |
+| `insurance.gl.constraint.expected-forms` | custom / `consumer-defined` | F0014 | Missing component → package `INCOMPLETE` |
+| `insurance.gl.constraint.supplied-limit-well-formed`, `one-trigger`, `retro-date-claims-made-only` | `example-validation` | semantic-examples gate | Fail the example |
+| `insurance.constraint.one-policy-per-term`, `one-account-per-policy`, `one-program-per-policy` | maxCardinality / `canonical-admission` | F0017/F0018 | Declared; not executed here |
+| `insurance.constraint.policy-has-account`, `policy-number-scoped`, `endorsement-complete`, `endorsement-amends-term` | `example-validation` | semantic-examples gate | Fail the example |
+| `insurance.constraint.role-classes-not-party-types` | disjoint / `authoring` | compiler | Refuse the release |
+| `insurance.constraint.policy-has-term`, `term-has-policy`, `program-has-account`, `form-has-identifier`, `form-has-edition` | minCardinality / `example-validation` | semantic-examples gate | Required teaching-snapshot links/form parts; fail only the contextual example |
+
+No constraint makes an absent limit a `canonical-admission` failure. F0013 executes only the `authoring` and `example-validation` constraints.
+
+The composed release retains foundation@1's exact module digest and unchanged term declarations. Its new authoring-only disjoint constraint constitutes a truthful `constraint_tightening` on its current subject `foundation.party` in the existing impact analyzer. The subject orientation changed to fix the demonstrated role-parent replacement escape, not to hide compatibility impact. The steward reviews that added constraint alongside added terms/constraints and unexamined populations; unchanged foundation declarations do not mean an empty compatibility delta (feature-run reconciliations R6/R7).
+
+`SINGLE` means at most one, not at least one. Policy-to-terms is a derived inverse with declared `RELATIONSHIP` cardinality and no stored predicate. A minim

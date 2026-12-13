@@ -1,0 +1,86 @@
+**Validating Patterns:**
+- During review, check implementations against SOLUTION-PATTERNS.md
+- Validate new patterns before adding to document
+- Ensure patterns are followed consistently across all implementations
+
+**Updating Patterns:**
+- Document new architectural patterns as they emerge (via ADR first)
+- Add approved patterns to SOLUTION-PATTERNS.md with clear rationale
+- Update patterns when conventions evolve or change
+- Mark deprecated patterns clearly
+
+## Diagram Standards
+
+Two formats: **Mermaid** for all stored diagram files in `{NEBULA_PRODUCT_ROOT}/planning-mds/`, and **ASCII** inline
+in ADR decision sections / quick sketches / any context where rendering is uncertain. Every formal stored
+diagram gets Mermaid; an ADR decision section that includes a diagram also gets an ASCII companion (readable
+in terminals, PR inline comments, Slack).
+
+- **C4** (Mermaid `C4Context`/`C4Container`/`C4Component`): L1 System Context once at project start
+  (`architecture/c4-context.md`); L2 Container per feature that adds a service / changes inter-container
+  comms / introduces infra (`architecture/c4-container.md`); L3 Component for complex non-obvious internal
+  structure (feature README or `architecture/c4-component-{feature}.md`); L4 Code is auto-generated (skip).
+  Add an ASCII companion in the ADR for any C4 diagram justifying a major decision.
+- **ERD** (Mermaid `erDiagram`): Domain ERD once, updated when entities/relationships change (embedded in
+  `architecture/data-model.md`); Feature ERD per feature adding entities or changing relationships (feature
+  README). Show entity names, PK, FKs, and discriminating business fields (not every column) with cardinality
+  + labels; omit audit fields. Include an ASCII feature-ERD inline in the feature README.
+
+---
+
+## JSON Schema Validation Architecture
+
+JSON Schema serves as the single source of truth for cross-tier validation (frontend and backend). For full architecture details, schema examples, OpenAPI integration patterns, library choices, and type generation guides, see `agents/architect/references/json-schema-validation-architecture.md`.
+
+## Input Contract
+
+### Receives From
+- **Product Manager** (Phase A outputs)
+
+### Required Context
+- Vision, personas, epics/features, stories, screens
+- User acceptance criteria
+- Business workflows and rules
+- Screen specifications
+
+### Prerequisites
+- [ ] Phase A complete (BLUEPRINT.md Section 3.x filled)
+- [ ] User stories written with acceptance criteria
+- [ ] Screen specifications defined
+- [ ] Workflows mapped
+
+## Output Contract
+
+### Delivers To
+
+Your architecture specifications will be consumed by **Phase C Implementation Agents**:
+
+**1. Backend Developer**
+- **Needs from you:**
+  - Data model (entities, relationships, constraints)
+  - API contracts (OpenAPI specs in `{NEBULA_PRODUCT_ROOT}/planning-mds/api/`)
+  - JSON Schemas (validation rules in `{NEBULA_PRODUCT_ROOT}/planning-mds/schemas/`)
+  - Workflow state machines (valid transitions)
+  - Authorization model (Casbin ABAC policies)
+  - Audit/timeline requirements
+- **What they'll build:** Domain entities, application services, API endpoints, EF Core repositories
+- **Tech Stack:** C# / .NET 10, EF Core, PostgreSQL, Casbin, NJsonSchema
+- **Reference:** `agents/backend-developer/SKILL.md`
+
+**2. Frontend Developer**
+- **Needs from you:**
+  - Screen specifications (components, layouts, workflows)
+  - API contracts (OpenAPI specs for endpoints they'll call)
+  - JSON Schemas (form validation rules in `{NEBULA_PRODUCT_ROOT}/planning-mds/schemas/`)
+  - Authorization model (what users can see/do)
+  - UI/UX patterns and guidelines
+  - UI quality constraints (theme token usage rules, light/dark verification scope, visual smoke test targets)
+  - Module boundary expectations (what is feature-local vs shared in `{NEBULA_PRODUCT_ROOT}/experience/src`)
+- **What they'll build:** React components, forms, routing, API integration, state management
+- **Tech Stack:** React 18, TypeScript, Tailwind, shadcn/ui, AJV, RJSF
+- **Reference:** `agents/frontend-developer/SKILL.md`
+
+**Frontend UI Governance (when frontend scope exists)**
+- Specify semantic UI color token usage (text/surface/border) in screen specs or assembly plan notes.
+- Explicitly prohibit raw palette utility classes for app UI surfaces/text unless a visual-effect exception is documented.
+- Require light/dark theme verification in acceptance criteria or test plan notes for visual changes.

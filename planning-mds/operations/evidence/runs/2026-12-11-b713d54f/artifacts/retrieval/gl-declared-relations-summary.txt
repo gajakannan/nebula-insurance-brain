@@ -1,0 +1,175 @@
+{
+  "terms": [
+    {
+      "id": "insurance.policy-term.policy",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Term of policy"
+      },
+      "definition": "The policy this term is a period of; a term belongs to exactly one policy.",
+      "domain": "insurance.policy-term",
+      "range": "insurance.policy",
+      "temporal_kind": "ETERNAL",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "predicate": {
+        "local_name": "termPolicy",
+        "major": 1
+      },
+      "value_type": "entity_ref",
+      "cardinality": "SINGLE"
+    },
+    {
+      "id": "insurance.policy.term",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Policy term"
+      },
+      "definition": "A term of this policy; derived as the inverse of the term's policy.",
+      "domain": "insurance.policy",
+      "range": "insurance.policy-term",
+      "temporal_kind": "ETERNAL",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "inverse_of": "insurance.policy-term.policy"
+    },
+    {
+      "id": "insurance.policy.account",
+      "kind": "object_property",
+      "labels": {
+        "en-US": "Policy account"
+      },
+      "definition": "The one account a policy belongs to, normally the first named insured's (ADR-0070).",
+      "domain": "insurance.policy",
+      "range": "foundation.account",
+      "temporal_kind": "STATE",
+      "examples": [
+        "planning-mds/examples/commercial-pc-account/records.json"
+      ],
+      "regression_cases": [
+        "planning-mds/examples/commercial-pc-account/cases.md"
+      ],
+      "predicate": {
+        "local_name": "policyAccount",
+        "major": 1
+      },
+      "value_type": "entity_ref",
+      "cardinality": "SINGLE"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "insurance.constraint.one-policy-per-term",
+      "construct": "maxCardinality",
+      "subject": "insurance.policy-term",
+      "stage": "canonical-admission",
+      "consumer": "F0017/F0018 canonical admission",
+      "applicability": "every policy term at one valid/known coordinate",
+      "severity": "violation",
+      "on_nonconformance": "refuse the commit",
+      "data_basis": "asserted",
+      "property": "insurance.policy-term.policy",
+      "value": 1
+    },
+    {
+      "id": "insurance.constraint.one-account-per-policy",
+      "construct": "maxCardinality",
+      "subject": "insurance.policy",
+      "stage": "canonical-admission",
+      "consumer": "F0017/F0018 canonical admission",
+      "applicability": "every policy at one valid/known coordinate",
+      "severity": "violation",
+      "on_nonconformance": "refuse the commit",
+      "data_basis": "asserted",
+      "property": "insurance.policy.account",
+      "value": 1
+    },
+    {
+      "id": "insurance.constraint.policy-has-account",
+      "construct": "minCardinality",
+      "subject": "insurance.policy",
+      "stage": "example-validation",
+      "consumer": "semantic-examples gate",
+      "applicability": "policy snapshots in the Cedar Bridge example",
+      "severity": "violation",
+      "on_nonconformance": "fail the example",
+      "data_basis": "asserted",
+      "property": "insurance.policy.account",
+      "value": 1
+    },
+    {
+      "id": "insurance.constraint.one-program-per-policy",
+      "construct": "maxCardinality",
+      "subject": "insurance.policy",
+      "stage": "canonical-admission",
+      "consumer": "F0017/F0018 canonical admission",
+      "applicability": "every policy at one valid/known coordinate",
+      "severity": "violation",
+      "on_nonconformance": "refuse the commit",
+      "data_basis": "asserted",
+      "property": "insurance.policy.program",
+      "value": 1
+    },
+    {
+      "id": "insurance.constraint.policy-number-scoped",
+      "construct": "custom",
+      "subject": "insurance.policy-term",
+      "stage": "example-validation",
+      "consumer": "semantic-examples gate",
+      "applicability": "every policy number in an example snapshot",
+      "severity": "violation",
+      "on_nonconformance": "fail the example",
+      "data_basis": "asserted",
+      "property": "insurance.policy-term.policy-number",
+      "expression": "A policy number carries its issuing carrier scheme and identifier type; a bare number is malformed."
+    },
+    {
+      "id": "insurance.constraint.endorsement-complete",
+      "construct": "minCardinality",
+      "subject": "insurance.endorsement",
+      "stage": "example-validation",
+      "consumer": "semantic-examples gate",
+      "applicability": "every endorsement in an example snapshot",
+      "severity": "violation",
+      "on_nonconformance": "fail the example",
+      "data_basis": "asserted",
+      "property": "insurance.endorsement.operation",
+      "value": 1
+    },
+    {
+      "id": "insurance.constraint.endorsement-amends-term",
+      "construct": "minCardinality",
+      "subject": "insurance.endorsement",
+      "stage": "example-validation",
+      "consumer": "semantic-examples gate",
+      "applicability": "every endorsement in an example snapshot",
+      "severity": "violation",
+      "on_nonconformance": "fail the example",
+      "data_basis": "asserted",
+      "property": "insurance.endorsement.amends",
+      "value": 1
+    },
+    {
+      "id": "insurance.constraint.role-classes-not-party-types",
+      "construct": "disjoint",
+      "subject": "foundation.role",
+      "stage": "authoring",
+      "consumer": "insurance-core compiler",
+      "applicability": "the composed release closure",
+      "severity": "violation",
+      "on_nonconformance": "refuse the release",
+      "data_basis": "asserted",
+      "with": [
+        "foundation.party"
+      ]
+    }
+  ]
+}

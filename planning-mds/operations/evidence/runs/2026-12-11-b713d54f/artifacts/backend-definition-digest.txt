@@ -1,0 +1,11 @@
+
+
+def definition_digest(term: Mapping[str, Any]) -> str:
+    """Digest of a normalized term without its labels and aliases."""
+    return sha256_jcs({k: v for k, v in term.items() if k not in LABEL_FIELDS})
+
+
+ADDITIVE_AXIOMS = ("parents", "sub_property_of")
+
+
+def only_added_axioms(before: Mapping[str, Any], after: Mapping[str, Any]) -> bool:

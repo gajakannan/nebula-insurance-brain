@@ -1,0 +1,57 @@
+SOURCE engine/packages/brain-ontology/src/brain_ontology/service.py
+65:        self._clock = clock or (lambda: datetime.now(UTC))
+66:
+67:    # --- shared ---------------------------------------------------------------------
+68:
+69:    async def _run(
+70:        self,
+71:        principal: Principal,
+72:        scope: Scope,
+73:        action: Action,
+74:        command: str,
+75:        payload: Mapping[str, Any],
+76:        work: Callable[[AuthorizationDecision], Awaitable[tuple[T, str, Mapping[str, Any]]]],
+77:        trace_id: str,
+78:    ) -> T:
+79:        seen: list[AuthorizationDecision] = []
+80:
+81:        async def operation(decisions: Sequence[AuthorizationDecision]) -> T:
+82:            decision = decisions[0]
+83:            seen.append(decision)
+84:            if (
+85:                decision.scope is None
+86:                or (decision.scope.tenant_id, decision.scope.knowledge_base_id) != scope
+87:            ):
+88:                raise ScopeMismatch(str(scope[1]))
+89:            result, outcome, extra = await work(decision)
+90:            await self._store.audit(
+91:                decision,
+92:                command=command,
+93:                outcome=outcome,
+94:                payload={**payload, **extra},
+95:                at=self._clock(),
+96:            )
+97:            return result
+98:
+99:        try:
+100:            return await self._execution.mutate(
+101:                principal, [scope_key(scope)], action, trace_id=trace_id, operation=operation
+102:            )
+103:        except AuthorizationDenied as denied:
+104:            await self._after(denied.decision, command, "denied", payload)
+105:            raise
+BINDING planning-mds/kg-source/bindings/f0002.yaml
+29:  paths:
+30:    backend:
+31:    - engine/packages/brain-security/src/brain_security/execution.py
+32:    - engine/packages/brain-security/src/brain_security/audit.py
+33:    - engine/packages/brain-domain/src/brain_domain/audit.py
+34:    - engine/apps/api/src/brain_api/routes/facts.py
+35:    - engine/apps/api/src/brain_api/routes/reviews.py
+36:    - engine/packages/brain-assertions/src/brain_assertions/service.py
+37:    # The ontology helper calls AuthorizationExecution.mutate; co-binding makes
+38:    # Python same-node caller resolution include this protected operation.
+39:    - engine/packages/brain-ontology/src/brain_ontology/service.py
+40:    tests:
+41:    - engine/packages/brain-security/tests/test_execution.py
+42:    - engine/packages/brain-security/tests/test_payload_reads.py

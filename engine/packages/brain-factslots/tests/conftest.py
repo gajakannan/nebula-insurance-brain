@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
@@ -106,7 +106,8 @@ class MemoryStore:
         self.events.append((event_type, slot.id))
 
     async def slot(self, slot_id):  # type: ignore[no-untyped-def]
-        return self.slots.get(slot_id)
+        slot = self.slots.get(slot_id)
+        return replace(slot, qualifiers=self.qualifier_rows.get(slot_id, ())) if slot else None
 
     async def artifact_owner(self, artifact_id):  # type: ignore[no-untyped-def]
         return self.artifacts.get(artifact_id)

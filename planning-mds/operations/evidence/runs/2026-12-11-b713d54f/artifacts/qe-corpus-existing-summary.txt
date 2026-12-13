@@ -1,0 +1,324 @@
+maxid F0011-C1399
+[
+  {
+    "id": "F0011-C1291",
+    "kind": "instance",
+    "contract": "ontology-release-manifest-v1.schema.json",
+    "version": "1",
+    "input": {
+      "artifact_slots": {
+        "compiler": [],
+        "profiles": [],
+        "templates": [],
+        "validation": []
+      },
+      "authoring_schema": "ontology-module-authoring/v1",
+      "change_records": [],
+      "compiler_version": "brain-ontology-compiler/1",
+      "contract": "ontology-release-manifest/v1",
+      "dependency_lock": [],
+      "manifest_digest": "3602b71f33d5283747e4545ccdc261ba1c3bfdf791a2893c9458b805011106c0",
+      "modules": [
+        {
+          "digest": "5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020",
+          "id": "foundation",
+          "version": 1
+        }
+      ],
+      "name": "foundation",
+      "predicates": [
+        {
+          "basis_required": false,
+          "cardinality": "SINGLE",
+          "member_key_source": null,
+          "predicate_key": "fnd:accountOrganization@v1",
+          "qualifiers": [],
+          "temporal_kind": "ETERNAL",
+          "term_iri": "urn:nebula:ont:foundation.account.organization",
+          "value_type": "entity_ref"
+        },
+        {
+          "basis_required": false,
+          "cardinality": "SINGLE",
+          "member_key_source": null,
+          "predicate_key": "fnd:parentAccount@v1",
+          "qualifiers": [],
+          "temporal_kind": "STATE",
+          "term_iri": "urn:nebula:ont:foundation.account.parent-account",
+          "value_type": "entity_ref"
+        },
+        {
+          "basis_required": false,
+          "cardinality": "SINGLE",
+          "member_key_source": null,
+          "predicate_key": "fnd:accountStatus@v1",
+          "qualifiers": [],
+          "temporal_kind": "STATE",
+          "term_iri": "urn:nebula:ont:foundation.account.status",
+          "value_type": "code"
+        },
+        {
+          "basis_required": false,
+          "cardinality": "RELATIONSHIP",
+          "member_key_source": null,
+          "predicate_key": "fnd:operatesAt@v1",
+          "qualifiers": [],
+          "temporal_kind": "STATE",
+          "term_iri": "urn:nebula:ont:foundation.organization.operates-at",
+          "value_type": "entity_ref"
+        },
+        {
+          "basis_required": false,
+          "cardinality": "SINGLE",
+          "member_key_source": null,
+          "predicate_key": "fnd:parentOrganization@v1",
+          "qualifiers": [],
+          "temporal_kind": "STATE",
+          "term_iri": "urn:nebula:ont:foundation.organization.parent-organization",
+          "value_type": "entity_ref"
+        },
+        {
+          "basis_required": false,
+          "cardinality": "SINGLE",
+          "member_key_source": null,
+          "predicate_key": "fnd:ownershipOwnedOrganization@v1",
+          "qualifiers": [],
+          "temporal_kind": "ETERNAL",
+          "term_iri": "urn:nebula:ont:foundation.ownership-interest.owned-organization",
+          "value_type": "entity_ref"
+        },
+        {
+          "basis_required": false,
+          "cardinality": "SINGLE",
+          "member_key_source": null,
+          "predicate_key": "fnd:ownershipOwner@v1",
+          "qualifiers": [],
+          "temporal_kind": "ETERNAL",
+          "term_iri": "urn:nebula:ont:foundation.ownership-interest.owner",
+          "value_type": "entity_ref"
+        },
+        {
+          "basis_required": false,
+          "cardinality": "SINGLE",
+          "member_key_source": null,
+          "predicate_key": "fnd:ownershipPercentage@v1",
+          "qualifiers": [],
+          "temporal_kind": "STATE",
+          "term_iri": "urn:nebula:ont:foundation.ownership-interest.percentage",
+          "value_type": "decimal"
+        },
+        {
+          "basis_required": false,
+          "cardinality": "RELATIONSHIP",
+          "member_key_source": null,
+          "predicate_key": "fnd:employedBy@v1",
+          "qualifiers": [],
+          "temporal_kind": "STATE",
+          "term_iri": "urn:nebula:ont:foundation.person.employed-by",
+          "value_type": "entity_ref"
+        },
+        {
+          "basis_required": false,
+          "cardinality": "SINGLE",
+          "member_key_source": null,
+          "predicate_key": "fnd:roleActedFor@v1",
+          "qualifiers": [],
+          "temporal_kind": "STATE",
+          "term_iri": "urn:nebula:ont:foundation.role-assignment.acted-for",
+          "value_type": "entity_ref"
+        },
+        {
+          "basis_required": false,
+          "cardinality": "SINGLE",
+          "member_key_source": null,
+          "predicate_key": "fnd:roleAuthoritativeSource@v1",
+          "qualifiers": [],
+          "temporal_kind": "STATE",
+          "term_iri": "urn:nebula:ont:foundation.role-assignment.authoritative-source",
+          "value_type": "code"
+        },
+        {
+          "basis_required": false,
+          "cardinality": "MULTI",
+          "member_key_source": "entity",
+          "predicate_key": "fnd:roleCoveragePart@v1",
+          "qualifiers": [],
+          "temporal_kind": "STATE",
+          "term_iri": "urn:nebula:ont:foundation.role-assignment.coverage-part",
+          "value_type": "entity_ref"
+        },
+        {
+          "basis_required": false,
+          "cardinality": "SINGLE",
+          "member_key_source": null,
+          "predicate_key": "fnd:roleParty@v1",
+          "qualifiers": [],
+          "temporal_kind": "STATE",
+          "term_iri": "urn:nebula:ont:foundation.role-assignment.party",
+          "value_type": "entity_ref"
+        },
+        {
+          "basis_required": false,
+          "cardinality": "SINGLE",
+          "member_key_source": null,
+          "predicate_key": "fnd:roleKind@v1",
+          "qualifiers": [],
+          "temporal_kind": "ETERNAL",
+          "term_iri": "urn:nebula:ont:foundation.role-assignment.role-kind",
+          "value_type": "code"
+        },
+        {
+          "basis_required": false,
+          "cardinality": "SINGLE",
+          "member_key_source": null,
+          "predicate_key": "fnd:roleScope@v1",
+          "qualifiers": [],
+          "temporal_kind": "ETERNAL",
+          "term_iri": "urn:nebula:ont:foundation.role-assignment.scope",
+          "value_type": "entity_ref"
+        }
+      ],
+      "projection_mapping": {
+        "digest": "4ac41a9b4308dff61e0f61663a4f23a88e92e0a6094f602a08b24a4ed463a09b",
+        "required_context": [
+          "tenant_id",
+          "knowledge_base_id",
+          "valid_as_of",
+          "known_as_of",
+          "source_fact_version_ids",
+          "source_relationship_version_ids",
+          "assertion_refs",
+          "evidence_refs",
+          "ontology_release_ref",
+          "mapping_version",
+          "asserted_or_derived_basis"
+        ],
+        "version": "nebula-age-mapping/v1"
+      },
+      "release_ref": "ontrel:sha256-3602b71f33d5283747e4545ccdc261ba1c3bfdf791a2893c9458b805011106c0",
+      "semantics": {
+        "inference": [
+          "subClassOf",
+          "subPropertyOf",
+          "inverseOf"
+        ],
+        "ruleset": "nebula-tbox-subset/v1",
+        "validation": [
+          "domain",
+          "range",
+          "disjoint",
+          "minCardinality",
+          "maxCardinality",
+          "custom"
+        ]
+      },
+      "sequence": 1,
+      "terms_digest": "d2c0ba459cdf294f49c6294f5d820a9adfe81a995b75c941f6a4727a37c21e39"
+    },
+    "valid": true,
+    "covers": [
+      "F0011-S0004-AC2",
+      "F0011-S0005-AC2"
+    ],
+    "note": "Synthetic F0012 design example (manifest-foundation-1); validates shape only, not install, identity or activation behavior.",
+    "profile": "portable-json/v1"
+  }
+]
+[
+  {
+    "id": "F0011-C0152",
+    "kind": "instance",
+    "contract": "fact-slot-resolution-result-v1.schema.json",
+    "version": "1",
+    "profile": "portable-json/v1",
+    "input": {
+      "schema_version": 1,
+      "outcome": "CREATED",
+      "slot_id": "00000000-0000-4000-8000-0000000005a1",
+      "predicate_key": "test:hasLimitAmount@v1",
+      "cardinality": "SINGLE",
+      "fingerprint_version": 1,
+      "fingerprint": "3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f"
+    },
+    "valid": true,
+    "covers": [
+      "F0011-S0004-AC2",
+      "F0011-S0005-AC2"
+    ],
+    "note": "Imported unchanged expectation: F0007/result-created; synthetic development data."
+  },
+  {
+    "id": "F0011-C0153",
+    "kind": "instance",
+    "contract": "fact-slot-resolution-result-v1.schema.json",
+    "version": "1",
+    "profile": "portable-json/v1",
+    "input": {
+      "schema_version": 1,
+      "outcome": "RESOLVED",
+      "slot_id": "00000000-0000-4000-8000-0000000005a2",
+      "member_slot_id": "00000000-0000-4000-8000-0000000005a3",
+      "member_created": true,
+      "predicate_key": "sys:hasTradeName@v1",
+      "cardinality": "MULTI",
+      "fingerprint_version": 1,
+      "fingerprint": "3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f"
+    },
+    "valid": true,
+    "covers": [
+      "F0011-S0004-AC2",
+      "F0011-S0005-AC2"
+    ],
+    "note": "Imported unchanged expectation: F0007/result-member-created; synthetic development data."
+  }
+]
+urce_case_id": "history-v2-complete-with-reasons"
+    },
+    {
+      "id": "F0011-C1391",
+      "source_feature": "F0010",
+      "source_case_id": "history-v2-unknown-reason"
+    },
+    {
+      "id": "F0011-C1392",
+      "source_feature": "F0010",
+      "source_case_id": "history-v2-missing-changes"
+    },
+    {
+      "id": "F0011-C1393",
+      "source_feature": "F0010",
+      "source_case_id": "history-v2-actor-metadata-gap"
+    },
+    {
+      "id": "F0011-C1394",
+      "source_feature": "F0010",
+      "source_case_id": "history-v2-actor-gap-complete"
+    },
+    {
+      "id": "F0011-C1395",
+      "source_feature": "F0010",
+      "source_case_id": "history-v2-actor-gap-without-note"
+    },
+    {
+      "id": "F0011-C1396",
+      "source_feature": "F0010",
+      "source_case_id": "history-v2-actor-unknown-kind"
+    },
+    {
+      "id": "F0011-C1397",
+      "source_feature": "F0010",
+      "source_case_id": "history-v2-actor-user"
+    },
+    {
+      "id": "F0011-C1398",
+      "source_feature": "F0010",
+      "source_case_id": "history-v2-actor-agent"
+    },
+    {
+      "id": "F0011-C1399",
+      "source_feature": "F0010",
+      "source_case_id": "history-v2-actor-omitted"
+    }
+  ]
+}
+

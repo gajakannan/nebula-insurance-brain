@@ -1,0 +1,123 @@
+            _check_jcs_subset(item)
+        return
+    raise TypeError(f"{type(value).__name__} is outside the F0007 JCS subset")
+
+
+def nfc_text(raw: object, *, max_length: int = TEXT_MAX) -> str:
+    """Unicode NFC text that can be encoded as UTF-8 (no lone surrogates)."""
+    if not isinstance(raw, str):
+        raise ValueRejected(ValueReason.TEXT_INVALID)
+    text = unicodedata.normalize("NFC", raw)
+    if not text or len(text) > max_length:
+        raise ValueRejected(ValueReason.TEXT_INVALID)
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise ValueRejected(ValueReason.TEXT_INVALID) from exc
+    return text
+
+
+def canonical_decimal(raw: object) -> str:
+    """One canonical decimal text: no exponent, no trailing fractional zeros, `-0`
+    becomes `0`. `1E+6`, `1000000.00` and `1000000` all become `1000000`.
+
+    Input and canonical output are limited to 64 total characters, including
+    sign and decimal point, so every emitted form can be read back. Digits are
+    handled exactly, never through a float or a precision-limited Decimal context.
+    """
+    if not isinstance(raw, str) or len(raw) > DECIMAL_MAX_INPUT or not _DECIMAL.match(raw):
+        raise ValueRejected(ValueReason.DECIMAL_INVALID)
+    try:
+        sign, digit_tuple, exponent = Decimal(raw).as_tuple()
+    except InvalidOperation as exc:  # pragma: no cover - the pattern admits only finite forms
+        raise ValueRejected(ValueReason.DECIMAL_INVALID) from exc
+    assert isinstance(exponent, int)
+    digits = list(digit_tuple)
+    while len(digits) > 1 and digits[0] == 0:
+        digits.pop(0)
+    if all(d == 0 for d in digits):
+        return "0"
+    while exponent < 0 and digits[-1] == 0:
+        digits.pop()
+        exponent += 1
+    text = "".join(str(d) for d in digits)
+    # WHY: exponent text is short even when its expanded value is enormous.
+    # Bound the total canonical size before allocating any exponent-sized string.
+    if exponent >= 0:
+        body_length = len(text) + exponent
+    elif -exponent >= len(text):
+        body_length = 2 - exponent
+    else:
+        body_length = len(text) + 1
+    if body_length + sign > DECIMAL_MAX_CANONICAL:
+        raise ValueRejected(ValueReason.DECIMAL_INVALID)
+    if exponent >= 0:
+        body = text + "0" * exponent
+    elif -exponent >= len(text):
+        body = "0." + "0" * (-exponent - len(text)) + text
+    else:
+        body = text[:exponent] + "." + text[exponent:]
+    return ("-" if sign else "") + body
+
+
+@cache
+def iso4217_codes() -> frozenset[str]:
+    """The pinned ISO 4217 alphabetic list (`ISO4217_LIST_VERSION`), process-cached."""
+    raw = (
+        resources.files("brain_domain")
+        .joinpath(f"data/iso4217-{ISO4217_LIST_VERSION}.txt")
+        .read_text(encoding="utf-8")
+    )
+    return frozenset(
+        line.strip() for line in raw.splitlines() if line.strip() and not line.startswith("#")
+    )
+
+
+@cache
+def iso4217_minor_units() -> Mapping[str, int | None]:
+    """Offline SIX minor-unit snapshot; null means no declared scale bound.
+
+    This supplies the GL predicate policy only. It does not change the pinned
+    alphabetic allowlist or the generic exact-money carrier's precision.
+    """
+    raw = (
+        resources.files("brain_domain")
+        .joinpath(f"data/iso4217-minor-units-{ISO4217_MINOR_UNITS_VERSION}.json")
+        .read_text(encoding="utf-8")
+    )
+    return MappingProxyType(json.loads(raw)["minor_units"])
+
+
+@dataclass(frozen=True, slots=True)
+class Money:
+    amount: str
+    currency: str
+    basis: str | None = None
+
+    def to_json(self) -> dict[str, Json]:
+        value: dict[str, Json] = {"type": "money", "amount": self.amount, "currency": self.currency}
+        if self.basis is not None:
+            value["basis"] = self.basis
+        return value
+
+    def identity(self) -> dict[str, Json]:
+        return {k: v for k, v in self.to_json().items() if k != "type"}
+
+
+def canonical_money(raw: Mapping[str, object], *, basis_required: bool) -> Money:
+    """ADR-0039 decision 4: exact decimal string, ISO 4217 currency, required basis,
+    original currency only. Check order: conversion, amount, currency, basis."""
+    keys = set(raw) - {"type"}
+    if keys & _CONVERSION_KEYS or any("convert" in k or "exchange" in k for k in keys):
+        raise ValueRejected(ValueReason.CONVERTED_MONEY_UNSUPPORTED)
+    if keys - {"amount", "currency", "basis"}:
+        raise ValueRejected(ValueReason.VALUE_TYPE_MISMATCH)
+    amount = raw.get("amount")
+    if isinstance(amount, (int, float)) and not isinstance(amount, bool):
+        raise ValueRejected(ValueReason.MONEY_FLOAT_REJECTED)
+    canonical_amount = canonical_decimal(amount)
+    currency = raw.get("currency")
+    if (
+        not isinstance(currency, str)
+        or not _CURRENCY.match(currency)
+        or currency not in iso4217_codes()

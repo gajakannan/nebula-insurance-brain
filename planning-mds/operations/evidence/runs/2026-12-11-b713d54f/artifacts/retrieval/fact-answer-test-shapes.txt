@@ -1,0 +1,272 @@
+27-database = harness.database
+28-slot_world = harness.slot_world
+29-
+30-ENVELOPE = "fact-answer/v1"
+31-EACH_OCC = {
+32:    "basis": {"type": "code", "value": "EachOccurrence"},
+33:    "currency": {"type": "code", "value": "USD"},
+34-}
+35-
+36-
+37-async def _slot(w, predicate=AGGREGATE_LIMIT, **kwargs):  # type: ignore[no-untyped-def]
+38-    result = await w.resolve(w.key(w.a, predicate, subject=w.entity(w.a), **kwargs))
+39-    assert result.outcome == "CREATED"
+40-    return result.slot_id
+41-
+42-
+43-def _scope(artifact, **extra):  # type: ignore[no-untyped-def]
+44-    return {
+45-        "content_artifact_id": str(artifact),
+46-        "profile_release_ref": "gl-policy-profile/1",
+47-        **extra,
+48-    }
+--
+60-async def test_s0003_ac1_all_nine_states_are_accepted(slot_world, state):
+61-    w = slot_world
+62-    slot = await _slot(w)
+63-    envelope = {"answer_contract": ENVELOPE, "state": state}
+64-    if state == "PRESENT":
+65:        envelope["value"] = {"type": "money", "amount": "2000000", "currency": "USD"}
+66-    if state in ("NOT_FOUND", "NOT_STATED"):
+67-        envelope["scope"] = _scope(w.a.artifact_id, pages=[1, 2, 3])
+68-    response = await w.commit(slot, envelope)
+69-    assert response.status_code == 201, response.text
+70-    answer = await _read(w, slot)
+71-    assert answer.state.value == state
+72-
+73-
+74-@pytest.mark.parametrize("state", ["ACCESS_DENIED", "RESTRICTED", "present", ""])
+75-async def test_s0003_ac1_any_other_state_is_rejected(slot_world, state):
+76-    w = slot_world
+77-    slot = await _slot(w)
+78-    before = w.counts()
+79-    response = await w.commit(slot, {"answer_contract": ENVELOPE, "state": state})
+80-    assert response.status_code == 422
+--
+87-    "envelope",
+88-    [
+89-        {"state": "PRESENT"},
+90-        {
+91-            "state": "EXPLICIT_NEGATIVE",
+92:            "value": {"type": "money", "amount": "1", "currency": "USD"},
+93-        },
+94:        {"state": "NOT_PROCESSED", "value": {"type": "money", "amount": "1", "currency": "USD"}},
+95-        {"state": "NOT_APPLICABLE", "scope": {"content_artifact_id": "x"}},
+96-    ],
+97-)
+98-async def test_s0003_ac2_state_value_mismatch_writes_no_version(slot_world, envelope):
+99-    w = slot_world
+100-    slot = await _slot(w)
+101-    before = w.counts()
+102-    response = await w.commit(slot, {"answer_contract": ENVELOPE, **envelope})
+103-    assert response.status_code == 422
+104-    assert response.json()["code"] == "state_value_mismatch"
+105-    assert w.counts() == before
+106-
+107-
+108-async def test_s0003_ac3_absence_scope_required_and_owned(slot_world):
+109-    w = slot_world
+--
+176-    # The pilot GET contract is unchanged and returns the stored envelope.
+177-    body = (await w.get(slots[1])).json()
+178-    assert body["value"] == {**answers[1], "scope": {**answers[1]["scope"]}}
+179-
+180-
+181:async def test_s0003_ac6_unreadable_scope_is_denied_before_any_explanation(slot_world):
+182-    w = slot_world
+183-    slot = await _slot(w)
+184-    secret = w.artifact(w.a, classifications=("restricted",))
+185-    with Session(w.sync_engine) as session, session.begin():
+186-        limited = fixtures.seed_principal(session, issuer="urn:f0007:test", subject="limited")
+187-        fixtures.seed_grant(
+188-            session, limited.id, *w.a.scope, "ServicePrincipal", classifications=("internal",)
+189-        )
+190-    before = w.counts()
+191-    for envelope in (
+192-        {"answer_contract": ENVELOPE, "state": "NOT_FOUND", "scope": _scope(secret, pages=[1])},
+193-        {"answer_contract": ENVELOPE, "state": "NOT_FOUND", "scope": _scope(secret)},
+194-    ):
+195-        response = await w.commit(slot, envelope, principal=limited)
+196-        assert response.status_code == 404
+--
+231-
+232-
+233-@pytest.mark.parametrize(
+234-    ("value", "code"),
+235-    [
+236:        ({"type": "money", "amount": 1000000, "currency": "USD"}, "money_float_rejected"),
+237:        ({"type": "money", "amount": 1000000.0, "currency": "USD"}, "money_float_rejected"),
+238:        ({"type": "money", "amount": "1000000", "currency": "US$"}, "currency_invalid"),
+239:        ({"type": "money", "amount": "1000000", "currency": "ABC"}, "currency_invalid"),
+240-        (
+241-            {
+242:                "type": "money",
+243-                "amount": "1000000",
+244:                "currency": "USD",
+245:                "converted_from": {"amount": "900000", "currency": "EUR"},
+246-            },
+247:            "converted_money_unsupported",
+248-        ),
+249:        ({"type": "money", "amount": "1,000,000", "currency": "USD"}, "decimal_invalid"),
+250-        ({"type": "text", "value": "one million"}, "value_type_mismatch"),
+251-    ],
+252-)
+253:async def test_s0004_ac1_ac3_money_rejections(slot_world, value, code):
+254-    w = slot_world
+255-    slot = await _slot(w)
+256-    before = w.counts()
+257-    response = await w.commit(
+258-        slot, {"answer_contract": ENVELOPE, "state": "PRESENT", "value": value}
+259-    )
+260-    assert response.status_code == 422 and response.json()["code"] == code
+261-    assert w.counts() == before
+262-
+263-
+264:async def test_s0004_ac1_basis_required_where_the_predicate_requires_it(slot_world):
+265-    w = slot_world
+266-    slot = await _slot(w, LIMIT_AMOUNT, qualifiers=EACH_OCC)
+267-    response = await w.commit(
+268-        slot,
+269-        {
+270-            "answer_contract": ENVELOPE,
+271-            "state": "PRESENT",
+272:            "value": {"type": "money", "amount": "1000000", "currency": "USD"},
+273-        },
+274-    )
+275:    assert response.status_code == 422 and response.json()["code"] == "basis_required"
+276-    ok = await w.commit(
+277-        slot,
+278-        {
+279-            "answer_contract": ENVELOPE,
+280-            "state": "PRESENT",
+281-            "value": {
+282:                "type": "money",
+283-                "amount": "1000000",
+284:                "currency": "USD",
+285:                "basis": "EachOccurrence",
+286-            },
+287-        },
+288-    )
+289-    assert ok.status_code == 201
+290-
+291-
+292-async def test_s0004_ac2_exact_decimal_canonical_form_and_round_trip(slot_world):
+293-    w = slot_world
+294-    stored = []
+295-    for amount in ("1000000", "1000000.00", "1E+6"):
+296-        slot = await _slot(w)
+297-        await w.commit(
+298-            slot,
+299-            {
+300-                "answer_contract": ENVELOPE,
+301-                "state": "PRESENT",
+302:                "value": {"type": "money", "amount": amount, "currency": "USD"},
+303-            },
+304-        )
+305-        stored.append((await _read(w, slot)).value.canonical["amount"])
+306-    assert stored == ["1000000"] * 3
+307-    for amount in ("0.01", "999999999999999.99", "9007199254740993", "-12.5"):
+308-        slot = await _slot(w)
+309-        await w.commit(
+310-            slot,
+311-            {
+312-                "answer_contract": ENVELOPE,
+313-                "state": "PRESENT",
+314:                "value": {"type": "money", "amount": amount, "currency": "USD"},
+315-            },
+316-        )
+317-        text = w.scalar(
+318-            "SELECT value->'value'->>'amount' FROM canonical_fact_version WHERE slot_id = %s", slot
+319-        )
+320-        assert text == amount
+321-        assert (await _read(w, slot)).value.canonical["amount"] == amount
+322-
+323-
+324:@pytest.mark.parametrize("kind", ["money", "decimal"])
+325-async def test_numeric_answer_canonical_bound_round_trips_or_rejects_without_writes(
+326-    slot_world, kind
+327-):
+328-    w = slot_world
+329:    predicate = AGGREGATE_LIMIT if kind == "money" else RELATED_TO
+330-    for amount in ("1E+63", "-1E+62", "1E-62", "-1E-61"):
+331-        kwargs = {"object_entity_id": str(w.entity(w.a))} if kind == "decimal" else {}
+332-        slot = await _slot(w, predicate, **kwargs)
+333-        value = (
+334:            {"type": "money", "amount": amount, "currency": "USD"}
+335:            if kind == "money"
+336-            else {"type": "decimal", "value": amount}
+337-        )
+338-        response = await w.commit(
+339-            slot, {"answer_contract": ENVELOPE, "state": "PRESENT", "value": value}
+340-        )
+341-        assert response.status_code == 201, response.text
+342-        reloaded = (await _read(w, slot)).to_json()
+343:        text = reloaded["value"]["amount" if kind == "money" else "value"]
+344-        assert len(text) == 64
+345-        assert (await w.get(slot)).json()["value"] == reloaded
+346-    for amount in ("1E+64", "-1E+63", "1E-63", "-1E-62", "1e999999999", "1e-999999999"):
+347-        kwargs = {"object_entity_id": str(w.entity(w.a))} if kind == "decimal" else {}
+348-        slot = await _slot(w, predicate, **kwargs)
+349-        value = (
+350:            {"type": "money", "amount": amount, "currency": "USD"}
+351:            if kind == "money"
+352-            else {"type": "decimal", "value": amount}
+353-        )
+354-        before = w.counts()
+355-        response = await w.commit(
+356-            slot, {"answer_contract": ENVELOPE, "state": "PRESENT", "value": value}
+357-        )
+358-        assert response.status_code == 422, response.text
+359-        assert response.json()["code"] == "decimal_invalid"
+360-        assert w.counts() == before
+361-
+362-
+363-async def test_s0004_ac4_ac5_identifier_values(slot_world):
+364-    w = slot_world
+365-    slot = await _slot(w, TAX_ID)
+366-    response = await w.commit(
+--
+411-    response = await w.commit(
+412-        slot,
+413-        {
+414-            "answer_contract": ENVELOPE,
+415-            "state": "PRESENT",
+416:            "value": {"type": "money", "amount": 1.5, "currency": "US$"},
+417-        },
+418-        principal=w.reader_b,
+419-    )
+420-    assert response.status_code == 404 and response.json()["code"] == "not_found"
+421-    assert w.counts() == before
+422-
+423-
+424-async def test_multi_header_and_unregistered_contract_are_rejected(slot_world):
+425-    w = slot_world
+426-    insured = w.entity(w.a)
+427-    member = await w.resolve(
+428-        w.key(w.a, ADDITIONAL_INSURED, member={"type": "entity_ref", "entity_id": str(insured)})
+429-    )
+430-    header = await w.commit(
+431-        member.slot_id, {"answer_contract": ENVELOPE, "state": "NOT_APPLICABLE"}
+--
+471-        "answer_contract": ENVELOPE,
+472-        "state": "PRESENT",
+473-        "value": {"type": "entity_ref", "entity_id": str(w.subject)},
+474-    }
+475-    before = w.counts()
+476:    denied = await w.commit(member.member_slot_id, envelope, principal=w.reader_b)
+477:    assert denied.status_code == 404 and denied.json()["code"] == "not_found"
+478-    rejected = await w.commit(member.member_slot_id, envelope)
+479-    assert rejected.status_code == 422 and rejected.json()["code"] == "member_value_mismatch"
+480-    assert rejected.json()["detail"] is None
+481-    assert w.counts() == before
+482-    accepted = await w.commit(
+483-        member.member_slot_id,
+484-        {**envelope, "value": {"type": "entity_ref", "entity_id": str(insured)}},
+485-    )
+486-    assert accepted.status_code == 201, accepted.text
+487-    assert (await _read(w, member.member_slot_id)).value.canonical["entity_id"] == str(insured)
+488-
+489-
+490-async def test_identifier_member_commit_accepts_equivalence_but_rejects_issuer_change(slot_world):
+491-    w = slot_world
+492-    value = {

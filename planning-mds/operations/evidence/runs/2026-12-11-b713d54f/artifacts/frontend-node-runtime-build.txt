@@ -1,0 +1,107 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.18kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22.23.1-slim
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 349B done
+#3 DONE 0.0s
+
+#4 [node-validation 1/4] FROM docker.io/library/node:22.23.1-slim@sha256:6c74791e557ce11fc957704f6d4fe134a7bc8d6f5ca4403205b2966bd488f6b3
+#4 resolve docker.io/library/node:22.23.1-slim@sha256:6c74791e557ce11fc957704f6d4fe134a7bc8d6f5ca4403205b2966bd488f6b3 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 4.54MB 0.2s done
+#5 DONE 0.2s
+
+#6 [node-validation 2/4] WORKDIR /app/brain
+#6 CACHED
+
+#7 [node-validation 3/4] COPY --chown=node:node . .
+#7 DONE 0.8s
+
+#8 [node-validation 4/4] RUN corepack prepare pnpm@12.21.0 --activate && corepack pnpm --dir experience install --frozen-lockfile --store-dir /tmp/pnpm-store
+#8 0.419 Preparing pnpm@12.21.0 for immediate activation...
+#8 1.403 Downloading the pnpm 12.21.0 binary for linux-x64...
+#8 4.700 ? Verifying lockfile against supply-chain policies (426 entries)...
+#8 4.813 Update available! 12.21.0 → 12.29.0.
+#8 4.813 Changelog: https://pnpm.io/v/12.29.0
+#8 4.813 To update, run: curl -fsSL https://get.pnpm.io/install.sh | sh -
+#8 5.081 Packages are hard linked from the content-addressable store to the virtual store.
+#8 5.081   Content-addressable store is at: /tmp/pnpm-store/v11
+#8 5.081   Virtual store is at:             node_modules/.pnpm
+#8 5.514 Downloading @napi-rs/canvas-linux-x64-gnu@0.1.100: 0.00 B/13.95 MB
+#8 5.523 Downloading pdfjs-dist@4.10.38: 0.00 B/10.34 MB
+#8 6.527 Progress: resolved 346, reused 0, downloaded 231, added 230
+#8 7.565 Progress: resolved 346, reused 0, downloaded 336, added 335
+#8 8.597 Downloading pdfjs-dist@4.10.38: 3.19 MB/10.34 MB
+#8 8.701 ✓ Lockfile passes supply-chain policies (426 entries in 4s)
+#8 8.701 Lockfile is up to date, resolution step is skipped
+#8 9.695 Packages: +346
+#8 9.695 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#8 9.751 Progress: resolved 346, reused 0, downloaded 346, added 346, done
+#8 9.753 .../esbuild@0.25.12/node_modules/esbuild postinstall$ node install.js
+#8 9.791 .../esbuild@0.25.12/node_modules/esbuild postinstall: Done
+#8 9.840 
+#8 9.840 dependencies:
+#8 9.840 + @radix-ui/react-dialog 1.3.1
+#8 9.840 + @tailwindcss/vite 4.3.5
+#8 9.840 + @tanstack/react-query 5.108.4
+#8 9.840 + class-variance-authority 0.7.1
+#8 9.840 + clsx 2.1.1
+#8 9.840 + fflate 0.8.3
+#8 9.840 + i18next 27.2.10
+#8 9.840 + pdfjs-dist 4.10.38
+#8 9.840 + react 18.3.1
+#8 9.840 + react-dom 18.3.1
+#8 9.840 + react-i18next 18.0.3
+#8 9.840 + react-router 7.18.7
+#8 9.840 + tailwind-merge 3.7.1
+#8 9.840 + tailwindcss 4.3.5
+#8 9.840 + zustand 5.1.0
+#8 9.840 
+#8 9.840 devDependencies:
+#8 9.840 + @axe-core/playwright 4.14.1
+#8 9.840 + @eslint/js 9.39.5
+#8 9.840 + @playwright/test 1.65.1
+#8 9.840 + @testing-library/jest-dom 6.10.0
+#8 9.840 + @testing-library/react 16.3.3
+#8 9.840 + @testing-library/user-event 14.6.7
+#8 9.840 + @types/node 22.20.7
+#8 9.840 + @types/react 18.3.31
+#8 9.840 + @types/react-dom 18.3.7
+#8 9.840 + @vitejs/plugin-react 4.7.0
+#8 9.840 + @vitest/coverage-v8 5.1.1
+#8 9.840 + ajv 8.20.0
+#8 9.840 + ajv-formats 3.0.1
+#8 9.840 + eslint 9.39.5
+#8 9.840 + eslint-plugin-react-hooks 5.2.0
+#8 9.840 + eslint-plugin-react-refresh 0.4.26
+#8 9.840 + globals 15.15.0
+#8 9.840 + jsdom 25.0.1
+#8 9.840 + jsonc-parser 3.3.1
+#8 9.840 + typescript 5.9.3
+#8 9.840 + typescript-eslint 8.73.0
+#8 9.840 + vite 6.4.6
+#8 9.840 + vitest 5.1.1
+#8 9.840 
+#8 9.842 Done in 5.2s using pnpm v12.21.0
+#8 DONE 9.9s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 8.6s done
+#9 exporting manifest sha256:3f6dff13ca88f3650bd9098d071540f8cb6c3311d7b053ef7f9eafb87b183090 0.0s done
+#9 exporting config sha256:306f3ea0106dad7c859f4162dd5a733236c974a90e3dd9c47622b7894eea25ea 0.0s done
+#9 exporting attestation manifest sha256:0020c5f4435bba766d18d05f505506c905252a481776bf979c65cf8ecb6fea75 0.1s done
+#9 exporting manifest list sha256:093fac619f1c5b586f58327e378f483ded42c71f88f97ef34c9bb5021ed14004
+#9 exporting manifest list sha256:093fac619f1c5b586f58327e378f483ded42c71f88f97ef34c9bb5021ed14004 0.0s done
+#9 naming to docker.io/library/brain-f0013-node:2026-12-11-b713d54f done
+#9 unpacking to docker.io/library/brain-f0013-node:2026-12-11-b713d54f
+#9 unpacking to docker.io/library/brain-f0013-node:2026-12-11-b713d54f 7.0s done
+#9 DONE 15.8s

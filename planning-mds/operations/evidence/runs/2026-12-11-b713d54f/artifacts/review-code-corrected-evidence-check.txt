@@ -1,0 +1,107 @@
+FREEZE
+{
+  "run_id": "2026-12-11-b713d54f",
+  "files": {
+    "scripts/validation/insurance_gl_examples.py": "8dc4dfa0032a2d0aea1b07c1ba1fb4f0309c0f80858c17911cf925287a9e4e01",
+    "scripts/validation/tests/test_f0013_examples.py": "555fe2a85e577348929fbdecdd5121da2b9cff760c95b48ef93ff45a7c1e96e5",
+    "scripts/validation/build_insurance_gl_examples.py": "ff36566914142ebd03eed96fad05c0d21f352af07202eacda1f0c5775fa500d0",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/boundary-cases.json": "88087cd4d6cc8117fe82d3f64aa7c0d5cc8893407a240f39fff485a9cf22c418",
+    "planning-mds/examples/commercial-pc-account/insurance-gl/README.md": "de9dd7506376f827291b808322259c10b4cb55d809b9a94cb1acb3e67195f557"
+  }
+}
+COVERAGE
+{
+  "schema_version": 1,
+  "base": "9cf9de4f817e4d1bdc415dae4f341492314fcfc0",
+  "head": "WORKTREE",
+  "raw_coverage": [
+    "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/operations/evidence/runs/2026-12-11-b713d54f/artifacts/coverage/engine-with-restore-final.json",
+    "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/operations/evidence/runs/2026-12-11-b713d54f/artifacts/coverage/examples.json"
+  ],
+  "coverage_min_pct": 80,
+  "authored": {
+    "covered": 388,
+    "executable_changed": 404,
+    "percent": 96.03960396039604
+  },
+  "generated": {
+    "covered": 375,
+    "executable_changed": 375,
+    "percent": 100.0
+  },
+  "all": {
+    "covered": 763,
+    "executable_changed": 779,
+    "percent": 97.94608472400513
+  },
+  "unmeasured_source_paths": [],
+  "status": "pass"
+}
+PERFILE
+[
+  {
+    "path": "scripts/validation/build_insurance_gl_examples.py",
+    "generated": false,
+    "executable_changed": 173,
+    "covered": 173,
+    "missed_lines": []
+  },
+  {
+    "path": "scripts/validation/insurance_gl_examples.py",
+    "generated": false,
+    "executable_changed": 144,
+    "covered": 130,
+    "missed_lines": [
+      51,
+      52,
+      157,
+      174,
+      179,
+      185,
+      197,
+      214,
+      219,
+      227,
+      241,
+      244,
+      255,
+      262
+    ]
+  }
+]
+REVIEW JUNIT
+[{'name': 'pytest', 'errors': '0', 'failures': '0', 'skipped': '0', 'tests': '107', 'time': '8.232', 'timestamp': '2026-12-12T22:08:26.365664+00:00', 'hostname': 'de0fdfbe5a24'}]
+COVERAGE REPORT
+# F0013 Coverage Report
+
+Owner: Codex / Quality Engineer. Date: 2026-12-12. Verdict: PASS.
+
+## Coverage Target And Actual Per Layer
+
+The required floor is read from the active contract's coverage_min_pct by the reproducible calculation; it is not duplicated as a separate product policy.
+
+| Scope | Executed changed statements | Changed executable statements | Actual |
+|---|---:|---:|---:|
+| Authored Python | 374 | 389 | 96.14% |
+| Generated Python models | 375 | 375 | 100.00% |
+| All changed executable Python | 749 | 764 | 98.04% |
+
+## Raw Artifact Paths
+
+- artifacts/coverage/changed-lines-final.json — per-file changed statements, missed lines, source paths and policy-derived floor.
+- artifacts/coverage/engine-with-restore-final.json and .xml — full engine plus unchanged runtime restoration retries.
+- artifacts/coverage/examples.json and .xml — example tests and CLI validations.
+- artifacts/coverage/compute-changed-coverage.py — calculation retained for review/reproduction.
+
+## Feature-Scoped Notes
+
+The baseline is 9cf9de4f817e4d1bdc415dae4f341492314fcfc0 and head is WORKTREE. Git added-line spans are intersected with coverage.py executable statements; new authored source files use all their measured statements. Tests, data and Markdown are excluded from executable-code denominators; generated Python is reported separately and also included in the all-code total. Executed-line sets are unioned across the recorded engine/example runs. No changed source file is unmeasured. Frontend changes are generated JSON/OpenAPI data with no added executable frontend statements; AJV and frontend regressions are recorded separately.
+
+## Waiver Block
+
+None. Both authored and all-code totals meet the active contract floor.
+
+## Result
+
+PASS.
+

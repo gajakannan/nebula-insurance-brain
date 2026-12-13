@@ -1,0 +1,102 @@
+scripts/validation/insurance_gl_examples.py:10:import yaml
+scripts/validation/insurance_gl_examples.py:11:from jsonschema import Draft202012Validator
+scripts/validation/insurance_gl_examples.py:12:
+scripts/validation/insurance_gl_examples.py:13:
+scripts/validation/insurance_gl_examples.py:14:def example_outcome(root: Path, data: dict) -> dict:
+scripts/validation/insurance_gl_examples.py:15:    """Execute declared example checks, not the deferred F0014/F0065 consumers."""
+scripts/validation/insurance_gl_examples.py:16:    schema = json.loads(
+scripts/validation/insurance_gl_examples.py:17:        (root / "planning-mds/schemas/fact-slot-key-v1.schema.json").read_text()
+scripts/validation/insurance_gl_examples.py:18:    )["$defs"]["money_value"]
+scripts/validation/insurance_gl_examples.py:19:    terms = json.loads((root / build.RELEASE / "normalized.json").read_text())["terms"]
+scripts/validation/insurance_gl_examples.py:20:    bases = {
+scripts/validation/insurance_gl_examples.py:21:        t["term"]["id"]
+scripts/validation/insurance_gl_examples.py:22:        for t in terms
+scripts/validation/insurance_gl_examples.py:23:        if t["term"].get("code_of") == "insurance.limit-basis"
+scripts/validation/insurance_gl_examples.py:24:    }
+scripts/validation/insurance_gl_examples.py:25:    errors = []
+scripts/validation/insurance_gl_examples.py:26:    for value in data.get("limits", []):
+scripts/validation/insurance_gl_examples.py:27:        if list(Draft202012Validator(schema).iter_errors(value)):
+scripts/validation/insurance_gl_examples.py:28:            errors.append("MALFORMED_AMOUNT")
+scripts/validation/insurance_gl_examples.py:29:            continue
+scripts/validation/insurance_gl_examples.py:30:        try:
+scripts/validation/insurance_gl_examples.py:31:            if Decimal(value["amount"]) < 0:
+scripts/validation/insurance_gl_examples.py:32:                errors.append("MALFORMED_AMOUNT")
+scripts/validation/insurance_gl_examples.py:33:        except InvalidOperation:
+scripts/validation/insurance_gl_examples.py:34:            errors.append("MALFORMED_AMOUNT")
+scripts/validation/insurance_gl_examples.py:35:        if not value.get("basis"):
+scripts/validation/insurance_gl_examples.py:36:            errors.append("BASIS_REQUIRED")
+scripts/validation/insurance_gl_examples.py:37:        elif value["basis"] not in bases:
+scripts/validation/insurance_gl_examples.py:38:            errors.append("QUALIFIER_CODE_UNKNOWN")
+scripts/validation/insurance_gl_examples.py:39:    triggers = data.get(
+scripts/validation/insurance_gl_examples.py:40:        "triggers", [data.get("trigger", "insurance.coverage-trigger.occurrence")]
+scripts/validation/insurance_gl_examples.py:41:    )
+scripts/validation/insurance_gl_examples.py:42:    if len(triggers) > 1:
+scripts/validation/insurance_gl_examples.py:43:        errors.append("MULTIPLE_TRIGGERS")
+scripts/validation/insurance_gl_examples.py:44:    trigger = triggers[0] if triggers else None
+scripts/validation/insurance_gl_examples.py:45:    if (
+scripts/validation/insurance_gl_examples.py:46:        data.get("retroactive_date")
+scripts/validation/insurance_gl_examples.py:47:        and trigger == "insurance.coverage-trigger.occurrence"
+scripts/validation/insurance_gl_examples.py:48:    ):
+scripts/validation/insurance_gl_examples.py:49:        errors.append("RETRO_DATE_OCCURRENCE")
+scripts/validation/insurance_gl_examples.py:50:    required_link = {
+scripts/validation/insurance_gl_examples.py:51:        "policy": ("terms", "POLICY_TERMS_MISSING"),
+scripts/validation/insurance_gl_examples.py:52:        "policy-term": ("policies", "TERM_POLICY_MISSING"),
+scripts/validation/insurance_gl_examples.py:53:        "program": ("accounts", "PROGRAM_ACCOUNT_MISSING"),
+scripts/validation/insurance_gl_examples.py:54:    }.get(data.get("entity_kind"))
+scripts/validation/insurance_gl_examples.py:55:    if required_link and not data.get(required_link[0]):
+scripts/validation/insurance_gl_examples.py:56:        errors.append(required_link[1])
+scripts/validation/insurance_gl_examples.py:57:    form_identity = None
+scripts/validation/insurance_gl_examples.py:58:    if data.get("entity_kind") == "coverage-form":
+scripts/validation/insurance_gl_examples.py:59:        identifier = data.get("form_identifier")
+scripts/validation/insurance_gl_examples.py:60:        edition = data.get("edition")
+scripts/validation/insurance_gl_examples.py:61:        identifier_schema = json.loads(
+scripts/validation/insurance_gl_examples.py:62:            (root / "planning-mds/schemas/fact-slot-key-v1.schema.json").read_text()
+scripts/validation/insurance_gl_examples.py:63:        )["$defs"]["identifier_value"]
+scripts/validation/insurance_gl_examples.py:64:        if not identifier:
+scripts/validation/insurance_gl_examples.py:65:            errors.append("FORM_IDENTIFIER_MISSING")
+scripts/validation/insurance_gl_examples.py:66:        elif list(Draft202012Validator(identifier_schema).iter_errors(identifier)):
+scripts/validation/insurance_gl_examples.py:67:            errors.append("FORM_IDENTIFIER_MALFORMED")
+scripts/validation/insurance_gl_examples.py:68:        if not edition:
+scripts/validation/insurance_gl_examples.py:69:            errors.append("FORM_EDITION_MISSING")
+scripts/validation/insurance_gl_examples.py:70:        if identifier and edition and not errors:
+scripts/validation/insurance_gl_examples.py:71:            # Teaching identity tuple only; F0017 owns runtime entity resolution.
+scripts/validation/insurance_gl_examples.py:72:            form_identity = [identifier["scheme"], identifier["value"], edition]
+scripts/validation/insurance_gl_examples.py:73:    for field, code in (
+scripts/validation/insurance_gl_examples.py:74:        ("policies", "TERM_MULTIPLE_POLICIES"),
+scripts/validation/insurance_gl_examples.py:75:        ("accounts", "POLICY_MULTIPLE_ACCOUNTS"),
+scripts/validation/insurance_gl_examples.py:76:        ("programs", "POLICY_MULTIPLE_PROGRAMS"),
+scripts/validation/insurance_gl_examples.py:77:    ):
+scripts/validation/insurance_gl_examples.py:78:        if len(data.get(field, [])) > 1:
+scripts/validation/insurance_gl_examples.py:79:            errors.append(code)
+scripts/validation/insurance_gl_examples.py:80:    if data.get("endorsement") and (
+scripts/validation/insurance_gl_examples.py:81:        not data.get("operation") or not data.get("amended_term")
+scripts/validation/insurance_gl_examples.py:82:    ):
+scripts/validation/insurance_gl_examples.py:83:        errors.append("ENDORSEMENT_INCOMPLETE")
+scripts/validation/insurance_gl_examples.py:84:    wanted = data.get("requested_basis", "insurance.limit-basis.each-occurrence")
+scripts/validation/insurance_gl_examples.py:85:    complete = any(value.get("basis") == wanted for value in data.get("limits", []))
+scripts/validation/insurance_gl_examples.py:86:    result = {
+scripts/validation/insurance_gl_examples.py:87:        "structural": "FAIL" if errors else "PASS",
+scripts/validation/insurance_gl_examples.py:88:        "errors": sorted(set(errors)),
+scripts/validation/insurance_gl_examples.py:89:        "complete_limit": "INVALID_INPUT"
+scripts/validation/insurance_gl_examples.py:90:        if errors
+scripts/validation/insurance_gl_examples.py:91:        else ("PRESENT" if complete else "MISSING_INPUT"),
+scripts/validation/insurance_gl_examples.py:92:    }
+scripts/validation/insurance_gl_examples.py:93:    if form_identity:
+scripts/validation/insurance_gl_examples.py:94:        result["form_identity"] = form_identity
+scripts/validation/insurance_gl_examples.py:95:    if "received_forms" in data:
+scripts/validation/insurance_gl_examples.py:96:        forms = {
+scripts/validation/insurance_gl_examples.py:97:            "insurance.coverage-trigger.occurrence": "CG 00 01",
+scripts/validation/insurance_gl_examples.py:98:            "insurance.coverage-trigger.claims-made": "CG 00 02",
+scripts/validation/insurance_gl_examples.py:99:        }
+scripts/validation/insurance_gl_examples.py:100:        expected = {"declarations", *data.get("schedule", [])}
+scripts/validation/insurance_gl_examples.py:101:        if trigger in forms:
+scripts/validation/insurance_gl_examples.py:102:            expected.add(forms[trigger])
+scripts/validation/insurance_gl_examples.py:103:        missing = sorted(expected - set(data["received_forms"]))
+scripts/validation/insurance_gl_examples.py:104:        result["forms"] = {
+scripts/validation/insurance_gl_examples.py:105:            "status": "UNDETERMINED"
+ontology/modules/insurance-core/module.yaml:975:- id: insurance.constraint.policy-has-account
+ontology/modules/insurance-core/module.yaml:997:- id: insurance.constraint.policy-number-scoped
+ontology/modules/general-liability/module.yaml:153:  definition: A limit of this coverage (hasLimit). Its money value carries exact amount, ISO 4217 currency and basis;
+ontology/modules/general-liability/module.yaml:180:  definition: A deductible of this coverage. Its money value carries exact amount, ISO 4217 currency and basis;
+ontology/modules/general-liability/module.yaml:208:    exact amount, ISO 4217 currency and basis; the basis qualifier selects the slot (ADR-0084 D3).
+ontology/modules/general-liability/module.yaml:269:  expression: A supplied amount is an exact non-negative decimal with an ISO 4217 currency and a basis equal to

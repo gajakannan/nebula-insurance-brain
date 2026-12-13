@@ -1,0 +1,81 @@
+                    {"properties", "allOf", "anyOf", "oneOf", "if", "then", "else"}
+                )
+            )
+            if "if" in target:
+                if not witnesses.get("then_accept"):
+                    raise ValueError("Missing true source conditional branch")
+                if (
+                    "then" in target
+                    and target["then"] not in ({}, True)
+                    and not witnesses.get("then_reject")
+                    and not entry.get("note")
+                ):
+                    raise ValueError(
+                        "Missing rejecting true branch or explicit vacuous-branch note"
+                    )
+                if "else" in target:
+                    if not witnesses.get("else_accept"):
+                        raise ValueError("Missing false source conditional branch")
+                    if (
+                        target["else"] not in ({}, True)
+                        and not witnesses.get("else_reject")
+                        and not entry.get("note")
+                    ):
+                        raise ValueError("Missing rejecting false branch")
+                elif not witnesses.get("false_accept"):
+                    raise ValueError("Missing false source conditional witness")
+                for label, identifiers in witnesses.items():
+                    for identifier in identifiers:
+                        case = expected[identifier]
+                        base = pointer.rsplit("/allOf/", 1)[0]
+                        if case.get("pointer", "") != base:
+                            raise ValueError(
+                                "Conditional witness is not at the exact typed enclosing source"
+                            )
+                        ref_name = pathlib.PurePosixPath(resource["source"]).name
+
+                        condition = _accepts_fragment(
+                            bundle,
+                            ContractRef(ref_name, resource["version"], pointer + "/if"),
+                            case["input"],
+                        )
+                        if condition is not label.startswith("then_"):
+                            raise ValueError(
+                                "Conditional witness took the wrong source branch: "
+                                + identifier
+                            )
+                        selected = "then" if condition else "else"
+                        if selected in target and _accepts_fragment(
+                            bundle,
+                            ContractRef(
+                                ref_name, resource["version"], pointer + "/" + selected
+                            ),
+                            case["input"],
+                        ) is not ("reject" not in label):
+                            raise ValueError(
+                                "Witness does not demonstrate branch acceptance/refusal: "
+                                + identifier
+                            )
+                        executed_branches += 1
+        if entry["behavior"].startswith("format:"):
+            formats.add(entry["behavior"].split(":", 1)[1])
+    conditionals = {
+        (identity, pointer)
+        for identity, schema in schemas.items()
+        for pointer, node in schema_nodes(schema)
+        if isinstance(node, dict) and "if" in node
+    }
+    if conditionals - mapped:
+        raise ValueError("Unmapped source conditional")
+    # All selected formats must have explicit positive/negative witnesses.
+    if formats != set(FORMATS) or set(VALIDATION_KEYWORDS) - keywords:
+        raise ValueError("Incomplete supported validation behavior coverage")
+    return {
+        "source_conditionals": len(conditionals),
+        "behavior_entries": len(mapping["entries"]),
+        "conditional_witnesses_executed": executed_branches,
+        "validation_keywords": sorted(keywords),
+        "formats": sorted(formats),
+    }
+
+

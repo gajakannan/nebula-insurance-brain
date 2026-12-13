@@ -1,0 +1,56 @@
+# Gate-decisions + lifecycle-gates + commands.log
+# --------------------------------------------------------------------------- #
+
+
+def validate_gate_decisions(
+    run_folder: Path,
+    manifest: dict[str, Any],
+    stage: str,
+    row: RegistryRow,
+    result: Result,
+) -> None:
+    path = run_folder / "gate-decisions.md"
+    content = safe_read(path)
+    if content is None:
+        return
+    section = extract_section(content, "Gate Decisions") or content
+    rows = parse_table(section)
+    present = {strip_code(entry.get("Gate", "")).upper() for entry in rows}
+    required = STAGE_REQUIRED_GATES.get(stage, [])
+    if not kg_reconciliation_required(manifest, stage):
+        required = [gate for gate in required if gate != "G7"]
+    missing = [gate for gate in required if gate.upper() not in present]
+    if missing:
+        result.add_error(
+            "gate_decisions_missing_stage_required_row_fails",
+            f"gate-decisions.md missing required gate row(s) for stage {stage}: {', '.join(missing)}",
+            feature=row.feature_id,
+            path=str(path),
+        )
+    if stage in {"G5", "G6", "G7", "G8", "closeout"} and "G5" not in present:
+        result.add_error("gate_decisions_missing_g5_fails", "gate-decisions.md missing G5 row", feature=row.feature_id, path=str(path))
+    if stage in {"G6", "G7", "G8", "closeout"} and "G6" not in present:
+        result.add_error("gate_decisions_missing_g6_fails", "gate-decisions.md missing G6 row", feature=row.feature_id, path=str(path))
+    if kg_reconciliation_required(manifest, stage) and "G7" not in present:
+        result.add_error("gate_decisions_missing_g7_fails", "gate-decisions.md missing G7 row", feature=row.feature_id, path=str(path))
+    if stage in {"G8", "closeout"} and "G8" not in present:
+        result.add_error("gate_decisions_missing_g8_fails", "gate-decisions.md missing G8 row", feature=row.feature_id, path=str(path))
+
+
+def validate_lifecycle_gates(run_folder: Path, row: RegistryRow, result: Result) -> None:
+    path = run_folder / "lifecycle-gates.log"
+    content = safe_read(path)
+    if content is None:
+        return
+    headings = collect_headings(content)
+    missing = [
+        heading
+        for heading in ("Lifecycle Gate Run", "Command", "Stage", "Exit Code", "Result", "Output References", "Skipped Gates")
+        if normalize_heading(heading) not in headings
+    ]
+    body_text = content.lower()
+    if "exit code" not in body_text and "exit code" not in {h.lower() for h in headings} and missing:
+        # Only fire when none of the headings nor inline mentions of exit code exist.
+        result.add_error(
+            "lifecycle_gates_missing_exit_code_fails",
+            "lifecycle-gates.log is missing the Exit Code structure",

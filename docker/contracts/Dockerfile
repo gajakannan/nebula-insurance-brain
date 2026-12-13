@@ -16,6 +16,15 @@ HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
     CMD uv run --no-sync --project engine --group contract-build python -c "import jsonschema,pydantic,datamodel_code_generator"
 CMD ["uv", "run", "--no-sync", "--project", "engine", "--group", "contract-build", "python", "scripts/contracts/generate.py", "--check"]
 
+# F0013 teaching/module proofs use the separately declared planning RDF tools.
+# Keep these out of the deployed engine package dependency graph.
+FROM engine-validation AS semantic-validation
+RUN uv pip install --python /opt/venvs/engine/bin/python \
+    rdflib==7.1.4 pyshacl==0.30.1 owlrl==7.1.4
+HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
+    CMD uv run --no-sync --project engine --group contract-build python -c "import brain_ontology,rdflib,pyshacl,owlrl"
+CMD ["uv", "run", "--no-sync", "--project", "engine", "--group", "contract-build", "python", "scripts/validation/validate_semantic_rdf.py", "--require"]
+
 FROM python:3.14.4-slim AS neuron-validation
 COPY --from=uv /uv /uvx /usr/local/bin/
 RUN useradd --create-home --uid 1000 app \

@@ -1,0 +1,46 @@
+    module_id: Mapped[str] = mapped_column(Text, nullable=False)
+    tenant_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    knowledge_base_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+
+
+class OntologyTermRow(Base):
+    __tablename__ = "ontology_term"
+    __table_args__ = (
+        PrimaryKeyConstraint("release_id", "term_iri"),
+        UniqueConstraint("release_id", "predicate_key", name="uq_f0012_term_predicate"),
+        _owner_fk(["release_id"], "ontology_release", "fk_f0012_term_release"),
+    )
+
+    release_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    tenant_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    knowledge_base_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    term_iri: Mapped[str] = mapped_column(Text, nullable=False)
+    term_kind: Mapped[str] = mapped_column(Text, nullable=False)
+    definition_digest: Mapped[str] = mapped_column(Text, nullable=False)
+    normalized: Mapped[dict] = mapped_column(_JSONVariant, nullable=False)
+    predicate_key: Mapped[str | None] = mapped_column(Text, nullable=True)
+    cardinality: Mapped[str | None] = mapped_column(Text, nullable=True)
+    value_type: Mapped[str | None] = mapped_column(Text, nullable=True)
+    temporal_kind: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class OntologyChangeRecordRow(Base):
+    __tablename__ = "ontology_change_record"
+    __table_args__ = (_owner_fk(["release_id"], "ontology_release", "fk_f0012_change_release"),)
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    release_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    tenant_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    knowledge_base_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    change_class: Mapped[str] = mapped_column(Text, nullable=False)
+    source_iris: Mapped[list[str]] = mapped_column(_TEXT_ARRAY, nullable=False)
+    replacement_iris: Mapped[list[str]] = mapped_column(_TEXT_ARRAY, nullable=False)
+    rationale: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class OntologyImpactReportRow(Base):
+    __tablename__ = "ontology_impact_report"
+    __table_args__ = (
+        UniqueConstraint(
+            "tenant_id", "knowledge_base_id", "report_digest", name="uq_f0012_report_digest"
+        ),

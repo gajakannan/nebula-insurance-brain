@@ -1,0 +1,40 @@
+rg: engine/tests/conftest.py: No such file or directory (os error 2)
+engine/tests/fixtures/factslots/harness.py-1-"""F0007 PostgreSQL harness: an owned database per test, migrated to head.
+engine/tests/fixtures/factslots/harness.py-2-
+engine/tests/fixtures/factslots/harness.py-3-Never touches the shared development database. Requires
+engine/tests/fixtures/factslots/harness.py:4:`BRAIN_MIGRATION_ADMIN_URL` (skips without it, like the F0006 suites).
+engine/tests/fixtures/factslots/harness.py-5-"""
+engine/tests/fixtures/factslots/harness.py-6-
+engine/tests/fixtures/factslots/harness.py-7-from __future__ import annotations
+engine/tests/fixtures/factslots/harness.py-8-
+engine/tests/fixtures/factslots/harness.py-9-from contextlib import asynccontextmanager
+engine/tests/fixtures/factslots/harness.py-10-from dataclasses import dataclass
+engine/tests/fixtures/factslots/harness.py-11-from datetime import UTC, datetime, timedelta
+engine/tests/fixtures/factslots/harness.py-12-from pathlib import Path
+engine/tests/fixtures/factslots/harness.py-13-from uuid import UUID, uuid4
+engine/tests/fixtures/factslots/harness.py-14-
+engine/tests/fixtures/factslots/harness.py-15-import httpx2 as httpx
+engine/tests/fixtures/factslots/harness.py-16-import psycopg
+engine/tests/fixtures/factslots/harness.py-17-import pytest
+engine/tests/fixtures/factslots/harness.py-18-from alembic import command
+engine/tests/fixtures/factslots/harness.py-19-from brain_domain.authx import ResourceKey, ResourceType
+engine/tests/fixtures/factslots/harness.py-20-from brain_domain.principal import Principal, PrincipalKind
+engine/tests/fixtures/factslots/harness.py-21-from brain_factslots.answers import FactAnswerReader
+engine/tests/fixtures/factslots/harness.py-22-from brain_factslots.names import NameFactReader
+engine/tests/fixtures/factslots/harness.py-23-from brain_factslots.resolution import FactSlotResolver
+engine/tests/fixtures/factslots/harness.py-24-from brain_factslots.service import AuthorizedFactSlots
+engine/tests/fixtures/factslots/harness.py-25-from brain_persistence.authx import SqlAlchemyAuthorityStore
+engine/tests/fixtures/factslots/harness.py-26-from brain_persistence.fact_slots import SqlAlchemyFactSlotStore
+engine/tests/fixtures/factslots/harness.py-27-from brain_security.casbin_adapter import CasbinAuthorizationAdapter
+engine/tests/fixtures/factslots/harness.py-28-from brain_security.execution import AuthorizationExecution
+engine/tests/fixtures/factslots/harness.py-29-from brain_testing import fixtures
+engine/tests/fixtures/factslots/harness.py-30-from brain_testing.factslots import seed_subject, slot_key, test_registry
+engine/tests/fixtures/factslots/harness.py-31-from engine.tests.fixtures.assertions import harness as f0006
+engine/tests/fixtures/factslots/harness.py-32-from sqlalchemy import create_engine
+engine/tests/fixtures/factslots/harness.py-33-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+engine/tests/fixtures/factslots/harness.py-34-from sqlalchemy.orm import Session
+engine/tests/fixtures/factslots/harness.py-35-
+engine/tests/fixtures/factslots/harness.py-36-from brain_api.app import create_app
+engine/tests/fixtures/factslots/harness.py-37-from brain_api.deps import current_principal, get_db_session, get_predicate_registry
+engine/tests/fixtures/factslots/harness.py-38-
+engine/tests/fixtures/factslots/harness.py-39-PRODUCT = Path(__file__).resolve().parents[4]

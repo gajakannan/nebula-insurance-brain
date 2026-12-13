@@ -1,0 +1,63 @@
+F0013-S0001-author-insurance-core-vocabulary.md
+
+
+- [ ] **AC1:** An `insurance-core` module, authored against `ontology-module-authoring/v1`, validates with zero errors and declares an exact `module@version#sha256` dependency on `foundation@1`. A range, `latest` or missing digest is rejected with `DEPENDENCY_UNRESOLVED`.
+- [ ] **AC2:** Each master blueprint §23 class other than Account is declared exactly once, with a non-empty definition, an `en-US` preferred label, parents, at least one example reference and at least one regression-case reference that resolve. A checked list maps every §23 name to its term ID, or to the reused foundation term for Account.
+- [ ] **AC3:** Account is not redeclared: insurance-core terms reference `foundation.account`. A module that declares a second term whose definition digest or preferred label duplicates a foundation term is rejected with a stable error naming both terms.
+- [ ] **AC4:** Insured, Broker, Carrier, MGA and Underwriter are subclasses of `foundation.role`, not of `foundation.party` or `foundation.organization`, and their definitions state that a party plays them through a role assignment. A closure query over the release shows no party, person or organization is inferred to be any of these classes.
+- [ ] **AC5:** Role kinds that foundation lacks (carrier, MGA) are declared in insurance-core as values of `foundation.role-kind`. Existing foundation role kinds (first named insured, broker of record, underwriter and others) are reused, not duplicated.
+- [ ] **AC6:** Quote, Binder, Renewal, Claim, Loss, Premium, Rate, Exposure, Risk and UnderwritingDecision declare no property, predicate, constraint or projection row. Each definition states that runtime semantics are not yet assigned and names the §21 module expected to own them.
+- [ ] **AC7:** Location specializes `foundation.place`. Every insurance-core property declares `temporal_kind` (`STATE`, `EVENT` or `ETERNAL`), and validation lists every error in deterministic order with no partial output.
+
+## Edge Cases & Error Scenarios
+
+A §23 name with no term ID fails the AC2 mapping check. A role class declared under `foundation.party` fails AC4. Authoring a Carrier term with predicates that make it an organization type fails AC4. An unresolved example path is an AC2 error naming the term.
+
+
+F0013-S0002-model-policies-terms-and-product-composition.md
+
+
+- [ ] **AC1:** A policy has one or more policy terms, and each policy term belongs to exactly one policy. Both are declared with `temporal_kind`, domain, range and cardinality. A second policy on one term is a declared `maxCardinality` violation at stage `canonical-admission`, and an example snapshot with one is rejected by example validation.
+- [ ] **AC2:** Each policy belongs to exactly one account (`foundation.account`). The constraint is declared with consumer, stage `canonical-admission`, applicability, severity and data basis. An example snapshot with a policy in two accounts fails it, and one with no named-insured role still keeps its owning account (EX-PC-016, EX-PC-020).
+- [ ] **AC3:** A policy number is a scoped identifier with issuer (carrier), identifier type and value (ADR-0039 rule 5). Two policies with the same number from different carriers remain two policies with distinct identities in the example snapshot (EX-PC-003).
+- [ ] **AC4:** A program links to its master and local policies and belongs to one account. A policy links to at most one program. The program never becomes the policy's account (EX-PC-019).
+- [ ] **AC5:** A product (for example a BOP or standalone GL) is composed of coverages through a declared composition relation. A product is not a subclass of Coverage, and no coverage is inferred from a product label (EX-PC-002).
+- [ ] **AC6:** A submission links to its account and the policy terms it requests. Requested terms stay distinct from issued terms: no relation infers an issued term from a submission (EX-PC-005).
+- [ ] **AC7:** An endorsement amends exactly one policy term and declares an operation (`add`, `replace`, `delete` or `amend`) and the affected provision or scope. An endorsement with no operation or no amended term is rejected by example validation; the endorsement never rewrites the term it amends. Offline validation reads files only, so it writes no audit record and makes no authorization decision.
+
+## Edge Cases & Error Scenarios
+
+A policy whose first named insured role has ended keeps its account (EX-PC-020). A bare policy number without an issuer is a malformed identifier at example validation. An endorsement that changes a limit for one scheduled location leaves other locations' limits unchanged (§107.2 acceptance example) — S0007 proves it on the example snapshot.
+
+
+F0013-S0003-author-gl-coverage-forms-triggers-and-bases.md
+
+
+- [ ] **AC1:** A `general-liability` module validates with zero errors and declares exact dependencies on `foundation@1` and `insurance-core@1`. GL coverage is a subclass of the insurance-core Coverage class, and standalone GL and a BOP liability section both use it without sharing a contract identity (EX-PC-002).
+- [ ] **AC2:** GL coverage has `hasForm`, `hasTrigger` and `hasLimit`, each with domain, range, cardinality and `temporal_kind`. `hasForm` has an inverse that is declared but derived; `hasLimit` is the qualified money predicate of S0004 and has no inverse (Phase B reconciliation R1, ADR-0084 D3).
+- [ ] **AC3:** `Occurrence` and `ClaimsMade` are the two trigger values. A `ClaimsMade` coverage has a retroactive-date property with its own `temporal_kind`. An `Occurrence` coverage with a retroactive date is rejected as a declared violation at stage `example-validation`.
+- [ ] **AC4:** All ten §24 limit basis values (EachOccurrence, GeneralAggregate, ProductsCompletedOperationsAggregate, PersonalAdvertisingInjury, DamageToPremisesRented, MedicalExpense, PerPerson, PerAccident, PerClaim, Aggregate) are declared as distinct values with definitions. Each definition names the lines the basis usually applies to. The values are disjoint: no basis is inferred to be another.
+- [ ] **AC5:** A form is identified by issuer, form number and edition. CG 00 01 and CG 00 02 are recorded as form identifiers only. No form wording is stored in the module, release or examples.
+- [ ] **AC6:** No admission rule restricts a basis by coverage. An example GL limit with basis `PerPerson` validates structurally, and its consumer-defined applicability is documented as an F0065 `NOT_APPLICABLE` case rather than a module error.
+
+## Edge Cases & Error Scenarios
+
+A coverage with two triggers violates the `hasTrigger` maximum cardinality at example validation. A form identifier missing its edition is malformed. Two editions of one form number are distinct identifiers. An aggregate value never satisfies an each-occurrence requirement (EX-PC-008, proven in S0005/S0007).
+
+
+F0013-S0004-register-qualified-gl-money-predicates.md
+
+
+- [ ] **AC1:** GL limit, deductible and retention properties each declare an explicit predicate (namespace, local name, major), cardinality, value type `money`, declared qualifiers, member-key source and `temporal_kind`. Each key is valid under the ADR-0077 grammar and unique in the release.
+- [ ] **AC2:** After the release is installed in a tenant/KB and prepared, each GL key resolves to its contract. The same key with an uninstalled release reference, or any undeclared GL key, stays `PREDICATE_UNREGISTERED`.
+- [ ] **AC3:** A FactSlot commit for a GL money predicate without a basis is rejected with `BASIS_REQUIRED` before any write. A missing currency, a binary floating-point amount or a negative amount is rejected with its stable error code. A value whose `basis` differs from its slot's `basis` qualifier (for example an aggregate amount committed to an each-occurrence slot) is rejected with `BASIS_QUALIFIER_MISMATCH` when the answer is canonicalized. No row is written on rejection, and a commit by a principal without the existing commit permission is denied before slot resolution (Phase B rework amendment R4).
+- [ ] **AC4:** Limits with different bases on one coverage occupy different FactSlots (EachOccurrence and GeneralAggregate are separate). A deductible and a retention are different predicates, never the same slot with a flag.
+- [ ] **AC5:** A valid commit stores the exact decimal amount, currency and basis under the existing commit audit record, and a fresh read returns the same values. Two values in different currencies are never converted or combined.
+- [ ] **AC6:** Committing to `sys` and `fnd` predicates and existing STATE commits behaves exactly as before; the F0007, F0008 and F0012 suites pass unchanged.
+- [ ] **AC7:** The legacy slot types `limit`, `each_occurrence_limit` and `general_aggregate_limit` are each mapped to a GL predicate key, or marked unmapped with a reason, in an inventory. No legacy `fact_slot` row is backfilled or rewritten.
+
+## Edge Cases & Error Scenarios
+
+An amount with more fractional digits than the currency's declared scale is refused, not rounded. A limit committed with basis `PerPerson` on a GL coverage is admitted; its applicability is the consumer's decision (S0003 AC6). An absent limit creates no slot and no error (S0005).
+
+

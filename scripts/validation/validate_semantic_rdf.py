@@ -17,6 +17,8 @@ from pathlib import Path
 
 import yaml
 
+import insurance_gl_examples
+
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = Path("planning-mds/examples/commercial-pc-account")
 TOOLS = ("rdflib", "pyshacl", "owlrl")
@@ -147,11 +149,12 @@ def main() -> int:
         return 1 if args.require else 0
     findings = check_bundle(args.product_root.resolve() / FOLDER)
     findings += check_foundation(args.product_root.resolve())
+    findings += insurance_gl_examples.check_rdf(args.product_root.resolve())
     print(json.dumps({
         "check_id": "semantic-rdf",
         "status": "fail" if findings else "pass",
         "scope": "selected Cedar Bridge RDF equivalence, OWL-RL, SHACL and query expectations, "
-                 "including the account-scoped cases on the foundation@1 release (F0012)",
+                 "including production foundation@1 and insurance-gl@1 projections (F0012/F0013)",
         "python": platform.python_version(),
         "tools": versions,
         "findings": findings,

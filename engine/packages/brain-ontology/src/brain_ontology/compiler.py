@@ -102,6 +102,8 @@ def normalize_term(term: Mapping[str, Any], namespace: str) -> dict[str, Any]:
             out[name] = sorted(out[name])
     if "aliases" in out:
         out["aliases"] = sorted(out["aliases"], key=lambda a: (a["tag"], a["value"]))
+    if "qualifiers" in out:
+        out["qualifiers"] = sorted(out["qualifiers"], key=lambda q: q["name"])
     predicate = term.get("predicate")
     if predicate is not None:
         out["predicate_key"] = f"{namespace}:{predicate['local_name']}@v{predicate['major']}"
@@ -140,7 +142,7 @@ def predicate_entry(term: Mapping[str, Any]) -> dict[str, Any]:
         "cardinality": cardinality,
         "value_type": value_type,
         "temporal_kind": term["temporal_kind"],
-        "qualifiers": [],
+        "qualifiers": term.get("qualifiers", []),
         "member_key_source": member,
         "basis_required": value_type == "money",
     }
@@ -371,6 +373,14 @@ def build_projection(
                 entry["object_types"] = [rng if rng.startswith("xsd:") else term_iri(rng)]
                 if term.get("predicate_key"):
                     entry["predicate_key"] = term["predicate_key"]
+                if term.get("value_type") == "money" and term.get("qualifiers"):
+                    entry["required_context"] = sorted(
+                        {"currency"} | {q["name"] for q in term["qualifiers"] if q["required"]}
+                    )
+                    entry["optional_context"] = sorted(
+                        q["name"] for q in term["qualifiers"] if not q["required"]
+                    )
+                    entry["value_vertex"] = {"source": "fact_slot", "value_type": "money"}
             entries.append(entry)
     mapping = {
         "version": MAPPING_VERSION,
@@ -499,6 +509,37 @@ def compile_release(request_path: Path, *, root: Path) -> CompiledRelease:
         for term in n["terms"]:
             terms[term["id"]] = term
             term_file[term["id"]] = file
+    # F0013-S0001 AC3: a new insurance term reuses foundation meaning by
+    # reference, never by copying a label or definition under a new identity.
+    foundation = [t for _, n in normalized if n["module"]["id"] == "foundation" for t in n["terms"]]
+    for file, n in normalized:
+        if n["module"]["id"] not in {"insurance-core", "general-liability"}:
+            continue
+        for term in n["terms"]:
+            for existing in foundation:
+                label_equal = (
+                    " ".join(term["labels"]["en-US"].split()).casefold()
+                    == " ".join(existing["labels"]["en-US"].split()).casefold()
+                )
+                definition_equal = (
+                    " ".join(term["definition"].split()).casefold()
+                    == " ".join(existing["definition"].split()).casefold()
+                )
+                if label_equal or definition_equal:
+                    code = (
+                        Code.LABEL_PREFERRED_DUPLICATE
+                        if label_equal
+                        else Code.IDENTITY_REUSE_REJECTED
+                    )
+                    issues.append(
+                        Issue(
+                            file,
+                            f"$.terms[{term['id']}]",
+                            code.value,
+                            f"{term['id']} duplicates foundation term {existing['id']} "
+                            + ("preferred en-US label" if label_equal else "definition content"),
+                        )
+                    )
     keys: dict[str, str] = {}
     for tid, term in sorted(terms.items()):
         key = term.get("predicate_key")

@@ -1,0 +1,69 @@
+    async def resolve(
+        self,
+        key: Mapping[str, object],
+        *,
+        authorized_scope: tuple[UUID, UUID],
+        source_keys: Sequence[ResourceKey],
+        actor_id: UUID,
+        decision: AuthorizationDecision | None = None,
+    ) -> ResolutionResult:
+        """Return the existing or newly created slot. Raises `SlotRejected`."""
+        if not isinstance(key, Mapping):
+            raise SlotRejected(SlotReason.PREDICATE_KEY_INVALID)
+        # F0012: load the pinned release's contracts for this scope before parsing.
+        await prepare_registry(self._registry, authorized_scope, [key.get("predicate_release_ref")])
+        request = self._parse(key)
+        tenant_id, knowledge_base_id = authorized_scope
+        subject = _uuid(key.get("subject_entity_id"))
+        if subject is None or _uuid(key.get("knowledge_base_id")) != knowledge_base_id:
+            raise SlotRejected(SlotReason.SUBJECT_NOT_FOUND)
+        async with self._store.atomic():
+            await self._check_scope(request, authorized_scope, subject)
+            # WHY: native callers may omit qualifiers or use noncanonical UUID
+            # spellings. Validate the domain-normalized carrier after all
+            # existing protected reasons, rather than tightening raw input.
+            raw_qualifiers = key.get("qualifiers")
+            if raw_qualifiers is None:
+                raw_qualifiers = {}
+            assert isinstance(raw_qualifiers, Mapping)  # established by _parse
+            normalized: dict[str, object] = {
+                "schema_version": KEY_SCHEMA_VERSION,
+                "knowledge_base_id": str(knowledge_base_id),
+                "subject_entity_id": str(subject),
+                "predicate_key": str(request.key),
+                "predicate_release_ref": request.contract.release_ref,
+                "qualifiers": {
+                    name: canonical_value(item).canonical for name, item in raw_qualifiers.items()
+                },
+            }
+            if request.object_entity_id is not None:
+                normalized["object_entity_id"] = str(request.object_entity_id)
+            if request.member is not None:
+                normalized["member"] = request.member.canonical
+            validate_contract(
+                ContractRef("fact-slot-key-v1", "1"),
+                normalized,
+                profile="native-compat/v1",
+            )
+            at = self._clock()
+            header_identity = SlotIdentity(
+                tenant_id,
+                knowledge_base_id,
+                subject,
+                request.key,
+                request.qualifiers,
+                object_entity_id=request.object_entity_id,
+            )
+            header, created = await self._insert_or_verify(
+                header_identity, request, SlotRole.SLOT, actor_id, at
+            )
+            if created:
+                await self._store.insert_qualifiers(header, request.qualifiers, at)
+                await self._store.provision_access(
+                    header, sources=source_keys, inherit_from=None, actor_id=actor_id, at=at
+                )
+                await self._store.record_created(
+                    header,
+                    event_type="fact_slot_created",
+                    actor_id=actor_id,
+                    at=at,

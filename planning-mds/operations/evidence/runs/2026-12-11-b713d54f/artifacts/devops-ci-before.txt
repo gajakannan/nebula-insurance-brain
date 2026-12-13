@@ -1,0 +1,109 @@
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the pinned F0011 application validation runtimes
+        run: |
+          docker build -f docker/contracts/Dockerfile --target engine-validation -t brain-contracts-engine:ci .
+          docker build -f docker/contracts/Dockerfile --target node-validation -t brain-contracts-node:ci .
+          docker build -f docker/contracts/Dockerfile --target neuron-validation -t brain-contracts-neuron:ci .
+      - name: Prepare shared machine-result directory
+        run: |
+          mkdir -p artifacts/contracts
+          chmod 0777 artifacts/contracts
+      - name: Refuse stale source, model, metadata, manifest and OpenAPI artifacts
+        run: docker run --rm brain-contracts-engine:ci
+      - name: Prove strict JavaScript decoding and shared AJV conformance
+        run: |
+          docker run --rm brain-contracts-node:ci
+          docker run --rm -v "$PWD/artifacts/contracts:/app/brain/artifacts/contracts" brain-contracts-node:ci \
+            corepack pnpm --dir experience contracts:check --cases ../scripts/contracts/cases.json \
+            --output ../artifacts/contracts/ajv-results.json
+      - name: Join every Python, generated-model and JavaScript case without skips
+        run: >
+          docker run --rm -v "$PWD/artifacts/contracts:/app/brain/artifacts/contracts" brain-contracts-engine:ci
+          uv run --no-sync --project engine --group contract-build python scripts/contracts/check.py
+          --cases scripts/contracts/cases.json --ajv-results artifacts/contracts/ajv-results.json
+          --python-output artifacts/contracts/python-results.json --output artifacts/contracts/conformance.json
+      - name: Prove bundle integrity, typed round trips, route parity and outside-checkout installation
+        run: >
+          docker run --rm -v "$PWD/artifacts/contracts:/app/brain/artifacts/contracts" brain-contracts-engine:ci
+          uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
+          engine/packages/brain-contracts/tests engine/apps/api/tests/test_contract_openapi.py
+          scripts/contracts/tests -q --junitxml=artifacts/contracts/unit-and-install.xml
+      - name: Build exact wheel and source archive installation inputs
+        run: >
+          docker run --rm -v "$PWD/artifacts/contracts:/app/brain/artifacts/contracts" brain-contracts-engine:ci
+          uv run --no-sync --project engine --group contract-build python scripts/contracts/install_smoke.py
+          --output artifacts/contracts/install
+      - name: Install and exercise both distribution formats with checkout absent and network disabled
+        run: >
+          docker run --rm --network none --tmpfs /app/brain:ro
+          -v "$PWD/artifacts/contracts/install:/packages:ro" -v "$PWD/artifacts/contracts:/output"
+          brain-contracts-engine:ci python /packages/run_installed_probe.py
+      - name: Prove unchanged Neuron callers use the installed common bundle
+        run: docker run --rm brain-contracts-neuron:ci
+      - name: Preserve contract results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contract-conformance
+          path: artifacts/contracts/
+          if-no-files-found: error
+
+  product-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e '.[test,semantic-rdf]'
+      - name: Local planning validator regression tests
+        run: python -m pytest -q scripts/validation/tests
+      - name: Local planning readiness (structural checks only)
+        run: python scripts/validation/validate_plan_readiness.py --plan-scope project --target project
+      - name: Teaching RDF/OWL/SHACL expectations (strict; tools installed above)
+        run: python scripts/validation/validate_semantic_rdf.py --require
+      # F0012-S0003 AC7: the foundation-IRI Cedar Bridge fixtures are generated; fail if stale.
+      - name: Foundation example fixtures are current
+        run: python scripts/validation/build_foundation_examples.py --check
+      - name: Show configured lifecycle stages
+        run: python3 scripts/run-lifecycle-gates.py --list
+      - name: Run required gates for the current lifecycle stage
+        run: python3 scripts/run-lifecycle-gates.py
+
+  runtime-suites:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          version: "0.11.31"
+      - name: engine/ — sync
+        working-directory: engine
+        run: uv sync --locked
+      - name: engine/ — ruff check
+        working-directory: engine
+        run: uv run ruff check .
+      - name: engine/ — ruff format --check
+        working-directory: engine
+        run: uv run ruff format --check .
+      - name: engine/ — mypy
+        working-directory: engine
+        run: >
+          uv run mypy apps/api/src apps/worker/src packages/brain-content/src
+          packages/brain-persistence/src packages/brain-domain/src packages/brain-security/src
+          packages/brain-review/src packages/brain-temporal/src packages/brain-testing/src
+          packages/brain-jobs/src packages/brain-contracts/src packages/brain-factslots/src
+          packages/brain-provenance/src packages/brain-ontology/src
+      # F0012 (ADR-0081 D3): committed release locks recompile byte for byte.
+      - name: engine/ — ontology release locks recompile byte-identically
+        working-directory: engine
+        run: uv run python -m brain_ontology.cli --root .. compile --check ../ontology/releases/foundation/1/release.yaml
+      - name: engine/ — pytest, all packages (>=80% coverage each, checked per-package below)
+        working-directory: engine
+        run: uv run pytest -q
+      # brain_api's coverage gate runs in runtime-stack (F0021): the BFF routes, the cookie

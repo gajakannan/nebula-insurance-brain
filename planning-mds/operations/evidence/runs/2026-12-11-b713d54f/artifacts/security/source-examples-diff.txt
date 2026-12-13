@@ -1,0 +1,158 @@
+diff --git a/.github/workflows/ci-gates.yml b/.github/workflows/ci-gates.yml
+index 74e3bbd..496a136 100644
+--- a/.github/workflows/ci-gates.yml
++++ b/.github/workflows/ci-gates.yml
+@@ -29,6 +29,7 @@ jobs:
+       - name: Build the pinned F0011 application validation runtimes
+         run: |
+           docker build -f docker/contracts/Dockerfile --target engine-validation -t brain-contracts-engine:ci .
++          docker build -f docker/contracts/Dockerfile --target semantic-validation -t brain-contracts-semantic:ci .
+           docker build -f docker/contracts/Dockerfile --target node-validation -t brain-contracts-node:ci .
+           docker build -f docker/contracts/Dockerfile --target neuron-validation -t brain-contracts-neuron:ci .
+       - name: Prepare shared machine-result directory
+@@ -37,6 +38,22 @@ jobs:
+           chmod 0777 artifacts/contracts
+       - name: Refuse stale source, model, metadata, manifest and OpenAPI artifacts
+         run: docker run --rm brain-contracts-engine:ci
++      # F0012/F0013: both committed ontology releases must reproduce in the
++      # application validation runtime, including foundation digest stability.
++      - name: Prove foundation and insurance-GL release locks recompile byte-identically
++        run: |
++          docker run --rm brain-contracts-engine:ci \
++            uv run --no-sync --project engine --group contract-build python -m brain_ontology.cli \
++            --root /app/brain compile --check ontology/releases/foundation/1/release.yaml
++          docker run --rm brain-contracts-engine:ci \
++            uv run --no-sync --project engine --group contract-build python -m brain_ontology.cli \
++            --root /app/brain compile --check ontology/releases/insurance-gl/1/release.yaml
++      - name: Prove F0013 production module, RDF and example delivery in the semantic runtime
++        run: >
++          docker run --rm brain-contracts-semantic:ci
++          uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
++          engine/packages/brain-ontology/tests/test_f0013_modules.py
++          scripts/validation/tests/test_f0013_gl_rdf.py scripts/validation/tests/test_f0013_examples.py -q
+       - name: Prove strict JavaScript decoding and shared AJV conformance
+         run: |
+           docker run --rm brain-contracts-node:ci
+@@ -92,6 +109,8 @@ jobs:
+       # F0012-S0003 AC7: the foundation-IRI Cedar Bridge fixtures are generated; fail if stale.
+       - name: Foundation example fixtures are current
+         run: python scripts/validation/build_foundation_examples.py --check
++      - name: Insurance-GL example fixtures are current
++        run: python scripts/validation/build_insurance_gl_examples.py --check
+       - name: Show configured lifecycle stages
+         run: python3 scripts/run-lifecycle-gates.py --list
+       - name: Run required gates for the current lifecycle stage
+@@ -122,10 +141,6 @@ jobs:
+           packages/brain-review/src packages/brain-temporal/src packages/brain-testing/src
+           packages/brain-jobs/src packages/brain-contracts/src packages/brain-factslots/src
+           packages/brain-provenance/src packages/brain-ontology/src
+-      # F0012 (ADR-0081 D3): committed release locks recompile byte for byte.
+-      - name: engine/ — ontology release locks recompile byte-identically
+-        working-directory: engine
+-        run: uv run python -m brain_ontology.cli --root .. compile --check ../ontology/releases/foundation/1/release.yaml
+       - name: engine/ — pytest, all packages (>=80% coverage each, checked per-package below)
+         working-directory: engine
+         run: uv run pytest -q
+@@ -320,6 +335,16 @@ jobs:
+           brain-contracts-engine:ci
+           uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
+           engine/tests/integration/test_f0011_consumer_contracts.py -q
++      # F0013 (ADR-0084): install/activation/rollback and qualified GL money
++      # predicates use real PostgreSQL in the application validation runtime.
++      - name: Prove F0013 insurance-GL release and qualified money commits against PostgreSQL
++        timeout-minutes: 10
++        run: >
++          docker run --rm --network host
++          -e BRAIN_MIGRATION_ADMIN_URL=postgresql://brain:brain@localhost:5432/brain
++          brain-contracts-engine:ci
++          uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
++          engine/tests/integration/test_f0013_gl_release.py -q
+       - name: Install the locked neuron dependencies for delivery recovery
+         run: uv sync --locked --project neuron
+       - name: Prove worker and importer recovery against PostgreSQL
+diff --git a/docker/contracts/Dockerfile b/docker/contracts/Dockerfile
+index 861f91d..67e3329 100644
+--- a/docker/contracts/Dockerfile
++++ b/docker/contracts/Dockerfile
+@@ -16,6 +16,15 @@ HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
+     CMD uv run --no-sync --project engine --group contract-build python -c "import jsonschema,pydantic,datamodel_code_generator"
+ CMD ["uv", "run", "--no-sync", "--project", "engine", "--group", "contract-build", "python", "scripts/contracts/generate.py", "--check"]
+ 
++# F0013 teaching/module proofs use the separately declared planning RDF tools.
++# Keep these out of the deployed engine package dependency graph.
++FROM engine-validation AS semantic-validation
++RUN uv pip install --python /opt/venvs/engine/bin/python \
++    rdflib==7.1.4 pyshacl==0.30.1 owlrl==7.1.4
++HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
++    CMD uv run --no-sync --project engine --group contract-build python -c "import brain_ontology,rdflib,pyshacl,owlrl"
++CMD ["uv", "run", "--no-sync", "--project", "engine", "--group", "contract-build", "python", "scripts/validation/validate_semantic_rdf.py", "--require"]
++
+ FROM python:3.14.4-slim AS neuron-validation
+ COPY --from=uv /uv /uvx /usr/local/bin/
+ RUN useradd --create-home --uid 1000 app \
+diff --git a/engine/packages/brain-domain/pyproject.toml b/engine/packages/brain-domain/pyproject.toml
+index d6c25d7..5bcf310 100644
+--- a/engine/packages/brain-domain/pyproject.toml
++++ b/engine/packages/brain-domain/pyproject.toml
+@@ -19,7 +19,7 @@ build-backend = "setuptools.build_meta"
+ where = ["src"]
+ 
+ [tool.setuptools.package-data]
+-brain_domain = ["py.typed", "data/*.txt"]
++brain_domain = ["py.typed", "data/*.txt", "data/*.json"]
+ 
+ [tool.pytest.ini_options]
+ testpaths = ["tests"]
+diff --git a/scripts/validation/validate_semantic_examples.py b/scripts/validation/validate_semantic_examples.py
+index d9b8d26..f07155a 100644
+--- a/scripts/validation/validate_semantic_examples.py
++++ b/scripts/validation/validate_semantic_examples.py
+@@ -16,6 +16,7 @@ from jsonschema.exceptions import SchemaError
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ import build_commercial_pc_snapshot  # noqa: E402  sibling script, also loaded when tests import this file by path
++import insurance_gl_examples  # noqa: E402
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+ BUNDLE = Path("planning-mds/examples/neurosymbolic-gl/records.json")
+@@ -136,11 +137,13 @@ def validate_examples(root: Path) -> list[str]:
+     findings = validate_records(root, data, schema)
+     findings.extend(validate_commercial_example(root))
+     findings.extend(validate_foundation_examples(root))
++    findings.extend(insurance_gl_examples.validate_structure(root))
+     examples = root / "planning-mds/examples"
+     documents = [examples / "README.md", examples / "future-semantics.md"]
+     documents.extend(sorted((examples / "neurosymbolic-gl").glob("*.md")))
+     documents.extend(sorted((examples / "commercial-pc-account").glob("*.md")))
+     documents.extend(sorted((examples / "commercial-pc-account" / "foundation").glob("*.md")))
++    documents.extend(sorted((examples / "commercial-pc-account" / "insurance-gl").glob("*.md")))
+     for document in documents:
+         for link in re.findall(r"\]\(([^)]+)\)", document.read_text(encoding="utf-8")):
+             findings.extend(check_local_link(root, document, link))
+diff --git a/scripts/validation/validate_semantic_rdf.py b/scripts/validation/validate_semantic_rdf.py
+index 3bcc039..49ea26c 100644
+--- a/scripts/validation/validate_semantic_rdf.py
++++ b/scripts/validation/validate_semantic_rdf.py
+@@ -17,6 +17,8 @@ from pathlib import Path
+ 
+ import yaml
+ 
++import insurance_gl_examples
++
+ ROOT = Path(__file__).resolve().parents[2]
+ FOLDER = Path("planning-mds/examples/commercial-pc-account")
+ TOOLS = ("rdflib", "pyshacl", "owlrl")
+@@ -147,11 +149,12 @@ def main() -> int:
+         return 1 if args.require else 0
+     findings = check_bundle(args.product_root.resolve() / FOLDER)
+     findings += check_foundation(args.product_root.resolve())
++    findings += insurance_gl_examples.check_rdf(args.product_root.resolve())
+     print(json.dumps({
+         "check_id": "semantic-rdf",
+         "status": "fail" if findings else "pass",
+         "scope": "selected Cedar Bridge RDF equivalence, OWL-RL, SHACL and query expectations, "
+-                 "including the account-scoped cases on the foundation@1 release (F0012)",
++                 "including production foundation@1 and insurance-gl@1 projections (F0012/F0013)",
+         "python": platform.python_version(),
+         "tools": versions,
+         "findings": findings,

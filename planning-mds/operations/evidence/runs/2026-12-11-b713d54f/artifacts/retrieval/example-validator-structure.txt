@@ -1,0 +1,33 @@
+scripts/validation/build_commercial_pc_snapshot.py:6:records.json, then run this script; validate_semantic_examples.py fails when a
+scripts/validation/build_commercial_pc_snapshot.py:43:def stamp(text: str) -> datetime:
+scripts/validation/build_commercial_pc_snapshot.py:47:def recorded_at(fact: dict, known: datetime) -> bool:
+scripts/validation/build_commercial_pc_snapshot.py:51:def read_valid(valid_time: dict, valid: datetime) -> str | None:
+scripts/validation/build_commercial_pc_snapshot.py:75:def integrity_interval(valid_time: dict) -> tuple[datetime, datetime]:
+scripts/validation/build_commercial_pc_snapshot.py:88:def read(fact: dict, valid: datetime, known: datetime) -> str | None:
+scripts/validation/build_commercial_pc_snapshot.py:92:def select_facts(data: dict) -> list[dict]:
+scripts/validation/build_commercial_pc_snapshot.py:99:def _statements(data: dict) -> list[dict]:
+scripts/validation/build_commercial_pc_snapshot.py:116:def _turtle_object(value: dict) -> str:
+scripts/validation/build_commercial_pc_snapshot.py:124:def _jsonld_object(value: dict) -> dict:
+scripts/validation/build_commercial_pc_snapshot.py:133:def build(data: dict) -> dict[str, str]:
+scripts/validation/build_commercial_pc_snapshot.py:161:def refresh_digests(folder: Path) -> list[str]:
+scripts/validation/build_commercial_pc_snapshot.py:179:def main() -> int:
+scripts/validation/validate_semantic_rdf.py:25:def check_bundle(folder: Path) -> list[str]:
+scripts/validation/validate_semantic_rdf.py:27:    from pyshacl import validate as shacl_validate
+scripts/validation/validate_semantic_rdf.py:50:        conforms, _, report = shacl_validate(
+scripts/validation/validate_semantic_rdf.py:78:def check_foundation(root: Path) -> list[str]:
+scripts/validation/validate_semantic_rdf.py:82:    from pyshacl import validate as shacl_validate
+scripts/validation/validate_semantic_rdf.py:108:        conforms, _, report = shacl_validate(
+scripts/validation/validate_semantic_rdf.py:128:def render(value) -> str:
+scripts/validation/validate_semantic_rdf.py:136:def main() -> int:
+scripts/validation/validate_semantic_examples.py:27:def check_timestamp(value: object) -> bool:
+scripts/validation/validate_semantic_examples.py:49:def check_local_link(root: Path, source: Path, link: str) -> list[str]:
+scripts/validation/validate_semantic_examples.py:67:def validate_records(root: Path, data: dict, schema: dict) -> list[str]:
+scripts/validation/validate_semantic_examples.py:106:def validate_foundation_examples(root: Path) -> list[str]:
+scripts/validation/validate_semantic_examples.py:108:    and every expectation file exists. Reasoning itself runs in validate_semantic_rdf.py."""
+scripts/validation/validate_semantic_examples.py:133:def validate_examples(root: Path) -> list[str]:
+scripts/validation/validate_semantic_examples.py:136:    findings = validate_records(root, data, schema)
+scripts/validation/validate_semantic_examples.py:137:    findings.extend(validate_commercial_example(root))
+scripts/validation/validate_semantic_examples.py:138:    findings.extend(validate_foundation_examples(root))
+scripts/validation/validate_semantic_examples.py:150:def validate_commercial_example(root: Path) -> list[str]:
+scripts/validation/validate_semantic_examples.py:307:def main() -> int:
+scripts/validation/validate_semantic_examples.py:312:        findings = validate_examples(args.product_root.resolve())

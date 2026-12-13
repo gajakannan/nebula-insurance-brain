@@ -1,0 +1,645 @@
+# Feature Assembly Plan — F0013: Insurance Core GL ontology
+
+**Created:** 2026-12-12
+**Author:** Claude / Architect
+**Status:** Phase B approved 2026-12-12 by operator token `approve-phase-b` (R1–R3 confirmed); re-approved 2026-12-12 in Phase B rework run `2026-12-11-55bce0f4` by operator token `approve-phase-b` (R4, answer-boundary basis check)
+**Plan Run:** 2026-12-11-f7db6927 (A+B, new)
+**Requirements:** Phase A approved 2026-12-12 (operator reply `approve phase a`); seven stories, 46 ACs; G1 decisions D1–D4; assumptions A1–A10.
+**Governing design:** [ADR-0084](../../architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md) (Proposed), on the as-built [ADR-0081](../../architecture/decisions/ADR-0081-foundation-ontology-authoring-and-release-runtime.md) runtime.
+
+## Overview
+
+Author two modules on `foundation@1`, compile and commit the composed `insurance-gl@1` release, and extend the shipped runtime by one additive capability: declared qualifiers on release-backed predicates, with two resolution rules for money bases. Everything else reuses F0012: compile, install, impact report, review, activation and the `ontology_release` authorization. No HTTP route, screen, migration, model call or new grant is added.
+
+Design inputs in this folder:
+
+- [insurance-core-module-design.yaml](insurance-core-module-design.yaml) — 72 terms, 8 constraints, 21 `ins` predicates.
+- [general-liability-module-design.yaml](general-liability-module-design.yaml) — 17 terms, 5 constraints, 4 `gl` predicates.
+
+Both compile with the shipped compiler into a byte-identical composed release on `--check` (plan-time trial; log in the plan run's `artifacts/test-results/phase-b-trial-compile.json`).
+
+## Build Order
+
+| Step | Scope | Stories | Depends on |
+|---|---|---|---|
+| 1 | Qualifier declarations: authoring field, normalization, manifest, registry, resolution rules | S0004 AC1–AC3 | F0012 runtime |
+| 2 | Insurance-core module content and its example constraints | S0001, S0002 | Step 1 (for the authoring schema only) |
+| 3 | General-liability module, money predicates with qualifiers, completeness and expected-forms constraints | S0003, S0005, S0004 AC4 | Steps 1–2 |
+| 4 | Compile and commit `ontology/releases/insurance-gl/1/`; foundation `--check` unchanged | S0006 AC1–AC3 | Steps 2–3 |
+| 5 | PostgreSQL proof: install, impact, review, activation, rollback; registry resolution, refusals and commits | S0006 AC4–AC7, S0004 AC2–AC6 | Step 4 |
+| 6 | Examples on production IRIs, RDF, legacy inventory, coverage | S0002 snapshots, S0005 AC2–AC6, S0007, S0004 AC7 | Steps 4–5 |
+
+## Existing Code (Must Be Modified)
+
+| Path | Change |
+|---|---|
+| `planning-mds/schemas/ontology-module-authoring-v1.schema.json` (+ bundled copy under `engine/packages/brain-contracts/.../resources/v1/`) | Optional `qualifiers` array on terms: `{name, value_type: code\|entity_ref, required, code_of\|range}`; allowed only with `predicate` |
+| `planning-mds/schemas/ontology-release-manifest-v1.schema.json` (+ bundled copy) | Closed item shape for `predicates[].qualifiers` |
+| `planning-mds/schemas/fact-slot-resolution-result-v1.schema.json` (+ bundled copy, generated models, OpenAPI) | Add `QUALIFIER_CODE_UNKNOWN` (slot resolution) |
+| `engine/packages/brain-contracts/src/brain_contracts/resources/v1/brain-api.openapi.json` (+ generated `contracts_v1.py`) | Add `BASIS_QUALIFIER_MISMATCH` to the fact-answer rejection reasons (answer canonicalization) |
+| `engine/packages/brain-ontology/src/brain_ontology/authoring.py` | Validate qualifiers: names unique, `code_of` resolves to a class, `range` resolves for `entity_ref` |
+| `engine/packages/brain-ontology/src/brain_ontology/compiler.py` | Normalize qualifiers only when present (foundation digest unchanged); emit them in manifest predicate entries |
+| `engine/packages/brain-factslots/src/brain_factslots/predicates.py` | `contract_from_row` builds `QualifierSpec`s from the row's normalized qualifiers |
+| `engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py` | `predicates()` selects `normalized->'qualifiers'` and the release's code values per `code_of` class |
+| `engine/packages/brain-factslots/src/brain_factslots/resolution.py`, `engine/packages/brain-domain/src/brain_domain/fact_slots.py` | `SlotReason.QUALIFIER_CODE_UNKNOWN` check before any slot is created |
+| `engine/packages/brain-factslots/src/brain_factslots/ports.py`, `engine/packages/brain-persistence/src/brain_persistence/fact_slots.py` | `StoredSlot.qualifiers`; `slot()` loads the slot's `fact_slot_qualifier` rows |
+| `engine/packages/brain-factslots/src/brain_factslots/answers.py`, `engine/packages/brain-domain/src/brain_domain/fact_answers.py` | `FactAnswerPolicy.canonical_value` rejects a money value whose `basis` differs from the slot's `basis` qualifier with `AnswerReason.BASIS_QUALIFIER_MISMATCH`, after `BASIS_REQUIRED` and before any write |
+| `scripts/contracts/sources.yaml` | Updated source hashes for the three widened schemas |
+| `scripts/validation/validate_semantic_examples.py`, `validate_semantic_rdf.py`, `build_commercial_pc_snapshot.py` | Re-express GL-owned Cedar Bridge rows and the GL interchange fixtures on production IRIs |
+| `planning-mds/examples/commercial-pc-account/records.json`, `planning-mds/examples/README.md` | Production IRIs for GL-owned rows; concept/example index entries |
+
+## New Files
+
+| Path | Purpose |
+|---|---|
+| `ontology/modules/insurance-core/module.yaml`, `changes.yaml` | From the design file; no change records in version 1 |
+| `ontology/modules/general-liability/module.yaml`, `changes.yaml` | From the design file plus D3 qualifiers |
+| `ontology/releases/insurance-gl/1/release.yaml` + five compiled outputs | Composed release request and committed outputs |
+| `engine/packages/brain-ontology/tests/test_f0013_*.py`, `engine/tests/integration/test_f0013_*.py` | Unit and PostgreSQL proofs |
+| `planning-mds/features/F0013-insurance-core-gl-ontology/legacy-slot-type-inventory.md` | S0004 AC7 |
+| Example fixtures under `planning-mds/examples/commercial-pc-account/boundaries/` | Incomplete-package and occurrence-with-retro-date boundaries |
+
+## Step 1 — Qualifier Declarations (S0004 AC1–AC3)
+
+Add the optional field end to end. The qualifiers of `gl:limit@v1`, `gl:deductible@v1` and `gl:retention@v1` are `basis` (required, `code_of: insurance.limit-basis`) and `location` (optional, `entity_ref`, range `insurance.location`). Two boundaries (rework run `2026-12-11-55bce0f4`):
+
+- **Slot resolution:** existing key/contract checks, `canonical_qualifiers`, then `QUALIFIER_CODE_UNKNOWN` (code value not in the slot's release).
+- **Commit, in `FactAnswerPolicy.canonical_value`:** `parse_answer` (including `BASIS_REQUIRED`), then `BASIS_QUALIFIER_MISMATCH` when the value's basis differs from the slot's stored `basis` qualifier. The store must load qualifiers for this check.
+
+Regression tests (unit and PostgreSQL):
+
+- an aggregate-basis value committed to an each-occurrence slot is rejected with `BASIS_QUALIFIER_MISMATCH` and no version row;
+- a matching basis commits;
+- a missing basis is still `BASIS_REQUIRED`;
+- a slot whose contract declares no `basis` qualifier (`sys`, `fnd`, legacy) is unchanged;
+- the API returns the new reason through the existing fact-answer rejection mapping. Prove `compile --check ontology/releases/foundation/1/release.yaml` is unchanged and the F0007/F0008/F0012 suites pass (S0004 AC6).
+
+## Step 2 — Insurance-Core Content (S0001, S0002)
+
+Copy the design file. Add a §23 mapping table to the module header or test (S0001 AC2). Negative fixtures cover a range dependency, a duplicated foundation term, a role class under `foundation.party` (refused by the `authoring` disjoint constraint) and a missing `temporal_kind`. Example snapshots cover EX-PC-002/003/005/016/019/020 rows on production IRIs.
+
+## Step 3 — General-Liability Content (S0003, S0005)
+
+Copy the design file and add the D3 qualifiers. The examples are:
+
+- the missing limit (EX-ONT-002, CASE-04);
+- an aggregate without each-occurrence (EX-PC-008);
+- a malformed amount;
+- an occurrence coverage with a retroactive date;
+- a scheduled endorsement that was not supplied, and a complete package;
+- a `PerPerson` limit that validates structurally and is documented as F0065 `NOT_APPLICABLE`.
+
+## Step 4 — Compile and Commit (S0006 AC1–AC3)
+
+`python -m brain_ontology.cli compile ontology/releases/insurance-gl/1/release.yaml`, then `--check` in CI. Mutating the foundation module without a new version must fail with `DEPENDENCY_UNRESOLVED`. Assert that the projection mapping covers every new property.
+
+## Step 5 — Runtime Proof on PostgreSQL (S0006 AC4–AC7, S0004)
+
+Install by ServicePrincipal. Cases: idempotent reinstall, injected-failure rollback and a denied install with audit. Generate the impact report against the active `foundation@1` (added terms only, foundation unchanged, unexamined populations listed). Then:
+
+- `OntologySteward` review and activation;
+- a concurrent activation (`SELECTION_CONFLICT`);
+- rollback.
+
+Then prepare the registry, resolve `gl:limit@v1` slots per basis and commit money values. Refusal cases: missing basis or currency, float, negative, unknown basis code (`QUALIFIER_CODE_UNKNOWN` at resolution), and an uninstalled release (`PREDICATE_UNREGISTERED`). At commit, a mismatched basis is rejected by `FactAnswerPolicy` (`BASIS_QUALIFIER_MISMATCH`) with no version written.
+
+## Step 6 — Delivery Proof (S0007)
+
+Run `semantic_examples` and `semantic_rdf --require` on production IRIs, then Turtle/JSON-LD isomorphism and the subclass/inverse entailments. Re-express EX-GL-001 with the same outcomes. Also deliver the legacy inventory, F0011 conformance, the full engine suite, the KG gates, ≥80% changed-code coverage, and recorded compile/install timings.
+
+## Acceptance Criteria to Implementation / Proof Map
+
+| Story | ACs | Implementation | Proof |
+|---|---|---|---|
+| S0001 | AC1–AC7 | insurance-core module; disjoint authoring constraint | Module fixtures, §23 mapping test, closure query |
+| S0002 | AC1–AC7 | insurance-core relations and constraints | Example snapshots per relation; Cedar Bridge rows |
+| S0003 | AC1–AC6 | GL module classes, codes, properties | GL fixtures; basis distinctness; form-wording scan |
+| S0004 | AC1–AC7 | Step 1 runtime; GL money predicates | Registry/commit tests on PostgreSQL; unchanged suites; inventory |
+| S0005 | AC1–AC6 | Completeness and expected-forms constraints | Example runs with expected outcomes |
+| S0006 | AC1–AC7 | Release request; F0012 install/activation path | Double compile; PostgreSQL install/activation/rollback |
+| S0007 | AC1–AC6 | Example and RDF re-expression | Gate logs, RDF output, coverage, timings |
+
+## Phase B Reconciliation (story text amended with this plan)
+
+| # | Conflict | Resolution |
+|---|---|---|
+| R1 | S0003 AC2 gave `hasLimit` a derived inverse, but under ADR-0084 D3 a limit is a qualified money value, not an entity, so it has no inverse | AC2 now names `hasForm`'s inverse as the declared-but-derived one; `hasLimit` is the qualified money predicate |
+| R2 | S0006 edge case: install "refused without foundation@1". The composed release carries foundation@1 as a locked member | Edge case amended: installing never installs different foundation content; an existing `foundation@1` module version is reused by digest |
+| R3 | S0007 AC3: "program and product names". Products are code values, and names use the `sys` name predicates | AC3 amended: name kinds are declared code values for the name carrier's `name_kind`; product names are code-value labels |
+| R4 | Rework run `2026-12-11-55bce0f4`: S0004 AC3 named only missing basis, missing currency and malformed amounts; the mismatched-basis check sat at slot resolution, so `FactAnswerPolicy` would accept it | AC3 amended: a value whose basis differs from its slot's basis qualifier is rejected by answer canonicalization with `BASIS_QUALIFIER_MISMATCH` |
+
+No AC count changes (46). The operator confirmed R1–R3 with Phase B approval and R4 with the rework re-approval (`approve-phase-b`, 2026-12-12).
+
+## Scope Breakdown and Handoffs
+
+| Layer | Scope |
+|---|---|
+| Backend / ontology | Steps 1–5 |
+| QA | AC-to-test map, PostgreSQL proofs, example gates |
+| DevOps | CI `compile --check` for both releases |
+| Frontend / AI | Not in scope |
+| Security | Review of the two new resolution reasons and the unchanged authorization surface |
+
+Handoffs: F0014 (expected forms), F0015 (profiles on `insurance-gl@1`), F0016 (release reference on runs), F0017/F0018 (`canonical-admission` constraints, policy-number resolution), F0034 (projection), F0065 (complete-limit precondition, `gl:limit@v1` selection).
+
+## Integration Checkpoints and Completion Criteria
+
+1. After Step 1: foundation `--check` unchanged; F0007/F0008/F0012 suites green.
+2. After Step 4: committed `insurance-gl/1` reproduces byte for byte.
+3. After Step 5: every PostgreSQL proof passes; audit rows present for allowed and denied decisions.
+4. Completion: 46/46 ACs with observed proof; ≥80% changed-code coverage.
+
+## Risks and Blockers
+
+- **Digest stability:** normalization must not emit an empty `qualifiers` field, or foundation@1's digest changes (mitigated by the Step 1 `--check`).
+- **Code-value lookup:** `QUALIFIER_CODE_UNKNOWN` reads code values of the slot's release in the same unit of work; it must not fall back to the active release (ADR-0081 D6).
+- **Contract widening:** three schema changes and the fact-answer rejection-reason list in the OpenAPI contract need ADR-0079 compatibility classification at G0.
+- **Answer boundary:** the basis check must run in `FactAnswerPolicy`; a check placed only in slot resolution lets a mismatched basis through on commit (rework finding 1).
+- **Example drift:** the Cedar Bridge snapshots are generated; edit `records.json` and refresh digests (commercial P&C handoff).
+
+## DI Registration / Runtime Deployment
+
+No new service or composition change: the API keeps the per-request `ReleasePredicateRegistry`. Installing and activating `insurance-gl@1` in any tenant/KB is an operator action, not part of deployment.
+
+## Required Role Matrix
+
+| Role | Required | Reason |
+|---|---|---|
+| Backend Developer | Yes | Runtime qualifier support and module content |
+| Quality Engineer | Yes | PostgreSQL and example proofs |
+| Code Reviewer | Yes | Contract and runtime changes |
+| Security Reviewer | Yes | New resolution reasons on the commit path; no new grant |
+| DevOps | Yes | CI release checks |
+| Frontend Developer | No | No UI |
+| AI Engineer | No | No model calls |
+| Architect | Yes | G0 reconciliation and implementation review |
+
+## Planning Status and Follow-ups
+
+Phase B approved 2026-12-12 (`approve-phase-b`). A separate plan-review precedes the feature action. ADR-0084 stays Proposed until its acceptance proofs are recorded.
+# ADR-0084: Insurance-Core and GL Modules and Qualified Money Predicates
+
+## Status
+
+- [x] Proposed
+- [ ] Accepted
+- [ ] Superseded
+- [ ] Rejected
+
+**Date:** 2026-12-12
+**Deciders:** Architect (F0013 plan run `2026-12-11-f7db6927`); operator decisions D1–D4 at G1 and Phase A approval `approve phase a` (2026-12-12)
+**Builds on:** [ADR-0081](ADR-0081-foundation-ontology-authoring-and-release-runtime.md) (Proposed; authoring, release and registry runtime, as built by F0012), [ADR-0039](ADR-0039-typed-insurance-values-and-completeness.md) (Proposed; qualified money, scoped identifiers, completeness), [ADR-0070](ADR-0070-account-party-and-role-model.md) (Proposed; account, party and role), [ADR-0077](ADR-0077-factslot-identity-and-typed-answer-carriers.md) D2/D3 (Accepted; predicate keys, qualifiers), [ADR-0064](ADR-0064-time-interpretation-and-valid-time-precision.md) and [ADR-0066](ADR-0066-names-are-time-bounded-claims.md) (Proposed).
+**Plan approval:** Phase B approved 2026-12-12 by operator token `approve-phase-b` (approves the plan, not formal ADR acceptance); D3 boundary rework re-approved 2026-12-12 in run `2026-12-11-55bce0f4`.
+**Feature:** [F0013](../../features/F0013-insurance-core-gl-ontology/README.md); [assembly plan](../../features/F0013-insurance-core-gl-ontology/feature-assembly-plan.md).
+
+## Context
+
+F0012 shipped `foundation@1` and the authoring/compile/install/activation runtime. F0013 must add the master blueprint §23 insurance-core classes (operator D2), the §24 GL vocabulary with both triggers and all ten limit bases (D3), schedule-driven expected forms (D4), and GL money predicates that a commit cannot store without currency and basis (D1).
+
+Two as-built facts shape the design:
+
+1. A money value carries its basis as a free code inside the value (`fact_values.canonical_money`). Nothing ties the basis to a slot, so two limits with different bases on one coverage would collide in one SINGLE slot.
+2. Release-backed predicate contracts carry no qualifiers: the compiler emits `qualifiers: []` and `contract_from_row` builds none. The ADR-0077 D3 qualifier machinery (`QualifierSpec`, `canonical_qualifiers`, `QUALIFIER_*` reasons) exists for static contracts only.
+
+## Decision
+
+### D1. Modules and composed release
+
+- `ontology/modules/insurance-core/module.yaml` (`insurance-core@1`, predicate namespace `ins`) depends on `foundation@1#sha256:5a057c7a…f48f020`. `ontology/modules/general-liability/module.yaml` (`general-liability@1`, namespace `gl`) depends on foundation and insurance-core at exact digests.
+- Term IDs: insurance-core terms use `insurance.<class>` and `insurance.<class>.<property>`; GL coverage terms use `insurance.gl.*`; code values use their class prefix (`insurance.limit-basis.each-occurrence`, `insurance.coverage-trigger.claims-made`). The longest code value ID is 61 characters, inside the 64-character code grammar of money bases and qualifiers.
+- Composed release `insurance-gl`, sequence 1, members foundation@1 + insurance-core@1 + general-liability@1, `predecessor: ../../foundation/1`, committed under `ontology/releases/insurance-gl/1/`. Foundation is a locked member at its committed digest; installing the composed release never installs different foundation content, and an existing `foundation@1` module version is reused by digest.
+- The plan-time trial compile of the [design files](../../features/F0013-insurance-core-gl-ontology/insurance-core-module-design.yaml) passed and was byte-identical on `--check`: 89 new terms, 40 predicates (15 `fnd`, 21 `ins`, 4 `gl`), 13 constraints, every new property projected or omitted. The plan-time trial release reference is `ontrel:sha256-3dcc8b3a…4eb6`. It is not committed, and it changes when D3 adds qualifiers.
+
+### D2. Vocabulary boundaries
+
+- Every §23 class is declared once. `Account` reuses `foundation.account`. `Location` specializes `foundation.place`.
+- Insured, Broker, Carrier, MGA and Underwriter are subclasses of `foundation.role`, which sits under `foundation.thing`, not `foundation.party`. A `disjoint` constraint between `foundation.role` and `foundation.party` (stage `authoring`) makes the compiler refuse any release that types a party by a role class. Two role kinds are added as `foundation.role-kind` code values: `issuing-carrier` and `managing-general-agent` (`PartyRoleTypeCode` unmapped).
+- Quote, Binder, Renewal, Claim, Loss, Premium, Rate, Exposure, Risk and UnderwritingDecision are classes only, and their definitions name the owning future module.
+- A product is a code class (`businessowners`, `monoline-general-liability`) carried by `ins:termProduct@v1`. Composition is the set of a term's coverages (`ins:coveragePolicyTerm@v1`); no rule infers a coverage from a product.
+- Forms are `insurance.coverage-form` entities with a scoped `ins:formIdentifier@v1` (issuer scheme, form-number type, number) and a verbatim `ins:formEdition@v1`. No form wording is stored.
+- Names: `insurance.name` (no predicate) documents that names are served by the four `sys` name predicates. `insurance.name-kind` code values (`legal`, `trade`, `former`, `abbreviation`, `informal`) are the values of the name carrier's existing `name_kind` field. Product names are code-value labels, not name facts.
+
+### D3. Qualified money predicates
+
+- **Authoring:** `ontology-module-authoring/v1` gains an optional `qualifiers` array on predicate-bearing properties: `{name, value_type: code|entity_ref, required, code_of | range}`. This is an additive widening. Normalization omits an absent `qualifiers` field, so the foundation module and release digests are unchanged, and `compile --check` of `ontology/releases/foundation/1` stays green.
+- **Manifest and registry:** compiled predicate entries carry the declared qualifiers (the manifest schema already allows a `qualifiers` array; its items gain a closed shape). `contract_from_row` builds `QualifierSpec`s from `ontology_term.normalized`, so no DDL change is needed.
+- **GL predicates:** `gl:limit@v1`, `gl:deductible@v1` and `gl:retention@v1` are SINGLE, `money`, `STATE`, with subject `insurance.gl.coverage`. Each declares the qualifiers `basis` (required, `code_of: insurance.limit-basis`) and `location` (optional, `entity_ref` to `insurance.location`). Slot identity is therefore (coverage, predicate, basis[, location]). Two each-occurrence amounts conflict in one slot, and an each-occurrence limit never shares a slot with an aggregate.
+- **Slot resolution (`SlotReason`):** a `code` qualifier value must be a `code_value` of its `code_of` class in the slot's predicate release, or resolution is rejected with `QUALIFIER_CODE_UNKNOWN` before any slot is created. `fact-slot-resolution-result-v1` widens its reason enumeration by this value.
+- **Answer canonicalization (`AnswerReason`, rework run `2026-12-11-55bce0f4`):** committed values are validated by `FactAnswerPolicy.canonical_value`, not by slot resolution, so the basis check belongs there. `FactSlotStore.slot()` loads the slot's authoritative `fact_slot_qualifier` rows into `StoredSlot.qualifiers`. When the slot's contract declares a `basis` qualifier, a present money value whose `basis` differs from the slot's stored `basis` qualifier is rejected with `FactAnswerRejected(BASIS_QUALIFIER_MISMATCH)` before any version is written. It is ordered after `BASIS_REQUIRED` in the value-detail precedence. Slots without a declared `basis` qualifier (every `sys`/`fnd` predicate) skip the check. `AnswerReason` gains the value, and the answer-rejection reason list in the bundled OpenAPI contract (and its generated models) widens with it.
+- Existing `BASIS_REQUIRED`, `CURRENCY_INVALID` and `MONEY_FLOAT_REJECTED` remain unchanged. No rule restricts a basis by coverage (PRD A4).
+- Contract-version handling for both widenings follows ADR-0079 and is confirmed at feature G0.
+
+### D4. Constraints and consumers
+
+| Constraint | Construct / stage | Consumer | Effect |
+|---|---|---|---|
+| `insurance.gl.constraint.complete-limit` | minCardinality / `assessment-preconditions` | F0065 | Missing input → `UNKNOWN` |
+| `insurance.gl.constraint.expected-forms` | custom / `consumer-defined` | F0014 | Missing component → package `INCOMPLETE` |
+| `insurance.gl.constraint.supplied-limit-well-formed`, `one-trigger`, `retro-date-claims-made-only` | `example-validation` | semantic-examples gate | Fail the example |
+| `insurance.constraint.one-policy-per-term`, `one-account-per-policy`, `one-program-per-policy` | maxCardinality / `canonical-admission` | F0017/F0018 | Declared; not executed here |
+| `insurance.constraint.policy-has-account`, `policy-number-scoped`, `endorsement-complete`, `endorsement-amends-term` | `example-validation` | semantic-examples gate | Fail the example |
+| `insurance.constraint.role-classes-not-party-types` | disjoint / `authoring` | compiler | Refuse the release |
+
+No constraint makes an absent limit a `canonical-admission` failure. F0013 executes only the `authoring` and `example-validation` constraints.
+
+### D5. Time and policy periods
+
+Term and endorsement dates are `ETERNAL` dates. `ins:termPeriodConvention@v1` cites `standard-time-at-insured-address` (12:01 a.m. standard time at the named insured's address) or `as-stated`. Relations that can change (account, program, trigger, limits) are `STATE`. No time mention is resolved (scope guard P-2). Datatype ranges follow the authoring v1 `xsd:*` rule; structured carriers (money, identifier) export as `xsd:string` with their `value_type` governing the shape.
+
+### D6. Projection
+
+`HAS_FORM`, `HAS_TRIGGER` and `HAS_LIMIT` (plus `HAS_DEDUCTIBLE`, `HAS_RETENTION`) are mapped edges. The money edges point to value vertices that F0034 synthesizes per slot. The required context includes the basis and location qualifiers and the currency. Derived inverses (`insurance.policy.term`, `insurance.coverage-form.coverage`) and `insurance.name` are omitted with reasons. F0013 writes no projection.
+
+### D7. Authorization and legacy slots
+
+No new role, resource type or grant: install, review, activation and rollback use ADR-0081 D5 (`ontology_release`, `OntologySteward`). Legacy slot types map as follows, with no backfill:
+
+- `each_occurrence_limit` → `gl:limit@v1 {basis: insurance.limit-basis.each-occurrence}`
+- `general_aggregate_limit` → `gl:limit@v1 {basis: insurance.limit-basis.general-aggregate}`
+- `limit` → unmapped (basis undetermined)
+
+## Consequences
+
+- The rework (run `2026-12-11-55bce0f4`) corrected D3's enforcement boundary after a plan audit found that the as-built `FactAnswerPolicy` accepts an aggregate-basis value for an each-occurrence slot.
+
+- F0014 executes the expected-forms rule; F0015 compiles profiles against `insurance-gl@1`; F0016 records its release reference; F0017 resolves `ins:policyNumber@v1` identifiers and executes the cardinality constraints with F0018; F0065 selects `gl:limit@v1` by coverage and basis; F0034 consumes the mapping.
+- One additive authoring-schema field, one manifest item shape and two resolution reasons need F0011 conformance and review. The F0012 suites must stay green.
+- ADR-0039, ADR-0045, ADR-0070 and ADR-0081 remain Proposed; F0013 supplies GL money, completeness and role-model evidence.
+
+## Alternatives Considered
+
+| Alternative | Why not |
+|---|---|
+| One predicate per basis (`gl:eachOccurrenceLimit@v1`, …) | Ten limit predicates plus deductible/retention variants. The basis inside the money value would still be unchecked, and location-scoped limits would need yet more predicates. |
+| Limit as an entity with `amount`/`basis` properties (interchange example) | Moves limit conflicts out of slot identity into entity resolution (F0017), and F0065 would need a join to find "the" each-occurrence limit. |
+| MULTI `gl:limit@v1` keyed by value | Two different each-occurrence amounts would become two members instead of a conflict. |
+| Restrict bases by coverage at admission | Invents a business rule; F0065 reports a basis mismatch as `NOT_APPLICABLE` (PRD A4). |
+| Store qualifiers in a new `ontology_term` column | `normalized` already holds the term; no migration is needed. |
+
+## Acceptance (separate from Phase B approval)
+
+Accept when the F0013 feature run records:
+
+- byte-identical compiles of `insurance-gl/1` and an unchanged `foundation/1` `--check`;
+- refusals for missing basis or currency and `QUALIFIER_CODE_UNKNOWN` on PostgreSQL, and a commit of an aggregate-basis value to an each-occurrence slot rejected by `FactAnswerPolicy` with `BASIS_QUALIFIER_MISMATCH` and no version written;
+- separate slots per basis and a same-basis conflict;
+- the compiler refusing a release that puts a role class under `foundation.party`;
+- the missing-limit, missing-occurrence and incomplete-package example outcomes;
+- the GL-owned Cedar Bridge cases on production IRIs.
+
+## References
+
+- [Master blueprint](../master-blueprint.md) §§21, 23, 24, 82, 107
+- [F0013 PRD](../../features/F0013-insurance-core-gl-ontology/PRD.md), [assembly plan](../../features/F0013-insurance-core-gl-ontology/feature-assembly-plan.md)
+- [F0065 assessment contract](../../features/F0065-grounded-gl-guideline-assessment/assessment-contract.md); [F0012 legacy inventory](../../features/archive/F0012-foundation-ontology/legacy-slot-type-inventory.md)
+# SOLUTION-PATTERNS.md — Nebula Insurance Brain
+
+Project-level implementation conventions every role follows. Seeded by the Architect at F0001 Phase B from the master blueprint and the accepted ADRs; changes go through an ADR first.
+
+## Metadata
+
+- Project: Nebula Insurance Brain
+- Version: 0.1
+- Last Updated: 2026-09-28 (F0002: authorization enforcement point, ADR-0062)
+- Owners: Architect (patterns), Security (pattern 1 co-sign)
+- Scope: `engine/`, `neuron/`, `experience/` (from F0021), runtime assets, contracts under `planning-mds/`
+
+## Pattern Categories
+
+- `MUST` - mandatory convention for this solution
+- `SHOULD` - recommended convention unless a documented exception exists
+- `MAY` - optional convention based on feature needs
+
+## Pattern Scope Labels
+
+- `Universal` - technology-agnostic rule expected in any stack
+- `Stack-Specific` - tied to a concrete framework/tool choice
+- `Hybrid` - universal policy with stack-specific implementation details
+
+---
+
+## 1. Authorization Pattern
+
+### Scope
+- Label: `Hybrid`
+- Stack context: authentik OIDC, native Casbin adapter in `brain_security`, PostgreSQL-backed principals and memberships
+
+### Decision
+- Policy model: verified `(issuer, subject)` → stable internal principal; structural tenancy (tenant, knowledge base) resolved from current grants; Casbin evaluates `(role, resource type, action, condition)` over server-hydrated typed attributes; authorization is the conjunction of membership, action, resource or parent scope, classification, and delegation limits.
+- Enforcement point: every API route authenticates through `brain_api.deps.current_principal` and runs its protected operation through `brain_security.execution.AuthorizationExecution` (`read` / `mutate`), which locks current authority, evaluates with the pure `brain_security.evaluation.evaluate`, and commits the decision audit before any payload or together with the mutation. Background workers use the same `execution.decide` orchestration over a sync store. No consumer assembles its own resource snapshot. Commit services run inside the facade's unit of work. Search, vector, and graph paths filter before rows, counts, facets, and snippets; MCP uses the same path.
+
+### Rationale
+- Master blueprint sections 66, 118 to 120; ADR-0030; proposed ADR-0049, ADR-0050, ADR-0053. The CRM gaps in section 119 are not copied.
+
+### Applied In
+- Backend: `brain_security` (verifier, identity profile, resolver, Casbin adapter, evaluator, execution facade, delegation rules, audit); trusted state in `brain_persistence` (`authx`, `tenancy`, `identity`, `grants`); routes in `brain_api.routes.*`
+- Frontend: renders what the API returns; never derives permissions client-side (F0021)
+- AI layer: `neuron/` calls the engine as the acting principal; the model server receives no identity data
+
+### Enforcement Level
+- `MUST`
+
+### Example
+
+```text
+p, TenantMember, content_artifact, read, r.obj.knowledge_base_id == r.sub.knowledge_base_id
+p, Reviewer, review_task, annotate, r.obj.knowledge_base_id == r.sub.knowledge_base_id
+p, ServicePrincipal, fact_slot, commit, r.obj.knowledge_base_id == r.sub.knowledge_base_id
+```
+
+Denials are reported as 404; reason codes live only in `audit_event`.
+
+---
+
+## 2. Audit and Timeline Pattern
+
+### Scope
+- Label: `Hybrid`
+- Stack context: PostgreSQL append-only tables written inside the same transaction as the change
+
+### Decision
+- What gets logged: every authorization decision (policy hash, grant revision, actor and delegate, resource, action, decision, reason code, trace id); every canonical commit (commit id, fact versions, change reason, evidence); every review decision; every interpretation run.
+- Event immutability policy: `audit_event`, `outbox_event`, `canonical_fact_change`, `review_event`, and `review_decision` are append-only; corrections create new rows linked to the originals (ADR-0037).
+
+### Rationale
+- Sections 17, 66, 109.3; ADR-0009, ADR-0010, ADR-0037; proposed ADR-0041.
+
+### Applied In
+- Data model: `audit_event`, `outbox_event`, `canonical_fact_change`, `review_event`
+- Workflow engine: none in v0.1; Temporal (F0050) proposes state changes only through commit services (ADR-0028)
+
+### Enforcement Level
+- `MUST`
+
+### Example
+
+```json
+{"actor_principal_id": "…", "resource_type": "fact_slot", "action": "commit", "decision": "allow", "policy_hash": "sha256:…", "grant_revision": 7, "trace_id": "…"}
+```
+
+---
+
+## 3. API Design Pattern
+
+### Scope
+- Label: `Hybrid`
+- Stack context: FastAPI, OpenAPI 3.1 contract in `planning-mds/api/brain-api.yaml`, JSON Schema 2020-12 in `planning-mds/schemas/`
+
+### Decision
+- API style: REST over root resource paths (`/content/{id}`, `/facts/{id}`, `/reviews/{id}`); no `/api` prefix; nouns only; versioning by OpenAPI `info.version` until a breaking change forces a path version.
+- Error format: RFC 9457 `ProblemDetails` with a stable `code` and a `traceId` extension member (the one camelCase field, required by the framework API contract validator), media type `application/problem+json`.
+- Pagination approach: cursor-based (`cursor`, `limit` up to 100) for list endpoints (none in F0001).
+- Time coordinates: `validAsOf` and `knownAsOf` query parameters on canonical reads, defaulting to now.
+
+### Rationale
+- Section 68; ADR-0013; the framework API validator rejects `/api` prefixes and requires ProblemDetails on error responses.
+
+### Applied In
+- API contracts: `planning-mds/api/brain-api.yaml`
+- Service endpoints: `brain_api.routes.*`
+
+### Enforcement Level
+- `MUST`
+
+### Example
+
+```http
+GET /facts/8b2c…?validAsOf=2026-07-01T00:00:00Z&knownAsOf=2026-06-05T00:00:00Z
+```
+
+---
+
+## 4. Clean Architecture Pattern
+
+### Scope
+- Label: `Hybrid`
+- Stack context: Python packages under `engine/packages/` and `neuron/packages/`
+
+### Decision
+- Layer boundaries: `brain_domain` (frozen dataclasses, enums, invariants, no I/O) → application packages (`brain_security`, `brain_temporal`, `brain_review`, `brain_content` ports) → infrastructure adapters (`brain_persistence`, local filesystem content adapter) → `brain_api` and `brain_worker`.
+- Dependency direction: inward only; adapters implement `Protocol` ports declared in application packages; `brain_api` wires them in `create_app()`.
+- `neuron/` mirrors the split: `brain_interpretation` (models, ports) → `brain_ingestion` (bundle writer and durable publication callback) and `brain_extraction` (the pipeline-neutral extraction port, the direct-baseline adapter, and result/evidence mapping). ADR-0060's Docling-Graph target was Rejected on 2026-11-08. Keep any pipeline-specific IDs and output directories outside domain contracts.
+
+### Rationale
+- Master blueprint section 114.3 (package list as code boundaries); BLUEPRINT 2.3 boundary rules.
+
+### Applied In
+- `engine/`: as above
+- `neuron/`: as above; writes to canonical truth only through engine commit services (section 64)
+
+### Enforcement Level
+- `MUST`
+
+### Example
+
+```text
+brain_domain -> brain_temporal (port: CanonicalFactRepository) -> brain_persistence (SQLAlchemy) -> brain_api
+```
+
+---
+
+## 5. Frontend Pattern
+
+### Scope
+- Label: `Stack-Specific`
+- Stack context: React, TypeScript, Vite, TanStack Query, React Hook Form, AJV (BLUEPRINT 2.1)
+
+### Decision
+- Form strategy: React Hook Form with AJV validation against the shared JSON Schemas.
+- Data-fetching strategy: TanStack Query over the OpenAPI contract; no client-side permission derivation.
+- Validation strategy: the same JSON Schema files the backend validates against (ADR-0013).
+
+### Rationale
+- ADR-0013, ADR-0036; the semantic-first UX in section 72.
+
+### Applied In
+- `experience/`: from F0021; feature-slice folders `src/features/<feature>/`
+
+### Enforcement Level
+- `SHOULD` until F0021 lands, then `MUST`
+
+### Example
+
+```text
+React Hook Form + AJV (draft 2020-12) + TanStack Query, semantic theme tokens only
+```
+
+---
+
+## 6. Data Modeling Pattern
+
+### Scope
+- Label: `Hybrid`
+- Stack context: PostgreSQL 18, SQLAlchemy 2, Alembic, range types with btree_gist
+
+### Decision
+- Entity identity strategy: UUID primary keys; external identifiers scoped by namespace and version (section 107.3); every authoritative row carries `tenant_id` and `knowledge_base_id` (ADR-0030).
+- Soft delete policy: canonical facts are never deleted or soft-deleted; they end with a change reason (ADR-0009); governed retention and deletion arrive with F0026 (proposed ADR-0043).
+- Temporal/audit fields: canonical fact and relationship versions carry `valid tstzrange` and `recorded tstzrange` with a two-range GiST exclusion; `source_received_at`, `artifact_created_at`, `assertion_created_at`, `canonical_accepted_at` are stored separately; all rows carry `created_at`.
+
+### Rationale
+- Sections 13 to 16, 78, 109.1, 109.2; ADR-0006 to ADR-0009.
+
+### Applied In
+- Entity model docs: `planning-mds/architecture/data-model.md`
+- Migrations: `engine/migrations/versions/`
+
+### Enforcement Level
+- `MUST`
+
+### Example
+
+```sql
+canonical_fact_version(id, slot_id, tenant_id, knowledge_base_id, value jsonb, valid tstzrange, recorded tstzrange, change_reason, commit_id,
+  EXCLUDE USING gist (slot_id WITH =, valid WITH &&, recorded WITH &&))
+```
+
+---
+
+## 7. Testing Pattern
+
+### Scope
+- Label: `Hybrid`
+- Stack context: pytest with coverage for `engine/` and `neuron/`; Playwright for `experience/` (from F0021)
+
+### Decision
+- Unit/integration/e2e split: unit tests own domain invariants and pure logic; integration tests run against the Compose stack (database, object store, authentik); evaluation tests run against the Golden Corpus fixtures; contract tests validate JSON Schemas and the OpenAPI document.
+- Coverage targets: 80% line coverage per workspace (framework evidence contract); severe-error rate and precision/recall reported with sample sizes (section 115.2).
+- Test data policy: synthetic or licensed fixtures only; no production documents; fixture text never enters telemetry.
+
+### Rationale
+- Sections 96 to 98, 115; framework feature evidence contract.
+
+### Applied In
+- Test plans: per feature under the run's `test-plan.md`
+- CI checks: `.github/workflows/ci-gates.yml` product-gates job
+
+### Enforcement Level
+- `MUST`
+
+### Example
+
+```text
+Unit: brain_domain, range splitting, context guard
+Integration: verifier, commit, review round trip, stack health
+Evaluation: parse once and reinterpret on the GL fixture
+```
+
+---
+
+## 8. Workflow Pattern
+
+### Scope
+- Label: `Universal`
+
+### Decision
+- State model: three separate state families, never conflated: canonical (accepted truth), observed (what a system reports), execution (Temporal from F0050); every state transition of canonical state is a canonical commit.
+- Transition constraints: proposals pass authorization, validation, and evidence requirements before commit; review decisions and commits are append-only.
+- Compensation/retry rules: PostgreSQL-backed jobs with idempotency keys, attempts, lease and heartbeat, and a transactional outbox; retries never create duplicate accepted effects (section 114.1).
+
+### Rationale
+- Sections 59 to 62, 109, 114.1; ADR-0028.
+
+### Applied In
+- Workflow specs: `planning-mds/kg-source/nodes/workflows/`
+- Orchestration services: `brain_temporal.commit`, `brain_worker`
+
+### Enforcement Level
+- `MUST`
+
+### Example
+
+```text
+Interpretation: received -> parsed -> (interpreted | partial | failed)
+Review: open -> task_created -> (decided | stale)
+Commit: proposed -> authorized -> committed -> projected
+```
+
+---
+
+## 9. Cross-Cutting Pattern
+
+### Scope
+- Label: `Hybrid`
+- Stack context: structlog-style JSON logs, OpenTelemetry-compatible trace ids, pydantic settings
+
+### Decision
+- Observability defaults: structured logs with `trace_id`, principal id, resource ids, model id, token counts, latency, and status; never full prompts, full model responses, fixture text, or PII (section 114.2).
+- Error handling standard: typed `BrainError(code)` hierarchy mapped to ProblemDetails; no stack traces in responses.
+- Configuration strategy: committed, non-secret local defaults live in `config/local.yaml`; the composition root loads that file without requiring storage environment variables. Deployment-specific overrides and secrets remain outside the repository and are introduced only where a future integration requires them.
+
+### Rationale
+- Sections 110.4, 114.2; ADR-0055 client conventions.
+
+### Applied In
+- All services and runtimes
+
+### Enforcement Level
+- `MUST`
+
+### Example
+
+```text
+{"trace_id": "…", "principal_id": "…", "model_id": "microsoft/Phi-4-mini-instruct", "prompt_tokens": 2810, "latency_ms": 412, "status": "complete"}
+```
+
+---
+
+## 10. DevOps Pattern
+
+### Scope
+- Label: `Stack-Specific`
+- Stack context: Docker Compose, custom PostgreSQL image, host-GPU vLLM, GitHub Actions
+
+### Decision
+- Container strategy: Compose for the local stack with pinned tags or digests; the PostgreSQL image is built from `docker/postgres/Dockerfile`; the inference service runs on the host per the runbook (ADR-0054, ADR-0055).
+- Environment promotion model: local Compose now; the production host is an open decision settled by F0026 (section 117.1).
+- Secrets handling: never in the repository; committed local configuration contains no credentials. Future deployment integrations use platform secret management.
+
+### Rationale
+- Sections 114.3, 117.1; ADR-0054.
+
+### Applied In
+- Dockerfiles: `docker/postgres/Dockerfile`
+- Compose: `docker-compose.yml`; runbook `docker/local-inference-runbook.md`
+
+### Enforcement Level
+- `MUST`
+
+### Example
+
+```text
+docker compose up -d; scripts/dev/check_pins.py; backup and restore drill per scripts/ops/
+```
+
+---
+
+## Pattern Update Process
+
+1. Propose changes via ADR or architecture note.
+2. Review impact across backend, AI runtime, frontend, test, and devops.
+3. Update this file with rationale and enforcement level.
+4. Communicate changes before implementation begins.
+
+## Change Log
+
+- 2026-09-06: Initial project-specific pattern set created at F0001 Phase B.
+
+
+## F0005 candidate composition — 2026-09-20
+
+The opt-in `brain_ingestion.worker_cli` composes engine-owned jobs/authorization and result import with neuron-owned conversion/extraction activities. `brain-contracts` holds the shared result DTO; engine code does not import the AI runtime. Publication is manifest-last and fenced by the current artifact lease. Missing files under an accepted manifest are corruption, never a cache miss. A completion outbox imports the result and acknowledges delivery in one database transaction; retries do not promote or duplicate canonical facts.
+
+Scalar values receive independent native selectors or remain unresolved. Unhandled entity/relationship output fails closed. Production compilation and targeted evolution remain in F0015/F0032.
+
+**As built (F0005, 2026-10-28).**
+- **Pipeline:** the committed `extraction.pipeline: direct-baseline` (the F0001 one-call prompt, through the bounded client) is the default and is pinned per job. Graph dense was qualified live and **rejected** (ADR-0060 stays Proposed). The v2 writer stays disabled.
+- **Execution controls,** accepted in [ADR-0074](decisions/ADR-0074-local-document-job-execution-controls.md):
+  - a supervised conversion-only child with a 300 s parent-owned deadline;
+  - one host worker per inference endpoint, with a durable in-flight marker and confirmed provider quiescence;
+  - closed failure-reason vocabulary (migrations 0009/0010), reconvert at most once (checked before launch);
+  - a bounded submission queue.
+- **Patterns to reuse:**
+  - every model-call rejection, dispatched or not, is recorded and fails the run;
+  - host or provider faults stop the worker rather than fail jobs;
+  - a genuine model failure is recorded before stopping.

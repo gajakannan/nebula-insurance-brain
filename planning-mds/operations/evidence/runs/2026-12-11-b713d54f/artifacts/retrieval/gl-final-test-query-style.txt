@@ -1,0 +1,33 @@
+    with psycopg.connect(w.url) as connection:
+        for slot_type in ("limit", "each_occurrence_limit", "general_aggregate_limit"):
+            connection.execute(
+                "INSERT INTO fact_slot (id, tenant_id, knowledge_base_id, entity_id, slot_type) "
+                "VALUES (%s, %s, %s, %s, %s)",
+                (uuid4(), w.a.tenant_id, w.a.knowledge_base_id, w.subject, slot_type),
+            )
+    legacy_before = w.rows(
+        "SELECT to_jsonb(fact_slot)::text FROM fact_slot WHERE identity_version IS NULL ORDER BY id"
+    )
+    assert len(legacy_before) == 3
+    canonical_before = w.table_counts(fx.CANONICAL_TABLES)
+    start = perf_counter()
+    installed = await w.install(gl)
+    record_property("gl_install_seconds", perf_counter() - start)
+    assert installed.status == "installed"
+    counts = w.table_counts()
+    assert counts["ontology_module_version"] == 3
+    assert counts["ontology_release"] == 2
+    assert counts["ontology_release_module"] == 4
+    assert counts["ontology_release_selection"] == 0
+    assert w.table_counts(fx.CANONICAL_TABLES) == canonical_before
+    assert (
+        w.rows(
+            "SELECT to_jsonb(fact_slot)::text FROM fact_slot "
+            "WHERE identity_version IS NULL ORDER BY id"
+        )
+        == legacy_before
+    )
+    again = await w.install(gl)
+    assert again.status == "already_installed" and w.table_counts() == counts
+    assert [row[0] for row in w.audit_events("ontology_release_install")] == [
+        "installed",

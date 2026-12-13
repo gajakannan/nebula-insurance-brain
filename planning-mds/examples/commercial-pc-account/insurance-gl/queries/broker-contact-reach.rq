@@ -1,0 +1,7 @@
+PREFIX n: <urn:nebula:ont:>
+SELECT ?person ?scope ?policy WHERE {
+  ?assignment n:foundation.role-assignment.party ?person ;
+    n:foundation.role-assignment.role-kind n:foundation.role-kind.broker-contact ; n:foundation.role-assignment.scope ?scope .
+  { ?scope a n:foundation.account . ?policy n:insurance.policy.account ?scope . }
+  UNION { ?scope n:insurance.policy-term.policy ?policy . }
+} ORDER BY ?person ?scope ?policy

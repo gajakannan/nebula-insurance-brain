@@ -1,0 +1,257 @@
+# F0013-S0006 — Compile, install and activate the GL release
+
+**Story ID:** F0013-S0006
+**Feature:** F0013 — Insurance Core GL ontology
+**Title:** Compile, install and activate the GL release
+**Priority:** Critical
+**Phase:** MVP — v0.1A
+**Status:** Draft
+
+## User Story
+
+**As a** domain steward (Sameer)
+**I want** the insurance-core and GL modules compiled into one composed release that pins `foundation@1` exactly, carries its projection mapping and is activated only when I have reviewed its impact report
+**So that** every downstream profile, run and assessment pins one reproducible GL meaning, and nothing uses it before it is reviewed.
+
+## Context & Background
+
+ADR-0081 D3, D4 and D8 provide deterministic compile, append-only install and the reviewed activation gate. EX-ONT-005 describes a composed GL release. The GL interchange example proposes `hasLimit → HAS_LIMIT`, `hasForm → HAS_FORM` and `hasTrigger → HAS_TRIGGER`. PM assumption A9 fixes the release scope.
+
+## Acceptance Criteria
+
+- [ ] **AC1:** Compiling the composed release twice from the same sources gives byte-identical `manifest.json`, `normalized.json`, `projection-mapping.json`, `release.ttl` and `release.jsonld`, committed under `ontology/releases/`. CI recompiles and compares.
+- [ ] **AC2:** The dependency lock pins `foundation@1` by its committed digest. Changing any foundation byte without a new foundation version is rejected with `DEPENDENCY_UNRESOLVED`; the foundation release is not modified.
+- [ ] **AC3:** The projection mapping lists every GL and insurance-core property as mapped (edge label, direction, endpoint types, required context) or omitted with a reason. `hasLimit`, `hasForm` and `hasTrigger` map to `HAS_LIMIT`, `HAS_FORM` and `HAS_TRIGGER`; derived inverses are omitted.
+- [ ] **AC4:** Install by a principal holding `ontology_release:install` writes all rows for the release in one transaction; reinstalling the same release reference is an idempotent no-op; an injected failure leaves no partial rows; a principal without the authorization grant is denied and the denial is audited.
+- [ ] **AC5:** The impact report against the tenant/KB's active predecessor is `complete`, lists every added term and constraint and reports unexamined populations (profiles, assessments, projections). Foundation terms show no change.
+- [ ] **AC6:** Activation without an approved review whose digests match the installed candidate is rejected. An `OntologySteward` review and activation appends one selection row each, audited; a concurrent activation loser is refused with `SELECTION_CONFLICT`.
+- [ ] **AC7:** Rollback to the previous selection appends a new selection row; GL slots and versions committed under the GL release are not rewritten, and predicates still resolve by their recorded release reference.
+
+## Edge Cases & Error Scenarios
+
+The composed release carries `foundation@1` as a locked member at its committed digest: installing it never installs different foundation content, and a tenant/KB that already holds `foundation@1` reuses that module version by digest (Phase B reconciliation R2). A review bound to a different candidate digest cannot authorize activation. An impact analysis exceeding its bound is `incomplete` and blocks activation.
+
+## Interaction Contract
+
+Entry points: the existing `python -m brain_ontology.cli` compile, install, impact, review and activate commands with a verified bearer token (ADR-0081 D5). Allowed: install by ServicePrincipal with `install`; review and activate by `OntologySteward`. Refused: missing grant, uninstalled dependency, unmatched or incomplete report. Success writes append-only rows in one transaction; proof is a fresh read of the release, report, review and selection. Every decision, including denials, is audited with actor, release digest and outcome. No screen.
+
+## Data Requirements
+
+Composed release reference, module digests, dependency lock, projection mapping and digest, term-to-predicate-key map, impact report, review and selection rows. All use the F0012 tables and contracts; any schema change is a Phase B decision.
+
+## Role-Based Visibility
+
+Authorization reuses ADR-0081 D5. Install: ServicePrincipal with the existing grant. Review, activate and rollback: `OntologySteward`. Read: existing scoped `read`. No new role or grant. See the [PRD role matrix](PRD.md#role-based-access).
+
+## Non-Functional Expectations
+
+Real PostgreSQL proof of atomic install, concurrency and audited selection. Compile and install times measured and recorded; no budget invented. At least 80% changed executable-code coverage in the later feature run.
+
+## Dependencies
+
+S0001–S0005 (module content). F0012 compiler, install, impact and activation runtime.
+
+## Out of Scope
+
+An AGE projection writer (F0034); profile and template artifacts in the manifest (F0015); activation in any production tenant.
+
+## Questions & Assumptions
+
+No open business-rule question. PM assumption A9 is in the [PRD](PRD.md#risks--assumptions). Release naming and file layout are Phase B decisions.
+
+## Definition of Done
+
+- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [ ] Double-compile digest comparison, dependency-lock refusal, install rollback injection, concurrent activation and audit queries on PostgreSQL.
+- [ ] Documentation and tracker state reflect observed results.
+- [ ] Required story-level review provenance is appended to STATUS.md in the feature action.
+# F0013-S0007 — Prove GL cases and reproducible delivery
+
+**Story ID:** F0013-S0007
+**Feature:** F0013 — Insurance Core GL ontology
+**Title:** Prove GL cases and reproducible delivery
+**Priority:** High
+**Phase:** MVP — v0.1A
+**Status:** Draft
+
+## User Story
+
+**As a** persistence engineer (Ingrid)
+**I want** the GL-owned teaching cases, time and name conventions, RDF export and runtime compatibility proven on the production release
+**So that** F0014, F0015, F0017, F0024 and F0065 can build on a GL release whose behavior has observed evidence.
+
+## Context & Background
+
+F0012 PRD assumption A4 moved Cedar Bridge cases EX-PC-016, EX-PC-018, EX-PC-019 and EX-PC-020 to F0013. EX-PC-002, EX-PC-004, EX-PC-008, EX-ONT-002 and EX-ONT-005 name F0013 as an owner. ADR-0064 and ADR-0066 assign `temporal_kind`, policy-period conventions and name kinds to F0013. Scope guard P-2 keeps time-mention resolution out of v0.1 (PM assumption A10).
+
+## Acceptance Criteria
+
+- [ ] **AC1:** EX-PC-002, EX-PC-004, EX-PC-016, EX-PC-018, EX-PC-019 and EX-PC-020 run on production insurance-core and GL IRIs with their expected and forbidden rows, and the `semantic_examples` and `semantic_rdf --require` gates pass. The illustrative namespace remains only in historical fixtures.
+- [ ] **AC2:** Every insurance-core and GL property declares `temporal_kind`. The policy-period time-of-day and time-zone conventions (for example 12:01 a.m. standard time at the named insured's address) are declared vocabulary a document's time context can cite; no time mention is resolved by this feature.
+- [ ] **AC3:** F0013 declares the name kinds (legal, trade, former, abbreviation, informal) as code values for the name carrier's `name_kind` under ADR-0066, and documents that program and other entity names use the `sys` name predicates; product names are code-value labels. A name never contributes to term or entity identity (Phase B reconciliation R3).
+- [ ] **AC4:** The composed release exports to RDF Turtle and JSON-LD that are isomorphic, and the declared subclass and inverse entailments are present. Domain and range export as validation-only annotations, so no reasoner infers a type from them.
+- [ ] **AC5:** EX-GL-001 and its cases use the production GL predicates for the each-occurrence limit, basis and currency with the same expected outcomes as before. Example and glossary entries for each new concept are maintained in `planning-mds/examples/README.md`.
+- [ ] **AC6:** The full engine test suite, F0011 contract conformance for any new or widened payload and the KG gates pass. Executable code added by this feature has at least 80% coverage, and compile and install timings are recorded.
+
+## Edge Cases & Error Scenarios
+
+An example still citing the illustrative namespace for a production concept fails AC1. A property missing `temporal_kind` fails validation (AC2). An endorsement that changes one scheduled location's limit leaves the other locations' limits unchanged in the example snapshot (§107.2).
+
+## Interaction Contract
+
+Entry points: the existing semantic example, RDF, contract-conformance and test commands, run offline or against a test PostgreSQL database by a developer or CI. No production data, editable state or user-facing save. Results are recorded as run artifacts.
+
+## Data Requirements
+
+Example records and snapshots on production IRIs, expected results, RDF exports, conformance and coverage reports. Example file layout and digests follow the existing generators.
+
+## Role-Based Visibility
+
+No new principal or grant. Test principals use existing roles only. See the [PRD role matrix](PRD.md#role-based-access).
+
+## Non-Functional Expectations
+
+Deterministic example and RDF results. Zero model calls. At least 80% changed executable-code coverage.
+
+## Dependencies
+
+S0001–S0006. The existing semantic example, RDF and contract-conformance gates.
+
+## Out of Scope
+
+Time-mention resolution, alignment and automated deciders (v0.2+, P-2); F0065 assessment execution; AGE projection (F0034); property, auto, umbrella and workers' compensation cases beyond their GL rows.
+
+## Questions & Assumptions
+
+No open business-rule question. PM assumption A10 is in the [PRD](PRD.md#risks--assumptions). Which product and program name kinds exist is a Phase B vocabulary decision.
+
+## Definition of Done
+
+- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [ ] Recorded case log, RDF isomorphism and entailment output, conformance, full-suite and coverage reports.
+- [ ] Documentation and tracker state reflect observed results.
+- [ ] Required story-level review provenance is appended to STATUS.md in the feature action.
+---
+template: tracker-governance
+version: 1.1
+applies_to: product-manager, architect, code-reviewer, quality-engineer
+---
+
+# Tracker Governance Contract
+
+This document defines how planning trackers stay current and trustworthy.
+
+## Why This Exists
+
+- `REGISTRY.md`, `ROADMAP.md`, `STORY-INDEX.md`, `BLUEPRINT.md`, and per-feature `STATUS.md` are operational controls.
+- Feature/story state transitions must update tracker state in the same change set.
+
+## Authoritative Tracker Roles
+
+- `{PRODUCT_ROOT}/planning-mds/features/REGISTRY.md`: authoritative feature inventory, status, and folder paths. (In a compiled-projection repo, the feature **tables** are generated fenced regions from the feature shards via `tracker_gen.py`; the surrounding prose stays authored.)
+- `{PRODUCT_ROOT}/planning-mds/features/ROADMAP.md`: authoritative sequencing view (`Now / Next / Later / Completed`).
+- `{PRODUCT_ROOT}/planning-mds/features/STORY-INDEX.md`: auto-generated story rollup from strict story filenames.
+- `{PRODUCT_ROOT}/planning-mds/features/F{NNNN}-{slug}/STATUS.md`: authoritative feature execution state and deferred follow-ups.
+- `{PRODUCT_ROOT}/planning-mds/BLUEPRINT.md`: baseline strategy snapshot; must not contradict tracker state.
+
+## Ownership
+
+- Product Manager: updates tracker docs during planning changes.
+- Architect: validates tracker consistency at planning-to-build handoff. Owns the required signoff matrix at planning time — sets which roles are mandatory for each feature's completion.
+- Implementers: update feature `STATUS.md` when story state changes.
+- Code Reviewer: blocks approval when tracker drift is detected.
+- Quality Engineer: validates acceptance criteria coverage and records test signoff evidence.
+- Security Reviewer: records security signoff when included in required signoff roles.
+
+## Signoff Governance (Mandatory)
+
+- Every feature `STATUS.md` must include:
+  - `Required Signoff Roles`
+  - `Story Signoff Provenance`
+- Minimum required roles for features marked `Done` or moved to archive:
+  - `Quality Engineer`
+  - `Code Reviewer`
+- Architect adds additional required roles based on risk/scope:
+  - `Security Reviewer` — for authn/authz, access control, identity/session, secrets, sensitive data boundaries, or policy changes
+  - `DevOps` — for runtime/deployability or environment-contract changes
+  - `Architect` — when architecture-sensitive exceptions or tradeoffs require explicit acceptance
+- Every required role must have story-level provenance entries for every story in scope with:
+  - pass verdict (`PASS` or `APPROVED`)
+  - reviewer identity
+  - review date
+  - concrete evidence path(s)
+- Product Manager must not close or archive a feature until all required signoffs pass.
+
+## Provenance Boundary Rules (Mandatory)
+
+- Signoff provenance is solution execution evidence and must live outside `agents/`.
+- `agents/**` may define process/templates/checklists, but is never accepted as completion evidence.
+- Provenance `Evidence` should point to project outputs such as:
+  - `{PRODUCT_ROOT}/planning-mds/**` (reviews, test plans, security evidence, tracker updates)
+  - implementation/test artifacts in `{PRODUCT_ROOT}/engine/**`, `{PRODUCT_ROOT}/experience/**`, `{PRODUCT_ROOT}/neuron/**`, `docs/**`, or CI outputs
+
+## Lifecycle Rules
+
+- Feature lifecycle states: `Draft` -> `In Progress` -> `Done` -> `Archived`.
+- `Done` means implementation complete and signoff evidence captured in `STATUS.md`.
+- `Done` may include a `Deferred Non-Blocking Follow-ups` section in `STATUS.md`; deferments must not change overall completion state.
+- Archived features must:
+  - live under `{PRODUCT_ROOT}/planning-mds/features/archive/`
+  - be listed under `Archived Features` in `REGISTRY.md`
+  - appear in `ROADMAP.md` under `Completed`, not `Now/Next/Later`.
+
+## Orphaned Story Rule (Mandatory)
+
+Before marking a feature `Done` or moving to `Archived`, the PM must verify that all non-completed stories are either:
+
+1. **Explicitly deferred** in `STATUS.md` `Deferred Non-Blocking Follow-ups` with a tracking link to a new or existing feature, or
+2. **Promoted** to a new feature ID in `REGISTRY.md` if the scope warrants standalone tracking.
+
+No story file may be archived in a `Not Started` or `In Progress` state without a rehoming decision recorded in the closeout. This prevents future work from being silently buried in the archive.
+
+## Story File Rules
+
+- Story files must follow `F{NNNN}-S{NNNN}-{slug}.md`.
+- Non-story documents in feature folders must not start with `F{NNNN}-S{NNNN}`.
+- Story IDs in file content must match filename prefix.
+
+## Mandatory Sync Triggers
+
+Update trackers immediately when any of the following occurs:
+
+1. A feature is created, renamed, moved, or archived.
+2. A story is added, removed, renamed, or moved.
+3. A feature/story status changes (including done/archive transitions).
+4. Roadmap prioritization or sequencing changes.
+5. Blueprint feature/story status text changes.
+
+## Required Validation Commands
+
+Run these before declaring planning or feature execution complete:
+
+```bash
+python3 agents/product-manager/scripts/validate-stories.py {PRODUCT_ROOT}/planning-mds/features/F{NNNN}-{slug}/
+python3 agents/product-manager/scripts/generate-story-index.py {PRODUCT_ROOT}/planning-mds/features/
+python3 agents/product-manager/scripts/validate-trackers.py
+```
+
+## Definition of Fresh Trackers
+
+All conditions must pass:
+
+- [ ] Every `REGISTRY.md` folder path exists and points to the correct active/archive location.
+- [ ] `ROADMAP.md` links resolve and align with current feature state.
+- [ ] `STORY-INDEX.md` story count and links match current strict story files.
+- [ ] `BLUEPRINT.md` linked feature/story paths resolve and match archive status.
+- [ ] No non-story file is parsed as a story.
+- [ ] For every feature in `Done` or `Archived`, required signoff roles have story-level passing provenance evidence for each story in `STATUS.md`.
+
+## Feature Evidence Contract
+
+Done / Archived governed features must cite canonical feature evidence package files, not broad solution artifacts:
+
+- Story signoff `Evidence` paths must resolve under `{PRODUCT_ROOT}/planning-mds/operations/evidence/runs/{RUN_ID}/...`.
+- The feature index root must carry an approved `latest-run.json`.
+- `validate-trackers.py` calls `validate-feature-evidence.py --stage G6` after tracker validation; final `G8`/`closeout` validation runs by the closeout action after tracker results are logged. This non-circular sequence is mandatory.
+- Retired features (`Terminal Status = Abandoned` or `Superseded`) are registry-only and never satisfy completion-evidence requirements.
+- Product effective-date baseline: governed completed-terminal features closed or archived on or after `2026-05-19` require canonical feature evidence. Pre-contract archived features are skipped unless an `Evidence Reentry Date` on or after `2026-05-19` is present.

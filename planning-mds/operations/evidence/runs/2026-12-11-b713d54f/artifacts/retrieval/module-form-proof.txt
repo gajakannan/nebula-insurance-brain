@@ -1,0 +1,36 @@
+    assert terms["insurance.location"]["parents"] == ["foundation.place"]
+    roles = {t["id"] for t in terms.values() if t.get("code_of") == "foundation.role-kind"}
+    assert {
+        "insurance.role-kind.issuing-carrier",
+        "insurance.role-kind.managing-general-agent",
+    } <= roles
+
+
+def test_s0001_future_classes_have_no_runtime_surfaces(release: Any) -> None:
+    terms = _terms(release)
+    future = {
+        "insurance." + name
+        for name in (
+            "quote",
+            "binder",
+            "renewal",
+            "claim",
+            "loss",
+            "premium",
+            "rate",
+            "exposure",
+            "risk",
+            "underwriting-decision",
+        )
+    }
+    for term_id in future:
+        assert "no predicate, constraint or projection" in terms[term_id]["definition"]
+    for path in (INSURANCE, GL):
+        module = _module(path)
+        assert not any(
+            t.get("domain") in future or t.get("range") in future for t in module["terms"]
+        )
+        assert not any(c["subject"] in future for c in module["constraints"])
+
+
+def test_s0002_relations_identifiers_and_product_composition(release: Any) -> None:

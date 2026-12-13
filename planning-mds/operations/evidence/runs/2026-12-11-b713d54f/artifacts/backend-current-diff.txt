@@ -1,0 +1,50 @@
+diff --git a/engine/packages/brain-factslots/src/brain_factslots/answers.py b/engine/packages/brain-factslots/src/brain_factslots/answers.py
+index ec958dd..0a5996b 100644
+--- a/engine/packages/brain-factslots/src/brain_factslots/answers.py
++++ b/engine/packages/brain-factslots/src/brain_factslots/answers.py
+@@ -7,6 +7,8 @@ a slot the caller is authorized to commit to. Legacy pilot slots bypass it.
+ 
+ from __future__ import annotations
+ 
++import json
++
+ from collections.abc import Mapping
+ from datetime import datetime
+ from typing import Any
+@@ -105,6 +107,14 @@ class FactAnswerPolicy:
+             if owner != slot.owner:
+                 raise FactAnswerRejected(AnswerReason.ABSENCE_SCOPE_OUT_OF_SCOPE)
+         if answer.value is not None:
++            if answer.value.value_type == ValueType.MONEY and any(
++                spec.name == "basis" for spec in contract.qualifiers
++            ):
++                # WHY: money is committed after slot resolution, so compare
++                # against the stored identity here, before any version write.
++                basis = next((q for q in slot.qualifiers if q.name == "basis"), None)
++                if basis is None or json.loads(basis.canonical) != answer.value.canonical.get("basis"):
++                    raise FactAnswerRejected(AnswerReason.BASIS_QUALIFIER_MISMATCH)
+             await self._check_value_detail(slot, answer)
+             # WHY: a member's immutable identity is derived from its value; a
+             # different canonical value must resolve its own member slot.
+diff --git a/engine/packages/brain-ontology/src/brain_ontology/compiler.py b/engine/packages/brain-ontology/src/brain_ontology/compiler.py
+index 5a70ebc..741941e 100644
+--- a/engine/packages/brain-ontology/src/brain_ontology/compiler.py
++++ b/engine/packages/brain-ontology/src/brain_ontology/compiler.py
+@@ -102,6 +102,8 @@ def normalize_term(term: Mapping[str, Any], namespace: str) -> dict[str, Any]:
+             out[name] = sorted(out[name])
+     if "aliases" in out:
+         out["aliases"] = sorted(out["aliases"], key=lambda a: (a["tag"], a["value"]))
++    if "qualifiers" in out:
++        out["qualifiers"] = sorted(out["qualifiers"], key=lambda q: q["name"])
+     predicate = term.get("predicate")
+     if predicate is not None:
+         out["predicate_key"] = f"{namespace}:{predicate['local_name']}@v{predicate['major']}"
+@@ -140,7 +142,7 @@ def predicate_entry(term: Mapping[str, Any]) -> dict[str, Any]:
+         "cardinality": cardinality,
+         "value_type": value_type,
+         "temporal_kind": term["temporal_kind"],
+-        "qualifiers": [],
++        "qualifiers": term.get("qualifiers", []),
+         "member_key_source": member,
+         "basis_required": value_type == "money",
+     }

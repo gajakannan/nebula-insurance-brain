@@ -1,0 +1,69 @@
+engine/packages/brain-ontology/src/brain_ontology/service.py:100:            return await self._execution.mutate(
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:379:    async def predicates(self, scope: Scope, release_refs: Sequence[str]) -> list[PredicateRow]:
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:409:                code_of = row.normalized.get("code_of")
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:411:                if isinstance(code_of, str) and isinstance(term_id, str):
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:412:                    codes.setdefault(row.release_ref, {}).setdefault(code_of, set()).add(term_id)
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:417:                    code_of: frozenset(values)
+engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py:418:                    for code_of, values in codes.get(row.release_ref, {}).items()
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:5:`AuthorizationExecution.mutate` with INTERPRET). `authorized_scope` comes from that
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:31:    canonical_qualifiers,
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:43:    canonical_value,
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:57:        "qualifiers",
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:112:    qualifiers: tuple[CanonicalQualifier, ...]
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:143:        """Steps 2-3: predicate key, contract shape, qualifiers and member value."""
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:164:        qualifiers, entity_refs = canonical_qualifiers(key.get("qualifiers", {}), contract)
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:165:        declarations = {spec.name: spec for spec in contract.qualifiers}
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:166:        for qualifier in qualifiers:
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:167:            allowed = declarations[qualifier.name].allowed_codes
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:179:                member = canonical_value(
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:193:            qualifiers,
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:220:        authorized_scope: tuple[UUID, UUID],
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:229:        await prepare_registry(self._registry, authorized_scope, [key.get("predicate_release_ref")])
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:231:        tenant_id, knowledge_base_id = authorized_scope
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:236:            await self._check_scope(request, authorized_scope, subject)
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:237:            # WHY: native callers may omit qualifiers or use noncanonical UUID
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:240:            raw_qualifiers = key.get("qualifiers")
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:241:            if raw_qualifiers is None:
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:242:                raw_qualifiers = {}
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:243:            assert isinstance(raw_qualifiers, Mapping)  # established by _parse
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:250:                "qualifiers": {
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:251:                    name: canonical_value(item).canonical for name, item in raw_qualifiers.items()
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:269:                request.qualifiers,
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:276:                await self._store.insert_qualifiers(header, request.qualifiers, at)
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:375:            and tuple(sorted(await self._store.qualifiers(stored.id)))
+engine/packages/brain-factslots/src/brain_factslots/resolution.py:376:            == tuple(sorted(identity.qualifiers))
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:145:        async with self._session.begin_nested():
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:211:    async def qualifiers(self, slot_id: UUID) -> tuple[CanonicalQualifier, ...]:
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:216:                FactSlotQualifierRow.canonical_value,
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:222:            CanonicalQualifier(r.qualifier_name, ValueType(r.value_type), r.canonical_value)
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:226:    async def insert_qualifiers(
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:227:        self, slot: StoredSlot, qualifiers: Sequence[CanonicalQualifier], at: datetime
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:229:        for qualifier in qualifiers:
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:237:                    canonical_value=qualifier.canonical,
+engine/packages/brain-persistence/src/brain_persistence/fact_slots.py:325:        return replace(_stored(row), qualifiers=await self.qualifiers(slot_id))
+engine/packages/brain-domain/src/brain_domain/fact_slots.py:4:normalized qualifiers), plus the object entity for a RELATIONSHIP slot and the
+engine/packages/brain-domain/src/brain_domain/fact_slots.py:25:    canonical_value,
+engine/packages/brain-domain/src/brain_domain/fact_slots.py:131:    allowed_codes: frozenset[str] | None = None
+engine/packages/brain-domain/src/brain_domain/fact_slots.py:140:    qualifiers: tuple[QualifierSpec, ...] = ()
+engine/packages/brain-domain/src/brain_domain/fact_slots.py:164:def canonical_qualifiers(
+engine/packages/brain-domain/src/brain_domain/fact_slots.py:167:    """Canonicalize qualifiers against the contract (ADR-0077 D3).
+engine/packages/brain-domain/src/brain_domain/fact_slots.py:169:    Omitted qualifiers contribute nothing; explicit null is rejected and never
+engine/packages/brain-domain/src/brain_domain/fact_slots.py:170:    treated as omitted. Returns the sorted qualifiers and any entity references
+engine/packages/brain-domain/src/brain_domain/fact_slots.py:176:    declared = {spec.name: spec for spec in contract.qualifiers}
+engine/packages/brain-domain/src/brain_domain/fact_slots.py:191:            value = canonical_value(item, expected=spec.value_type)
+engine/packages/brain-domain/src/brain_domain/fact_slots.py:199:    missing = [s.name for s in contract.qualifiers if s.required and s.name not in raw]
+engine/packages/brain-domain/src/brain_domain/fact_slots.py:223:    qualifiers: tuple[CanonicalQualifier, ...]  # sorted by name
+engine/packages/brain-domain/src/brain_domain/fact_slots.py:237:            "qualifiers": [q.to_row() for q in sorted(self.qualifiers)],
+engine/packages/brain-factslots/src/brain_factslots/answers.py:27:from brain_domain.fact_values import ValueType, iso4217_minor_units
+engine/packages/brain-factslots/src/brain_factslots/answers.py:73:    async def canonical_value(
+engine/packages/brain-factslots/src/brain_factslots/answers.py:78:        authorized_scope: tuple[UUID, UUID],
+engine/packages/brain-factslots/src/brain_factslots/answers.py:84:        if slot.owner != authorized_scope:  # pragma: no cover - the commit lock checks it first
+engine/packages/brain-factslots/src/brain_factslots/answers.py:88:        await prepare_registry(self._registry, authorized_scope, [slot.predicate_release_ref])
+engine/packages/brain-factslots/src/brain_factslots/answers.py:110:                spec.name == "basis" for spec in contract.qualifiers
+engine/packages/brain-factslots/src/brain_factslots/answers.py:118:                    minor_units = iso4217_minor_units().get(str(answer.value.canonical["currency"]))
+engine/packages/brain-factslots/src/brain_factslots/answers.py:123:                        minor_units is not None and len(fraction) > minor_units
+engine/packages/brain-factslots/src/brain_factslots/answers.py:128:                basis = next((q for q in slot.qualifiers if q.name == "basis"), None)
+engine/packages/brain-factslots/src/brain_factslots/answers.py:132:                    raise FactAnswerRejected(AnswerReason.BASIS_QUALIFIER_MISMATCH)
+engine/packages/brain-factslots/src/brain_factslots/answers.py:146:        self, slot_id: UUID, *, authorized_scope: tuple[UUID, UUID]
+engine/packages/brain-factslots/src/brain_factslots/answers.py:150:        `canonical_value`, which refuses it."""
+engine/packages/brain-factslots/src/brain_factslots/answers.py:154:        await prepare_registry(self._registry, authorized_scope, [slot.predicate_release_ref])

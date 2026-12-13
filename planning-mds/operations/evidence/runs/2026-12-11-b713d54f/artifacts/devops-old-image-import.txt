@@ -1,0 +1,5 @@
+Command: docker run --rm --network host --mount type=bind,src=/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain,target=/app/brain brain-contracts-engine:ci-local uv run --no-sync --project engine --group contract-build python -c 'import sys,brain_ontology,brain_factslots,psycopg,jsonschema,pydantic; print(sys.version); print("engine runtime imports ready"); print("ontology=" + brain_ontology.__file__); print("factslots=" + brain_factslots.__file__)'
+Execution: outside sandbox (Docker socket / WSL interop)
+Exit code: 1
+
+ModuleNotFoundError: No module named 'brain_ontology'
