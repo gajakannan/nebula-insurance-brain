@@ -3,7 +3,7 @@
 **Created:** 2026-12-12
 **Author:** Claude / Architect
 **Status:** Phase B approved 2026-12-12 by operator token `approve-phase-b` (R1–R3 confirmed); re-approved 2026-12-12 in Phase B rework run `2026-12-11-55bce0f4` by operator token `approve-phase-b` (R4, answer-boundary basis check)
-**Plan Run:** 2026-12-11-f7db6927 (A+B, new)
+**Plan Run:** 2026-12-11-f7db6927 (A+B, new); drift-reconcile remediation in feature run `2026-12-13-bc44f6c0` (see the section before the Knowledge-Graph Binding Plan)
 **Requirements:** Phase A approved 2026-12-12 (operator reply `approve phase a`); seven stories, 46 ACs; G1 decisions D1–D4; assumptions A1–A10.
 **Governing design:** [ADR-0084](../../../architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md) (Proposed), on the as-built [ADR-0081](../../../architecture/decisions/ADR-0081-foundation-ontology-authoring-and-release-runtime.md) runtime.
 
@@ -93,6 +93,8 @@ ADR-0079 compatibility classification:
 The Backend Developer owns runtime changes; the Architect owns authored schemas/API and regeneration semantics. QE verifies source generation, round trips and F0007/F0008/F0012 regressions; Security verifies that refusals stay after authorization and write no version.
 
 ### G0 supplement — GL-only amount constraints
+
+> **Superseded 2026-12-13 by RM-02** (drift-reconcile run `2026-12-13-bc44f6c0`): the guard now keys on any money contract that declares a `basis` qualifier, which for `insurance-gl@1` is exactly the three GL predicates below. The rest of this binding (ordering, snapshot, no rounding) is unchanged.
 
 Runtime inspection found that generic `canonical_money` deliberately accepts negative values and arbitrary fractional precision; existing tests preserve that behavior. S0004 AC3 and its scale edge already require stricter GL values. Preserve generic/static/foundation/legacy contracts and implement the accepted GL rule at the new qualified GL answer boundary only:
 
@@ -217,6 +219,31 @@ No new service or composition change: the API keeps the per-request `ReleasePred
 ## Planning Status and Follow-ups
 
 Phase B approved 2026-12-12 (`approve-phase-b`). Independent plan-review run `2026-12-11-20ef65d0` is READY; G0 in feature run `2026-12-11-b713d54f` resolves AR-M1 above without changing approved insurance semantics. ADR-0084 stays Proposed until its acceptance proofs are recorded.
+
+## Drift-Reconcile Remediation (feature run `2026-12-13-bc44f6c0`)
+
+**Trigger:** independent feature review `2026-12-13-89b8cdfd` returned CONDITIONALLY DONE: 0 critical, 1 high, 15 medium and 21 low findings. The operator chose a full drift-reconcile rerun of approved run `2026-12-11-b713d54f` (rerun_of) covering all 37 findings. The approved run stays historical: no file in it is edited. G8 of this run supersedes it through `patch-prior-manifest.py`.
+
+**Base and head:** `scm.base_ref` is `85d19c2`, the PR #85 merge on `main`. The remediation source is committed on branch `fix/F0013-review-remediation` before G2. `scm.head_ref` records that commit, so the reviewed source set and the merged source set are identical (FR-CR-02). Any source change after the G3 reviews forces those reviews to run again.
+
+No new story, acceptance criterion, business rule, reason code, route, grant, migration or ontology release byte is introduced. Both shipped releases (`foundation@1`, `insurance-gl@1`) must stay byte-identical.
+
+| ID | Findings | Change | Owner | Proof |
+|---|---|---|---|---|
+| RM-01 | FR-OPS-01, FR-PM-03 | Done before G0. An annotated tag `evidence/F0013-base` on `9cf9de4` was pushed to origin, making the prior run's baseline reachable on `main`. Main CI run 49119349473 (attempt 2) is green across all 6 jobs. | DevOps | `gh run view 49119349473`; `git ls-remote --tags origin` |
+| RM-02 | FR-ARCH-01, FR-CR-04 | Generalise the two GL-only guards. (a) The compiler foundation-reuse guard (S0001 AC3) applies to every non-foundation module, replacing the `{insurance-core, general-liability}` list. (b) The `FactAnswerPolicy` nonnegative and ISO 4217 minor-unit guard applies to every money contract that declares a `basis` qualifier, replacing the GL key list. In the shipped releases exactly `gl:limit`, `gl:deductible` and `gl:retention` match, so behaviour is unchanged. This supersedes the "G0 supplement — GL-only amount constraints" binding. Shared semantics: run blast.py before editing and amend ADR-0084. | Architect + Backend | Unit tests: a non-GL money predicate with a basis qualifier is guarded; a money predicate without a basis qualifier is unchanged; a third module copying a foundation label is refused. Both releases pass `compile --check`. |
+| RM-03 | FR-CR-05, FR-ARCH-06, FR-ARCH-02 | ADR-0084 text: D6 lists location as optional context (matching the code and the projection mapping). D3 states that the location `range` is enforced at authoring time, while runtime checks KB-scope only until F0017. Record RM-02 as an amendment. Prepare an ADR-0084 acceptance request for the operator at G4. Acceptance remains an operator decision. | Architect | ADR diff; G4 decision record |
+| RM-04 | FR-QE-02, FR-QE-05, FR-QE-06 | Tests. S0006 AC2: change a foundation byte without a new version and expect `DEPENDENCY_UNRESOLVED`. S0001 AC1: range and missing-digest variants on the F0013 modules. S0004 AC3: deny-before-resolve ordering asserted with a resolution spy. S0004 AC5: audit row tied to the commit. S0006 AC6: activation audit rows asserted. Split the aggregated `check_rdf` proof into per-AC assertions, and cite node IDs for S0001 AC4. | QE + Backend | Engine and PostgreSQL suites in the runtime containers |
+| RM-05 | FR-CR-07, FR-CR-03 | Teaching-validator robustness: explicit errors instead of KeyError, a single `normalized.json` read, and no circular re-import. Wrap the three lines over 120 characters in `build_insurance_gl_examples.py`. The example output bytes must not change. | Backend | `scripts/validation/tests`; example `--check` byte identity |
+| RM-06 | FR-CR-06, FR-SEC-04, FR-OPS-06 | CI. Add `BRAIN_REQUIRE_POSTGRES=1` so that an unreachable PostgreSQL fails, rather than skips, integration tests in `runtime-stack`; the local skip convention is kept. Add a top-level `permissions: contents: read`, pin every action to a commit SHA, and set `persist-credentials: false` on checkouts that do not push. Restore the host Python 3.13 foundation and insurance-gl `compile --check` in `runtime-suites`. | DevOps | Workflow YAML check; branch CI run |
+| RM-07 | FR-SEC-03, FR-OPS-04 | Hash-locked constraints for the `semantic-validation` stage (rdflib, pyshacl, owlrl and their transitive dependencies), installed with `--require-hashes`. | DevOps | Image build; `check_pins.py`; RDF proof in the rebuilt image |
+| RM-08 | FR-OPS-05 | The installed-wheel probe calls `iso4217_minor_units()` from site-packages. | DevOps + Backend | `installed_probe.py` in the contracts job |
+| RM-09 | FR-ARCH-04, FR-ARCH-05 | KG. Bind the ISO minor-units JSON, the `brain-domain/pyproject.toml` package-data change and the generated schema copies. Correct the F0013 feature note and the adr:0084 node note. Add a superseded-by header to the archived module design YAMLs, citing as-built pins and reconciliations R5/R7/R8. Edit `kg-source/**` only, then run `compile.py`. | Architect | `validate.py --check-symbols --check-drift --check-decisions`; G7 reconciliation |
+| RM-10 | FR-PM-04, FR-PM-05, FR-PM-07, FR-PM-08 | Trackers at the G8 archive-move checkpoint: close the AC checklist from the proof map, mark BLUEPRINT stories Done and remove F0013 from "remaining", record the SEC-01 resolution in STATUS, ROADMAP and BLUEPRINT, and update GETTING-STARTED. | Product Manager | `validate-trackers.py`; story-index currency |
+| RM-11 | FR-PM-01, FR-PM-02, FR-PM-06, FR-PM-09, FR-CR-01, FR-CR-02, FR-SEC-01, FR-SEC-02, FR-SEC-05, FR-OPS-02, FR-OPS-03, FR-QE-03, FR-QE-04, FR-QE-07, FR-ARCH-03 | Fresh evidence in this run over the committed head. Full code, security and deployability reviews, including the PR #85 delta. `security_sensitive_scope: true` because of the dependency and container exposure. All four scan classes rerun. The SEC-01 raw severities (1 critical, 3 high) are reclassified honestly and resolved with the 0-advisory re-audit. A durable full-suite JUnit result for the final tree is kept in the repo. The fixture change is disclosed. A traceability statement covers the bundled PR #85 content. The prior run is superseded at G8, never edited. | All roles | G2–G8 validators |
+| RM-12 | FR-CR-03 (framework) | In nebula-agents, make `check-code-quality.py` accept file paths and fail on an empty scan set. This is outside FEATURE_ID, so it is a separate framework branch, and the product pin does not change in this run. | Framework | Framework tests |
+
+**Knowledge-graph delta:** no new canonical node. RM-02 and RM-06 to RM-09 touch existing bound source; RM-09 adds bindings for the unbound surfaces listed above. G7 reconciles against the G0 pre-build receipt of this run.
 
 ## Knowledge-Graph Binding Plan
 

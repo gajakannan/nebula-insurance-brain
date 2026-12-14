@@ -17,10 +17,11 @@ HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
 CMD ["uv", "run", "--no-sync", "--project", "engine", "--group", "contract-build", "python", "scripts/contracts/generate.py", "--check"]
 
 # F0013 teaching/module proofs use the separately declared planning RDF tools.
-# Keep these out of the deployed engine package dependency graph.
+# Keep these out of the deployed engine package dependency graph. The full
+# transitive set is hash-locked so the image rebuilds identically (F0013 RM-07).
 FROM engine-validation AS semantic-validation
-RUN uv pip install --python /opt/venvs/engine/bin/python \
-    rdflib==7.1.4 pyshacl==0.30.1 owlrl==7.1.4
+RUN uv pip install --python /opt/venvs/engine/bin/python --require-hashes \
+    -r docker/contracts/semantic-rdf-requirements.txt
 HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
     CMD uv run --no-sync --project engine --group contract-build python -c "import brain_ontology,rdflib,pyshacl,owlrl"
 CMD ["uv", "run", "--no-sync", "--project", "engine", "--group", "contract-build", "python", "scripts/validation/validate_semantic_rdf.py", "--require"]

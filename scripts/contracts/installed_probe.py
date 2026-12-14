@@ -43,6 +43,17 @@ def main() -> None:
                 "Editable/source import leaked into the installation proof"
             )
         prefixes[name] = str(location.relative_to(sys.prefix))
+    # F0013 RM-08: the packaged ISO 4217 minor-unit snapshot (brain-domain
+    # package-data `data/*.json`) must load from site-packages, not the checkout.
+    from brain_domain.fact_values import iso4217_minor_units
+
+    minor_units = iso4217_minor_units()
+    if (
+        minor_units.get("USD") != 2
+        or minor_units.get("JPY") != 0
+        or minor_units.get("KWD") != 3
+    ):
+        raise AssertionError("Installed ISO 4217 minor-unit snapshot is missing or wrong")
     bundle = ContractBundle.installed()
     fixtures = json.loads(pathlib.Path("/packages/fixtures.json").read_bytes())
     preparation = json.loads(pathlib.Path("/packages/preparation.json").read_bytes())
@@ -88,6 +99,7 @@ def main() -> None:
                     "assertion-v2",
                 ],
                 "installed_paths": prefixes,
+                "iso4217_minor_units": len(minor_units),
                 "versions": {
                     name: importlib.metadata.version(name)
                     for name in (

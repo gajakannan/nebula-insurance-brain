@@ -196,7 +196,8 @@ def iso4217_codes() -> frozenset[str]:
 def iso4217_minor_units() -> Mapping[str, int | None]:
     """Offline SIX minor-unit snapshot; null means no declared scale bound.
 
-    This supplies the GL predicate policy only. It does not change the pinned
+    This supplies the basis-qualified money answer policy only (ADR-0084
+    amendment, F0013 run 2026-12-13-bc44f6c0). It does not change the pinned
     alphabetic allowlist or the generic exact-money carrier's precision.
     """
     raw = (

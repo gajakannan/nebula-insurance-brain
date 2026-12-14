@@ -8,6 +8,7 @@ from pathlib import Path
 
 import build_insurance_gl_examples as build
 import yaml
+from rdf_values import render
 from jsonschema import Draft202012Validator
 
 # The exact alphabetic resource consumed by brain_domain.fact_values.iso4217_codes.
@@ -139,7 +140,11 @@ def example_outcome(root: Path, data: dict) -> dict:
     if "location_limits" in data:
         # Independent counterfactual snapshot, not a temporal commit implementation.
         values = dict(data["location_limits"])
-        change = data["location_endorsement"]
+        change = data.get("location_endorsement")
+        if change is None:
+            raise ValueError(
+                "F0013: a location_limits case must declare its location_endorsement"
+            )
         values[change["location"]] = change["amount"]
         result["location_limits"] = values
     return result
@@ -163,12 +168,7 @@ def validate_structure(root: Path) -> list[str]:
         for module in normalized["modules"]
         for c in module["normalized"]["constraints"]
     }
-    terms = {
-        row["iri"]
-        for row in json.loads((root / build.RELEASE / "normalized.json").read_text())[
-            "terms"
-        ]
-    }
+    terms = {row["iri"] for row in normalized["terms"]}
     for entity in projected["entities"]:
         if entity["type"] not in terms:
             findings.append(f"F0013: undeclared entity type {entity['type']}")
@@ -228,12 +228,24 @@ def validate_structure(root: Path) -> list[str]:
     return findings
 
 
-def check_rdf(root: Path) -> list[str]:
+def _rdf_graph(root: Path):  # type: ignore[no-untyped-def]
+    from rdflib import Graph
+
+    return Graph().parse(root / build.TARGET / "snapshot.ttl", format="turtle")
+
+
+def rdf_queries(root: Path) -> list[dict]:
+    folder = root / build.TARGET
+    return yaml.safe_load((folder / "expected-results.yaml").read_text())["queries"]
+
+
+def check_rdf_integrity(root: Path, graph=None) -> list[str]:  # type: ignore[no-untyped-def]
+    """Turtle/JSON-LD isomorphism and generated-fixture currency."""
     from rdflib import Graph
     from rdflib.compare import isomorphic
 
     folder = root / build.TARGET
-    graph = Graph().parse(folder / "snapshot.ttl", format="turtle")
+    graph = graph if graph is not None else _rdf_graph(root)
     findings = []
     if not isomorphic(
         graph, Graph().parse(folder / "snapshot.jsonld", format="json-ld")
@@ -242,22 +254,34 @@ def check_rdf(root: Path) -> list[str]:
     for path, content in build.outputs(root).items():
         if (root / path).read_text() != content:
             findings.append(f"F0013: stale generated production fixture {path}")
-    expected = yaml.safe_load((folder / "expected-results.yaml").read_text())
-    from validate_semantic_rdf import render
+    return findings
 
-    for query in expected["queries"]:
-        rows = sorted(
-            [render(value) for value in row]
-            for row in graph.query((folder / query["file"]).read_text())
-        )
-        wanted = sorted([[str(value) for value in row] for row in query["rows"]])
-        if rows != wanted:
-            findings.append(f"F0013 {query['file']}: expected {wanted}, got {rows}")
-        for pattern in query.get("forbidden", []):
-            if any(
-                len(row) == len(pattern)
-                and all(a == "*" or a == b for a, b in zip(pattern, row))
-                for row in rows
-            ):
-                findings.append(f"F0013 {query['file']}: forbidden row {pattern}")
+
+def check_rdf_query(root: Path, query: dict, graph=None) -> list[str]:  # type: ignore[no-untyped-def]
+    """One declared production query: exact expected rows and no forbidden row."""
+    folder = root / build.TARGET
+    graph = graph if graph is not None else _rdf_graph(root)
+    findings = []
+    rows = sorted(
+        [render(value) for value in row]
+        for row in graph.query((folder / query["file"]).read_text())
+    )
+    wanted = sorted([[str(value) for value in row] for row in query["rows"]])
+    if rows != wanted:
+        findings.append(f"F0013 {query['file']}: expected {wanted}, got {rows}")
+    for pattern in query.get("forbidden", []):
+        if any(
+            len(row) == len(pattern)
+            and all(a == "*" or a == b for a, b in zip(pattern, row))
+            for row in rows
+        ):
+            findings.append(f"F0013 {query['file']}: forbidden row {pattern}")
+    return findings
+
+
+def check_rdf(root: Path) -> list[str]:
+    graph = _rdf_graph(root)
+    findings = check_rdf_integrity(root, graph)
+    for query in rdf_queries(root):
+        findings += check_rdf_query(root, query, graph)
     return findings

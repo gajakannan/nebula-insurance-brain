@@ -30,6 +30,10 @@ async def pg_session_factory() -> AsyncIterator[async_sessionmaker[AsyncSession]
         async with engine.connect() as connection:
             await connection.execute(text("SELECT 1"))
     except Exception as exc:  # noqa: BLE001 - any connection failure means "skip"
+        # F0013 RM-06: CI sets BRAIN_REQUIRE_POSTGRES=1 so a required PostgreSQL
+        # proof step fails instead of passing with every test skipped.
+        if os.environ.get("BRAIN_REQUIRE_POSTGRES") == "1":
+            pytest.fail(f"Postgres required but not reachable at {_database_url()}: {exc}")
         pytest.skip(f"Postgres not reachable at {_database_url()}: {exc}")
     yield make_session_factory(engine)
     await engine.dispose()

@@ -466,6 +466,110 @@ def test_s0001_negative_compiles_are_stable(tmp_path: Path, mutation: str, expec
         assert "foundation.account" in messages and "insurance.shadow-account" in messages
 
 
+def _foundation_dependency() -> str:
+    return next(
+        d for d in _module(INSURANCE)["module"]["dependencies"] if d.startswith("foundation@")
+    )
+
+
+@pytest.mark.parametrize(
+    "dependency",
+    [
+        pytest.param("foundation@latest", id="latest"),
+        pytest.param("foundation@>=1#sha256:{digest}", id="range"),
+        pytest.param("foundation@1", id="missing-digest"),
+    ],
+)
+def test_s0001_ac1_inexact_foundation_dependency_is_unresolved(
+    tmp_path: Path, dependency: str
+) -> None:
+    # FR-QE-02 (run 2026-12-13-bc44f6c0): every AC1 variant on the real F0013 module.
+    digest = _foundation_dependency().split("#sha256:", 1)[1]
+    data = _module(INSURANCE)
+    data["module"]["dependencies"] = [
+        dependency.format(digest=digest) if d.startswith("foundation@") else d
+        for d in data["module"]["dependencies"]
+    ]
+    request = _mutated_request(tmp_path, INSURANCE, data)
+    with pytest.raises(CompileFailed) as exc:
+        compile_release(request, root=REPO)
+    assert "DEPENDENCY_UNRESOLVED" in {i.code for i in exc.value.issues}
+
+
+def test_s0006_ac2_foundation_byte_change_without_new_version_is_unresolved(
+    tmp_path: Path,
+) -> None:
+    # FR-QE-02 (run 2026-12-13-bc44f6c0): one changed foundation byte, still version 1,
+    # no longer matches the digest insurance-core and general-liability pinned.
+    release_dir = REPO / "ontology/releases/foundation/1"
+    before = {p.name: p.read_bytes() for p in sorted(release_dir.iterdir())}
+    data = _module(FOUNDATION)
+    assert data["module"]["version"] == 1
+    term = next(t for t in data["terms"] if t["id"] == "foundation.account")
+    term["definition"] = term["definition"] + " "  # one trailing byte; same version
+    request = _mutated_request(tmp_path, FOUNDATION, data)
+    with pytest.raises(CompileFailed) as exc:
+        compile_release(request, root=REPO)
+    unresolved = [i for i in exc.value.issues if i.code == "DEPENDENCY_UNRESOLVED"]
+    assert unresolved and any("foundation@1" in i.message for i in unresolved)
+    assert {p.name: p.read_bytes() for p in sorted(release_dir.iterdir())} == before
+
+
+@pytest.mark.parametrize(
+    "field, expected",
+    [("labels", "LABEL_PREFERRED_DUPLICATE"), ("definition", "IDENTITY_REUSE_REJECTED")],
+)
+def test_foundation_reuse_guard_covers_any_composed_module(
+    tmp_path: Path, field: str, expected: str
+) -> None:
+    # FR-ARCH-01 / FR-CR-04 (ADR-0084 amendment): a future line-of-business module
+    # composed on foundation is refused like insurance-core, without an engine change.
+    account = next(t for t in _module(FOUNDATION)["terms"] if t["id"] == "foundation.account")
+    gl_term = _module(GL)["terms"][0]
+    shadow = {
+        "id": "property.shadow-account",
+        "kind": "class",
+        "labels": {"en-US": "Synthetic property shadow account"},
+        "definition": "Synthetic property-module concept for the foundation reuse refusal test.",
+        "parents": ["foundation.account"],
+        "examples": gl_term["examples"],
+        "regression_cases": gl_term["regression_cases"],
+    }
+    shadow[field] = copy.deepcopy(account[field])
+    module = {
+        "authoring_schema": "ontology-module-authoring/v1",
+        "module": {
+            "id": "commercial-property",
+            "version": 1,
+            "predicate_namespace": "prop",
+            "dependencies": [_foundation_dependency()],
+        },
+        "terms": [shadow],
+        "constraints": [],
+        "projection": [],
+    }
+    path = tmp_path / "commercial-property" / "module.yaml"
+    path.parent.mkdir(parents=True)
+    path.write_text(yaml.safe_dump(module, sort_keys=False))
+    request = tmp_path / "release.yaml"
+    request.write_text(
+        yaml.safe_dump(
+            {
+                "name": "insurance-gl",
+                "sequence": 1,
+                "modules": [str(p) for p in (FOUNDATION, INSURANCE, GL, path)],
+                "changes": [],
+                "predecessor": str(REPO / "ontology/releases/foundation/1"),
+            }
+        )
+    )
+    with pytest.raises(CompileFailed) as exc:
+        compile_release(request, root=REPO)
+    hits = [i for i in exc.value.issues if i.code == expected]
+    assert hits and "foundation.account" in hits[0].message
+    assert "property.shadow-account" in hits[0].message
+
+
 @pytest.mark.parametrize(
     "bad",
     [

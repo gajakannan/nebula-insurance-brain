@@ -193,12 +193,19 @@ async def test_gl_money_preserves_exact_declared_scale_and_unbounded_na_values(
     assert canonical["value"]["amount"] == expected
 
 
-@pytest.mark.parametrize("namespace", ["test", "fnd"])
-async def test_non_gl_qualified_money_keeps_prior_negative_precision_behavior(scene, namespace):
+@pytest.mark.parametrize("namespace", ["test", "fnd", "prop"])
+@pytest.mark.parametrize("amount", ["-1", "1.234"])
+async def test_any_basis_qualified_money_is_guarded_whatever_its_namespace(
+    scene, namespace, amount
+):
+    # ADR-0084 amendment (run 2026-12-13-bc44f6c0, FR-ARCH-01): the guard keys on
+    # the declared basis qualifier, so a future line-of-business module's coverage
+    # amount is refused the same way as gl:limit, with no engine change.
     contract = replace(contract_from_row(row()), key=PredicateKey(namespace, "limit", 1))
     registry = StaticPredicateRegistry((contract,))
     slot = await resolve(scene, registry, key(scene, contract))
-    canonical = await FactAnswerPolicy(registry, scene.store).canonical_value(
-        slot.slot_id, answer(amount="-1.2345"), authorized_scope=(scene.tenant, scene.kb)
-    )
-    assert canonical["value"]["amount"] == "-1.2345"
+    with pytest.raises(FactAnswerRejected) as exc:
+        await FactAnswerPolicy(registry, scene.store).canonical_value(
+            slot.slot_id, answer(amount=amount), authorized_scope=(scene.tenant, scene.kb)
+        )
+    assert exc.value.reason == AnswerReason.DECIMAL_INVALID
