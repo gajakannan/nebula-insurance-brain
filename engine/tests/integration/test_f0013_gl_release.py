@@ -366,11 +366,11 @@ async def test_gl_review_activation_concurrency_and_rollback_preserve_slot_pin(
     # FR-QE-05 (S0006 AC6): the GL review and its activation are each one row whose
     # decision is an allowed authorization plus its audited operation record.
     audited = w.rows(
-        "SELECT 'review', a.event_type, a.decision, a.operation_outcome "
+        "SELECT 'review', a.event_type, a.decision, a.operation_outcome, a.reason_code "
         "FROM ontology_release_review r JOIN audit_event a ON a.decision_id = r.decision_id "
         "WHERE r.id = %s "
         "UNION ALL "
-        "SELECT 'selection', a.event_type, a.decision, a.operation_outcome "
+        "SELECT 'selection', a.event_type, a.decision, a.operation_outcome, a.reason_code "
         "FROM ontology_release_selection s JOIN audit_event a ON a.decision_id = s.decision_id "
         "WHERE s.review_id = %s AND s.action = 'activate'",
         review,
@@ -380,8 +380,13 @@ async def test_gl_review_activation_concurrency_and_rollback_preserve_slot_pin(
     for kind, *event in audited:
         by_kind.setdefault(kind, []).append(tuple(event))
     assert set(by_kind) == {"review", "selection"}
-    expected_outcome = {"review": "recorded", "selection": "selected"}
+    expected = {
+        "review": ("ontology_release_review", "succeeded", "recorded"),
+        "selection": ("ontology_release_activate", "succeeded", "selected"),
+    }
     for kind, events in by_kind.items():
         assert [e for e in events if e[0] == "authorization_decision"][0][1] is True
         operations = [e for e in events if e[0] != "authorization_decision"]
-        assert len(operations) == 1 and operations[0][2] == expected_outcome[kind]
+        assert len(operations) == 1
+        event_type, _, outcome, reason = operations[0]
+        assert (event_type, outcome, reason) == expected[kind]
