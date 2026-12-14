@@ -6,10 +6,11 @@ import json
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-import build_insurance_gl_examples as build
 import yaml
-from rdf_values import render
 from jsonschema import Draft202012Validator
+
+import build_insurance_gl_examples as build
+from rdf_values import render
 
 # The exact alphabetic resource consumed by brain_domain.fact_values.iso4217_codes.
 # Read it directly so root planning checks remain usable without importing engine packages.

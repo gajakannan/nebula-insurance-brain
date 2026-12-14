@@ -155,9 +155,12 @@ jobs:
       # interpreter (Python 3.13) as well as in the 3.14.4 contracts container.
       - name: engine/ — ontology release locks recompile byte-identically (host Python)
         working-directory: engine
+        env:
+          UV_PROJECT_ENVIRONMENT: .venv-py313
         run: |
-          uv run python -m brain_ontology.cli --root .. compile --check ../ontology/releases/foundation/1/release.yaml
-          uv run python -m brain_ontology.cli --root .. compile --check ../ontology/releases/insurance-gl/1/release.yaml
+          uv run --locked --python 3.13 python --version
+          uv run --locked --python 3.13 python -m brain_ontology.cli --root .. compile --check ../ontology/releases/foundation/1/release.yaml
+          uv run --locked --python 3.13 python -m brain_ontology.cli --root .. compile --check ../ontology/releases/insurance-gl/1/release.yaml
       - name: engine/ — pytest, all packages (>=80% coverage each, checked per-package below)
         working-directory: engine
         run: uv run pytest -q

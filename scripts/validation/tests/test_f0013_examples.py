@@ -63,6 +63,17 @@ def test_exact_production_query_rows_and_forbidden_rows(query_file):
     assert examples.check_rdf_query(ROOT, query) == []
 
 
+def test_per_query_check_reports_mismatch_and_forbidden_rows():
+    # CR-R3 (run 2026-12-13-bc44f6c0): a per-AC node is falsifiable.
+    query = next(q for q in examples.rdf_queries(ROOT) if q["rows"])
+    width = len(query["rows"][0])
+    findings = examples.check_rdf_query(
+        ROOT, {**query, "rows": [], "forbidden": [["*"] * width]}
+    )
+    assert any("expected []" in f for f in findings)
+    assert any("forbidden row" in f for f in findings)
+
+
 def test_aggregate_rdf_gate_matches_the_split_checks():
     assert examples.check_rdf(ROOT) == []
 

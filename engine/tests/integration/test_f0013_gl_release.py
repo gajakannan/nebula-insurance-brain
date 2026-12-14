@@ -380,7 +380,8 @@ async def test_gl_review_activation_concurrency_and_rollback_preserve_slot_pin(
     for kind, *event in audited:
         by_kind.setdefault(kind, []).append(tuple(event))
     assert set(by_kind) == {"review", "selection"}
-    for events in by_kind.values():
+    expected_outcome = {"review": "recorded", "selection": "selected"}
+    for kind, events in by_kind.items():
         assert [e for e in events if e[0] == "authorization_decision"][0][1] is True
         operations = [e for e in events if e[0] != "authorization_decision"]
-        assert len(operations) == 1 and operations[0][2] != "denied"
+        assert len(operations) == 1 and operations[0][2] == expected_outcome[kind]
