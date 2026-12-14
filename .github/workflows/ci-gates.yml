@@ -159,8 +159,10 @@ jobs:
           UV_PROJECT_ENVIRONMENT: .venv-py313
         run: |
           uv run --locked --python 3.13 python --version
-          uv run --locked --python 3.13 python -m brain_ontology.cli --root .. compile --check ../ontology/releases/foundation/1/release.yaml
-          uv run --locked --python 3.13 python -m brain_ontology.cli --root .. compile --check ../ontology/releases/insurance-gl/1/release.yaml
+          for release in foundation insurance-gl; do
+            uv run --locked --python 3.13 python -m brain_ontology.cli --root .. \
+              compile --check "../ontology/releases/$release/1/release.yaml"
+          done
       - name: engine/ — pytest, all packages (>=80% coverage each, checked per-package below)
         working-directory: engine
         run: uv run pytest -q
