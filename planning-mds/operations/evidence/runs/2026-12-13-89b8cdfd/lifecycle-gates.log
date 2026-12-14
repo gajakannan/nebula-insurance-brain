@@ -1,0 +1,70 @@
+### FR0
+Command: python3 agents/scripts/run-gate.py --action feature-review --stage FR0 --feature F0013 --run-id 2026-12-13-89b8cdfd
+Stage: FR0
+Exit Code: 0
+Summary: feature run and diff lock recorded in action-context.md (FEATURE_RUN_ID 2026-12-11-b713d54f, DIFF_RANGE 9cf9de4f817e..85d19c2, RUN_DEVOPS=yes)
+Artifact: action-context.md
+
+### FR1
+Command: python3 agents/scripts/run-gate.py --action feature-review --stage FR1 --feature F0013 --run-id 2026-12-13-89b8cdfd
+Stage: FR1
+Exit Code: 0
+Summary: six role lanes completed (PM, Architect, QE, Code Reviewer, Security, DevOps); sections in feature-review-report.md
+Artifact: feature-review-report.md
+
+### FR2
+Command: python3 agents/scripts/run-gate.py --action feature-review --stage FR2 --feature F0013 --run-id 2026-12-13-89b8cdfd
+Stage: FR2
+Exit Code: 0
+Summary: 5/5 operations completed (fr2-validate-closeout, fr2-validate-trackers, fr2-kg-check-symbols, fr2-kg-check-drift, fr2-validate-templates); outputs re-captured below
+Artifact: gate-state.json
+
+Command: python3 agents/product-manager/scripts/validate-feature-evidence.py --product-root {NEBULA_PRODUCT_ROOT} --feature F0013 --stage closeout
+Stage: FR2
+Exit Code: 0
+Summary: Feature evidence validation passed (validated=1)
+Artifact: artifacts/fr2-validate-feature-evidence.txt
+
+Command: python3 agents/product-manager/scripts/validate-trackers.py --product-root {NEBULA_PRODUCT_ROOT}
+Stage: FR2
+Exit Code: 0
+Summary: result PASS
+Artifact: artifacts/fr2-validate-trackers.txt
+
+Command: python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/validate.py --check-symbols
+Stage: FR2
+Exit Code: 0
+Summary: knowledge-graph integrity checks passed (warning: declared edge type unused: supersedes)
+Artifact: artifacts/fr2-kg-check-symbols.txt
+
+Command: python3 {NEBULA_PRODUCT_ROOT}/scripts/kg/validate.py --check-drift
+Stage: FR2
+Exit Code: 0
+Summary: knowledge-graph integrity checks passed (warning: declared edge type unused: supersedes)
+Artifact: artifacts/fr2-kg-check-drift.txt
+
+Command: python3 agents/scripts/validate_templates.py
+Stage: FR2
+Exit Code: 0
+Summary: prompt templates align with action contracts
+Artifact: artifacts/fr2-validate-templates.txt
+
+Command: generate-story-index.py against a scratch copy of planning-mds/features, diffed against committed STORY-INDEX.md (currency check, no repair)
+Stage: FR2
+Exit Code: 0
+Summary: 95 story files; no diff — STORY-INDEX.md is current
+Artifact: artifacts/fr2-story-index-currency.txt
+
+### FR3
+Command: python3 agents/scripts/run-gate.py --action feature-review --stage FR3 --feature F0013 --run-id 2026-12-13-89b8cdfd
+Stage: FR3
+Exit Code: 0
+Summary: findings cite raw evidence; aggregator re-verified key findings (see gate-decisions.md FR3)
+Artifact: gate-decisions.md
+
+### FR4
+Command: python3 agents/scripts/gate_policy.py --profile review-family --variant feature ... ; run-gate.py --stage FR4
+Stage: FR4
+Exit Code: 0
+Summary: CONDITIONALLY DONE (validation PASS, critical 0, high 1)
+Artifact: artifacts/fr4-gate-policy.json
