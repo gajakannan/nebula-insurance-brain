@@ -1,0 +1,212 @@
+2026-12-13T23:18:57-05:00
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.81kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for ghcr.io/astral-sh/uv:0.11.31
+#2 ...
+
+#3 [internal] load metadata for docker.io/library/python:3.14.4-slim
+#3 DONE 0.5s
+
+#2 [internal] load metadata for ghcr.io/astral-sh/uv:0.11.31
+#2 DONE 0.6s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 349B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [uv 1/1] FROM ghcr.io/astral-sh/uv:0.11.31@sha256:ecd4de2f060c64bea0ff8ecb182ddf46ba3fcccdc8a60cfdbaf20d1a047d7437
+#6 resolve ghcr.io/astral-sh/uv:0.11.31@sha256:ecd4de2f060c64bea0ff8ecb182ddf46ba3fcccdc8a60cfdbaf20d1a047d7437 0.1s done
+#6 DONE 0.1s
+
+#7 [engine-validation 1/6] FROM docker.io/library/python:3.14.4-slim@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727
+#7 resolve docker.io/library/python:3.14.4-slim@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727
+#7 resolve docker.io/library/python:3.14.4-slim@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727 0.1s done
+#7 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 16.78MB 0.2s done
+#5 DONE 0.2s
+
+#8 [engine-validation 2/6] COPY --from=uv /uv /uvx /usr/local/bin/
+#8 CACHED
+
+#9 [engine-validation 3/6] RUN useradd --create-home --uid 1000 app     && mkdir -p /app/brain /opt/venvs     && chown app:app /app/brain /opt/venvs
+#9 CACHED
+
+#10 [engine-validation 4/6] WORKDIR /app/brain
+#10 CACHED
+
+#11 [engine-validation 5/6] COPY --chown=app:app . .
+#11 DONE 1.0s
+
+#12 [engine-validation 6/6] RUN uv sync --project engine --group contract-build --locked
+#12 0.706 Using CPython 3.14.4 interpreter at: /usr/local/bin/python3
+#12 0.706 Creating virtual environment at: /opt/venvs/engine
+#12 0.724 Resolved 96 packages in 3ms
+#12 0.778    Building brain-testing @ file:///app/brain/engine/packages/brain-testing
+#12 0.779    Building brain-api @ file:///app/brain/engine/apps/api
+#12 0.780    Building brain-assertions @ file:///app/brain/engine/packages/brain-assertions
+#12 0.781    Building brain-content @ file:///app/brain/engine/packages/brain-content
+#12 0.781    Building brain-domain @ file:///app/brain/engine/packages/brain-domain
+#12 0.782    Building brain-factslots @ file:///app/brain/engine/packages/brain-factslots
+#12 0.782    Building brain-ontology @ file:///app/brain/engine/packages/brain-ontology
+#12 0.783    Building brain-persistence @ file:///app/brain/engine/packages/brain-persistence
+#12 0.783    Building brain-provenance @ file:///app/brain/engine/packages/brain-provenance
+#12 0.784    Building brain-review @ file:///app/brain/engine/packages/brain-review
+#12 0.785    Building brain-security @ file:///app/brain/engine/packages/brain-security
+#12 0.785    Building brain-temporal @ file:///app/brain/engine/packages/brain-temporal
+#12 0.786    Building brain-worker @ file:///app/brain/engine/apps/worker
+#12 0.786    Building brain-contracts @ file:///app/brain/engine/packages/brain-contracts
+#12 0.787    Building brain-jobs @ file:///app/brain/engine/packages/brain-jobs
+#12 1.130 Downloading pygments (1.2MiB)
+#12 1.137 Downloading uvloop (4.1MiB)
+#12 1.137 Downloading cryptography (4.5MiB)
+#12 1.138 Downloading ruff (9.8MiB)
+#12 1.141 Downloading mypy (14.5MiB)
+#12 1.142 Downloading pydantic-core (2.0MiB)
+#12 1.144 Downloading datamodel-code-generator (2.3MiB)
+#12 1.145 Downloading psycopg-binary (5.0MiB)
+#12 1.147 Downloading sqlalchemy (3.2MiB)
+#12 1.148 Downloading ast-serialize (1.2MiB)
+#12 1.148 Downloading black (2.0MiB)
+#12 1.149 Downloading asyncpg (3.3MiB)
+#12 4.678  Downloaded pygments
+#12 4.854  Downloaded ast-serialize
+#12 5.585  Downloaded black
+#12 5.705  Downloaded pydantic-core
+#12 5.946  Downloaded datamodel-code-generator
+#12 6.711  Downloaded sqlalchemy
+#12 6.732  Downloaded asyncpg
+#12 7.132  Downloaded uvloop
+#12 7.232  Downloaded cryptography
+#12 7.321  Downloaded psycopg-binary
+#12 8.203  Downloaded ruff
+#12 8.841  Downloaded mypy
+#12 11.18       Built brain-assertions @ file:///app/brain/engine/packages/brain-assertions
+#12 11.22       Built brain-api @ file:///app/brain/engine/apps/api
+#12 11.23       Built brain-ontology @ file:///app/brain/engine/packages/brain-ontology
+#12 11.23       Built brain-review @ file:///app/brain/engine/packages/brain-review
+#12 11.23       Built brain-jobs @ file:///app/brain/engine/packages/brain-jobs
+#12 11.23       Built brain-persistence @ file:///app/brain/engine/packages/brain-persistence
+#12 11.24       Built brain-testing @ file:///app/brain/engine/packages/brain-testing
+#12 11.24       Built brain-worker @ file:///app/brain/engine/apps/worker
+#12 11.24       Built brain-contracts @ file:///app/brain/engine/packages/brain-contracts
+#12 11.24       Built brain-security @ file:///app/brain/engine/packages/brain-security
+#12 11.25       Built brain-domain @ file:///app/brain/engine/packages/brain-domain
+#12 11.25       Built brain-factslots @ file:///app/brain/engine/packages/brain-factslots
+#12 11.25       Built brain-temporal @ file:///app/brain/engine/packages/brain-temporal
+#12 11.25       Built brain-provenance @ file:///app/brain/engine/packages/brain-provenance
+#12 11.25       Built brain-content @ file:///app/brain/engine/packages/brain-content
+#12 11.25 Prepared 90 packages in 10.52s
+#12 11.37 Installed 90 packages in 119ms
+#12 11.37  + aiosqlite==0.22.1
+#12 11.37  + alembic==1.19.1
+#12 11.37  + annotated-doc==0.0.5
+#12 11.37  + annotated-types==0.8.0
+#12 11.37  + anyio==4.15.0
+#12 11.37  + argcomplete==3.7.2
+#12 11.37  + ast-serialize==0.9.0
+#12 11.37  + asyncpg==0.31.0
+#12 11.37  + attrs==26.1.0
+#12 11.37  + black==26.10.1
+#12 11.37  + brain-api==0.1.0 (from file:///app/brain/engine/apps/api)
+#12 11.37  + brain-assertions==0.1.0 (from file:///app/brain/engine/packages/brain-assertions)
+#12 11.37  + brain-content==0.1.0 (from file:///app/brain/engine/packages/brain-content)
+#12 11.37  + brain-contracts==0.1.0 (from file:///app/brain/engine/packages/brain-contracts)
+#12 11.37  + brain-domain==0.1.0 (from file:///app/brain/engine/packages/brain-domain)
+#12 11.37  + brain-factslots==0.1.0 (from file:///app/brain/engine/packages/brain-factslots)
+#12 11.37  + brain-jobs==0.1.0 (from file:///app/brain/engine/packages/brain-jobs)
+#12 11.37  + brain-ontology==0.1.0 (from file:///app/brain/engine/packages/brain-ontology)
+#12 11.37  + brain-persistence==0.1.0 (from file:///app/brain/engine/packages/brain-persistence)
+#12 11.37  + brain-provenance==0.1.0 (from file:///app/brain/engine/packages/brain-provenance)
+#12 11.37  + brain-review==0.1.0 (from file:///app/brain/engine/packages/brain-review)
+#12 11.37  + brain-security==0.1.0 (from file:///app/brain/engine/packages/brain-security)
+#12 11.37  + brain-temporal==0.1.0 (from file:///app/brain/engine/packages/brain-temporal)
+#12 11.37  + brain-testing==0.1.0 (from file:///app/brain/engine/packages/brain-testing)
+#12 11.37  + brain-worker==0.1.0 (from file:///app/brain/engine/apps/worker)
+#12 11.37  + build==1.6.1
+#12 11.37  + casbin==1.43.0
+#12 11.37  + cffi==2.1.1
+#12 11.37  + click==8.5.0
+#12 11.37  + coverage==7.16.0
+#12 11.37  + cryptography==50.0.1
+#12 11.37  + datamodel-code-generator==0.96.0
+#12 11.37  + fastapi==0.141.1
+#12 11.37  + genson==1.4.0
+#12 11.37  + greenlet==3.5.5
+#12 11.37  + h11==0.16.0
+#12 11.37  + httpcore2==2.12.0
+#12 11.37  + httptools==0.8.0
+#12 11.37  + httpx2==2.12.0
+#12 11.37  + idna==3.19
+#12 11.37  + inflect==7.6.0
+#12 11.37  + iniconfig==2.3.0
+#12 11.37  + isort==8.0.1
+#12 11.37  + jaraco-functools==4.6.0
+#12 11.37  + jinja2==3.1.6
+#12 11.37  + jsonschema==4.26.0
+#12 11.37  + jsonschema-specifications==2025.9.1
+#12 11.37  + librt==0.15.0
+#12 11.37  + mako==1.4.1
+#12 11.37  + markupsafe==3.0.3
+#12 11.37  + more-itertools==11.2.1
+#12 11.37  + mypy==2.3.1
+#12 11.37  + mypy-extensions==1.1.0
+#12 11.37  + packaging==26.3
+#12 11.37  + pathspec==1.1.1
+#12 11.37  + platformdirs==4.14.5
+#12 11.37  + pluggy==1.6.0
+#12 11.37  + psycopg==3.3.5
+#12 11.37  + psycopg-binary==3.3.5
+#12 11.37  + pycparser==3.0
+#12 11.37  + pydantic==2.13.5
+#12 11.37  + pydantic-core==2.46.5
+#12 11.37  + pygments==2.21.0
+#12 11.37  + pyjwt==2.15.0
+#12 11.37  + pyproject-hooks==1.3.3
+#12 11.37  + pytest==9.1.1
+#12 11.37  + pytest-asyncio==1.4.0
+#12 11.37  + pytest-cov==7.1.0
+#12 11.37  + python-dotenv==1.2.3
+#12 11.37  + pytokens==0.4.1
+#12 11.37  + pyyaml==6.0.3
+#12 11.37  + referencing==0.37.0
+#12 11.37  + rfc3986-validator==0.1.1
+#12 11.37  + rfc8785==0.1.4
+#12 11.37  + rpds-py==2026.6.3
+#12 11.37  + ruff==0.16.6
+#12 11.37  + setuptools==84.1.0
+#12 11.37  + simpleeval==1.0.7
+#12 11.37  + sqlalchemy==2.0.52
+#12 11.37  + starlette==1.6.0
+#12 11.37  + truststore==0.10.4
+#12 11.37  + typeguard==4.6.0
+#12 11.37  + types-pyyaml==6.0.12.20260815
+#12 11.37  + typing-extensions==4.16.0
+#12 11.37  + typing-inspection==0.4.4
+#12 11.37  + uvicorn==0.52.4
+#12 11.37  + uvloop==0.22.1
+#12 11.37  + watchfiles==1.2.0
+#12 11.37  + websockets==17.1
+#12 11.37  + wheel==0.48.0
+#12 DONE 11.7s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 5.2s done
+#13 exporting manifest sha256:c7e39cd230621f1842c55f971a5caa1014cee9cc7054410ac3346b614e5525c1 0.0s done
+#13 exporting config sha256:c930cb2471942034b56b8504b7c12c40038164391ef93c61d4fb1f835824e2f6 0.0s done
+#13 exporting attestation manifest sha256:cf4e07e0c9f75157cf0bad124159ae8118126b47fb9499e5e2ebe9059862113f 0.1s done
+#13 exporting manifest list sha256:590a982210d85cb73f858020514a3e34302854cba5886d248fab985344942124
+#13 exporting manifest list sha256:590a982210d85cb73f858020514a3e34302854cba5886d248fab985344942124 0.0s done
+#13 naming to docker.io/library/brain-f0013-engine:2026-12-13-bc44f6c0 done
+#13 unpacking to docker.io/library/brain-f0013-engine:2026-12-13-bc44f6c0
+#13 unpacking to docker.io/library/brain-f0013-engine:2026-12-13-bc44f6c0 4.2s done
+#13 DONE 9.6s

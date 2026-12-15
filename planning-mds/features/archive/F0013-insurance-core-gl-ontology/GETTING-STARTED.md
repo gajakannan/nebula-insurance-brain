@@ -4,7 +4,7 @@ Implementation guide for the feature action. Planning state: plan run `2026-12-1
 
 ## Feature run resume
 
-Canonical `NEBULA_PRODUCT_ROOT`: `/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain` (environment selection normalized at setup). Keep feature run ID `2026-12-11-b713d54f` across sessions, and pass `--feature F0013` to every `run-gate.py` call. The prerequisite independent plan-review run `2026-12-11-20ef65d0` is READY. Feature G0/G1 passed; implementation evidence and reviews are in progress. G4 operator completion approval remains pending.
+Canonical `NEBULA_PRODUCT_ROOT`: `/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain` (environment selection normalized at setup). Keep feature run ID `2026-12-11-b713d54f` across sessions, and pass `--feature F0013` to every `run-gate.py` call. The prerequisite independent plan-review run `2026-12-11-20ef65d0` is READY. Feature G0/G1 passed; implementation, reviews and G4 operator approval are complete (feature run `2026-12-11-b713d54f`, re-proved and superseded by drift-reconcile run `2026-12-13-bc44f6c0`). The feature is Done and archived.
 
 From `/home/gajap/uSandbox/repos/nebula/nebula-agents`:
 
@@ -13,7 +13,7 @@ python3 agents/scripts/resume-brief.py --product-root /home/gajap/uSandbox/repos
 python3 agents/scripts/project_context.py --product-root /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain --action feature
 ```
 
-Read the [PRD](PRD.md), [STATUS](STATUS.md), the seven stories, the [assembly plan](feature-assembly-plan.md), proposed [ADR-0084](../../../architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md), the two module designs and the run's gate decisions. Use the recorded feature run rather than restarting planning or minting another feature run.
+Read the [PRD](PRD.md), [STATUS](STATUS.md), the seven stories, the [assembly plan](feature-assembly-plan.md), [ADR-0084] (Accepted 2026-12-14)(../../../architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md), the two module designs and the run's gate decisions. Use the recorded feature run rather than restarting planning or minting another feature run.
 
 ## Implementation files and verification
 

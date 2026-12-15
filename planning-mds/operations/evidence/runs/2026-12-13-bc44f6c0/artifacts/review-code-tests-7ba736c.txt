@@ -1,0 +1,21 @@
+# G3 Code Reviewer re-review test rerun — head 7ba736c (tracked worktree == 7ba736c), 2026-12-14T03:47:47-05:00
+# repo bind-mounted read-only; --no-cov; images rebuilt at G2 from 7ba736c (artifacts/g2-image-*.txt)
+
+$ [semantic image, --network none] pytest test_f0013_examples.py test_f0013_gl_rdf.py test_check_pins.py test_f0013_qualifiers.py test_f0013_modules.py
+...........................................................              [100%]
+131 passed in 9.66s
+
+$ [semantic image, COVERAGE_FILE=/tmp/.cov] pytest test_f0013_examples.py::test_per_query_check_reports_mismatch_and_forbidden_rows --cov=scripts/validation --cov-report=term-missing
+scripts/validation/insurance_gl_examples.py                161    129    20%   23-24, 33-151, 155-229, 245-258, 284-288
+1 passed in 0.60s
+=> lines 271 and 278 (CR-R3 failure branches) are executed by the new test.
+
+$ [engine image, --network host, BRAIN_REQUIRE_POSTGRES=1] pytest engine/tests/integration/test_f0013_gl_release.py -rs
+.......................                                                  [100%]
+23 passed in 21.80s
+
+$ [engine image] SEC-R6 probe: test_factslot_answers.py with BRAIN_REQUIRE_POSTGRES=1 stops at the harness admin-URL guard first
+  (message carries no URL): 'Failed: BRAIN_REQUIRE_POSTGRES=1 but BRAIN_MIGRATION_ADMIN_URL is unset'
+$ [engine image] direct probe of engine/tests/integration/conftest.py with BRAIN_DATABASE_URL=postgresql+asyncpg://brain:s3cretpw@localhost:5432/brain
+display: postgresql+asyncpg://brain:***@localhost:5432/brain
+raw contains secret: True | display contains secret: False

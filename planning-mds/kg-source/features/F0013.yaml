@@ -45,14 +45,18 @@ notes:
 - 'PM G8 closeout 2026-12-12: operator approved with approve; feature run 2026-12-11-b713d54f, seven stories/46
   ACs delivered. Source semantics and bindings reconciled by Architect at G7; PM changes only lifecycle path/status.
   ADR-0084 remains Proposed. F0013-SEC-01 is owned non-blocking maintenance; SEC-02 caller trace repaired.'
+- 'Drift-reconcile run 2026-12-13-bc44f6c0 G8 closeout 2026-12-14 (operator approve): feature review 2026-12-13-89b8cdfd findings
+  remediated on committed head 1de6d09; GL-only guards generalised with ADR-0084 amended and Accepted by the operator;
+  trackers repaired; supersedes run 2026-12-11-b713d54f.'
 phase: v0.1A
 roadmap_section: Completed
 roadmap_order: 14
 rationale: 'Completed and archived 2026-12-12 in feature run 2026-12-11-b713d54f: two composed ontology modules,
   release-scoped qualified GL money, exact commit/refusal/readback, reproducible examples and CI proof; all seven
-  stories and 46 ACs pass, 49 role signoffs. No migration or new route/grant/screen/model call; ADR-0084 Proposed.'
-validation_gate: "Met in feature run 2026-12-11-b713d54f: G0\u2013G7 passing, operator G4 approve, all required\
-  \ signoffs, final PM closeout checks recorded in the run."
+  stories and 46 ACs pass, 49 role signoffs. No migration or new route/grant/screen/model call. Re-proved and
+  superseded by drift-reconcile run 2026-12-13-bc44f6c0 (feature review 2026-12-13-89b8cdfd); ADR-0084 Accepted 2026-12-14.'
+validation_gate: "Met in feature run 2026-12-13-bc44f6c0 (drift-reconcile of 2026-12-11-b713d54f): G0\u2013G7 passing on committed\
+  \ head 1de6d09, operator G4 approve, 49 signoffs, final PM closeout checks recorded in the run."
 depends_on:
 - feature:F0007
 - feature:F0012
@@ -173,5 +177,5 @@ story_mappings:
   - schema:commercial-pc-example
   - schema:ontology-release-manifest-v1
 archived_date: '2026-12-12'
-completion_state: Done / Archived; accepted existing development-tool maintenance follow-up F0013-SEC-01 due 2026-12-19;
+completion_state: Done / Archived; re-proved in drift-reconcile run 2026-12-13-bc44f6c0; F0013-SEC-01 resolved;
   caller trace F0013-SEC-02 resolved at G7.

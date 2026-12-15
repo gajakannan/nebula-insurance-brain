@@ -1,0 +1,503 @@
+2026-12-14T03:35:33-05:00
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+.................FF..................................................... [ 79%]
+.....................................................................F.. [ 82%]
+........................................................................ [ 85%]
+..........................F............................................. [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+......                                                                   [100%]
+=================================== FAILURES ===================================
+__ test_dump_and_isolated_restore_preserve_bytes_indexes_and_date_lineage[1] ___
+
+date_services = (<function date_services.<locals>.service at 0x7c77da2bc880>, Principal(id=UUID('c66dc65d-2c25-4c83-85c0-b5a5e1019f83'...ocks=(), tables=(), layout=()), <brain_worker.content_publication.AuthorizedContentPublisher object at 0x7c77d9f4be00>)
+database = 'postgresql://brain:brain@localhost:5432/f0004_8a6cc79f_migration_c44ce4f2e399'
+tmp_path = PosixPath('/tmp/pytest-of-app/pytest-0/test_dump_and_isolated_restore0')
+
+    @pytest.mark.parametrize("publication", [1, 2], indirect=True)
+    async def test_dump_and_isolated_restore_preserve_bytes_indexes_and_date_lineage(
+        date_services, database, tmp_path
+    ):
+        services, actor, human, bundle, publisher = date_services
+        verifier = ControlledHumanVerifier(human, bundle.manifest.version_id)
+        async with services(human_selections=verifier) as service:
+            candidate = await service.append_candidate(
+                actor,
+                artifact_id=bundle.key.artifact_id,
+                date=DocumentDateValue(precision="DAY", value="2024-02-29"),
+                basis=content_basis(bundle),
+                supersedes_id=None,
+                idempotency_key="restore-date",
+                trace_id="restore-date",
+            )
+            selected = await service.select(
+                actor,
+                artifact_id=bundle.key.artifact_id,
+                candidate_id=candidate.id,
+                expected_selection_id=None,
+                human_decision_id=verifier.selection(candidate.id),
+                reason="controlled restore fixture",
+                idempotency_key="restore-select",
+                trace_id="restore-select",
+            )
+            await service.select(
+                actor,
+                artifact_id=bundle.key.artifact_id,
+                candidate_id=None,
+                expected_selection_id=selected.id,
+                human_decision_id=verifier.selection(None, selected.id),
+                reason="explicit undated",
+                idempotency_key="restore-clear",
+                trace_id="restore-clear",
+            )
+        store = CheckpointStore(publisher.store.objects)
+        store.publish_run(
+            tenant_id=bundle.key.tenant_id,
+            knowledge_base_id=bundle.key.knowledge_base_id,
+            artifact_id=bundle.key.artifact_id,
+            artifact_key=bundle.key,
+            run_id=uuid4(),
+            files={
+                name: b"{}"
+                for name in ("result.json", "provenance.json", "graph.json", "metadata.json")
+            },
+            output_contract_version=2,
+            pipeline=PipelineIdentity(
+                name="controlled-restore-fixture", package_version="1", configuration_sha256="a" * 64
+            ),
+            document_date_selection_id=selected.id,
+        )
+        # Partial/unreferenced content is inventoried and reported, never promoted.
+        store.objects.create_exclusive("bundles/partial-fixture/source.pdf", b"partial")
+        with Session(publisher.queue.engine) as session, session.begin():
+            assertion = Assertion(
+                id=uuid4(),
+                run_id=None,
+                origin="HUMAN_REVIEW",
+                subject_type="Document",
+                slot_type="document_date",
+                value={"value": "2024-02-29"},
+                interpretation_basis="EXPLICIT",
+                tenant_id=bundle.key.tenant_id,
+                knowledge_base_id=bundle.key.knowledge_base_id,
+            )
+            session.add(assertion)
+            session.flush()
+            for block_id in ("#/texts/0", None):
+                session.add(
+                    AssertionEvidence(
+                        assertion_id=assertion.id,
+                        artifact_id=bundle.key.artifact_id,
+                        block_id=block_id,
+                        page=1,
+                        precision="span" if block_id else "page",
+                        tenant_id=bundle.key.tenant_id,
+                        knowledge_base_id=bundle.key.knowledge_base_id,
+                    )
+                )
+        before = _snapshot(database, tmp_path)
+        assert len(before["verified_artifacts"]) == 1 and len(before["verified_runs"]) == 1
+        assert "bundles/partial-fixture/source.pdf" in before["unreferenced_objects"]
+        assert before["database"]["document_date_selection"]["rows"] == 2
+        environment = os.environ | {
+            "BRAIN_WRITERS_QUIESCED": "1",
+            "BRAIN_OPS_PYTHON": sys.executable,
+            "BRAIN_OPS_DATABASE_URL": database,
+            "BRAIN_POSTGRES_DATABASE": database.rsplit("/", 1)[1],
+            "BRAIN_CONTENT_ROOT": str(tmp_path),
+            "BRAIN_BACKUP_ROOT": str(tmp_path.parent / (tmp_path.name + "-backups")),
+        }
+        # These tests run on the operator host with its existing Docker connection.
+        backup = subprocess.run(
+            ["bash", str(PRODUCT / "scripts/ops/backup.sh")],
+            env=environment,
+            text=True,
+            capture_output=True,
+            timeout=60,
+        )
+>       assert backup.returncode == 0, backup.stdout + backup.stderr
+E       AssertionError: {"database_revision": "0019", "verified_artifacts": 1, "verified_runs": 1, "unreferenced_objects": 1, "status": "verified"}
+E         /app/brain/scripts/ops/backup.sh: line 27: docker: command not found
+E         
+E       assert 127 == 0
+E        +  where 127 = CompletedProcess(args=['bash', '/app/brain/scripts/ops/backup.sh'], returncode=127, stdout='{"database_revision": "001...objects": 1, "status": "verified"}\n', stderr='/app/brain/scripts/ops/backup.sh: line 27: docker: command not found\n').returncode
+
+tests/integration/test_content_restore_v2.py:135: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, content and interpretation
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, principals audit and review
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, fact slots and commits
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Fenced document jobs and a completion outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, F0002 tenancy and AuthX substrate — expand (ADR-0061/0062).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, F0002 tenancy and AuthX — validate and constrain (ADR-0061).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, F0002 database safeguards (BLUEPRINT §4.11; operator scope amendment at G4, 2026-09-28).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, F0004 additive content contracts, indexes and append-only date history.
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, F0005 expand-only failure reason on document job events.
+INFO  [alembic.runtime.migration] Running upgrade 0009 -> 0010, F0005 expand-only: four more job failure reasons (Code Review H1/M1, 2026-10-27).
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, F0006 additive versioned assertion semantics and immutable evidence.
+INFO  [alembic.runtime.migration] Running upgrade 0011 -> 0012, F0007 FactSlot identity: additive identity columns and qualifier rows (ADR-0077 D8).
+INFO  [alembic.runtime.migration] 0012 preflight: uq_fact_slot_owner present; 0 legacy fact_slot rows kept
+INFO  [alembic.runtime.migration] Running upgrade 0012 -> 0013, Require a complete legacy/v1 FactSlot identity shape (F0007 review FR-H2).
+INFO  [alembic.runtime.migration] 0013 identity guard installed; existing FactSlot rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0013 -> 0014, F0008 fact-temporal/v1 contract and close-only immutability (ADR-0078).
+INFO  [alembic.runtime.migration] 0014 fact-temporal/v1 contract installed; 0 existing versions kept legacy
+INFO  [alembic.runtime.migration] Running upgrade 0014 -> 0015, F0008 review remediation: split lineage stays within one slot (FR-ARCH-L2).
+INFO  [alembic.runtime.migration] 0015 split-lineage same-slot guard installed
+INFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, F0009 provenance hooks: learning reservations and refused review submissions.
+INFO  [alembic.runtime.migration] 0016 F0009 provenance hooks installed; existing decisions keep a NULL marker
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, F0012 ontology releases: immutable release records and append-only selection.
+INFO  [alembic.runtime.migration] 0017 F0012 ontology release tables installed; no existing row touched
+INFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, F0021 browser sessions: login attempts, sessions, session events and the rejection throttle.
+INFO  [alembic.runtime.migration] Running upgrade 0018 -> 0019, F0010 change reasons: a CHECK guards the stored vocabulary (Proposed ADR-0083 D6).
+INFO  [alembic.runtime.migration] 0019 change-reason CHECK installed; existing rows preserved
+__ test_dump_and_isolated_restore_preserve_bytes_indexes_and_date_lineage[2] ___
+
+date_services = (<function date_services.<locals>.service at 0x7c7805815430>, Principal(id=UUID('cbb2a80c-12da-4c5e-8edb-cb0d65488d54'...], unavailable_reason=None),)), <brain_worker.content_publication.AuthorizedContentPublisher object at 0x7c77da6cf690>)
+database = 'postgresql://brain:brain@localhost:5432/f0004_8a6cc79f_migration_28d7fa469030'
+tmp_path = PosixPath('/tmp/pytest-of-app/pytest-0/test_dump_and_isolated_restore1')
+
+    @pytest.mark.parametrize("publication", [1, 2], indirect=True)
+    async def test_dump_and_isolated_restore_preserve_bytes_indexes_and_date_lineage(
+        date_services, database, tmp_path
+    ):
+        services, actor, human, bundle, publisher = date_services
+        verifier = ControlledHumanVerifier(human, bundle.manifest.version_id)
+        async with services(human_selections=verifier) as service:
+            candidate = await service.append_candidate(
+                actor,
+                artifact_id=bundle.key.artifact_id,
+                date=DocumentDateValue(precision="DAY", value="2024-02-29"),
+                basis=content_basis(bundle),
+                supersedes_id=None,
+                idempotency_key="restore-date",
+                trace_id="restore-date",
+            )
+            selected = await service.select(
+                actor,
+                artifact_id=bundle.key.artifact_id,
+                candidate_id=candidate.id,
+                expected_selection_id=None,
+                human_decision_id=verifier.selection(candidate.id),
+                reason="controlled restore fixture",
+                idempotency_key="restore-select",
+                trace_id="restore-select",
+            )
+            await service.select(
+                actor,
+                artifact_id=bundle.key.artifact_id,
+                candidate_id=None,
+                expected_selection_id=selected.id,
+                human_decision_id=verifier.selection(None, selected.id),
+                reason="explicit undated",
+                idempotency_key="restore-clear",
+                trace_id="restore-clear",
+            )
+        store = CheckpointStore(publisher.store.objects)
+        store.publish_run(
+            tenant_id=bundle.key.tenant_id,
+            knowledge_base_id=bundle.key.knowledge_base_id,
+            artifact_id=bundle.key.artifact_id,
+            artifact_key=bundle.key,
+            run_id=uuid4(),
+            files={
+                name: b"{}"
+                for name in ("result.json", "provenance.json", "graph.json", "metadata.json")
+            },
+            output_contract_version=2,
+            pipeline=PipelineIdentity(
+                name="controlled-restore-fixture", package_version="1", configuration_sha256="a" * 64
+            ),
+            document_date_selection_id=selected.id,
+        )
+        # Partial/unreferenced content is inventoried and reported, never promoted.
+        store.objects.create_exclusive("bundles/partial-fixture/source.pdf", b"partial")
+        with Session(publisher.queue.engine) as session, session.begin():
+            assertion = Assertion(
+                id=uuid4(),
+                run_id=None,
+                origin="HUMAN_REVIEW",
+                subject_type="Document",
+                slot_type="document_date",
+                value={"value": "2024-02-29"},
+                interpretation_basis="EXPLICIT",
+                tenant_id=bundle.key.tenant_id,
+                knowledge_base_id=bundle.key.knowledge_base_id,
+            )
+            session.add(assertion)
+            session.flush()
+            for block_id in ("#/texts/0", None):
+                session.add(
+                    AssertionEvidence(
+                        assertion_id=assertion.id,
+                        artifact_id=bundle.key.artifact_id,
+                        block_id=block_id,
+                        page=1,
+                        precision="span" if block_id else "page",
+                        tenant_id=bundle.key.tenant_id,
+                        knowledge_base_id=bundle.key.knowledge_base_id,
+                    )
+                )
+        before = _snapshot(database, tmp_path)
+        assert len(before["verified_artifacts"]) == 1 and len(before["verified_runs"]) == 1
+        assert "bundles/partial-fixture/source.pdf" in before["unreferenced_objects"]
+        assert before["database"]["document_date_selection"]["rows"] == 2
+        environment = os.environ | {
+            "BRAIN_WRITERS_QUIESCED": "1",
+            "BRAIN_OPS_PYTHON": sys.executable,
+            "BRAIN_OPS_DATABASE_URL": database,
+            "BRAIN_POSTGRES_DATABASE": database.rsplit("/", 1)[1],
+            "BRAIN_CONTENT_ROOT": str(tmp_path),
+            "BRAIN_BACKUP_ROOT": str(tmp_path.parent / (tmp_path.name + "-backups")),
+        }
+        # These tests run on the operator host with its existing Docker connection.
+        backup = subprocess.run(
+            ["bash", str(PRODUCT / "scripts/ops/backup.sh")],
+            env=environment,
+            text=True,
+            capture_output=True,
+            timeout=60,
+        )
+>       assert backup.returncode == 0, backup.stdout + backup.stderr
+E       AssertionError: {"database_revision": "0019", "verified_artifacts": 1, "verified_runs": 1, "unreferenced_objects": 1, "status": "verified"}
+E         /app/brain/scripts/ops/backup.sh: line 27: docker: command not found
+E         
+E       assert 127 == 0
+E        +  where 127 = CompletedProcess(args=['bash', '/app/brain/scripts/ops/backup.sh'], returncode=127, stdout='{"database_revision": "001...objects": 1, "status": "verified"}\n', stderr='/app/brain/scripts/ops/backup.sh: line 27: docker: command not found\n').returncode
+
+tests/integration/test_content_restore_v2.py:135: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, content and interpretation
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, principals audit and review
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, fact slots and commits
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Fenced document jobs and a completion outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, F0002 tenancy and AuthX substrate — expand (ADR-0061/0062).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, F0002 tenancy and AuthX — validate and constrain (ADR-0061).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, F0002 database safeguards (BLUEPRINT §4.11; operator scope amendment at G4, 2026-09-28).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, F0004 additive content contracts, indexes and append-only date history.
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, F0005 expand-only failure reason on document job events.
+INFO  [alembic.runtime.migration] Running upgrade 0009 -> 0010, F0005 expand-only: four more job failure reasons (Code Review H1/M1, 2026-10-27).
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, F0006 additive versioned assertion semantics and immutable evidence.
+INFO  [alembic.runtime.migration] Running upgrade 0011 -> 0012, F0007 FactSlot identity: additive identity columns and qualifier rows (ADR-0077 D8).
+INFO  [alembic.runtime.migration] 0012 preflight: uq_fact_slot_owner present; 0 legacy fact_slot rows kept
+INFO  [alembic.runtime.migration] Running upgrade 0012 -> 0013, Require a complete legacy/v1 FactSlot identity shape (F0007 review FR-H2).
+INFO  [alembic.runtime.migration] 0013 identity guard installed; existing FactSlot rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0013 -> 0014, F0008 fact-temporal/v1 contract and close-only immutability (ADR-0078).
+INFO  [alembic.runtime.migration] 0014 fact-temporal/v1 contract installed; 0 existing versions kept legacy
+INFO  [alembic.runtime.migration] Running upgrade 0014 -> 0015, F0008 review remediation: split lineage stays within one slot (FR-ARCH-L2).
+INFO  [alembic.runtime.migration] 0015 split-lineage same-slot guard installed
+INFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, F0009 provenance hooks: learning reservations and refused review submissions.
+INFO  [alembic.runtime.migration] 0016 F0009 provenance hooks installed; existing decisions keep a NULL marker
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, F0012 ontology releases: immutable release records and append-only selection.
+INFO  [alembic.runtime.migration] 0017 F0012 ontology release tables installed; no existing row touched
+INFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, F0021 browser sessions: login attempts, sessions, session events and the rejection throttle.
+INFO  [alembic.runtime.migration] Running upgrade 0018 -> 0019, F0010 change reasons: a CHECK guards the stored vocabulary (Proposed ADR-0083 D6).
+INFO  [alembic.runtime.migration] 0019 change-reason CHECK installed; existing rows preserved
+_____ test_gl_review_activation_concurrency_and_rollback_preserve_slot_pin _____
+
+onto_world = <engine.tests.fixtures.ontology.OntologyWorld object at 0x7c77d3ce6510>
+
+    async def test_gl_review_activation_concurrency_and_rollback_preserve_slot_pin(
+        onto_world: Any,
+    ) -> None:
+        w, gl, foundation = onto_world, release(), fx.foundation()
+        await w.install(foundation)
+        _, baseline_review = await w.approve(foundation)
+        await w.activate(foundation, baseline_review)
+        await w.install(gl)
+        with pytest.raises(OntologyRefused) as missing_review:
+            await w.activate(gl, uuid4())
+        assert missing_review.value.reason is OntologyReason.ACTIVATION_REPORT_REQUIRED
+        report, review = await w.approve(gl)
+        assert report.status == "complete"
+        changes = report.report["changes"]
+        assert len(changes) >= 89
+        foundation_changes = [
+            c for c in changes if c["term_iri"].startswith("urn:nebula:ont:foundation.")
+        ]
+        # The new authoring-only disjoint constraint truthfully tightens the party
+        # subject without changing foundation declarations or its pinned digest.
+        assert foundation_changes == [
+            {
+                "term_iri": "urn:nebula:ont:foundation.party",
+                "class": "constraint_tightening",
+                "detail": "a constraint on this term is stricter",
+            }
+        ]
+        assert all(c["class"] == "additive" for c in changes if c not in foundation_changes)
+        foundation_terms = {row["term"]["id"]: row["term"] for row in foundation.normalized["terms"]}
+        candidate_foundation = {
+            row["term"]["id"]: row["term"]
+            for row in gl.normalized["terms"]
+            if row["term"]["id"].startswith("foundation.")
+        }
+        assert candidate_foundation == foundation_terms
+        assert report.report["unexamined"]
+        outcomes = await asyncio.gather(
+            w.activate(gl, review), w.activate(gl, review), return_exceptions=True
+        )
+        assert sum(not isinstance(r, BaseException) for r in outcomes) == 1
+        failures = [r for r in outcomes if isinstance(r, OntologyRefused)]
+        assert len(failures) == 1 and failures[0].reason is OntologyReason.SELECTION_CONFLICT
+        slot = (await resolve(w, gl_key(w, gl.ref))).slot_id
+        assert (await commit(w, slot, present(money()), PERIOD)).status_code == 201
+        before = w.rows("SELECT id, value::text FROM canonical_fact_version WHERE slot_id = %s", slot)
+        await w.run(lambda s: s.rollback(w.steward, w.a.scope, foundation.ref, trace_id="f0013"))
+        assert (
+            w.rows("SELECT id, value::text FROM canonical_fact_version WHERE slot_id = %s", slot)
+            == before
+        )
+        again = await resolve(w, gl_key(w, gl.ref))
+        assert again.slot_id == slot and again.outcome == "RESOLVED"
+        assert w.scalar("SELECT predicate_release_ref FROM fact_slot WHERE id = %s", slot) == gl.ref
+        history = await w.run(lambda s: s.history(w.member, w.a.scope, trace_id="f0013"))
+        assert [(h.sequence, h.action) for h in history] == [
+            (1, "activate"),
+            (2, "activate"),
+            (3, "rollback"),
+        ]
+        # FR-QE-05 (S0006 AC6): the GL review and its activation are each one row whose
+        # decision is an allowed authorization plus its audited operation record.
+        audited = w.rows(
+            "SELECT 'review', a.event_type, a.decision, a.operation_outcome "
+            "FROM ontology_release_review r JOIN audit_event a ON a.decision_id = r.decision_id "
+            "WHERE r.id = %s "
+            "UNION ALL "
+            "SELECT 'selection', a.event_type, a.decision, a.operation_outcome "
+            "FROM ontology_release_selection s JOIN audit_event a ON a.decision_id = s.decision_id "
+            "WHERE s.review_id = %s AND s.action = 'activate'",
+            review,
+            review,
+        )
+        by_kind: dict[str, list[tuple]] = {}
+        for kind, *event in audited:
+            by_kind.setdefault(kind, []).append(tuple(event))
+        assert set(by_kind) == {"review", "selection"}
+        expected_outcome = {"review": "recorded", "selection": "selected"}
+        for kind, events in by_kind.items():
+            assert [e for e in events if e[0] == "authorization_decision"][0][1] is True
+            operations = [e for e in events if e[0] != "authorization_decision"]
+>           assert len(operations) == 1 and operations[0][2] == expected_outcome[kind]
+E           AssertionError: assert (1 == 1 and 'succeeded' == 'recorded'
+E            +  where 1 = len([('ontology_release_review', True, 'succeeded')])
+E             
+E             - recorded
+E             + succeeded)
+
+tests/integration/test_f0013_gl_release.py:387: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, content and interpretation
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, principals audit and review
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, fact slots and commits
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Fenced document jobs and a completion outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, F0002 tenancy and AuthX substrate — expand (ADR-0061/0062).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, F0002 tenancy and AuthX — validate and constrain (ADR-0061).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, F0002 database safeguards (BLUEPRINT §4.11; operator scope amendment at G4, 2026-09-28).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, F0004 additive content contracts, indexes and append-only date history.
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, F0005 expand-only failure reason on document job events.
+INFO  [alembic.runtime.migration] Running upgrade 0009 -> 0010, F0005 expand-only: four more job failure reasons (Code Review H1/M1, 2026-10-27).
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, F0006 additive versioned assertion semantics and immutable evidence.
+INFO  [alembic.runtime.migration] Running upgrade 0011 -> 0012, F0007 FactSlot identity: additive identity columns and qualifier rows (ADR-0077 D8).
+INFO  [alembic.runtime.migration] 0012 preflight: uq_fact_slot_owner present; 0 legacy fact_slot rows kept
+INFO  [alembic.runtime.migration] Running upgrade 0012 -> 0013, Require a complete legacy/v1 FactSlot identity shape (F0007 review FR-H2).
+INFO  [alembic.runtime.migration] 0013 identity guard installed; existing FactSlot rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0013 -> 0014, F0008 fact-temporal/v1 contract and close-only immutability (ADR-0078).
+INFO  [alembic.runtime.migration] 0014 fact-temporal/v1 contract installed; 0 existing versions kept legacy
+INFO  [alembic.runtime.migration] Running upgrade 0014 -> 0015, F0008 review remediation: split lineage stays within one slot (FR-ARCH-L2).
+INFO  [alembic.runtime.migration] 0015 split-lineage same-slot guard installed
+INFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, F0009 provenance hooks: learning reservations and refused review submissions.
+INFO  [alembic.runtime.migration] 0016 F0009 provenance hooks installed; existing decisions keep a NULL marker
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, F0012 ontology releases: immutable release records and append-only selection.
+INFO  [alembic.runtime.migration] 0017 F0012 ontology release tables installed; no existing row touched
+INFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, F0021 browser sessions: login attempts, sessions, session events and the rejection throttle.
+INFO  [alembic.runtime.migration] Running upgrade 0018 -> 0019, F0010 change reasons: a CHECK guards the stored vocabulary (Proposed ADR-0083 D6).
+INFO  [alembic.runtime.migration] 0019 change-reason CHECK installed; existing rows preserved
+_______ test_backup_and_isolated_restore_preserve_reason_column_and_rows _______
+
+database = 'postgresql://brain:brain@localhost:5432/f0004_8a6cc79f_migration_11b79f4f5fe7'
+tmp_path = PosixPath('/tmp/pytest-of-app/pytest-0/test_backup_and_isolated_resto0')
+
+    def test_backup_and_isolated_restore_preserve_reason_column_and_rows(database, tmp_path):
+        config = configuration()
+        command.upgrade(config, "0009")
+        job, legacy_event = _legacy_job(database)
+        reasoned = str(uuid4())
+        with psycopg.connect(database, autocommit=True) as connection:
+            connection.execute(
+                "INSERT INTO document_job_event (id, job_id, generation, event, occurred_at, reason)"
+                " VALUES (%s,%s,1,'failed',3,'model_timeout')",
+                (reasoned, job),
+            )
+        environment = os.environ | {
+            "BRAIN_WRITERS_QUIESCED": "1",
+            "BRAIN_OPS_PYTHON": sys.executable,
+            "BRAIN_OPS_DATABASE_URL": database,
+            "BRAIN_POSTGRES_DATABASE": database.rsplit("/", 1)[1],
+            "BRAIN_CONTENT_ROOT": str(tmp_path),
+            "BRAIN_BACKUP_ROOT": str(tmp_path.parent / (tmp_path.name + "-backups")),
+        }
+        backup = subprocess.run(
+            ["bash", str(PRODUCT / "scripts/ops/backup.sh")],
+            env=environment,
+            text=True,
+            capture_output=True,
+            timeout=60,
+        )
+>       assert backup.returncode == 0, backup.stdout + backup.stderr
+E       AssertionError: {"database_revision": "0009", "verified_artifacts": 0, "verified_runs": 0, "unreferenced_objects": 0, "status": "verified"}
+E         /app/brain/scripts/ops/backup.sh: line 27: docker: command not found
+E         
+E       assert 127 == 0
+E        +  where 127 = CompletedProcess(args=['bash', '/app/brain/scripts/ops/backup.sh'], returncode=127, stdout='{"database_revision": "000...objects": 0, "status": "verified"}\n', stderr='/app/brain/scripts/ops/backup.sh: line 27: docker: command not found\n').returncode
+
+tests/integration/test_job_event_reason_migration.py:179: AssertionError
+----------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, content and interpretation
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, principals audit and review
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, fact slots and commits
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Fenced document jobs and a completion outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, F0002 tenancy and AuthX substrate — expand (ADR-0061/0062).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, F0002 tenancy and AuthX — validate and constrain (ADR-0061).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, F0002 database safeguards (BLUEPRINT §4.11; operator scope amendment at G4, 2026-09-28).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, F0004 additive content contracts, indexes and append-only date history.
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, F0005 expand-only failure reason on document job events.
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Coverage XML written to file /out/coverage/engine-full.xml
+Coverage JSON written to file /out/coverage/engine-full.json
+4 failed, 2450 passed in 452.49s (0:07:32)

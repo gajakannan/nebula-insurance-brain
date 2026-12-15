@@ -1,0 +1,40 @@
+# Security Reviewer independent verification of GitHub Action SHA pins (head c7faf0c80a76ac3acc82de31afda0bd3df9d00fd)
+# date: 2026-12-14T00:06:11-05:00; method: gh api repos/<repo>/git/ref/tags/<tag> (dereferencing annotated tags) and repos/<repo>/tags
+actions/checkout pinned=11d5960a326750d5838078e36cf38b85af677262 comment_tag=v4 tag_resolves_to=11d5960a326750d5838078e36cf38b85af677262 match=YES tags_at_sha=[v4.4.0,v4]
+actions/upload-artifact pinned=ea165f8d65b6e75b540449e92b4886f43607fa02 comment_tag=v4 tag_resolves_to=ea165f8d65b6e75b540449e92b4886f43607fa02 match=YES tags_at_sha=[v4.6.2,v4]
+actions/setup-python pinned=a26af69be951a213d495a4c3e4e4022e16d87065 comment_tag=v5 tag_resolves_to=a26af69be951a213d495a4c3e4e4022e16d87065 match=YES tags_at_sha=[v5.6.0,v5]
+astral-sh/setup-uv pinned=caf0cab7a618c569241d31dcd442f54681755d39 comment_tag=v3 tag_resolves_to=caf0cab7a618c569241d31dcd442f54681755d39 match=YES tags_at_sha=[v3.2.4,v3.2]
+actions/setup-node pinned=49933ea5288caeca8642d1e84afbd3f7d6820020 comment_tag=v4 tag_resolves_to=49933ea5288caeca8642d1e84afbd3f7d6820020 match=YES tags_at_sha=[v4.4.0,v4]
+pnpm/action-setup pinned=b906affcce14559ad1aafd4ab0e942779e9f58b1 comment_tag=v4 tag_resolves_to=b906affcce14559ad1aafd4ab0e942779e9f58b1 match=YES tags_at_sha=[v4.3.0,v4]
+
+# every uses: line at head
+32:      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+95:        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+104:      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+107:      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+130:      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+134:        uses: astral-sh/setup-uv@caf0cab7a618c569241d31dcd442f54681755d39 # v3
+213:        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+223:      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+257:        uses: astral-sh/setup-uv@caf0cab7a618c569241d31dcd442f54681755d39 # v3
+441:      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+444:      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+447:      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+469:      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+475:      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+481:      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+516:        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+kg-reproducibility.yml:24:      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+kg-reproducibility.yml:27:      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+
+# checkout steps and persist-credentials (ci-gates: 7 checkouts, kg-reproducibility: 1)
+ci-gates checkouts=7 persist-credentials-false=7 top-level-permissions=permissions:   contents: read  pull_request_target=0
+kg-reproducibility checkouts=1 persist-credentials-false=1 top-level-permissions=permissions:   contents: read  pull_request_target=0
+
+# BRAIN_REQUIRE_POSTGRES references at head (outside planning-mds)
+c7faf0c:.github/workflows/ci-gates.yml:354:          -e BRAIN_REQUIRE_POSTGRES=1
+c7faf0c:.github/workflows/ci-gates.yml:365:          -e BRAIN_REQUIRE_POSTGRES=1
+c7faf0c:engine/tests/fixtures/assertions/harness.py:68:        if os.environ.get("BRAIN_REQUIRE_POSTGRES") == "1":
+c7faf0c:engine/tests/fixtures/assertions/harness.py:69:            pytest.fail("BRAIN_REQUIRE_POSTGRES=1 but BRAIN_MIGRATION_ADMIN_URL is unset")
+c7faf0c:engine/tests/integration/conftest.py:33:        # F0013 RM-06: CI sets BRAIN_REQUIRE_POSTGRES=1 so a required PostgreSQL
+c7faf0c:engine/tests/integration/conftest.py:35:        if os.environ.get("BRAIN_REQUIRE_POSTGRES") == "1":

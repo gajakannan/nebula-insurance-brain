@@ -2,12 +2,12 @@
 
 ## Status
 
-- [x] Proposed
-- [ ] Accepted
+- [ ] Proposed
+- [x] Accepted
 - [ ] Superseded
 - [ ] Rejected
 
-**Date:** 2026-12-12
+**Date:** 2026-12-12; **Accepted:** 2026-12-14 by operator decision at G4 of feature run `2026-12-13-bc44f6c0` (`Accept ADR-0084`). The acceptance conditions below are recorded in runs `2026-12-11-b713d54f` and `2026-12-13-bc44f6c0`. The decision includes the D3 amendment: every basis-qualified money value is nonnegative and bounded by ISO 4217 minor units (CR-R6).
 **Deciders:** Architect (F0013 plan run `2026-12-11-f7db6927`); operator decisions D1–D4 at G1 and Phase A approval `approve phase a` (2026-12-12)
 **Builds on:** [ADR-0081](ADR-0081-foundation-ontology-authoring-and-release-runtime.md) (Proposed; authoring, release and registry runtime, as built by F0012), [ADR-0039](ADR-0039-typed-insurance-values-and-completeness.md) (Proposed; qualified money, scoped identifiers, completeness), [ADR-0070](ADR-0070-account-party-and-role-model.md) (Proposed; account, party and role), [ADR-0077](ADR-0077-factslot-identity-and-typed-answer-carriers.md) D2/D3 (Accepted; predicate keys, qualifiers), [ADR-0064](ADR-0064-time-interpretation-and-valid-time-precision.md) and [ADR-0066](ADR-0066-names-are-time-bounded-claims.md) (Proposed).
 **Plan approval:** Phase B approved 2026-12-12 by operator token `approve-phase-b` (approves the plan, not formal ADR acceptance); D3 boundary rework re-approved 2026-12-12 in run `2026-12-11-55bce0f4`.

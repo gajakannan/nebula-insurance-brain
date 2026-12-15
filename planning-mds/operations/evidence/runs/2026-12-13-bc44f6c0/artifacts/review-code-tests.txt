@@ -1,0 +1,14 @@
+# G3 Code Reviewer independent test rerun — head c7faf0c, 2026-12-14T00:06:22-05:00
+# repo bind-mounted read-only; --network none; --no-cov
+
+$ [semantic image] pytest test_f0013_qualifiers.py test_f0013_modules.py scripts/validation/tests/test_f0013_examples.py scripts/validation/tests/test_f0013_gl_rdf.py scripts/validation/tests/test_check_pins.py
+: 17 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/pyparsing/util.py:466: PyparsingDeprecationWarning: 'parseAll' argument is deprecated, use 'parse_all'
+    return fn(self, *args, **kwargs)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+130 passed, 614 warnings in 9.58s
+
+$ [engine image, --network host, BRAIN_REQUIRE_POSTGRES=1] pytest engine/tests/integration/test_f0013_gl_release.py -rs
+.......................                                                  [100%]
+23 passed in 18.67s

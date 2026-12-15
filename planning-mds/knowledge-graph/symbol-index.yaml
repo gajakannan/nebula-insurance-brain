@@ -1,7 +1,7 @@
 version: 0
-generated_at: '2026-12-14T08:44:59+00:00'
+generated_at: '2026-12-15T03:38:33+00:00'
 summary:
-  total_symbols: 7601
+  total_symbols: 7609
   extraction_contract_version: 1
   extraction_status: complete
   file_hashes:
@@ -143,6 +143,7 @@ summary:
     engine/packages/brain-factslots/tests/test_contract_examples.py: 31cda4e478bd6c07b2f5fa17f198dc66b7951300bd3e2bcbc274211abe9b5ec9
     engine/packages/brain-factslots/tests/test_factslots_unit.py: 67c9a826c56cbbe4878b6898fae304d25ed14e89042256df03fb27da5d9f629d
     engine/tests/fixtures/factslots/harness.py: a4de437edca417a24678bb4d826c5c0fce1071bcc69e1e6e41f2d2624823c965
+    engine/tests/integration/conftest.py: fcd6aa00e7c222f24e7dd4c90c0fd31630f758edc1957314f192aa7932240264
     engine/tests/integration/test_factslot_names.py: beb4eb73b031e86e6fea2894d999e9e0243e27b4da1de74c51a3c83913f80bc6
     engine/tests/integration/test_factslot_ownership.py: aa549e76fc3728a3679a8df5c64cc9dc411a03b64e9d16917708ea5272eb9e9f
     engine/tests/integration/test_factslot_resolution.py: 475d57b6dd7e8656367d616a5c7b83d40cb2b3879a935dac87f88afeae4723d3
@@ -408,9 +409,9 @@ summary:
     experience/playwright.config.ts: d90df713329022706d5e26a832b4c3df7fb508cb5fd484170e4620778ada4e17
   by_language:
     python:
-      files: 354
-      parsed: 354
-      cached: 0
+      files: 355
+      parsed: 0
+      cached: 355
     typescript:
       files: 47
       parsed: 0
@@ -28191,6 +28192,65 @@ symbols:
   callers:
   - symbol:capability-factslot-identity-resolution:slot-identity.document
   callees: []
+- id: symbol:capability-factslot-identity-resolution:conftest.clean-fact-tables
+  node: capability:factslot-identity-resolution
+  kind: function
+  name: _clean_fact_tables
+  file: engine/tests/integration/conftest.py
+  line: 49
+  signature: 'async def _clean_fact_tables(pg_session_factory: async_sessionmaker[AsyncSession])'
+  visibility: private
+  language: python
+  end_line: 63
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-factslot-identity-resolution:conftest.pg-session-factory
+  - symbol:capability-factslot-identity-resolution:fact-slot-world.commit
+- id: symbol:capability-factslot-identity-resolution:conftest.database-url
+  node: capability:factslot-identity-resolution
+  kind: function
+  name: _database_url
+  file: engine/tests/integration/conftest.py
+  line: 15
+  signature: def _database_url()
+  visibility: private
+  language: python
+  end_line: 18
+  is_test: true
+  callers:
+  - symbol:capability-factslot-identity-resolution:conftest.display-url
+  - symbol:capability-factslot-identity-resolution:conftest.pg-session-factory
+  callees:
+  - symbol:capability-factslot-identity-resolution:fact-slot-world.get
+- id: symbol:capability-factslot-identity-resolution:conftest.display-url
+  node: capability:factslot-identity-resolution
+  kind: function
+  name: _display_url
+  file: engine/tests/integration/conftest.py
+  line: 21
+  signature: def _display_url()
+  visibility: private
+  language: python
+  end_line: 23
+  is_test: true
+  callers:
+  - symbol:capability-factslot-identity-resolution:conftest.pg-session-factory
+  callees:
+  - symbol:capability-factslot-identity-resolution:conftest.database-url
+- id: symbol:capability-factslot-identity-resolution:conftest.knowledge-base-id
+  node: capability:factslot-identity-resolution
+  kind: function
+  name: knowledge_base_id
+  file: engine/tests/integration/conftest.py
+  line: 72
+  signature: def knowledge_base_id()
+  visibility: public
+  language: python
+  end_line: 73
+  is_test: true
+  callers: []
+  callees: []
 - id: symbol:capability-factslot-identity-resolution:conftest.memory-store
   node: capability:factslot-identity-resolution
   kind: class
@@ -28205,6 +28265,36 @@ symbols:
   callers:
   - symbol:capability-factslot-identity-resolution:conftest.scene-2
   callees: []
+- id: symbol:capability-factslot-identity-resolution:conftest.owner
+  node: capability:factslot-identity-resolution
+  kind: function
+  name: owner
+  file: engine/tests/integration/conftest.py
+  line: 77
+  signature: 'def owner(tenant_id: UUID, knowledge_base_id: UUID)'
+  visibility: public
+  language: python
+  end_line: 80
+  is_test: true
+  callers: []
+  callees: []
+- id: symbol:capability-factslot-identity-resolution:conftest.pg-session-factory
+  node: capability:factslot-identity-resolution
+  kind: function
+  name: pg_session_factory
+  file: engine/tests/integration/conftest.py
+  line: 27
+  signature: async def pg_session_factory()
+  visibility: public
+  language: python
+  end_line: 45
+  is_test: true
+  callers:
+  - symbol:capability-factslot-identity-resolution:conftest.clean-fact-tables
+  callees:
+  - symbol:capability-factslot-identity-resolution:conftest.database-url
+  - symbol:capability-factslot-identity-resolution:conftest.display-url
+  - symbol:capability-factslot-identity-resolution:fact-slot-world.get
 - id: symbol:capability-factslot-identity-resolution:conftest.scene
   node: capability:factslot-identity-resolution
   kind: class
@@ -28234,6 +28324,33 @@ symbols:
   callees:
   - symbol:capability-factslot-identity-resolution:conftest.memory-store
   - symbol:capability-factslot-identity-resolution:conftest.scene
+- id: symbol:capability-factslot-identity-resolution:conftest.slot-id
+  node: capability:factslot-identity-resolution
+  kind: function
+  name: slot_id
+  file: engine/tests/integration/conftest.py
+  line: 84
+  signature: 'async def slot_id(pg_session_factory: async_sessionmaker[AsyncSession],
+    tenant_id: UUID, knowledge_base_id: UUID)'
+  visibility: public
+  language: python
+  end_line: 92
+  is_test: true
+  callers: []
+  callees: []
+- id: symbol:capability-factslot-identity-resolution:conftest.tenant-id
+  node: capability:factslot-identity-resolution
+  kind: function
+  name: tenant_id
+  file: engine/tests/integration/conftest.py
+  line: 67
+  signature: def tenant_id()
+  visibility: public
+  language: python
+  end_line: 68
+  is_test: true
+  callers: []
+  callees: []
 - id: symbol:capability-factslot-identity-resolution:fact-slot-resolver.check-scope
   node: capability:factslot-identity-resolution
   kind: method
@@ -28678,6 +28795,7 @@ symbols:
   end_line: 178
   is_test: true
   callers:
+  - symbol:capability-factslot-identity-resolution:conftest.clean-fact-tables
   - symbol:capability-factslot-identity-resolution:test-factslot-names.test-s0005-ac2-ex-sem-008-rename-is-a-new-version-in-the-same-slot
   - symbol:capability-factslot-identity-resolution:test-factslot-names.test-s0005-ac3-name-without-admitted-evidence-is-rejected
   - symbol:capability-factslot-identity-resolution:test-factslot-names.test-s0005-ac4-kb-a-trade-name-is-invisible-in-kb-b
@@ -28754,6 +28872,8 @@ symbols:
   end_line: 182
   is_test: true
   callers:
+  - symbol:capability-factslot-identity-resolution:conftest.database-url
+  - symbol:capability-factslot-identity-resolution:conftest.pg-session-factory
   - symbol:capability-factslot-identity-resolution:fact-slot-resolver.evidence-source-keys
   - symbol:capability-factslot-identity-resolution:fact-slot-resolver.parse
   - symbol:capability-factslot-identity-resolution:fact-slot-resolver.resolve

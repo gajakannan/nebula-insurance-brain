@@ -1,0 +1,15 @@
+# F0013-SEC-01 raw-severity reclassification and resolution re-verification (Security Reviewer, 2026-12-14)
+## Raw advisories at the prior G3 checkpoint ( planning-mds/operations/evidence/maintenance/2026-12-12-frontend-dev-dependencies/artifacts/audit-before.json ) metadata: {'info': 0, 'low': 1, 'moderate': 0, 'high': 3, 'critical': 1}
+  GHSA-ghv9-86vm-4v8m cross-spawn raw=critical vulnerable=>=7.0.0 <7.1.0 patched=>=7.1.0 dev=True version=7.0.6 path=.>eslint-plugin-react-refresh>eslint>cross-spawn
+  GHSA-37g9-w4hg-h9qr ws raw=high vulnerable=>=8.0.0 <8.23.0 patched=>=8.23.0 dev=True version=8.21.3 path=.>jsdom>ws
+  GHSA-m6qr-m48x-3xhh cross-spawn raw=high vulnerable=>=7.0.4 <7.1.0 patched=>=7.1.0 dev=True version=7.0.6 path=.>eslint-plugin-react-refresh>eslint>cross-spawn
+  GHSA-w3gc-668g-rf8f cross-spawn raw=high vulnerable=>=7.0.0 <7.1.1 patched=>=7.1.1 dev=True version=7.0.6 path=.>eslint-plugin-react-refresh>eslint>cross-spawn
+  GHSA-3924-r96c-gp9w minimatch raw=low vulnerable=>=11.0.6 <=11.0.9 patched=>=11.0.10 dev=True version=11.0.9 path=.>typescript-eslint>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch
+## Maintenance re-audit audit-after.json {'info': 0, 'low': 0, 'moderate': 0, 'high': 0, 'critical': 0}
+## Maintenance re-audit audit-installed.json {'info': 0, 'low': 0, 'moderate': 0, 'high': 0, 'critical': 0}
+## G2 re-audit at head (artifacts/security/dependency-frontend.json): {'info': 0, 'low': 0, 'moderate': 0, 'high': 0, 'critical': 0} totalDependencies 442 advisories 0
+## lockfile at 9cf9de4 sha256=d785c94c1447c27dd00ab2a6c529d08c3bc5bb9433fa0d84655bd963f9b1159f resolutions=['cross-spawn@7.0.6', 'minimatch@11.0.9', 'minimatch@3.1.5', 'ws@8.21.3', 'ws@8.21.3:']
+## lockfile at 85d19c2 sha256=e23ec62bd738dc2ad2e105e3fd86b198786252fdc86bf4ab33b8af32b7a742c4 resolutions=['cross-spawn@7.1.2', 'minimatch@11.0.12', 'minimatch@3.1.5', 'ws@8.23.2', 'ws@8.23.2:']
+## lockfile at c7faf0c sha256=e23ec62bd738dc2ad2e105e3fd86b198786252fdc86bf4ab33b8af32b7a742c4 resolutions=['cross-spawn@7.1.2', 'minimatch@11.0.12', 'minimatch@3.1.5', 'ws@8.23.2', 'ws@8.23.2:']
+## node image used for the G2 audit carries the head lockfile: sha256 e23ec62bd738dc2ad2e105e3fd86b198786252fdc86bf4ab33b8af32b7a742c4 (docker run --network none brain-f0013-node-head sha256sum experience/pnpm-lock.yaml)
+## git diff 85d19c2..c7faf0c -- experience/: no change; the lockfile fix landed in 85d19c2 (PR #85 squash)

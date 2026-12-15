@@ -1,0 +1,40 @@
+# Security Reviewer verification of final head 1de6d090e6f459a0c67c395615bf5ff806249da6, 2026-12-14T04:08:40-05:00
+## A. Delta 7ba736c..1de6d09
+ .github/workflows/ci-gates.yml                    | 6 ++++--
+ planning-mds/knowledge-graph/coverage-report.yaml | 4 ++--
+ 2 files changed, 6 insertions(+), 4 deletions(-)
+ci-gates.yml change: recompile step wrapped in a for-loop over a fixed literal list (foundation insurance-gl); permissions/pins/persist-credentials unchanged:
+  ci-gates checkouts=7 persist-false=7 unpinned-uses=0 perms=permissions: contents: read 
+  kg-reproducibility checkouts=1 persist-false=1 unpinned-uses=0 perms=permissions: contents: read 
+## B. Scan snapshot vs git show 1de6d09 (scratch security-scope used by the 09:06 scans)
+  125/125 identical; mismatches: none
+## C. Results
+  secrets-gitleaks-20261214-090605.sarif results 0
+  sast-semgrep-20261214-090606.sarif results 0
+  sast-bandit.json high 0 medium 0 low 8 ['B101'] errors []
+  dependency-python.json entries 97 vulns 0
+  dependency-frontend.json {'info': 0, 'low': 0, 'moderate': 0, 'high': 0, 'critical': 0} total 442
+  dynamic-gl.xml {'tests': '23', 'failures': '0', 'errors': '0', 'skipped': '0', 'timestamp': '2026-12-14T09:05:19.547171+00:00'}
+  disposition method: Targeted dynamic security assessment of the actual ASGI application through HTTPX plus disposable migrated PostgreSQL databases, on the cold image of final head
+  disposition artifact artifacts/security/dynamic-gl.xml cases 23 0 0 0
+## D. Logs
+[90m9:06AM[0m [32mINF[0m [1mno leaks found[0m
+No secret leaks found.
+Ran 151 rules on 18 files: 0 findings.
+2026-12-14T04:05:17-05:00
+.......................                                                  [100%]
+23 passed in 18.03s
+## E. Images used (commands.log builds after 7ba736c)
+  108:{"schema_version":1,"timestamp":"2026-12-14T03:55:19-05:00","cwd":"{NEBULA_PRODUCT_ROOT}","command":"sh -c git\\ archive\\ --format=tar\\ 1de6d090e6f459a0c67c395615bf5ff806249da6\\ \\|\\ docker\\ build\\ -f\\ docker/contracts/Dockerfile\\ --target\\ engine
+  109:{"schema_version":1,"timestamp":"2026-12-14T03:55:23-05:00","cwd":"{NEBULA_PRODUCT_ROOT}","command":"sh -c git\\ archive\\ --format=tar\\ 1de6d090e6f459a0c67c395615bf5ff806249da6\\ \\|\\ docker\\ build\\ -f\\ docker/contracts/Dockerfile\\ --target\\ semant
+  110:{"schema_version":1,"timestamp":"2026-12-14T03:55:56-05:00","cwd":"{NEBULA_PRODUCT_ROOT}","command":"sh -c git\\ archive\\ --format=tar\\ 1de6d090e6f459a0c67c395615bf5ff806249da6\\ \\|\\ docker\\ build\\ -f\\ docker/contracts/Dockerfile\\ --target\\ node-v
+  111:{"schema_version":1,"timestamp":"2026-12-14T04:02:38-05:00","cwd":"{NEBULA_PRODUCT_ROOT}","command":"sh -c git\\ archive\\ --format=tar\\ 1de6d090e6f459a0c67c395615bf5ff806249da6\\ \\|\\ docker\\ build\\ -f\\ docker/contracts/Dockerfile\\ --target\\ neuron
+  136:{"schema_version":1,"timestamp":"2026-12-14T04:07:08-05:00","cwd":"{NEBULA_PRODUCT_ROOT}","command":"python3 artifacts/coverage/compute-changed-coverage.py --base 85d19c2 --head 1de6d090e6f459a0c67c395615bf5ff806249da6 --coverage engine-full.repo-paths.jso
+## F. Manifest pointers
+  scm {'base_ref': '85d19c240f1e8a48325e526ce2ed4f3d0b90ec8c', 'head_ref': '1de6d090e6f459a0c67c395615bf5ff806249da6', 'diff_artifact': 'artifacts/diffs/changed-files.txt'}
+  security_scans.dependency: artifacts/security/dependency-python.json exists=True result=clean
+  security_scans.dependency: artifacts/security/dependency-frontend.json exists=True result=clean
+  security_scans.secrets: artifacts/security/secrets-gitleaks-20261214-090605.sarif exists=True result=clean
+  security_scans.sast: artifacts/security/sast-semgrep-20261214-090606.sarif exists=True result=clean
+  security_scans.dast: artifacts/security/dynamic-dast-disposition.json exists=True result=clean
+  disposition artifact exists True

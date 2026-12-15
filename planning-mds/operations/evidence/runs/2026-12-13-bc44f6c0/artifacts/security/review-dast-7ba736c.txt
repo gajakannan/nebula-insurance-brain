@@ -1,0 +1,29 @@
+# Security Reviewer independent DAST rerun on head 7ba736ce8fb1b0b6b60c1c89261b305798aa19f2, 2026-12-14T03:48:12-05:00
+# image brain-f0013-engine-head:2026-12-13-bc44f6c0 sha256:ec0885456d7869146ce589f5d66427b55078ddcbb0bfbb395fb14269ad5ad783; test/conftest/Dockerfile/answers.py bytes verified equal to git show 7ba736c
+# command: docker run --rm --network host -e BRAIN_MIGRATION_ADMIN_URL=<local disposable postgres admin URL> -e BRAIN_REQUIRE_POSTGRES=1 <image> uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml -p no:cacheprovider -p no:warnings -v engine/tests/integration/test_f0013_gl_release.py --junitxml=<scratch>
+engine/tests/integration/test_f0013_gl_release.py::test_gl_install_is_atomic_idempotent_and_reuses_foundation PASSED [  4%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_failed_and_denied_install_writes_no_release PASSED [  8%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_registry_requires_installed_scoped_recorded_release PASSED [ 13%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_basis_membership_and_location_distinguish_slot_identity PASSED [ 17%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_money_refusal_at_commit_writes_no_version[value0-basis_required] PASSED [ 21%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_money_refusal_at_commit_writes_no_version[value1-currency_invalid] PASSED [ 26%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_money_refusal_at_commit_writes_no_version[value2-money_float_rejected] PASSED [ 30%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_money_refusal_at_commit_writes_no_version[value3-decimal_invalid] PASSED [ 34%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_money_refusal_at_commit_writes_no_version[value4-decimal_invalid] PASSED [ 39%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_money_refusal_at_commit_writes_no_version[value5-decimal_invalid] PASSED [ 43%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_money_refusal_at_commit_writes_no_version[value6-decimal_invalid] PASSED [ 47%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_money_refusal_at_commit_writes_no_version[value7-basis_required] PASSED [ 52%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_money_refusal_at_commit_writes_no_version[value8-decimal_invalid] PASSED [ 56%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_money_refusal_at_commit_writes_no_version[value9-basis_qualifier_mismatch] PASSED [ 60%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_exact_money_readback_and_currency_remain_separate PASSED [ 65%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_same_basis_is_one_slot_with_preserved_temporal_successors PASSED [ 69%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_currency_precision_is_exact_and_never_rounded[1-JPY-1] PASSED [ 73%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_currency_precision_is_exact_and_never_rounded[1.001-KWD-1.001] PASSED [ 78%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_currency_precision_is_exact_and_never_rounded[1.0001-CLF-1.0001] PASSED [ 82%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_currency_precision_is_exact_and_never_rounded[-0.000-USD-0] PASSED [ 86%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_currency_precision_is_exact_and_never_rounded[1.2300-USD-1.23] PASSED [ 91%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_currency_precision_is_exact_and_never_rounded[999999999999999999999999999999999999999999999999999999999999999-USD-999999999999999999999999999999999999999999999999999999999999999] PASSED [ 95%]
+engine/tests/integration/test_f0013_gl_release.py::test_gl_review_activation_concurrency_and_rollback_preserve_slot_pin PASSED [100%]
+============================= 23 passed in 21.24s ==============================
+pytest_exit=0
+junit: {'tests': '23', 'failures': '0', 'errors': '0', 'skipped': '0'}

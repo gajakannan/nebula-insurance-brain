@@ -1,0 +1,267 @@
+# G3 Code Reviewer quality scan — F0013 run 2026-12-13-bc44f6c0
+# Date: 2026-12-14T00:05:51-05:00
+# Framework: nebula-agents a147a58e573d3ebfbf6dfb80f667502bab06aef6 agents/code-reviewer/scripts/check-code-quality.py (unmodified; RM-12 fix lives on a separate framework branch)
+# Review target: head c7faf0c80a76ac3acc82de31afda0bd3df9d00fd, base 85d19c2
+# FR-CR-03: the script walks a DIRECTORY with rglob, so file-path arguments scan 0 files. Every scan below passes a
+# directory, and the file count is printed with the script's own iter_files() so a vacuous scan is visible.
+# Exports use 'git archive c7faf0c <paths> | tar -x' so the scanned bytes are the committed head, not the worktree.
+
+## Scan A — all 30 changed (A/M/R) files, excluding evidence and knowledge-graph
+$ git diff --name-only --diff-filter=AMR 85d19c2 c7faf0c -- . ':(exclude)planning-mds/operations/evidence' ':(exclude)planning-mds/knowledge-graph'
+  .github/workflows/ci-gates.yml
+  .github/workflows/kg-reproducibility.yml
+  docker/contracts/Dockerfile
+  docker/contracts/README.md
+  docker/contracts/semantic-rdf-requirements.txt
+  engine/packages/brain-domain/src/brain_domain/fact_values.py
+  engine/packages/brain-factslots/src/brain_factslots/answers.py
+  engine/packages/brain-factslots/tests/test_f0013_qualifiers.py
+  engine/packages/brain-ontology/src/brain_ontology/compiler.py
+  engine/packages/brain-ontology/tests/test_f0013_modules.py
+  engine/tests/fixtures/assertions/harness.py
+  engine/tests/integration/conftest.py
+  engine/tests/integration/test_f0013_gl_release.py
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md
+  planning-mds/features/archive/F0013-insurance-core-gl-ontology/STATUS.md
+  planning-mds/features/archive/F0013-insurance-core-gl-ontology/feature-assembly-plan.md
+  planning-mds/features/archive/F0013-insurance-core-gl-ontology/general-liability-module-design.yaml
+  planning-mds/features/archive/F0013-insurance-core-gl-ontology/insurance-core-module-design.yaml
+  planning-mds/kg-source/bindings/commercial-pc-example.yaml
+  planning-mds/kg-source/bindings/f0007-planning.yaml
+  planning-mds/kg-source/bindings/f0011-planning.yaml
+  planning-mds/kg-source/bindings/f0013.yaml
+  planning-mds/kg-source/features/F0013.yaml
+  planning-mds/kg-source/nodes/adrs/adrs.yaml
+  scripts/contracts/installed_probe.py
+  scripts/validation/build_insurance_gl_examples.py
+  scripts/validation/insurance_gl_examples.py
+  scripts/validation/rdf_values.py
+  scripts/validation/tests/test_f0013_examples.py
+  scripts/validation/validate_semantic_rdf.py
+Note: semantic-rdf-requirements.txt and Dockerfile are outside the script's INCLUDE_EXTS (28 of 30 scanned); both reviewed manually.
+files scanned (same iter_files filter as the script): 28
+  scanned: .github/workflows/ci-gates.yml
+  scanned: .github/workflows/kg-reproducibility.yml
+  scanned: docker/contracts/README.md
+  scanned: engine/packages/brain-domain/src/brain_domain/fact_values.py
+  scanned: engine/packages/brain-factslots/src/brain_factslots/answers.py
+  scanned: engine/packages/brain-factslots/tests/test_f0013_qualifiers.py
+  scanned: engine/packages/brain-ontology/src/brain_ontology/compiler.py
+  scanned: engine/packages/brain-ontology/tests/test_f0013_modules.py
+  scanned: engine/tests/fixtures/assertions/harness.py
+  scanned: engine/tests/integration/conftest.py
+  scanned: engine/tests/integration/test_f0013_gl_release.py
+  scanned: planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md
+  scanned: planning-mds/features/archive/F0013-insurance-core-gl-ontology/STATUS.md
+  scanned: planning-mds/features/archive/F0013-insurance-core-gl-ontology/feature-assembly-plan.md
+  scanned: planning-mds/features/archive/F0013-insurance-core-gl-ontology/general-liability-module-design.yaml
+  scanned: planning-mds/features/archive/F0013-insurance-core-gl-ontology/insurance-core-module-design.yaml
+  scanned: planning-mds/kg-source/bindings/commercial-pc-example.yaml
+  scanned: planning-mds/kg-source/bindings/f0007-planning.yaml
+  scanned: planning-mds/kg-source/bindings/f0011-planning.yaml
+  scanned: planning-mds/kg-source/bindings/f0013.yaml
+  scanned: planning-mds/kg-source/features/F0013.yaml
+  scanned: planning-mds/kg-source/nodes/adrs/adrs.yaml
+  scanned: scripts/contracts/installed_probe.py
+  scanned: scripts/validation/build_insurance_gl_examples.py
+  scanned: scripts/validation/insurance_gl_examples.py
+  scanned: scripts/validation/rdf_values.py
+  scanned: scripts/validation/tests/test_f0013_examples.py
+  scanned: scripts/validation/validate_semantic_rdf.py
+✅ TODO/FIXME count: 0 (limit 0)
+⚠️  Long lines (> 120): 303
+  .github/workflows/ci-gates.yml:498 (162 chars)
+  engine/tests/fixtures/assertions/harness.py:107 (124 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:11 (146 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:12 (630 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:13 (202 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:14 (290 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:15 (187 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:19 (352 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:23 (218 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:24 (266 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:30 (294 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:31 (364 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:32 (396 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:33 (434 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:38 (663 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:39 (164 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:40 (227 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:41 (190 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:42 (316 chars)
+  planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md:43 (256 chars)
+✅ No files exceed 500 KB
+exit=0
+Long lines above are markdown/YAML prose in ADR/plan/STATUS files plus pre-existing code lines; see Scan B.
+
+## Scan B — changed code, CI and Docker files only (py/yml/yaml/Dockerfile outside planning-mds)
+files scanned (same iter_files filter as the script): 16
+  scanned: .github/workflows/ci-gates.yml
+  scanned: .github/workflows/kg-reproducibility.yml
+  scanned: engine/packages/brain-domain/src/brain_domain/fact_values.py
+  scanned: engine/packages/brain-factslots/src/brain_factslots/answers.py
+  scanned: engine/packages/brain-factslots/tests/test_f0013_qualifiers.py
+  scanned: engine/packages/brain-ontology/src/brain_ontology/compiler.py
+  scanned: engine/packages/brain-ontology/tests/test_f0013_modules.py
+  scanned: engine/tests/fixtures/assertions/harness.py
+  scanned: engine/tests/integration/conftest.py
+  scanned: engine/tests/integration/test_f0013_gl_release.py
+  scanned: scripts/contracts/installed_probe.py
+  scanned: scripts/validation/build_insurance_gl_examples.py
+  scanned: scripts/validation/insurance_gl_examples.py
+  scanned: scripts/validation/rdf_values.py
+  scanned: scripts/validation/tests/test_f0013_examples.py
+  scanned: scripts/validation/validate_semantic_rdf.py
+✅ TODO/FIXME count: 0 (limit 0)
+⚠️  Long lines (> 120): 3
+  .github/workflows/ci-gates.yml:498 (162 chars)
+  engine/tests/fixtures/assertions/harness.py:107 (124 chars)
+  scripts/validation/validate_semantic_rdf.py:115 (127 chars)
+✅ No files exceed 500 KB
+exit=0
+All three >120 lines are pre-existing, none added by 85d19c2..c7faf0c (git blame: ci-gates.yml:498 22410eda 2026-09-07; harness.py:107 4214f884 2026-11-06;
+validate_semantic_rdf.py:115 4dcdf796 2026-11-27). 16 of 17 exported files scanned: docker/contracts/Dockerfile has no suffix in INCLUDE_EXTS; reviewed manually.
+Max length of any ADDED Python line in 85d19c2..c7faf0c: 107 chars.
+
+## Scan C — each changed source/test/CI parent directory in the checkout at head (context; includes unchanged files)
+### engine/packages/brain-domain/src/brain_domain
+files scanned (same iter_files filter as the script): 16
+✅ TODO/FIXME count: 0 (limit 0)
+✅ No lines exceed 120 chars
+✅ No files exceed 500 KB
+exit=0
+### engine/packages/brain-factslots/src/brain_factslots
+files scanned (same iter_files filter as the script): 7
+✅ TODO/FIXME count: 0 (limit 0)
+✅ No lines exceed 120 chars
+✅ No files exceed 500 KB
+exit=0
+### engine/packages/brain-factslots/tests
+files scanned (same iter_files filter as the script): 4
+✅ TODO/FIXME count: 0 (limit 0)
+⚠️  Long lines (> 120): 1
+  engine/packages/brain-factslots/tests/conftest.py:126 (124 chars)
+✅ No files exceed 500 KB
+exit=0
+### engine/packages/brain-ontology/src/brain_ontology
+files scanned (same iter_files filter as the script): 10
+✅ TODO/FIXME count: 0 (limit 0)
+✅ No lines exceed 120 chars
+✅ No files exceed 500 KB
+exit=0
+### engine/packages/brain-ontology/tests
+files scanned (same iter_files filter as the script): 7
+✅ TODO/FIXME count: 0 (limit 0)
+✅ No lines exceed 120 chars
+✅ No files exceed 500 KB
+exit=0
+### engine/tests/fixtures/assertions
+files scanned (same iter_files filter as the script): 2
+✅ TODO/FIXME count: 0 (limit 0)
+⚠️  Long lines (> 120): 5
+  engine/tests/fixtures/assertions/harness.py:107 (124 chars)
+  engine/tests/fixtures/assertions/native-sources.json:2 (192 chars)
+  engine/tests/fixtures/assertions/native-sources.json:3 (148 chars)
+  engine/tests/fixtures/assertions/native-sources.json:5 (138 chars)
+  engine/tests/fixtures/assertions/native-sources.json:6 (126 chars)
+✅ No files exceed 500 KB
+exit=0
+### engine/tests/integration
+files scanned (same iter_files filter as the script): 44
+✅ TODO/FIXME count: 0 (limit 0)
+⚠️  Long lines (> 120): 6
+  engine/tests/integration/test_factslot_names.py:68 (121 chars)
+  engine/tests/integration/test_factslot_names.py:92 (127 chars)
+  engine/tests/integration/test_browser_session_migration.py:58 (126 chars)
+  engine/tests/integration/test_browser_session_migration.py:101 (136 chars)
+  engine/tests/integration/test_browser_session_migration.py:105 (136 chars)
+  engine/tests/integration/test_browser_session_store.py:177 (125 chars)
+✅ No files exceed 500 KB
+exit=0
+### scripts/contracts
+files scanned (same iter_files filter as the script): 20
+✅ TODO/FIXME count: 0 (limit 0)
+⚠️  Long lines (> 120): 194
+  scripts/contracts/cases.json:900 (124 chars)
+  scripts/contracts/cases.json:918 (132 chars)
+  scripts/contracts/cases.json:9945 (4018 chars)
+  scripts/contracts/cases.json:9959 (4019 chars)
+  scripts/contracts/cases.json:14681 (150 chars)
+  scripts/contracts/cases.json:14682 (270 chars)
+  scripts/contracts/cases.json:14697 (150 chars)
+  scripts/contracts/cases.json:14698 (273 chars)
+  scripts/contracts/cases.json:14713 (150 chars)
+  scripts/contracts/cases.json:14714 (273 chars)
+  scripts/contracts/cases.json:14729 (150 chars)
+  scripts/contracts/cases.json:14730 (271 chars)
+  scripts/contracts/cases.json:14745 (150 chars)
+  scripts/contracts/cases.json:14746 (271 chars)
+  scripts/contracts/cases.json:14761 (151 chars)
+  scripts/contracts/cases.json:14762 (1032 chars)
+  scripts/contracts/cases.json:14777 (151 chars)
+  scripts/contracts/cases.json:14778 (1035 chars)
+  scripts/contracts/cases.json:14793 (151 chars)
+  scripts/contracts/cases.json:14794 (1035 chars)
+⚠️  Large files (> 500 KB): 1
+  scripts/contracts/cases.json (701.1 KB)
+exit=0
+### scripts/validation
+# The single TODO hit is pre-existing and not a marker: validate_plan_readiness.py:47 is a regex that DETECTS 'TODO' placeholders (file unchanged in this diff).
+files scanned (same iter_files filter as the script): 14
+❌ TODO/FIXME count exceeded: 1 (limit 0)
+⚠️  Long lines (> 120): 31
+  scripts/validation/build_foundation_examples.py:60 (123 chars)
+  scripts/validation/validate_semantic_rdf.py:115 (127 chars)
+  scripts/validation/validate_plan_readiness.py:15 (161 chars)
+  scripts/validation/validate_plan_readiness.py:43 (123 chars)
+  scripts/validation/validate_plan_readiness.py:61 (153 chars)
+  scripts/validation/validate_plan_readiness.py:107 (124 chars)
+  scripts/validation/validate_plan_readiness.py:145 (134 chars)
+  scripts/validation/build_commercial_pc_snapshot.py:136 (123 chars)
+  scripts/validation/build_commercial_pc_snapshot.py:142 (122 chars)
+  scripts/validation/build_commercial_pc_snapshot.py:184 (122 chars)
+  scripts/validation/validate_semantic_examples.py:121 (121 chars)
+  scripts/validation/validate_semantic_examples.py:254 (124 chars)
+  scripts/validation/validate_semantic_examples.py:255 (128 chars)
+  scripts/validation/validate_semantic_examples.py:273 (131 chars)
+  scripts/validation/validate_semantic_examples.py:291 (122 chars)
+  scripts/validation/validate_semantic_examples.py:295 (130 chars)
+  scripts/validation/validate_semantic_examples.py:300 (125 chars)
+  scripts/validation/tests/test_plan_readiness.py:32 (155 chars)
+  scripts/validation/tests/test_plan_readiness.py:33 (125 chars)
+  scripts/validation/tests/test_plan_readiness.py:39 (127 chars)
+✅ No files exceed 500 KB
+exit=1
+### scripts/validation/tests
+files scanned (same iter_files filter as the script): 5
+✅ TODO/FIXME count: 0 (limit 0)
+⚠️  Long lines (> 120): 14
+  scripts/validation/tests/test_plan_readiness.py:32 (155 chars)
+  scripts/validation/tests/test_plan_readiness.py:33 (125 chars)
+  scripts/validation/tests/test_plan_readiness.py:39 (127 chars)
+  scripts/validation/tests/test_plan_readiness.py:58 (181 chars)
+  scripts/validation/tests/test_plan_readiness.py:67 (124 chars)
+  scripts/validation/tests/test_plan_readiness.py:73 (135 chars)
+  scripts/validation/tests/test_plan_readiness.py:84 (171 chars)
+  scripts/validation/tests/test_semantic_examples.py:45 (130 chars)
+  scripts/validation/tests/test_semantic_examples.py:112 (132 chars)
+  scripts/validation/tests/test_semantic_examples.py:166 (129 chars)
+  scripts/validation/tests/test_semantic_examples.py:319 (122 chars)
+  scripts/validation/tests/test_semantic_examples.py:321 (122 chars)
+  scripts/validation/tests/test_semantic_examples.py:325 (130 chars)
+  scripts/validation/tests/test_semantic_examples.py:327 (125 chars)
+✅ No files exceed 500 KB
+exit=0
+### .github/workflows
+files scanned (same iter_files filter as the script): 2
+✅ TODO/FIXME count: 0 (limit 0)
+⚠️  Long lines (> 120): 1
+  .github/workflows/ci-gates.yml:498 (162 chars)
+✅ No files exceed 500 KB
+exit=0
+### docker/contracts
+files scanned (same iter_files filter as the script): 1
+✅ TODO/FIXME count: 0 (limit 0)
+✅ No lines exceed 120 chars
+✅ No files exceed 500 KB
+exit=0
