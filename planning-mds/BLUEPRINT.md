@@ -287,7 +287,7 @@ The runtime epic inventory is the master blueprint section 95 roadmap (original 
   - [F0010-S0005 — Read change history under current authority](features/archive/F0010-change-and-retraction-semantics/F0010-S0005-read-change-history-under-current-authority.md) — Done
   - [F0010-S0006 — Prove compatible change-semantics delivery](features/archive/F0010-change-and-retraction-semantics/F0010-S0006-prove-compatible-change-semantics-delivery.md) — Done
 
-**v0.1A (remaining — Now: F0014; Next: F0017, F0015, F0016)**
+**v0.1A (remaining — Now: F0014; Next: F0017, F0015, F0016)** — see v0.1B for F0018 (Now) and F0020 (Next).
 
 - [F0013 — Insurance Core GL ontology](features/archive/F0013-insurance-core-gl-ontology/README.md) - Done / Archived 2026-12-12 (plan run `2026-12-11-f7db6927`; Phase A and Phase B approved 2026-12-12)
   - [F0013-S0001 — Author the insurance-core vocabulary](features/archive/F0013-insurance-core-gl-ontology/F0013-S0001-author-insurance-core-vocabulary.md) — Done
@@ -302,7 +302,7 @@ The runtime epic inventory is the master blueprint section 95 roadmap (original 
 - [F0016 — Semantic interpretation runs](features/F0016-semantic-interpretation-runs/README.md) - Planned
 - [F0017 — Deterministic entity resolution](features/F0017-deterministic-entity-resolution/README.md) - Planned
 
-**v0.1B (Later)**
+**v0.1B (Now: F0018; Next: F0020; rest Later — 2026-12-15 roadmap review)**
 
 - [F0018 — Canonical commit service + action authorization and policy-version audit](features/F0018-canonical-commit-service-and-action-authorization/README.md) - Planned
 - [F0019 — Basic endorsement supersession](features/F0019-basic-endorsement-supersession/README.md) - Planned
@@ -709,21 +709,13 @@ Baseline authenticated writes, approval checks, source restrictions, and audit a
 
 ## 6) Next Step Guidance
 
-Current position (2026-11-20): F0001 to F0008 are done and archived; ADR-0078 was accepted on 2026-11-19 (F0008 second remediation run `2026-11-19-8cfcd0ff`, approved 2026-11-19). F0007 review remediation completed in approved run `2026-11-09-81798e61`: all seven findings resolved, fresh868 engine/27 Neuron tests and current independent reviews pass. Prior completion remains superseded history; ADR-0077 accepted 2026-11-10; remediation merged as PR #44. No production rollout or new ontology/producer/permission scope.
+Current position (2026-12-15): F0001 to F0013, F0021 and F0064 are done and archived; F0013 (Insurance Core GL ontology) closed on 2026-12-12 in feature run `2026-12-11-b713d54f` and was re-proved in drift-reconcile run `2026-12-13-bc44f6c0`. Earlier review positions are kept in the [roadmap review history](features/ROADMAP.md#review-history).
 
-1. Now (2026-11-20 roadmap review, after F0008 closed): four lanes.
-   - **F0011** (JSON Schema contract system) completed 2026-11-23 in feature run `2026-11-22-885e8734` (no migration added).
-   - **F0009** (provenance + human-correction lineage) completed 2026-11-25 in feature run `2026-11-24-08701e37` (migration 0016); F0010 → F0018 continue the temporal/commit path.
-   - **F0012** (foundation ontology) completed 2026-11-26 in feature run `2026-11-26-54387a08` (migration 0017); F0013 composes its GL modules on foundation@1.
+1. Now (2026-12-15 roadmap review): two lanes, both dependency-ready, each running `plan` → `plan-review` → `feature`.
+   - **F0014** (Document Profile model) — the last open blocker for F0015, on the interpretation path F0014 → F0015 → F0016 → F0022.
+   - **F0018** (canonical commit service + action authorization) — pulled forward from Later. Its dependencies (F0002, F0007 to F0011) are archived, and it gates F0019, F0020, F0022 and F0065, so it heads the v0.1B critical path. Phase B absorbs the F0008 handoffs (SEC-F8-02, refusal reason codes) and is scheduled with the F0065 plan-review H1–H3 rework.
 
-   - **F0021** completed 2026-11-28 in feature run `2026-11-28-47f4da29` (migration 0018); ADR-0051 and ADR-0082 accepted 2026-11-29 (#73). F0022 and F0023 can build on its route seam.
-
-   Now (2026-11-29 roadmap review, after F0021): three lanes, all dependency-ready, each running `plan` → `plan-review` → `feature`.
-   - **F0010** (change/retraction semantics) completed 2026-11-30 in feature run `2026-11-30-119eb5ab` (migration 0019; remediation `2026-12-07-f3dec3e8` approved 2026-12-07; ADR-0083 Accepted 2026-12-07); the temporal/commit path continues F0018 → F0019/F0020.
-   - **F0013** (Insurance Core GL ontology) completed and archived 2026-12-12 in feature run `2026-12-11-b713d54f`; F0015/F0017 → F0016 consume its shipped release contracts.
-   - **F0014** (Document Profile model) is independent of F0013; together they unblock F0015.
-
-   Next, by dependency readiness: F0017, F0015, F0016.
+   Next, by dependency readiness: F0017 (ready now; starts when a lane frees), F0015 (after F0014), F0020 (after F0018), F0016 (after F0015).
 2. Carry ADR-0070 (account, party and role model, Proposed) into F0012/F0013 Phase B. The operator aligns the data contracts and CRM separately, following the [cross-repository plan](architecture/account-model-cross-repo-plan.md).
 3. F0012 is done (2026-11-26); F0013 composes its shipped GL release on the foundation release, as described in the [ontology planning handoff](architecture/ontology-planning-handoff.md) and the [commercial P&C handoff](architecture/commercial-pc-example-handoff.md).
 4. Once per clone: `git config core.hooksPath .githooks`, and `pip install -e '.[test,semantic-rdf]'` so the `semantic_rdf` gate runs instead of skipping.
