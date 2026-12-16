@@ -7,11 +7,16 @@ coverage_excluded:
   reason: Planned feature reserved from master blueprint section 95; no PRD, stories, or implementation to bind
     yet. The plan action removes this exclusion at Phase B.
 phase: v0.1B
-roadmap_section: Later
-roadmap_order: 1
-rationale: The canonical commit service is the only write path to truth, with action authorization, source-authority
-  evaluation, policy-version audit, transactional outbox, and projection delivery (sections 66, 107.1,
-  109).
+roadmap_section: Now
+roadmap_order: 4
+rationale: 'Now (2026-12-15 roadmap review, pulled forward from Later): all six dependencies (F0002, F0007 to F0011)
+  are archived, and F0018 directly blocks F0019, F0020, F0022 and F0065, so it heads the v0.1B critical path. Runs as
+  a second lane beside F0014; its v0.1B release grouping is unchanged. The canonical commit service is the only write
+  path to truth, with action authorization, source-authority evaluation, policy-version audit, transactional outbox,
+  and projection delivery (sections 66, 107.1, 109).'
+validation_gate: Plan action Phase A and Phase B approved, then plan-review READY (or High findings accepted with
+  owner and date), before the feature action. Phase B absorbs the F0008 handoffs (SEC-F8-02, refusal reason codes)
+  and is scheduled with the F0065 plan-review H1–H3 rework.
 depends_on:
 - feature:F0002
 - feature:F0007
