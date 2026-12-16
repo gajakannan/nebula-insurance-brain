@@ -109,20 +109,19 @@ class FactAnswerPolicy:
             if answer.value.value_type == ValueType.MONEY and any(
                 spec.name == "basis" for spec in contract.qualifiers
             ):
-                if contract.key.namespace == "gl" and contract.key.local_name in {
-                    "limit",
-                    "deductible",
-                    "retention",
-                }:
-                    amount = str(answer.value.canonical["amount"])
-                    minor_units = iso4217_minor_units().get(str(answer.value.canonical["currency"]))
-                    # Canonical decimal text has no insignificant trailing zero
-                    # or exponent; count digits without Decimal context rounding.
-                    fraction = amount.partition(".")[2]
-                    if amount.startswith("-") or (
-                        minor_units is not None and len(fraction) > minor_units
-                    ):
-                        raise FactAnswerRejected(AnswerReason.DECIMAL_INVALID)
+                # ADR-0084 amendment (run 2026-12-13-bc44f6c0): a basis-qualified
+                # money amount is a coverage amount (limit, deductible, retention
+                # in insurance-gl@1); any such contract is nonnegative and bounded
+                # by the currency's ISO 4217 minor units, whatever its namespace.
+                amount = str(answer.value.canonical["amount"])
+                minor_units = iso4217_minor_units().get(str(answer.value.canonical["currency"]))
+                # Canonical decimal text has no insignificant trailing zero
+                # or exponent; count digits without Decimal context rounding.
+                fraction = amount.partition(".")[2]
+                if amount.startswith("-") or (
+                    minor_units is not None and len(fraction) > minor_units
+                ):
+                    raise FactAnswerRejected(AnswerReason.DECIMAL_INVALID)
                 # WHY: money is committed after slot resolution, so compare
                 # against the stored identity here, before any version write.
                 basis = next((q for q in slot.qualifiers if q.name == "basis"), None)

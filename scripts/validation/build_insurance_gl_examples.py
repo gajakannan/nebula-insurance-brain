@@ -70,6 +70,19 @@ BASIS = {
     "EachOccurrence": "insurance.limit-basis.each-occurrence",
     "GeneralAggregate": "insurance.limit-basis.general-aggregate",
 }
+
+
+def basis_code(label: str) -> str:
+    """Map a historical teaching basis label; any other label is a source error."""
+    try:
+        return BASIS[label]
+    except KeyError:
+        raise ValueError(
+            f"F0013: historical limit basis {label!r} has no production code "
+            f"(known: {', '.join(sorted(BASIS))})"
+        ) from None
+
+
 PRODUCT = {
     "EX-PC-PRODUCT-BOP": "insurance.product.businessowners",
     "EX-PC-PRODUCT-StandaloneGL": "insurance.product.monoline-general-liability",
@@ -203,10 +216,10 @@ def project_records(root: Path) -> dict:
                         "type": "money",
                         "amount": amount,
                         "currency": currency,
-                        "basis": BASIS[basis],
+                        "basis": basis_code(basis),
                     },
                     sources + parts,
-                    {"basis": BASIS[basis]},
+                    {"basis": basis_code(basis)},
                 )
             continue
         if not prop:
@@ -223,7 +236,10 @@ def project_records(root: Path) -> dict:
     return {
         "example_id": "EX-PC-F0013",
         "synthetic": True,
-        "scope": "production-vocabulary projection of selected historical teaching facts; no runtime authorization/commit",
+        "scope": (
+            "production-vocabulary projection of selected historical teaching facts; "
+            "no runtime authorization/commit"
+        ),
         "source_records": str(SOURCE / "records.json"),
         "source_sha256": hashlib.sha256(
             (root / SOURCE / "records.json").read_bytes()
@@ -310,7 +326,7 @@ def gl_projection(root: Path) -> dict:
         entity["concept_ref"] = ONT + "insurance.gl.coverage"
     for row in out["slots"] + out["assertions"]:
         row["predicate"] = "gl:limit@v1"
-        row["basis"] = BASIS[row["basis"]]
+        row["basis"] = basis_code(row["basis"])
     for row in out["slots"]:
         row["qualifiers"] = {"basis": row["basis"]}
     for row in out["assessments"]:
@@ -329,7 +345,8 @@ def outputs(root: Path) -> dict[Path, str]:
         "",
         HEADER.strip(),
         "",
-        "Definitions are the production module glossary. Declaration-only future classes have authoring/negative-fixture proof, not invented runtime facts.",
+        "Definitions are the production module glossary. Declaration-only future classes "
+        "have authoring/negative-fixture proof, not invented runtime facts.",
         "",
         "| Term | Definition | Worked example | Boundary | Owner / contract |",
         "|---|---|---|---|---|",
@@ -354,7 +371,12 @@ def outputs(root: Path) -> dict[Path, str]:
             story = "S0007"
         definition = term["definition"].replace("|", "\\|").replace("\n", " ")
         index.append(
-            f"| `{term['id']}` | {definition} | [Production records](records.json); [module fixture](../../../../ontology/modules/{entry['module']}/module.yaml) | [Boundary snapshots](boundary-cases.json); [module negatives](../../../../engine/packages/brain-ontology/tests/test_f0013_modules.py) | F0013-{story}; [authoring contract](../../../schemas/ontology-module-authoring-v1.schema.json) |"
+            f"| `{term['id']}` | {definition} | [Production records](records.json); "
+            f"[module fixture](../../../../ontology/modules/{entry['module']}/module.yaml) | "
+            "[Boundary snapshots](boundary-cases.json); "
+            "[module negatives](../../../../engine/packages/brain-ontology/tests/test_f0013_modules.py) | "
+            f"F0013-{story}; "
+            "[authoring contract](../../../schemas/ontology-module-authoring-v1.schema.json) |"
         )
     return {
         TARGET / "records.json": dump(data),

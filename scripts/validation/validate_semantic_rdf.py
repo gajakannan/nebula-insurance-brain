@@ -18,6 +18,7 @@ from pathlib import Path
 import yaml
 
 import insurance_gl_examples
+from rdf_values import render
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = Path("planning-mds/examples/commercial-pc-account")
@@ -125,14 +126,6 @@ def check_foundation(root: Path) -> list[str]:
             if hits:
                 findings.append(f"foundation {query['file']}: forbidden row {pattern} returned {hits}")
     return findings
-
-
-def render(value) -> str:
-    """Compare query rows by IRI local name or literal lexical form; unbound is ''."""
-    from rdflib import URIRef
-    if value is None:
-        return ""
-    return str(value).rsplit("/", 1)[-1] if isinstance(value, URIRef) else str(value)
 
 
 def main() -> int:

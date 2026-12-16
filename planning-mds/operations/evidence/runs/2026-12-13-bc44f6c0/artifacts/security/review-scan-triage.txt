@@ -1,0 +1,73 @@
+# Security Reviewer scan-scope verification and full-repo triage, head c7faf0c80a76ac3acc82de31afda0bd3df9d00fd
+
+## 1. Scoped snapshot: 125/125 files byte-identical to git show c7faf0c:<path>; mismatches=[]
+F0013 delivered paths 9cf9de4..head (excluding evidence and generated KG projections): 128; not in scope: ['planning-mds/features/F0013-insurance-core-gl-ontology/STATUS.md', 'planning-mds/features/F0013-insurance-core-gl-ontology/feature-assembly-plan.md', 'planning-mds/features/F0013-insurance-core-gl-ontology/personas.md']
+   planning-mds/features/F0013-insurance-core-gl-ontology/STATUS.md absent at head (archive move)
+   planning-mds/features/F0013-insurance-core-gl-ontology/feature-assembly-plan.md absent at head (archive move)
+   planning-mds/features/F0013-insurance-core-gl-ontology/personas.md absent at head (archive move)
+  FR-SEC-01 path in scope: scripts/dev/check_pins.py True
+  FR-SEC-01 path in scope: scripts/validation/tests/test_check_pins.py True
+  FR-SEC-01 path in scope: experience/pnpm-lock.yaml True
+  FR-SEC-01 path in scope: docker/contracts/semantic-rdf-requirements.txt True
+  FR-SEC-01 path in scope: engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py True
+  FR-SEC-01 path in scope: engine/packages/brain-ontology/src/brain_ontology/authoring.py True
+  FR-SEC-01 path in scope: .github/workflows/ci-gates.yml True
+
+## 2. Scoped secrets-gitleaks-20261214-045629.sarif: results=0
+
+## 2. Scoped sast-semgrep-20261214-045630.sarif: results=0
+Semgrep scoped log: 151 p/python rules on 18 Python files; 1 file >1 MB skipped (generated contracts_v1.py, covered by Bandit); 10 test-path files skipped by default ignore (reviewed manually).
+Bandit: 0 high, 0 medium, 8 low (all B101 type-narrowing asserts), errors []
+
+## 3. Full-repo Semgrep supplementary: 40 results; in F0013 scope: 0
+  avoid-sqlalchemy-text engine/migrations/versions/0005_tenancy_authx_expand.py:79 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text engine/migrations/versions/0010_f0005_job_event_reason_expand.py:74 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text engine/migrations/versions/0013_f0007_identity_guard.py:70 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text engine/migrations/versions/0013_f0007_identity_guard.py:73 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text engine/migrations/versions/0014_f0008_bitemporal_contract.py:303 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text engine/migrations/versions/0014_f0008_bitemporal_contract.py:309 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text engine/migrations/versions/0014_f0008_bitemporal_contract.py:343 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text engine/migrations/versions/0014_f0008_bitemporal_contract.py:349 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text engine/migrations/versions/0014_f0008_bitemporal_contract.py:353 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text engine/migrations/versions/0015_f0008_split_lineage_same_slot.py:57 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text engine/migrations/versions/0015_f0008_split_lineage_same_slot.py:58 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text engine/migrations/versions/0016_f0009_provenance_hooks.py:297 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text engine/migrations/versions/0016_f0009_provenance_hooks.py:320 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text engine/migrations/versions/0016_f0009_provenance_hooks.py:332 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text engine/migrations/versions/0017_f0012_ontology_releases.py:305 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text engine/migrations/versions/0019_f0010_change_reason_check.py:38 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text engine/migrations/versions/0019_f0010_change_reason_check.py:41 -> migration DDL built from module constants (no request input)
+  avoid-sqlalchemy-text neuron/benchmarks/f0005_qualification.py:156 -> benchmark schema name from allowlisted pipeline + uuid hex (not shipped runtime)
+  avoid-sqlalchemy-text neuron/benchmarks/f0005_qualification.py:217 -> benchmark schema name from allowlisted pipeline + uuid hex (not shipped runtime)
+  dangerous-subprocess-use-tainted-env-args planning-mds/operations/evidence/runs/2026-11-09-81798e61/artifacts/runtime/run_neuron_tests.py:6 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  avoid-sqlalchemy-text planning-mds/operations/evidence/runs/2026-11-09-81798e61/artifacts/security/scan-source/engine/migrations/versions/0013_f0007_identity_guard.py:70 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  avoid-sqlalchemy-text planning-mds/operations/evidence/runs/2026-11-09-81798e61/artifacts/security/scan-source/engine/migrations/versions/0013_f0007_identity_guard.py:73 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  dangerous-subprocess-use-tainted-env-args planning-mds/operations/evidence/runs/2026-11-14-7cba50ff/artifacts/audit-support/review-exec.py:35 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  dangerous-subprocess-use-tainted-env-args planning-mds/operations/evidence/runs/2026-11-14-7cba50ff/artifacts/scripts/f0064_review_exec.py:35 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  use-defused-xml-parse planning-mds/operations/evidence/runs/2026-11-18-d34a095e/artifacts/review/scripts/f0008_qe_probe_d34a095e.py:14 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  subprocess-shell-true planning-mds/operations/evidence/runs/2026-11-18-d34a095e/artifacts/review/scripts/f0008_review_exec_d34a095e.py:26 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  use-defused-xml-parse planning-mds/operations/evidence/runs/2026-11-19-b21ec2de/artifacts/review/scripts/f0008_qe2_probe_b21ec2de.py:7 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  subprocess-shell-true planning-mds/operations/evidence/runs/2026-11-19-b21ec2de/artifacts/review/scripts/f0008_review2_exec_b21ec2de.py:26 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  dangerous-subprocess-use-tainted-env-args planning-mds/operations/evidence/runs/2026-11-22-885e8734/artifacts/security/dependency/pip_audit_runner.py:21 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  dangerous-subprocess-use-tainted-env-args planning-mds/operations/evidence/runs/2026-11-22-885e8734/artifacts/security/dependency/pip_audit_runner.py:35 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  dangerous-subprocess-use-tainted-env-args planning-mds/operations/evidence/runs/2026-11-22-885e8734/artifacts/security/sast-closeout/run_scan.py:44 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  dangerous-subprocess-use-tainted-env-args planning-mds/operations/evidence/runs/2026-11-22-885e8734/artifacts/security/sast/run_scan.py:44 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  use-defused-xml-parse planning-mds/operations/evidence/runs/2026-11-22-885e8734/artifacts/test-results/run_consumer_tests.py:38 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  use-defused-xml-parse planning-mds/operations/evidence/runs/2026-11-22-885e8734/artifacts/test-results/run_consumer_tests_ci.py:38 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  use-defused-xml-parse planning-mds/operations/evidence/runs/2026-11-22-885e8734/artifacts/test-results/run_consumer_tests_closeout.py:38 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  use-defused-xml-parse planning-mds/operations/evidence/runs/2026-11-22-885e8734/artifacts/test-results/run_consumer_tests_review_final.py:38 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  dangerous-subprocess-use-tainted-env-args planning-mds/operations/evidence/runs/2026-11-24-96b7f791/artifacts/audit-tools/f0011_review_exec.py:34 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  avoid-sqlalchemy-text planning-mds/operations/evidence/runs/2026-11-26-54387a08/artifacts/security/sast/source/engine/migrations/versions/0017_f0012_ontology_releases.py:305 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  avoid-sqlalchemy-text planning-mds/operations/evidence/runs/2026-11-26-54387a08/artifacts/security/secrets/source/engine/migrations/versions/0017_f0012_ontology_releases.py:305 -> archived evidence helper scripts / scan copies (not shipped, not imported)
+  dangerous-subprocess-use-tainted-env-args scripts/run-lifecycle-gates.py:51 -> lifecycle runner executes repo-declared gate argv lists (no shell, trusted config)
+  categories: {'migration DDL built from module constants (no request input)': 17, 'benchmark schema name from allowlisted pipeline + uuid hex (not shipped runtime)': 2, 'archived evidence helper scripts / scan copies (not shipped, not imported)': 20, 'lifecycle runner executes repo-declared gate argv lists (no shell, trusted config)': 1}
+
+## 4. Full-repo gitleaks supplementary: 328 results; in F0013 scope: 0
+   286  sha256 content digest
+    30  DAST report URL (http-api host path)
+     8  REAL-LOOKING local .env values retained in two F0001 gitleaks reports (see F0013-SEC-R8): the same 2 values (AUTHENTIK_SECRET_KEY, AUTHENTIK_BOOTSTRAP_PASSWORD), each on a Match line and a Secret line, in 2 files. Manual check of the 4 hits the first pass left unclassified: they are the Match lines of the same 2 values.
+     2  git commit sha
+     2  test member-key UUID in evidence repro
+  files holding real-looking values (values not reproduced here; no local .env exists now; .env is gitignored; repository visibility PUBLIC per gh repo view):
+    planning-mds/operations/evidence/runs/2026-09-08-b5af1e54/artifacts/security/gitleaks-report.json 4
+    planning-mds/operations/evidence/runs/2026-09-12-855d2b93/artifacts/security/gitleaks-report.json 4

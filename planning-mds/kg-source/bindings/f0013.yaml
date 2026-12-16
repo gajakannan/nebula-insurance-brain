@@ -1,4 +1,4 @@
-# F0013 as-built bindings, Architect G7, run 2026-12-11-b713d54f.
+# F0013 as-built bindings, Architect G7, run 2026-12-11-b713d54f; extended in drift-reconcile run 2026-12-13-bc44f6c0.
 # Stable implementation and proof paths; no feature-folder paths that move at G8.
 node_bindings:
 - id: capability:insurance-gl-ontology-release
@@ -13,3 +13,5 @@ node_bindings:
     - engine/tests/integration/test_f0013_*.py
     infra:
     - .github/workflows/ci-gates.yml
+    - .github/workflows/kg-reproducibility.yml
+    - docker/contracts/semantic-rdf-requirements.txt

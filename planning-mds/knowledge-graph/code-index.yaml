@@ -255,6 +255,9 @@ node_bindings:
         - experience/src/generated/contracts/v1/interpretation-result-v2.schema.json
         - experience/src/generated/contracts/v1/interpretation-result.schema.json
         - experience/src/generated/contracts/v1/manifest.json
+        - experience/src/generated/contracts/v1/ontology-impact-report-v1.schema.json
+        - experience/src/generated/contracts/v1/ontology-module-authoring-v1.schema.json
+        - experience/src/generated/contracts/v1/ontology-release-manifest-v1.schema.json
         - experience/src/generated/contracts/v1/problem-details.schema.json
         - experience/src/generated/contracts/v1/profile.json
         - experience/src/generated/contracts/v1/qualified-money-v1.schema.json
@@ -346,6 +349,7 @@ node_bindings:
         - engine/packages/brain-factslots/tests/test_contract_examples.py
         - engine/packages/brain-factslots/tests/test_factslots_unit.py
         - engine/tests/fixtures/factslots/harness.py
+        - engine/tests/integration/conftest.py
         - engine/tests/integration/test_factslot_names.py
         - engine/tests/integration/test_factslot_ownership.py
         - engine/tests/integration/test_factslot_resolution.py
@@ -395,6 +399,8 @@ node_bindings:
         - ontology/releases/insurance-gl/**
       infra:
         - .github/workflows/ci-gates.yml
+        - .github/workflows/kg-reproducibility.yml
+        - docker/contracts/semantic-rdf-requirements.txt
       tests:
         - engine/packages/brain-factslots/tests/test_f0013_*.py
         - engine/packages/brain-ontology/tests/test_f0013_*.py
@@ -483,6 +489,9 @@ node_bindings:
         - engine/packages/brain-contracts/src/brain_contracts/resources/v1/interpretation-result-v2.schema.json
         - engine/packages/brain-contracts/src/brain_contracts/resources/v1/interpretation-result.schema.json
         - engine/packages/brain-contracts/src/brain_contracts/resources/v1/manifest.json
+        - engine/packages/brain-contracts/src/brain_contracts/resources/v1/ontology-impact-report-v1.schema.json
+        - engine/packages/brain-contracts/src/brain_contracts/resources/v1/ontology-module-authoring-v1.schema.json
+        - engine/packages/brain-contracts/src/brain_contracts/resources/v1/ontology-release-manifest-v1.schema.json
         - engine/packages/brain-contracts/src/brain_contracts/resources/v1/problem-details.schema.json
         - engine/packages/brain-contracts/src/brain_contracts/resources/v1/profile.json
         - engine/packages/brain-contracts/src/brain_contracts/resources/v1/qualified-money-v1.schema.json
@@ -508,6 +517,9 @@ node_bindings:
         - schemas/contracts/v1/interpretation-result-v2.schema.json
         - schemas/contracts/v1/interpretation-result.schema.json
         - schemas/contracts/v1/manifest.json
+        - schemas/contracts/v1/ontology-impact-report-v1.schema.json
+        - schemas/contracts/v1/ontology-module-authoring-v1.schema.json
+        - schemas/contracts/v1/ontology-release-manifest-v1.schema.json
         - schemas/contracts/v1/problem-details.schema.json
         - schemas/contracts/v1/profile.json
         - schemas/contracts/v1/qualified-money-v1.schema.json
@@ -673,6 +685,7 @@ node_bindings:
       validation:
         - scripts/validation/*insurance_gl*.py
         - scripts/validation/build_commercial_pc_snapshot.py
+        - scripts/validation/rdf_values.py
         - scripts/validation/validate_semantic_examples.py
         - scripts/validation/validate_semantic_rdf.py
   - id: capability:semantic-interpretation-run
@@ -764,7 +777,9 @@ node_bindings:
       architecture:
         - planning-mds/architecture/decisions/ADR-0077-factslot-identity-and-typed-answer-carriers.md
       backend:
+        - engine/packages/brain-domain/pyproject.toml
         - engine/packages/brain-domain/src/brain_domain/data/iso4217-2026-01.txt
+        - engine/packages/brain-domain/src/brain_domain/data/iso4217-minor-units-2026-09-17.json
         - engine/packages/brain-domain/src/brain_domain/fact_answers.py
         - engine/packages/brain-domain/src/brain_domain/fact_values.py
         - engine/packages/brain-factslots/src/brain_factslots/answers.py

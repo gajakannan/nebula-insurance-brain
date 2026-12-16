@@ -509,11 +509,12 @@ def compile_release(request_path: Path, *, root: Path) -> CompiledRelease:
         for term in n["terms"]:
             terms[term["id"]] = term
             term_file[term["id"]] = file
-    # F0013-S0001 AC3: a new insurance term reuses foundation meaning by
-    # reference, never by copying a label or definition under a new identity.
+    # F0013-S0001 AC3 (ADR-0084 amendment, run 2026-12-13-bc44f6c0): any module
+    # composed on the foundation reuses its meaning by reference, never by
+    # copying a label or definition under a new identity.
     foundation = [t for _, n in normalized if n["module"]["id"] == "foundation" for t in n["terms"]]
     for file, n in normalized:
-        if n["module"]["id"] not in {"insurance-core", "general-liability"}:
+        if n["module"]["id"] == "foundation":
             continue
         for term in n["terms"]:
             for existing in foundation:

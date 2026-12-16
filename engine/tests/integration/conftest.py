@@ -8,6 +8,7 @@ import pytest
 from brain_persistence.session import make_engine, make_session_factory, session_scope
 from brain_testing import fixtures
 from sqlalchemy import text
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 
@@ -15,6 +16,11 @@ def _database_url() -> str:
     return os.environ.get(
         "BRAIN_DATABASE_URL", "postgresql+asyncpg://brain:brain@localhost:5432/brain"
     )
+
+
+def _display_url() -> str:
+    # F0013 SEC-R6: messages name the database without its password.
+    return make_url(_database_url()).render_as_string(hide_password=True)
 
 
 @pytest.fixture
@@ -30,7 +36,11 @@ async def pg_session_factory() -> AsyncIterator[async_sessionmaker[AsyncSession]
         async with engine.connect() as connection:
             await connection.execute(text("SELECT 1"))
     except Exception as exc:  # noqa: BLE001 - any connection failure means "skip"
-        pytest.skip(f"Postgres not reachable at {_database_url()}: {exc}")
+        # F0013 RM-06: CI sets BRAIN_REQUIRE_POSTGRES=1 so a required PostgreSQL
+        # proof step fails instead of passing with every test skipped.
+        if os.environ.get("BRAIN_REQUIRE_POSTGRES") == "1":
+            pytest.fail(f"Postgres required but not reachable at {_display_url()}: {exc}")
+        pytest.skip(f"Postgres not reachable at {_display_url()}: {exc}")
     yield make_session_factory(engine)
     await engine.dispose()
 

@@ -1,0 +1,42 @@
+2026-12-14T04:05:41-05:00
+E                                                                        [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_gl_registry_requires_installed_scoped_recorded_release _
+
+self = <Coroutine test_gl_registry_requires_installed_scoped_recorded_release>
+
+    def setup(self) -> None:
+        runner_fixture_id = f"_{self._loop_scope}_scoped_runner"
+        if runner_fixture_id not in self.fixturenames:
+            self.fixturenames.append(runner_fixture_id)
+        # When loop factories are configured, resolve the loop factory
+        # fixture early so that a factory variant change cascades cache
+        # invalidation before any async fixture checks its cache.
+        hook_caller = self.config.hook.pytest_asyncio_loop_factories
+        if hook_caller.get_hookimpls():
+            _ = self._request.getfixturevalue(_asyncio_loop_factory.__name__)
+>       return super().setup()
+               ^^^^^^^^^^^^^^^
+
+/opt/venvs/engine/lib/python3.14/site-packages/pytest_asyncio/plugin.py:558: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venvs/engine/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ea2e0cf35c0>
+
+    @pytest.fixture
+    def database(monkeypatch):
+        admin = os.environ.get("BRAIN_MIGRATION_ADMIN_URL")
+        if not admin:
+            # F0013 RM-06: a required CI proof step must not pass with every test skipped.
+            if os.environ.get("BRAIN_REQUIRE_POSTGRES") == "1":
+>               pytest.fail("BRAIN_REQUIRE_POSTGRES=1 but BRAIN_MIGRATION_ADMIN_URL is unset")
+E               Failed: BRAIN_REQUIRE_POSTGRES=1 but BRAIN_MIGRATION_ADMIN_URL is unset
+
+engine/tests/fixtures/assertions/harness.py:69: Failed
+=========================== short test summary info ============================
+ERROR engine/tests/integration/test_f0013_gl_release.py::test_gl_registry_requires_installed_scoped_recorded_release
+1 error in 1.35s

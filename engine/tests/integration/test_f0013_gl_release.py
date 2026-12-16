@@ -14,6 +14,7 @@ from uuid import uuid4
 import psycopg
 import pytest
 from brain_domain.ontology import OntologyReason, OntologyRefused
+from brain_factslots.answers import FactAnswerPolicy
 from brain_persistence.ontology_releases import OntologyReleaseStore
 from brain_security.execution import AuthorizationDenied
 from engine.tests.fixtures import ontology as fx
@@ -176,21 +177,34 @@ async def test_gl_basis_membership_and_location_distinguish_slot_identity(onto_w
     ],
 )
 async def test_gl_money_refusal_at_commit_writes_no_version(
-    onto_world: Any, value: dict, reason: str
+    onto_world: Any, value: dict, reason: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     w, gl = onto_world, release()
     await w.install(gl)
     slot = (await resolve(w, gl_key(w, gl.ref))).slot_id
+    # FR-QE-05 (run 2026-12-13-bc44f6c0): record every answer-boundary slot
+    # resolution so the denied commit's ordering is observed, not inferred.
+    resolutions: list[Any] = []
+    original = FactAnswerPolicy.canonical_value
+
+    async def spy(self: Any, slot_id: Any, *args: Any, **kwargs: Any) -> Any:
+        resolutions.append(slot_id)
+        return await original(self, slot_id, *args, **kwargs)
+
+    monkeypatch.setattr(FactAnswerPolicy, "canonical_value", spy)
     before = w.scalar("SELECT count(*) FROM canonical_fact_version")
     response = await commit(w, slot, present(value), PERIOD)
     assert response.status_code == 422, response.text
     assert response.json()["code"] == reason
     assert response.json().get("detail") is None
     assert w.scalar("SELECT count(*) FROM canonical_fact_version") == before
-    # The same bad value under a principal lacking commit permission is hidden.
+    assert resolutions == [slot]
+    # The same bad value under a principal lacking commit permission is hidden,
+    # and is denied before the answer boundary resolves the slot (S0004 AC3, R4).
     denied = await commit(w, slot, present(value), PERIOD, principal=w.member)
     assert denied.status_code == 404 and denied.json()["code"] == "not_found"
     assert w.scalar("SELECT count(*) FROM canonical_fact_version") == before
+    assert resolutions == [slot]
 
 
 async def test_gl_exact_money_readback_and_currency_remain_separate(onto_world: Any) -> None:
@@ -211,7 +225,17 @@ async def test_gl_exact_money_readback_and_currency_remain_separate(onto_world: 
         assert answer["value"] == money(amount.removesuffix(".00"), currency, basis)
         assert w.scalar("SELECT predicate_release_ref FROM fact_slot WHERE id = %s", slot) == gl.ref
     assert w.scalar("SELECT count(*) FROM canonical_commit") == 3
-    assert w.scalar("SELECT count(*) FROM audit_event WHERE decision = true") >= 3
+    # FR-QE-05 (S0004 AC5): each stored GL money version sits under its own
+    # commit, and that commit's authorization decision is an allowed audit row.
+    linked = w.rows(
+        "SELECT v.value->'value'->>'basis', a.decision, a.action FROM canonical_fact_version v "
+        "JOIN canonical_commit c ON c.id = v.commit_id "
+        "JOIN audit_event a ON a.decision_id = c.authorization_decision_id "
+        "WHERE a.event_type = 'authorization_decision' ORDER BY 1"
+    )
+    assert sorted(row[0] for row in linked) == sorted([EACH, AGGREGATE, PER_PERSON])
+    assert all(row[1] is True for row in linked)
+    assert len({row[2] for row in linked}) == 1
 
 
 async def test_gl_same_basis_is_one_slot_with_preserved_temporal_successors(
@@ -339,3 +363,30 @@ async def test_gl_review_activation_concurrency_and_rollback_preserve_slot_pin(
         (2, "activate"),
         (3, "rollback"),
     ]
+    # FR-QE-05 (S0006 AC6): the GL review and its activation are each one row whose
+    # decision is an allowed authorization plus its audited operation record.
+    audited = w.rows(
+        "SELECT 'review', a.event_type, a.decision, a.operation_outcome, a.reason_code "
+        "FROM ontology_release_review r JOIN audit_event a ON a.decision_id = r.decision_id "
+        "WHERE r.id = %s "
+        "UNION ALL "
+        "SELECT 'selection', a.event_type, a.decision, a.operation_outcome, a.reason_code "
+        "FROM ontology_release_selection s JOIN audit_event a ON a.decision_id = s.decision_id "
+        "WHERE s.review_id = %s AND s.action = 'activate'",
+        review,
+        review,
+    )
+    by_kind: dict[str, list[tuple]] = {}
+    for kind, *event in audited:
+        by_kind.setdefault(kind, []).append(tuple(event))
+    assert set(by_kind) == {"review", "selection"}
+    expected = {
+        "review": ("ontology_release_review", "succeeded", "recorded"),
+        "selection": ("ontology_release_activate", "succeeded", "selected"),
+    }
+    for kind, events in by_kind.items():
+        assert [e for e in events if e[0] == "authorization_decision"][0][1] is True
+        operations = [e for e in events if e[0] != "authorization_decision"]
+        assert len(operations) == 1
+        event_type, _, outcome, reason = operations[0]
+        assert (event_type, outcome, reason) == expected[kind]

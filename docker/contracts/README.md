@@ -30,6 +30,23 @@ OWL-RL 7.1.4. The deployed engine package dependency graph is unchanged. Its
 healthcheck imports the engine and all three RDF tools; its default command runs
 the strict semantic-RDF validator.
 
+The tools and their full transitive set are installed with `--require-hashes`
+from `docker/contracts/semantic-rdf-requirements.txt`, so the image rebuilds
+identically. Regenerate that lock inside the `engine-validation` image, which
+constrains it to the engine environment's installed versions:
+
+```sh
+docker run --rm --mount type=bind,src="$PWD",target=/app/brain brain-contracts-engine:local sh -c '
+  uv pip freeze --python /opt/venvs/engine/bin/python | grep -E "^[A-Za-z0-9_.-]+==" > /tmp/c.txt &&
+  printf "rdflib==7.1.4\npyshacl==0.30.1\nowlrl==7.1.4\n" > /tmp/in.txt &&
+  uv pip compile /tmp/in.txt --constraint /tmp/c.txt --python /opt/venvs/engine/bin/python \
+    --python-platform x86_64-unknown-linux-gnu --generate-hashes --no-header \
+    -o /app/brain/docker/contracts/semantic-rdf-requirements.txt'
+```
+
+Keep the two-line provenance header and the top-level pins in the root
+`semantic-rdf` extra in step with the lock.
+
 ```sh
 docker build -f docker/contracts/Dockerfile --target semantic-validation -t brain-contracts-semantic:local .
 docker run --rm brain-contracts-semantic:local

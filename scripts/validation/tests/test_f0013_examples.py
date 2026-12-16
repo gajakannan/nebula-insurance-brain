@@ -32,8 +32,61 @@ def test_production_projection_preserves_lineage_and_distinct_money_slots():
     assert examples.validate_structure(ROOT) == []
 
 
-def test_exact_production_query_rows_and_forbidden_rows():
+# FR-QE-06 (run 2026-12-13-bc44f6c0): one proof node per declared query and AC,
+# so a failure names its acceptance criterion instead of one aggregate result.
+QUERY_ACS = {
+    "queries/policy-number-scope.rq": "S0002-AC3",
+    "queries/program.rq": "S0002-AC4",
+    "queries/product-composition.rq": "S0002-AC5",
+    "queries/submission-issued-term.rq": "S0002-AC6",
+    "queries/coverage-money.rq": "S0007-AC1",
+    "queries/account-360-contracting.rq": "S0007-AC1",
+    "queries/broker-contact-reach.rq": "S0007-AC1",
+    "queries/decision-rights.rq": "S0007-AC1",
+}
+
+
+def test_every_declared_query_has_an_ac_proof_node():
+    assert {q["file"] for q in examples.rdf_queries(ROOT)} == set(QUERY_ACS)
+
+
+def test_s0007_ac1_snapshots_isomorphic_and_generated_fixtures_current():
+    assert examples.check_rdf_integrity(ROOT) == []
+
+
+@pytest.mark.parametrize(
+    "query_file",
+    [pytest.param(f, id=f"{ac}-{Path(f).stem}") for f, ac in QUERY_ACS.items()],
+)
+def test_exact_production_query_rows_and_forbidden_rows(query_file):
+    query = next(q for q in examples.rdf_queries(ROOT) if q["file"] == query_file)
+    assert examples.check_rdf_query(ROOT, query) == []
+
+
+def test_per_query_check_reports_mismatch_and_forbidden_rows():
+    # CR-R3 (run 2026-12-13-bc44f6c0): a per-AC node is falsifiable.
+    query = next(q for q in examples.rdf_queries(ROOT) if q["rows"])
+    width = len(query["rows"][0])
+    findings = examples.check_rdf_query(
+        ROOT, {**query, "rows": [], "forbidden": [["*"] * width]}
+    )
+    assert any("expected []" in f for f in findings)
+    assert any("forbidden row" in f for f in findings)
+
+
+def test_aggregate_rdf_gate_matches_the_split_checks():
     assert examples.check_rdf(ROOT) == []
+
+
+def test_unknown_historical_basis_label_is_a_named_error():
+    # FR-CR-07: a source label without a production code fails clearly, not KeyError.
+    with pytest.raises(ValueError, match="PerProject"):
+        build.basis_code("PerProject")
+
+
+def test_location_limits_without_endorsement_is_a_named_error():
+    with pytest.raises(ValueError, match="location_endorsement"):
+        examples.example_outcome(ROOT, {"location_limits": {"site-a": "1000000"}})
 
 
 def test_policy_context_requires_its_own_account():

@@ -1,0 +1,25 @@
+# G3 Code Reviewer: runtime-suites host-recompile step extracted from ci-gates.yml at 1de6d09, run as Actions does (bash -e), 2026-12-14T04:08:34-05:00
+# UV_PROJECT_ENVIRONMENT redirected to a scratch dir (CI uses .venv-py313) so the checkout is not modified
+uv run --locked --python 3.13 python --version
+for release in foundation insurance-gl; do
+  uv run --locked --python 3.13 python -m brain_ontology.cli --root .. \
+    compile --check "../ontology/releases/$release/1/release.yaml"
+done
+---
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Python 3.13.14
+{
+  "command": "compile --check",
+  "errors": [],
+  "release_ref": "ontrel:sha256-3602b71f33d5283747e4545ccdc261ba1c3bfdf791a2893c9458b805011106c0",
+  "status": "pass"
+}
+{
+  "command": "compile --check",
+  "errors": [],
+  "release_ref": "ontrel:sha256-ca676e33bcae4e6654dd53c2a19ad09d748e8e6a710c61e83f631a1386cfe4bd",
+  "status": "pass"
+}
+exit=0 (re-run under bash to capture the status)

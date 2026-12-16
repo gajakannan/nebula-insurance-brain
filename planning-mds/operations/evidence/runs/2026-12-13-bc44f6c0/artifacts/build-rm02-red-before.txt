@@ -1,0 +1,254 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_foundation_reuse_guard_covers_any_composed_module[labels-LABEL_PREFERRED_DUPLICATE] _
+
+tmp_path = PosixPath('/tmp/pytest-of-app/pytest-0/test_foundation_reuse_guard_co0')
+field = 'labels', expected = 'LABEL_PREFERRED_DUPLICATE'
+
+    @pytest.mark.parametrize(
+        "field, expected",
+        [("labels", "LABEL_PREFERRED_DUPLICATE"), ("definition", "IDENTITY_REUSE_REJECTED")],
+    )
+    def test_foundation_reuse_guard_covers_any_composed_module(
+        tmp_path: Path, field: str, expected: str
+    ) -> None:
+        # FR-ARCH-01 / FR-CR-04 (ADR-0084 amendment): a future line-of-business module
+        # composed on foundation is refused like insurance-core, without an engine change.
+        account = next(t for t in _module(FOUNDATION)["terms"] if t["id"] == "foundation.account")
+        gl_term = _module(GL)["terms"][0]
+        shadow = {
+            "id": "property.shadow-account",
+            "kind": "class",
+            "labels": {"en-US": "Synthetic property shadow account"},
+            "definition": "Synthetic property-module concept for the foundation reuse refusal test.",
+            "parents": ["foundation.account"],
+            "examples": gl_term["examples"],
+            "regression_cases": gl_term["regression_cases"],
+        }
+        shadow[field] = copy.deepcopy(account[field])
+        module = {
+            "authoring_schema": "ontology-module-authoring/v1",
+            "module": {
+                "id": "commercial-property",
+                "version": 1,
+                "predicate_namespace": "prop",
+                "dependencies": [_foundation_dependency()],
+            },
+            "terms": [shadow],
+            "constraints": [],
+            "projection": [],
+        }
+        path = tmp_path / "commercial-property" / "module.yaml"
+        path.parent.mkdir(parents=True)
+        path.write_text(yaml.safe_dump(module, sort_keys=False))
+        request = tmp_path / "release.yaml"
+        request.write_text(
+            yaml.safe_dump(
+                {
+                    "name": "insurance-gl",
+                    "sequence": 1,
+                    "modules": [str(p) for p in (FOUNDATION, INSURANCE, GL, path)],
+                    "changes": [],
+                    "predecessor": str(REPO / "ontology/releases/foundation/1"),
+                }
+            )
+        )
+>       with pytest.raises(CompileFailed) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CompileFailed
+
+engine/packages/brain-ontology/tests/test_f0013_modules.py:564: Failed
+_ test_foundation_reuse_guard_covers_any_composed_module[definition-IDENTITY_REUSE_REJECTED] _
+
+tmp_path = PosixPath('/tmp/pytest-of-app/pytest-0/test_foundation_reuse_guard_co1')
+field = 'definition', expected = 'IDENTITY_REUSE_REJECTED'
+
+    @pytest.mark.parametrize(
+        "field, expected",
+        [("labels", "LABEL_PREFERRED_DUPLICATE"), ("definition", "IDENTITY_REUSE_REJECTED")],
+    )
+    def test_foundation_reuse_guard_covers_any_composed_module(
+        tmp_path: Path, field: str, expected: str
+    ) -> None:
+        # FR-ARCH-01 / FR-CR-04 (ADR-0084 amendment): a future line-of-business module
+        # composed on foundation is refused like insurance-core, without an engine change.
+        account = next(t for t in _module(FOUNDATION)["terms"] if t["id"] == "foundation.account")
+        gl_term = _module(GL)["terms"][0]
+        shadow = {
+            "id": "property.shadow-account",
+            "kind": "class",
+            "labels": {"en-US": "Synthetic property shadow account"},
+            "definition": "Synthetic property-module concept for the foundation reuse refusal test.",
+            "parents": ["foundation.account"],
+            "examples": gl_term["examples"],
+            "regression_cases": gl_term["regression_cases"],
+        }
+        shadow[field] = copy.deepcopy(account[field])
+        module = {
+            "authoring_schema": "ontology-module-authoring/v1",
+            "module": {
+                "id": "commercial-property",
+                "version": 1,
+                "predicate_namespace": "prop",
+                "dependencies": [_foundation_dependency()],
+            },
+            "terms": [shadow],
+            "constraints": [],
+            "projection": [],
+        }
+        path = tmp_path / "commercial-property" / "module.yaml"
+        path.parent.mkdir(parents=True)
+        path.write_text(yaml.safe_dump(module, sort_keys=False))
+        request = tmp_path / "release.yaml"
+        request.write_text(
+            yaml.safe_dump(
+                {
+                    "name": "insurance-gl",
+                    "sequence": 1,
+                    "modules": [str(p) for p in (FOUNDATION, INSURANCE, GL, path)],
+                    "changes": [],
+                    "predecessor": str(REPO / "ontology/releases/foundation/1"),
+                }
+            )
+        )
+>       with pytest.raises(CompileFailed) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CompileFailed
+
+engine/packages/brain-ontology/tests/test_f0013_modules.py:564: Failed
+__ test_any_basis_qualified_money_is_guarded_whatever_its_namespace[-1-test] ___
+
+scene = Scene(store=MemoryStore(entities={(UUID('5206a339-867a-408b-88e4-1d0f4e6bcebd'), UUID('aa64d7f0-b396-4c14-b63f-b50acc3...c35b4a6'), subject=UUID('6d63b4a3-5add-4f90-96c6-37a66b6eca3c'), other_kb=UUID('57fa5a92-2014-431f-930f-75a37eb00a37'))
+namespace = 'test', amount = '-1'
+
+    @pytest.mark.parametrize("namespace", ["test", "fnd", "prop"])
+    @pytest.mark.parametrize("amount", ["-1", "1.234"])
+    async def test_any_basis_qualified_money_is_guarded_whatever_its_namespace(
+        scene, namespace, amount
+    ):
+        # ADR-0084 amendment (run 2026-12-13-bc44f6c0, FR-ARCH-01): the guard keys on
+        # the declared basis qualifier, so a future line-of-business module's coverage
+        # amount is refused the same way as gl:limit, with no engine change.
+        contract = replace(contract_from_row(row()), key=PredicateKey(namespace, "limit", 1))
+        registry = StaticPredicateRegistry((contract,))
+        slot = await resolve(scene, registry, key(scene, contract))
+>       with pytest.raises(FactAnswerRejected) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FactAnswerRejected
+
+engine/packages/brain-factslots/tests/test_f0013_qualifiers.py:207: Failed
+___ test_any_basis_qualified_money_is_guarded_whatever_its_namespace[-1-fnd] ___
+
+scene = Scene(store=MemoryStore(entities={(UUID('91ef5bf9-2f1a-4fbc-80ac-508778128b61'), UUID('5d5d8f62-868c-4f56-ac10-f970540...4047833'), subject=UUID('f7a9c757-46d4-4f7e-8540-6f4ebb753aeb'), other_kb=UUID('482e4f8f-40c7-42b8-b4bf-364b5dffc68d'))
+namespace = 'fnd', amount = '-1'
+
+    @pytest.mark.parametrize("namespace", ["test", "fnd", "prop"])
+    @pytest.mark.parametrize("amount", ["-1", "1.234"])
+    async def test_any_basis_qualified_money_is_guarded_whatever_its_namespace(
+        scene, namespace, amount
+    ):
+        # ADR-0084 amendment (run 2026-12-13-bc44f6c0, FR-ARCH-01): the guard keys on
+        # the declared basis qualifier, so a future line-of-business module's coverage
+        # amount is refused the same way as gl:limit, with no engine change.
+        contract = replace(contract_from_row(row()), key=PredicateKey(namespace, "limit", 1))
+        registry = StaticPredicateRegistry((contract,))
+        slot = await resolve(scene, registry, key(scene, contract))
+>       with pytest.raises(FactAnswerRejected) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FactAnswerRejected
+
+engine/packages/brain-factslots/tests/test_f0013_qualifiers.py:207: Failed
+__ test_any_basis_qualified_money_is_guarded_whatever_its_namespace[-1-prop] ___
+
+scene = Scene(store=MemoryStore(entities={(UUID('e4d65fdd-4bd2-46e1-b7e2-20fdd8c05a11'), UUID('861e7820-ec26-404d-ac43-487ba9f...9fb9ab0'), subject=UUID('f9bfa7fa-35e8-42a2-844f-e91181a22cb6'), other_kb=UUID('3e2c0383-3412-48c0-bf1f-02e54fa83bcd'))
+namespace = 'prop', amount = '-1'
+
+    @pytest.mark.parametrize("namespace", ["test", "fnd", "prop"])
+    @pytest.mark.parametrize("amount", ["-1", "1.234"])
+    async def test_any_basis_qualified_money_is_guarded_whatever_its_namespace(
+        scene, namespace, amount
+    ):
+        # ADR-0084 amendment (run 2026-12-13-bc44f6c0, FR-ARCH-01): the guard keys on
+        # the declared basis qualifier, so a future line-of-business module's coverage
+        # amount is refused the same way as gl:limit, with no engine change.
+        contract = replace(contract_from_row(row()), key=PredicateKey(namespace, "limit", 1))
+        registry = StaticPredicateRegistry((contract,))
+        slot = await resolve(scene, registry, key(scene, contract))
+>       with pytest.raises(FactAnswerRejected) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FactAnswerRejected
+
+engine/packages/brain-factslots/tests/test_f0013_qualifiers.py:207: Failed
+_ test_any_basis_qualified_money_is_guarded_whatever_its_namespace[1.234-test] _
+
+scene = Scene(store=MemoryStore(entities={(UUID('b9f44d38-e284-4732-b62e-adc8aba96407'), UUID('be18ed55-da3b-4b09-8c56-974a5bc...bc79eb6'), subject=UUID('3e11c03b-dd47-432d-8b80-9717be35f24c'), other_kb=UUID('3c97dabc-3488-480b-a54a-0f072c702844'))
+namespace = 'test', amount = '1.234'
+
+    @pytest.mark.parametrize("namespace", ["test", "fnd", "prop"])
+    @pytest.mark.parametrize("amount", ["-1", "1.234"])
+    async def test_any_basis_qualified_money_is_guarded_whatever_its_namespace(
+        scene, namespace, amount
+    ):
+        # ADR-0084 amendment (run 2026-12-13-bc44f6c0, FR-ARCH-01): the guard keys on
+        # the declared basis qualifier, so a future line-of-business module's coverage
+        # amount is refused the same way as gl:limit, with no engine change.
+        contract = replace(contract_from_row(row()), key=PredicateKey(namespace, "limit", 1))
+        registry = StaticPredicateRegistry((contract,))
+        slot = await resolve(scene, registry, key(scene, contract))
+>       with pytest.raises(FactAnswerRejected) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FactAnswerRejected
+
+engine/packages/brain-factslots/tests/test_f0013_qualifiers.py:207: Failed
+_ test_any_basis_qualified_money_is_guarded_whatever_its_namespace[1.234-fnd] __
+
+scene = Scene(store=MemoryStore(entities={(UUID('19b3bd22-8be2-48b5-a764-a22e322c142f'), UUID('3027dbc5-4809-44bb-8392-62df219...1997b55'), subject=UUID('eb5a44d9-42a4-4feb-b305-398f87235012'), other_kb=UUID('b3a5920c-72ca-45ca-baa5-d3ed3ab1944e'))
+namespace = 'fnd', amount = '1.234'
+
+    @pytest.mark.parametrize("namespace", ["test", "fnd", "prop"])
+    @pytest.mark.parametrize("amount", ["-1", "1.234"])
+    async def test_any_basis_qualified_money_is_guarded_whatever_its_namespace(
+        scene, namespace, amount
+    ):
+        # ADR-0084 amendment (run 2026-12-13-bc44f6c0, FR-ARCH-01): the guard keys on
+        # the declared basis qualifier, so a future line-of-business module's coverage
+        # amount is refused the same way as gl:limit, with no engine change.
+        contract = replace(contract_from_row(row()), key=PredicateKey(namespace, "limit", 1))
+        registry = StaticPredicateRegistry((contract,))
+        slot = await resolve(scene, registry, key(scene, contract))
+>       with pytest.raises(FactAnswerRejected) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FactAnswerRejected
+
+engine/packages/brain-factslots/tests/test_f0013_qualifiers.py:207: Failed
+_ test_any_basis_qualified_money_is_guarded_whatever_its_namespace[1.234-prop] _
+
+scene = Scene(store=MemoryStore(entities={(UUID('27df1e6b-7b75-4960-a45f-36dfff4136ca'), UUID('b084bad3-2a0a-4f55-9d8c-5c579de...de4e354'), subject=UUID('f915f023-967f-487f-8f92-2659f3fc7612'), other_kb=UUID('bcf72ae1-08f2-4a14-888c-1f0684d68e15'))
+namespace = 'prop', amount = '1.234'
+
+    @pytest.mark.parametrize("namespace", ["test", "fnd", "prop"])
+    @pytest.mark.parametrize("amount", ["-1", "1.234"])
+    async def test_any_basis_qualified_money_is_guarded_whatever_its_namespace(
+        scene, namespace, amount
+    ):
+        # ADR-0084 amendment (run 2026-12-13-bc44f6c0, FR-ARCH-01): the guard keys on
+        # the declared basis qualifier, so a future line-of-business module's coverage
+        # amount is refused the same way as gl:limit, with no engine change.
+        contract = replace(contract_from_row(row()), key=PredicateKey(namespace, "limit", 1))
+        registry = StaticPredicateRegistry((contract,))
+        slot = await resolve(scene, registry, key(scene, contract))
+>       with pytest.raises(FactAnswerRejected) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FactAnswerRejected
+
+engine/packages/brain-factslots/tests/test_f0013_qualifiers.py:207: Failed
+=========================== short test summary info ============================
+FAILED engine/packages/brain-ontology/tests/test_f0013_modules.py::test_foundation_reuse_guard_covers_any_composed_module[labels-LABEL_PREFERRED_DUPLICATE]
+FAILED engine/packages/brain-ontology/tests/test_f0013_modules.py::test_foundation_reuse_guard_covers_any_composed_module[definition-IDENTITY_REUSE_REJECTED]
+FAILED engine/packages/brain-factslots/tests/test_f0013_qualifiers.py::test_any_basis_qualified_money_is_guarded_whatever_its_namespace[-1-test]
+FAILED engine/packages/brain-factslots/tests/test_f0013_qualifiers.py::test_any_basis_qualified_money_is_guarded_whatever_its_namespace[-1-fnd]
+FAILED engine/packages/brain-factslots/tests/test_f0013_qualifiers.py::test_any_basis_qualified_money_is_guarded_whatever_its_namespace[-1-prop]
+FAILED engine/packages/brain-factslots/tests/test_f0013_qualifiers.py::test_any_basis_qualified_money_is_guarded_whatever_its_namespace[1.234-test]
+FAILED engine/packages/brain-factslots/tests/test_f0013_qualifiers.py::test_any_basis_qualified_money_is_guarded_whatever_its_namespace[1.234-fnd]
+FAILED engine/packages/brain-factslots/tests/test_f0013_qualifiers.py::test_any_basis_qualified_money_is_guarded_whatever_its_namespace[1.234-prop]
+8 failed, 52 deselected in 0.84s

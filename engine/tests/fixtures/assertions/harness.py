@@ -64,6 +64,9 @@ def configuration():
 def database(monkeypatch):
     admin = os.environ.get("BRAIN_MIGRATION_ADMIN_URL")
     if not admin:
+        # F0013 RM-06: a required CI proof step must not pass with every test skipped.
+        if os.environ.get("BRAIN_REQUIRE_POSTGRES") == "1":
+            pytest.fail("BRAIN_REQUIRE_POSTGRES=1 but BRAIN_MIGRATION_ADMIN_URL is unset")
         pytest.skip("Set BRAIN_MIGRATION_ADMIN_URL for owned F0006 PostgreSQL test databases")
     admin = admin.replace("postgresql+psycopg://", "postgresql://")
     name = "f0006_qe_" + secrets.token_hex(6)

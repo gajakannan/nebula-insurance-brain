@@ -1,0 +1,28 @@
+# G3 re-review quality scan — delta c7faf0c..7ba736c, 2026-12-14T03:49:23-05:00
+# nebula-agents a147a58e573d3ebfbf6dfb80f667502bab06aef6 check-code-quality.py on a DIRECTORY (git archive 7ba736c export of the changed paths)
+$ git diff --name-only --diff-filter=AMR c7faf0c 7ba736c -- . (excl. knowledge-graph, evidence)
+  .github/workflows/ci-gates.yml
+  docker/contracts/Dockerfile
+  docker/contracts/semantic-rdf-requirements.txt
+  engine/tests/integration/conftest.py
+  engine/tests/integration/test_f0013_gl_release.py
+  scripts/validation/build_insurance_gl_examples.py
+  scripts/validation/insurance_gl_examples.py
+  scripts/validation/tests/test_f0013_examples.py
+files scanned (script iter_files): 6
+  scanned: .github/workflows/ci-gates.yml
+  scanned: engine/tests/integration/conftest.py
+  scanned: engine/tests/integration/test_f0013_gl_release.py
+  scanned: scripts/validation/build_insurance_gl_examples.py
+  scanned: scripts/validation/insurance_gl_examples.py
+  scanned: scripts/validation/tests/test_f0013_examples.py
+✅ TODO/FIXME count: 0 (limit 0)
+⚠️  Long lines (> 120): 3
+  .github/workflows/ci-gates.yml:162 (141 chars)
+  .github/workflows/ci-gates.yml:163 (143 chars)
+  .github/workflows/ci-gates.yml:501 (162 chars)
+✅ No files exceed 500 KB
+exit=0
+Added lines >120 in this delta:
+  .github/workflows/ci-gates.yml:162 (141 chars)
+  .github/workflows/ci-gates.yml:163 (143 chars)

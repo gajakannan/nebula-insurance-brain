@@ -1,0 +1,70 @@
+2026-12-14T03:46:03-05:00
+#0 building with "default" instance using docker driver
+
+#1 [internal] load remote build context
+#1 DONE 0.7s
+
+#1 [internal] load remote build context
+#1 CACHED
+
+#2 copy /context /
+#2 CACHED
+
+#3 [internal] load metadata for docker.io/library/python:3.14.4-slim@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727
+#3 DONE 0.1s
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.11.31@sha256:ecd4de2f060c64bea0ff8ecb182ddf46ba3fcccdc8a60cfdbaf20d1a047d7437
+#4 DONE 0.1s
+
+#5 [engine-validation 1/6] FROM docker.io/library/python:3.14.4-slim@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727
+#5 resolve docker.io/library/python:3.14.4-slim@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727 0.1s done
+#5 DONE 0.1s
+
+#6 [uv 1/1] FROM ghcr.io/astral-sh/uv:0.11.31@sha256:ecd4de2f060c64bea0ff8ecb182ddf46ba3fcccdc8a60cfdbaf20d1a047d7437
+#6 resolve ghcr.io/astral-sh/uv:0.11.31@sha256:ecd4de2f060c64bea0ff8ecb182ddf46ba3fcccdc8a60cfdbaf20d1a047d7437
+#6 resolve ghcr.io/astral-sh/uv:0.11.31@sha256:ecd4de2f060c64bea0ff8ecb182ddf46ba3fcccdc8a60cfdbaf20d1a047d7437 0.1s done
+#6 DONE 0.1s
+
+#7 [engine-validation 3/6] RUN useradd --create-home --uid 1000 app     && mkdir -p /app/brain /opt/venvs     && chown app:app /app/brain /opt/venvs
+#7 CACHED
+
+#8 [engine-validation 4/6] WORKDIR /app/brain
+#8 CACHED
+
+#9 [engine-validation 5/6] COPY --chown=app:app . .
+#9 CACHED
+
+#10 [engine-validation 2/6] COPY --from=uv /uv /uvx /usr/local/bin/
+#10 CACHED
+
+#11 [engine-validation 6/6] RUN uv sync --project engine --group contract-build --locked
+#11 CACHED
+
+#12 [semantic-validation 1/1] RUN uv pip install --python /opt/venvs/engine/bin/python --require-hashes     -r docker/contracts/semantic-rdf-requirements.txt
+#12 0.349 Using Python 3.14.4 environment at: /opt/venvs/engine
+#12 0.487 Resolved 8 packages in 131ms
+#12 0.532 Downloading pyshacl (1.2MiB)
+#12 0.761  Downloaded pyshacl
+#12 0.762 Prepared 7 packages in 275ms
+#12 0.778 Installed 7 packages in 15ms
+#12 0.778  + html5rdf==1.2.1
+#12 0.778  + owlrl==7.1.4
+#12 0.778  + prettytable==3.19.0
+#12 0.778  + pyparsing==3.3.3
+#12 0.778  + pyshacl==0.30.1
+#12 0.778  + rdflib==7.1.4
+#12 0.778  + wcwidth==0.9.6
+#12 DONE 1.4s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 0.5s done
+#13 exporting manifest sha256:53f827737ed4cade7b35ba850a01a1f74473d676472603f294a485e113bc4061 0.1s done
+#13 exporting config sha256:feb1068f901dfe0c21eb642c4b2d353f08249c0f4acfbd4b0b5cc3daee1b9f04 0.0s done
+#13 exporting attestation manifest sha256:e63f7b90d8c88a6d8832c1ec0d17ec9518279701010a61610ba3eeccd52554e1
+#13 exporting attestation manifest sha256:e63f7b90d8c88a6d8832c1ec0d17ec9518279701010a61610ba3eeccd52554e1 0.1s done
+#13 exporting manifest list sha256:fd22dac1315646674972a8a6803318e9ae246109e6316da275bdfd380549c179 0.0s done
+#13 naming to docker.io/library/brain-f0013-semantic-head:2026-12-13-bc44f6c0 done
+#13 unpacking to docker.io/library/brain-f0013-semantic-head:2026-12-13-bc44f6c0
+#13 unpacking to docker.io/library/brain-f0013-semantic-head:2026-12-13-bc44f6c0 0.2s done
+#13 DONE 1.0s
