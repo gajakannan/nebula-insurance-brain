@@ -1,0 +1,200 @@
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Any, Literal, TypeVar, get_args
+from uuid import UUID, uuid4
+
+from sqlalchemy import (
+    JSON,
+    Column,
+    Float,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    UniqueConstraint,
+    and_,
+    func,
+    insert,
+    or_,
+    select,
+    update,
+)
+from sqlalchemy.dialects import postgresql
+from sqlalchemy.engine import Connection, Dialect, Engine
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.types import TypeDecorator, TypeEngine
+
+
+class UUIDText(TypeDecorator[str]):
+    """UUID-valued job identity carried as canonical text in Python.
+
+    PostgreSQL stores a native `uuid` (migration 0005 converts the 0004 text
+    columns, so invalid values cannot exist); SQLite contract tests keep
+    `String(36)`. Binding and results are always the dashed string form, so the
+    queue's fencing comparisons are identical on both dialects (F0002 assembly
+    plan: reconcile job UUID ownership without changing lease/fence behaviour)."""
+
+    impl = String(36)
+    cache_ok = True
+
+    def load_dialect_impl(self, dialect: Dialect) -> TypeEngine[str]:
+        if dialect.name == "postgresql":
+            return dialect.type_descriptor(postgresql.UUID(as_uuid=False))
+        return dialect.type_descriptor(String(36))
+
+    def process_bind_param(self, value: object, dialect: Dialect) -> str | None:
+        return None if value is None else str(UUID(str(value)))
+
+    def process_result_value(self, value: object, dialect: Dialect) -> str | None:
+        return None if value is None else str(value)
+
+
+metadata = MetaData()
+jobs = Table(
+    "document_job",
+    metadata,
+    Column("id", UUIDText(), primary_key=True),
+    Column("tenant_id", UUIDText(), nullable=False),
+    Column("knowledge_base_id", UUIDText(), nullable=False),
+    Column("artifact_id", UUIDText(), nullable=False),
+    Column("request_key", String(128), nullable=False),
+    Column("payload", JSON, nullable=False),
+    Column("state", String(20), nullable=False),
+    Column("attempt", Integer, nullable=False),
+    Column("max_attempts", Integer, nullable=False),
+    Column("generation", Integer, nullable=False),
+    Column("available_at", Float, nullable=False),
+    Column("leased_until", Float, nullable=False),
+    Column("result_ref", String, nullable=True),
+    UniqueConstraint(
+        "tenant_id", "knowledge_base_id", "request_key", name="uq_document_job_request"
+    ),
+)
+leases = Table(
+    "document_artifact_lease",
+    metadata,
+    Column("artifact_id", UUIDText(), primary_key=True),
+    Column("tenant_id", UUIDText(), nullable=False),
+    Column("knowledge_base_id", UUIDText(), nullable=False),
+    Column("job_id", UUIDText(), nullable=True),
+    Column("generation", Integer, nullable=False),
+    Column("leased_until", Float, nullable=False),
+)
+events = Table(
+    "document_job_event",
+    metadata,
+    Column("id", UUIDText(), primary_key=True),
+    Column("job_id", UUIDText(), nullable=False),
+    Column("generation", Integer, nullable=False),
+    Column("event", String(64), nullable=False),
+    Column("occurred_at", Float, nullable=False),
+    # Migration 0009 (F0005): stable failure reason; NULL for non-failure events.
+    Column("reason", String(64), nullable=True),
+)
+outbox = Table(
+    "document_job_outbox",
+    metadata,
+    Column("job_id", UUIDText(), primary_key=True),
+    Column("tenant_id", UUIDText(), nullable=False),
+    Column("knowledge_base_id", UUIDText(), nullable=False),
+    Column("result_ref", String, nullable=False),
+    Column("created_at", Float, nullable=False),
+    Column("delivered_at", Float, nullable=True),
+)
+T = TypeVar("T")
+
+# Mirrors migration 0009's CHECK constraint. Codes only: never source or SDK text.
+FailureReason = Literal[
+    "model_unavailable",
+    "model_timeout",
+    "model_http_error",
+    "model_malformed_output",
+    "model_schema_invalid",
+    "storage_write_failed",
+    "conversion_failed",
+    "conversion_timeout",
+    "stage_guard_mismatch",
+    "unsupported_targeting",
+    "unsupported_output",
+    "authorization_denied",
+    "cancelled",
+    # Migration 0010 (Code Review H1/M1).
+    "model_budget_exceeded",
+    "model_deadline_exceeded",
+    "model_contract_fallback",
+    "interpretation_failed",
+]
+FAILURE_REASONS: frozenset[str] = frozenset(get_args(FailureReason))
+
+
+class LeaseLost(RuntimeError):
+    pass
+
+
+class QueueFull(RuntimeError):
+    """Explicit rejection of a new submission beyond the configured depth (F0005-S0002)."""
+
+    code = "queue_depth_exceeded"
+
+    def __init__(self) -> None:
+        super().__init__(self.code)
+
+
+# Unfinished work counts against the bound; terminal jobs never do.
+ACTIVE_STATES = ("queued", "retry", "running")
+# Serializes PostgreSQL depth checks so concurrent submitters cannot overshoot.
+_DEPTH_LOCK_KEY = 0x0F0005
+
+
+@dataclass(frozen=True)
+class JobLease:
+    job_id: UUID
+    tenant_id: UUID
+    knowledge_base_id: UUID
+    artifact_id: UUID
+    generation: int
+    attempt: int
+    payload: dict[str, Any]
+
+
+class DocumentJobQueue:
+    """PostgreSQL queue; SQLite is supported for deterministic contract tests.
+
+    A separate artifact lease serializes conversion even across different profile
+    jobs. Fencing and publication use the same transaction and row lock. Failed
+    attempts remain audited; accepted completion emits one outbox row.
+    """
+
+    def __init__(
+        self,
+        engine: Engine,
+        *,
+        lease_seconds: float = 120,
+        clock: Callable[[], float] | None = None,
+        max_depth: int | None = None,
+    ) -> None:
+        if lease_seconds <= 0:
+            raise ValueError("lease duration must be positive")
+        if max_depth is not None and (type(max_depth) is not int or max_depth <= 0):
+            raise ValueError("queue depth bound must be a positive integer")
+        self.engine = engine
+        self.lease_seconds = lease_seconds
+        self.clock = clock
+        self.max_depth = max_depth
+
+    def depth(self) -> int:
+        """Unfinished jobs: queued, waiting to retry, or running."""
+        with self.engine.connect() as conn:
+            return int(
+                conn.scalar(
+                    select(func.count()).select_from(jobs).where(jobs.c.state.in_(ACTIVE_STATES))
+                )
+                or 0
+            )
+
+    def _admit(self, conn: Connection, scope: dict[str, str], request_key: str) -> None:
+        """Reject a new job when the bound is reached; duplicates stay idempotent."""
+        if self.max_depth is None:

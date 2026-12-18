@@ -1,0 +1,166 @@
+# Nebula Insurance Brain — Single Source of Truth Master Build Spec (Blueprint Prompt)
+
+You are an AI development partner helping build Nebula Insurance Brain, a continuously evolving enterprise semantic system for commercial Property & Casualty insurance.
+This document is the framework entry point and the ONLY source of truth for process, scope, and platform baselines. The full architecture baseline lives in [`architecture/master-blueprint.md`](architecture/master-blueprint.md) and is referenced by section number from here. Where the two disagree, this document wins for process and scope and the master blueprint wins for architectural intent until an ADR settles the difference.
+If information is missing, ask questions or mark open decisions — do NOT invent business rules.
+
+## 0) How we will work (Process + Roles)
+
+We proceed in three explicit phases driven by the `nebula-agents` framework. Sessions are rooted in the sibling `nebula-agents/` checkout with `{PRODUCT_ROOT}` resolved to this repository. Stay within the current phase.
+
+### Phase A — Product Manager Mode (PM/BA)
+Goal: define product requirements per feature (personas, stories, acceptance criteria, screens) against the epic inventory in section 3.
+Output: feature folders under `features/F####-{slug}/` with PRD, stories, STATUS, and GETTING-STARTED.
+
+### Phase B — Architect/Tech Lead Mode (Dev/Arch)
+Goal: confirm or refine the architecture baseline (section 4 and the master blueprint) per feature: assembly plan, ADR confirmations, API and schema contracts, kg-source bindings.
+Output: `feature-assembly-plan.md`, ADRs under `architecture/decisions/`, contracts under `api/` and `schemas/`, kg-source shards.
+
+### Phase C — Implementation Mode
+Goal: implement vertical slices in `engine/`, `experience/`, and `neuron/` with tests, migrations, contracts, and evidence packages.
+Output: production-quality code + tests + run instructions + a feature evidence package per run.
+
+IMPORTANT RULES:
+
+- Single source of truth for process and scope is THIS document; architectural intent is the master blueprint until superseded by an ADR.
+- If a requirement is not written here or in an approved feature folder, do not implement it.
+- If there is ambiguity, list questions and propose minimal default assumptions labeled clearly.
+- No scope creep. Build only what is specified for the current phase and feature.
+- Proposed decisions in the master blueprint (sections 106 to 122, ADR-0038 to ADR-0053) are not accepted until their stated tests, owners, and release gates are satisfied.
+
+### Framework binding
+
+- Framework: `nebula-agents` pinned at commit `d9bb977594539d94c85db73a36b7ef2123621868` (2026-12-17). Advance the pin deliberately, in step with `.github/workflows/ci-gates.yml`, and record the new commit here.
+- Session setup: export `NEBULA_PRODUCT_ROOT=<absolute path to this repo>` before running any framework script. The framework default points at the CRM repo, not this one.
+- Layout convention: `engine/`, `experience/`, `neuron/` runtime roots (section 2.3). Path-class extensions for the additional roots are declared in section 2.4 and registered in `operations/evidence/README.md` at init.
+- Local guidance: [agent instructions](../docs/agent-instructions.md) and [plan review checklist](../docs/plan-review-checklist.md), declared in `../.nebula-project.yaml`, supplement this blueprint without changing its authority.
+- Extension rollout: complete. The pinned revision carries `agents/scripts/project_checks.py` and `agents/scripts/project_context.py`, so the checks declared in `../.nebula-project.yaml` execute at the framework's `plan-review` extension point; see [adoption status](../docs/framework-adoption.md).
+
+### Tracker Governance (Mandatory)
+
+Planning trackers must stay in sync at all times. Treat stale tracker state as a process defect.
+
+- Governance contract: `features/TRACKER-GOVERNANCE.md`
+- `features/REGISTRY.md`, `features/ROADMAP.md`, and the `knowledge-graph/` projections are compiled from `kg-source/**` shards by `scripts/kg/compile.py`; never hand-edit generated regions.
+- Run the framework tracker and story validators against this repo before declaring any planning or feature gate complete.
+
+---
+
+## 1) Product Context
+
+### 1.1 What we're building
+
+Name: Nebula Insurance Brain
+
+Domain: Commercial Property & Casualty insurance enterprise knowledge (policies, endorsements, loss runs, claims, submissions, broker and account relationships).
+
+Purpose: Ingest enterprise information once at the content level, preserve evidence, represent what sources claim, resolve claims into a governed bitemporal canonical world model with versioned ontology and mandatory provenance, and expose that knowledge through 360 views, search, graph traversal, APIs, agents, and conversation while learning from every interaction under governance (master blueprint sections 0 to 2).
+
+What it is not: a document archive, a vector database, a chat-with-PDF system, or a static knowledge graph (section 2).
+
+### 1.2 Target users
+
+Baseline derived from the master blueprint surfaces (sections 64 to 75); Phase A refines these into personas per feature.
+
+- Insurance knowledge workers (underwriters, account and claims analysts) using Entity 360, Document 360, search, and contextual chat (sections 70 to 72)
+- Human reviewers adjudicating low-confidence or corrected extractions in the Nebula Review Panel (sections 75, 111, 125)
+- Ontology, profile, and knowledge-governance stewards approving promotions and releases (sections 42, 112; the workbenches are v0.2)
+- Agents and integrations consuming the semantic API and MCP under verified principals and bounded delegation (sections 64, 68, 69)
+- Platform operators and security administrators managing tenancy, principals, policy releases, and retention (sections 65, 66, 110)
+
+External users (brokers or MGAs) are not in v0.1 scope unless a feature explicitly states otherwise.
+
+### 1.3 Core entities (baseline)
+
+Semantic kernel (sections 12 to 18, 78):
+
+- Tenant, Workspace, KnowledgeBase (structural tenancy)
+- Principal, Membership, Role, Permission, ResourceScope
+- SourceDocument, DocumentVersion, ContentArtifact, ContentBlock, ContentTable
+- DocumentProfile, ExtractionProfile, SemanticInterpretationRun, InterpretationBasis
+- Assertion, AssertionValue, AssertionRelationship, AssertionEvidence
+- Entity, EntityType, EntityAlias
+- FactSlot, FactSlotQualifier, CanonicalFactVersion, CanonicalRelationshipVersion, CanonicalFactChange
+- Derivation, DerivationInput
+- GuidelineRuleVersion, AssessmentRecord (F0065 bounded v0.1B assessment; proposed contract in its feature folder)
+- ReviewItem, ReviewBatch, ReviewDecision, EvidenceLocator
+- LearningCandidate, LearningEvidence, KnowledgeGap
+- Conversation, ConversationTurn, ConversationContext, ConversationKnowledgeArtifact
+- AuditEvent, OutboxEvent
+
+Insurance core for the v0.1 GL slice (sections 23, 24, 86):
+
+- Account, Insured, Policy, PolicyTerm, Endorsement
+- Coverage (CGL), CoverageForm, CoverageTrigger, Limit (EachOccurrence, GeneralAggregate, ProductsCompletedOperationsAggregate), Deductible/Retention
+
+### 1.4 Critical workflows (baseline)
+
+Ingestion and interpretation: Source Document → Docling conversion → Persisted Content Artifact → Classify → Direct-baseline extraction with compiled profile → Assertions → Confidence/Review Policy → Deterministic Entity Resolution → Canonical Commit → FactSlots + Bitemporal Facts → Entity 360 (section 86)
+Guideline assessment (v0.1B, F0065): accepted qualified facts + selected reviewed rule release + explicit time/snapshot → deterministic comparison → immutable assessment with exact lineage → authorized Entity 360 explanation (master blueprint section 124).
+Human review: Assertion → ReviewItem → Nebula Review Panel → reviewer decision → ReviewDecision → corrected assertion or canonical commit → Golden Corpus (sections 75, 85, 125)
+Endorsement supersession: Original fact → Endorsement (valid-time effective, recorded-time received) → superseded canonical version with both timelines queryable (sections 14 to 16, 87)
+Knowledge promotion (v0.2): Conversation or learning candidate → validate and score → retain, review, or promote (sections 30 to 44)
+
+Non-negotiables:
+
+- Every document version is physically parsed once; reinterpretation never re-parses (ADR-0003, ADR-0016).
+- No authoritative fact without evidence or derivation lineage (ADR-0010); corrections append and never rewrite evidence (ADR-0037).
+- Canonical facts are fully bitemporal with database-level overlap integrity (ADR-0007, ADR-0008).
+- Authorization is enforced during retrieval, commit, evidence access, graph traversal, and MCP, never after (section 66).
+- Every canonical commit, review decision, and authorization decision is audited (sections 66, 89).
+
+---
+
+## 2) Technology and Platform (baseline decisions)
+
+Locked unless changed by an accepted ADR (master blueprint section 3).
+
+### 2.1 Stack
+
+- Backend: Python 3.13+, FastAPI, Pydantic v2, SQLAlchemy 2, asyncpg, Alembic, uv; Temporal Python SDK from v0.3
+- Data platform: PostgreSQL (authoritative) with JSONB, range and multirange types with btree_gist, full-text search, pgvector (retrieval projection), Apache AGE (graph projection); Qdrant optional and deferred (ADR-0033)
+- Content artifacts: provider-neutral `ContentArtifactStore` port over an object-store port; v0.1 implements `LocalFilesystemObjectStore` using committed `config/local.yaml` and ignored `./content/` runtime state; S3, Azure Blob, GCS, and other adapters are future composition-root implementations (ADR-0059)
+- Direct specialist dependency: Docling converts documents into the persisted native bundle; the bounded direct-baseline client (ADR-0055) extracts from saved content under the ADR-0074 execution controls. [ADR-0060](architecture/decisions/ADR-0060-docling-graph-document-pipeline-orchestration.md), which proposed Docling-Graph coordination, was **Rejected** on 2026-11-08 after Graph dense failed F0005 live qualification. Native evidence review remains governed by ADR-0057; `pdf.js` and `fflate` are rendering libraries in `experience/`.
+- Frontend: React, TypeScript, Vite, React Router, TanStack Query, Zustand, React Hook Form, AJV with JSON Schema 2020-12, shadcn/ui, Tailwind CSS, TanStack Table, Cytoscape.js (v0.2), react-i18next
+- AuthN: authentik OIDC. AuthZ: native Casbin adapter behind an AuthorizationService with typed resource scopes. Session transport: same-origin BFF with an opaque HttpOnly session cookie and server-held tokens (ADR-0051 decision recorded 2026-11-08; runtime choices in ADR-0082, both Accepted 2026-11-29 after F0021-S0009 proved master blueprint section 121.2 items 8 and 9)
+- Semantic interchange: JSON Schema 2020-12, JSON-LD, RDF and N-Triples, OWL, RDFS, SKOS, OKF, YAML, JSONL (authoring and interchange only, never runtime truth)
+- Local configuration: non-secret runtime defaults are committed under `config/`; local content storage must not require exported environment variables or a `.env` file. Secrets are never committed and are introduced only when a deployment integration requires them.
+- Deploy: Docker + docker-compose for local development; the production host is an open decision (section 117.1). Clarification decisions recorded at F0001 G1 (2026-09-06): PostgreSQL 18 is the pinned major for the pgvector and Apache AGE build (fallback 17 only on build failure); the review surface is the native Nebula Review Panel (ADR-0057, 2026-09-08); the F0001 proofs use `microsoft/Phi-4-mini-instruct` served by vLLM as an OpenAI-compatible service on the host GPU (the local profile the CRM validated in nebula-insurance-crm ADR-035; 4,096-token context, bearer auth, no prompt persistence) and run in local Docker Compose. F0001-S0002/S0006 pinned and twice-verified the exact local host image: `brain-postgres:18-pgvector-age` (PostgreSQL 18, `postgres:18.0-trixie` base — server measured at 18.6, a documented in-place base-tag drift, `docker/DEPENDENCY-MATRIX.md`), pgvector v0.8.6, Apache AGE `PG18/v1.8.0-rc0`, `btree_gist` from contrib; `\dx` and `docker exec ... psql` both re-confirmed this live at S0006 with no regression across two `down -v`/`up -d` cycles. The model-provider data policy proven at S0003/S0006: the inference service is self-hosted (no third-party model API), receives chunk text only — never a user token, principal id, or tenant identifier — and persists no prompt data. The production host itself (beyond local Docker Compose) remains open, owned by F0026 (section 117.1 item 3, partially answered — see section 4.8)
+- Testing: pytest for `engine/` and `neuron/` (unit, integration, evaluation against the Golden Corpus). Frontend testing confirmed at F0021 Phase B (ADR-0082 D12): Vitest with Testing Library, and Playwright with `@axe-core/playwright` for end-to-end, real-browser and accessibility proof. The F0021 shell also confirms React Router 7, TanStack Query 5, Zustand 5 (memory only), Tailwind CSS 4 with shadcn/ui, and react-i18next. Cross-cutting scans per the framework evidence contract (dependency, secrets, SAST, DAST)
+
+### 2.2 Contract locations
+
+- OpenAPI: `api/brain-api.yaml` (semantic API, section 68). MCP tool surface documented in `api/brain-mcp.yaml` (section 69)
+- Design-time shared JSON Schemas: `schemas/` under this planning tree. Runtime canonical and generated schemas live in the repository root `schemas/` tree (ADR-0013)
+- Python package prefix: `brain_` (for example `brain_domain`, `brain_extraction`). Distribution directories keep the hyphenated `brain-*` names from master blueprint section 77
+
+### 2.3 Repository layout and role ownership
+
+Three runtime roots follow the framework convention; master blueprint section 77 holds the full tree.
+
+| Root | Contents | Owning role | Notes |
+|------|----------|-------------|-------|
+| `engine/` | FastAPI API, worker, and the semantic kernel packages: domain, persistence, content, schema, ontology, graph, temporal, process, provenance, resolution (deterministic), search, decisions, governance, review, security; Alembic migrations; backend tests | backend-developer | Business logic and canonical truth live here |
+| `neuron/` | AI and semantic runtime packages: ingestion (bundle publication and checkpoint callback), extraction (pipeline-neutral port, direct-baseline adapter, and evidence mapping), interpretation, reasoning, conversation, learning, evolution, agent-tools (MCP); AI tests | ai-engineer | Proposes assertions and candidates; never writes canonical truth directly (ADR-0001, section 64) |
+| `experience/` | React web app: 360 views, search, evidence, chat, graph explorer | frontend-developer | Semantic-first; chat is one modality (ADR-0036) |
+| `ontology/`, `profiles/`, `schemas/`, `knowledge-packs/` | Authored ontology modules, document and extraction profiles, runtime JSON Schemas, OKF packs | architect (design), backend-developer (compiler and runtime loading) | Versioned, modular, compiled into normalized runtime structures (ADR-0011, ADR-0012) |
+| `golden-corpus/` | Version-controlled regression fixtures exported from Nebula review decisions | quality-engineer | Section 96; frozen holdout rules in section 115.1 |
+| `scripts/kg/` | Product-owned knowledge-graph toolchain | architect | Copied from the framework; `.mcp.json` exposes it over MCP |
+
+Boundary rules:
+
+- Shared semantics (entities, FactSlots, ontology, schemas, policies) change only through the architect and kg-source shards.
+- `neuron/` writes assertions, candidates, and review items through engine commit services under the acting principal; it has no direct canonical SQL write path (sections 64, 69).
+- Frontend consumes contracts from `api/` and `schemas/`; it never embeds business rules.
+
+### 2.4 Path-class extensions (register at init)
+
+The framework defaults cover `engine/**` and `experience/**`. Register these additive extensions in `operations/evidence/README.md`:
+
+| Path class (glob) | Forces |
+|-------------------|--------|
+| `neuron/**` excluding test-only subtrees | `runtime_bearing = true` |
+| `neuron/**/migrations/**` | `runtime_bearing = true` and `deployment_config_changed = true` |
+| `ontology/**`, `profiles/**`, `schemas/**`, `knowledge-packs/**` | `runtime_bearing = true` |
+| `golden-corpus/**` | `runtime_bearing = true` |
+| `**/brain_security/**`, `**/brain-security/**`, `**/auth/**`, `**/authz/**`, `**/identity/**`, `**/principals/**` | `security_sensitive_scope = true` (Python paths are lowercase; the framework defaults match capitalized names only) |

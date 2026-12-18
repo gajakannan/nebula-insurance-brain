@@ -1,0 +1,99 @@
+# F0014 — Document Profile model — Status
+
+**Overall Status:** Planned — Phase A and Phase B approved in plan run `2026-12-17-0595a5ba` (A+B, new); plan-review precedes the feature action
+**Last Updated:** 2026-12-18
+**Plan Run:** `2026-12-17-0595a5ba` (A+B, new)
+**Phase A:** Approved 2026-12-18 — operator token `approve-phase-a`
+**Phase B:** Approved 2026-12-18 — operator token `approve-phase-b` (ADR-0085 Proposed; story amendments R1–R6 confirmed)
+
+## Story Checklist
+
+| Story | Title | Status |
+|---|---|---|
+| [F0014-S0001](F0014-S0001-author-and-validate-document-profiles.md) | Author and validate document profiles | Not Started |
+| [F0014-S0002](F0014-S0002-author-vocabulary-only-loss-run-modules.md) | Author vocabulary-only loss-run modules | Not Started |
+| [F0014-S0003](F0014-S0003-release-profiles-with-an-exact-ontology-release.md) | Release profiles with an exact ontology release | Not Started |
+| [F0014-S0004](F0014-S0004-declare-document-classification-at-intake.md) | Declare document classification at intake | Not Started |
+| [F0014-S0005](F0014-S0005-select-one-released-profile-before-extraction.md) | Select one released profile before extraction | Not Started |
+| [F0014-S0006](F0014-S0006-record-expected-versus-received-package-components.md) | Record expected versus received package components | Not Started |
+| [F0014-S0007](F0014-S0007-read-profile-selection-and-package-completeness.md) | Read profile selection and package completeness | Not Started |
+| [F0014-S0008](F0014-S0008-prove-profile-cases-and-reproducible-delivery.md) | Prove profile cases and reproducible delivery | Not Started |
+
+## Planning Deliverables
+
+Phase A: PRD, personas, eight story files (52 ACs) and the acceptance checklist. Phase B (approved 2026-12-18): [feature assembly plan](feature-assembly-plan.md), [document-profile design](document-profile-design.yaml), [vocabulary module design](vocabulary-module-design.yaml), proposed [ADR-0085](../../architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md), story amendments R1–R6 and kg-source bindings. Contracts and schemas are specified in the plan and authored in the feature action.
+
+## Story × Role Progress
+
+No implementation has started. Cells advance only on observed implementation, test or review proof in the feature action.
+
+## Required Signoff Roles
+
+Set by the Architect in Phase B (plan run `2026-12-17-0595a5ba`); see the [assembly plan](feature-assembly-plan.md#required-role-matrix).
+
+| Role | Required | Why Required | Set By | Date |
+|---|---|---|---|---|
+| Backend Developer | Yes | Compiler, migration 0020, `brain_documents` services, routes | Architect (Phase B) | 2026-12-18 |
+| AI Engineer | Yes | Neuron submitter and worker lease changes (no model or prompt change) | Architect (Phase B) | 2026-12-18 |
+| Quality Engineer | Yes | Selection, completeness and refusal cases on PostgreSQL | Architect (Phase B) | 2026-12-18 |
+| Code Reviewer | Yes | Contract, runtime and migration review | Architect (Phase B) | 2026-12-18 |
+| Security Reviewer | Yes | New read routes and multi-artifact authorization | Architect (Phase B) | 2026-12-18 |
+| DevOps | Yes | CI release checks and migration in the Compose stack | Architect (Phase B) | 2026-12-18 |
+| Frontend Developer | Yes | Generated contract delivery only; no UI | Architect (Phase B) | 2026-12-18 |
+| Architect | Yes | G0 reconciliation and ADR-0085 proof | Architect (Phase B) | 2026-12-18 |
+
+## Story Signoff Provenance
+
+| Story | Role | Reviewer | Verdict | Evidence | Date | Notes |
+|---|---|---|---|---|---|---|
+
+No entries yet. Execution evidence belongs under the feature run's operations evidence package.
+
+## Deferred Non-Blocking Follow-ups
+
+| Follow-up | Why deferred | Tracking link | Owner |
+|---|---|---|---|
+| `OPEN` / `TEMPLATE_AND_OPEN` route activation | Requires F0066's parity gate (ADR-0063, scope guard) | [F0066](../F0066-open-statement-extraction-and-signature-alignment/README.md) | Architect |
+| Producing forms-schedule entries from documents | Interpretation runs own extraction | [F0016](../F0016-semantic-interpretation-runs/README.md) | Backend |
+| Display of selections and incomplete packages | Screens are out of scope | [F0022](../F0022-document-360-and-native-evidence-review/README.md), [F0023](../F0023-minimal-entity-360/README.md) | Frontend |
+| Profile editing workbench | No UI in v0.1 | [F0031](../F0031-document-and-extraction-profile-workbench/README.md) | Product Manager |
+| Loss-run predicates and claims semantics | Vocabulary only in F0014 (D3a) | No owner yet — PM to assign at roadmap review | Product Manager |
+
+## Tracker Sync Checklist
+
+- [ ] Feature shard notes and dependencies updated; registry/roadmap compiled.
+- [ ] Story index regenerated and story validation passes.
+- [ ] Tracker validation passes.
+- [ ] Required signoff matrix set by the Architect in Phase B.
+# F0014 — Document Profile model — Getting Started
+
+**Status:** Skeleton — Phase A (plan run `2026-12-17-0595a5ba`). Implementers fill commands, paths and seed data in the feature action; nothing below has been run.
+
+## Prerequisites
+
+- Sibling checkouts: `nebula-agents` (framework session root) and this product repository, with `NEBULA_PRODUCT_ROOT` set to this repository's absolute path.
+- The engine toolchain and local PostgreSQL stack used by F0012/F0013 (see the root README and `engine/`).
+- Installed and activated composed ontology release from F0013 (`ontology/releases/insurance-gl/`) as the starting point.
+
+## Read First
+
+1. [PRD](PRD.md) — scope, operator decisions D1–D4 and PM assumptions A1–A13.
+2. The eight story files listed in [README](README.md#stories).
+3. The feature assembly plan (authored in Phase B).
+4. [F0013 expected-forms rule](../archive/F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md) and [EX-OWN-002](../../examples/source-authority-and-information-state.md#ex-own-002--listed-endorsement-not-supplied).
+
+## Key Entry Points (planned, unverified)
+
+- Profile validation and release compile — F0012 authoring command-line pattern (S0001–S0003).
+- Trusted document submission with declared classification and package (S0004, S0006).
+- Worker document job selection before the direct-baseline pipeline (S0005).
+- Read-only API route group (S0007).
+- Case proof command (S0008).
+
+Exact commands, file paths, seed data and verification steps are added by implementers once they exist.
+
+## Gotchas
+
+- Legacy interpretation runs carry free-text `profile_id`/`profile_version`; they stay readable and are never backfilled.
+- A package is never `COMPLETE` while its forms schedule has no entries; schedule entries are seeded through assertion admission until F0016 exists.
+- Only `TEMPLATE` sections can be released in v0.1.

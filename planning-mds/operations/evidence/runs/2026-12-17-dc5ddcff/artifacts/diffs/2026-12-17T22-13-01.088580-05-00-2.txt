@@ -1,0 +1,86 @@
+# Feature Evidence README — F####-{slug} run {run-id}
+
+> Template for `{NEBULA_PRODUCT_ROOT}/planning-mds/operations/evidence/runs/{run-id}/README.md`
+> per §8 of the Feature Evidence Package Standardization contract.
+
+## Run Summary
+
+One paragraph describing what changed, who ran the action, and the lifecycle action (`feature` / `build` / `validate`).
+
+## Status
+
+Final state for this run: `draft` / `in-progress` / `approved` / `superseded` — must agree with `evidence-manifest.json` `status`.
+
+## Evidence Index
+
+- `evidence-manifest.json` — schema v1 (§11)
+- `action-context.md` — Run Identity, Inputs, Assumptions, Scope Boundaries, Lifecycle Stage
+- `artifact-trace.md` — read/written artifacts + Run Environment when needed
+- `gate-decisions.md` — pass/fail/skip per gate row (§17 stage matrix)
+- `commands.log` — JSON Lines per §13
+- `lifecycle-gates.log` — lifecycle gate run summary
+- Role and gate reports — list `g0-…`, `g1-…`, `g2-…`, `test-plan.md`, etc.
+
+## Validation Summary
+
+Each validator invocation (tracker, story-index, KG, template, feature-evidence) with exit code and rule IDs encountered. Mirror the `lifecycle-gates.log` contents and the manifest `gate_results`.
+
+## Open Follow-ups
+
+Deferred recommendations, validator defects, and operational follow-ups. Each item should reference an external ticket or `Recommendation Acceptances` line in `pm-closeout.md`.
+# Artifact Trace — F####-{slug} run {run-id}
+
+> Required per §8. Captures what was read, written, generated, referenced externally, and explicitly omitted/waived.
+
+## Artifacts Read
+
+Bulleted list of files the action consulted (planning docs, prior evidence, role inputs).
+
+- `planning-mds/features/F####-{slug}/PRD.md`
+- `planning-mds/operations/evidence/runs/{prior-run-id}/evidence-manifest.json` (if rerun)
+
+## Artifacts Created Or Updated
+
+- `evidence-manifest.json` — created/updated
+- `g0-assembly-plan-validation.md` — created
+- (etc.)
+
+## Generated Evidence
+
+Tool-produced outputs: coverage XML, test result XML, screenshots, scan exports. Cite the path within `artifacts/` or the external location.
+
+## External Or Global Evidence References
+
+References to global lanes (§20) or to other features' evidence that this run depends on. Each reference must resolve when validated.
+
+- `planning-mds/operations/evidence/frontend-quality/latest-run.json`
+- `planning-mds/operations/evidence/frontend-ux/ux-audit-YYYY-MM-DD.md`
+
+## Omissions And Waivers
+
+Mirror the manifest `omissions[]` and `waivers` entries for human review. Per §18 only non-required artifacts may be omitted.
+
+## Run Environment (conditional)
+
+Required only when `commands.log` carries an absolute `cwd`. One bullet per justified absolute path:
+
+```text
+- Absolute cwd: /workspace/some/path — sandboxed CI runner; NEBULA_PRODUCT_ROOT not stable
+```
+# Gate Decisions — F####-{slug} run {run-id}
+
+> Required per §8. One row per gate evaluated. §17 stage matrix dictates which rows must be present at each validation stage.
+
+## Gate Decisions
+
+| Gate | Decision | Decider | Timestamp | Rationale | Blocking | Follow-up |
+|------|----------|---------|-----------|-----------|----------|-----------|
+| G0   | PASS     | Architect | 2026-05-19T10:15:00-04:00 | Plan reconciles with PRD | No | - |
+| G1   | PASS     | DevOps    | 2026-05-19T10:30:00-04:00 | Runtime preflight green | No | - |
+| G2   | PASS     | QE        | 2026-05-19T11:00:00-04:00 | All AC covered, coverage ≥ target | No | - |
+| G3   | PASS     | Code Reviewer | 2026-05-19T11:30:00-04:00 | No blocking findings | No | - |
+| G5 | PASS     | PM        | 2026-05-19T12:00:00-04:00 | Signoff matrix complete | No | - |
+| G6 | PASS     | PM        | 2026-05-19T12:15:00-04:00 | Candidate evidence validated | No | - |
+| G8 | PASS     | PM        | 2026-05-19T12:30:00-04:00 | Closeout sealed | No | - |
+
+Decisions: `PASS`, `PASS WITH RECOMMENDATIONS`, `FAIL`, `SKIP`. Blocking values: `Yes` / `No`.

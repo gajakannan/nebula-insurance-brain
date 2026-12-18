@@ -1,0 +1,76 @@
+        return AuthorizationDenied(denied)
+
+    def _recheck_all(self, evaluated: Sequence[Evaluated]) -> list[Evaluated]:
+        at = self._clock()
+        return [recheck(e, self._policy, at) for e in evaluated]
+
+    async def read(
+        self,
+        authenticated: Principal,
+        key: ResourceKey,
+        action: str,
+        *,
+        trace_id: str,
+        load: Callable[[AuthorizationDecision], Awaitable[T]],
+        requested: RequestedScope = NO_FILTER,
+        delegation_id: UUID | None = None,
+        additional_reads: Callable[[T], Awaitable[Sequence[ResourceKey]]] | None = None,
+        prepare_reads: Callable[[], Awaitable[Sequence[ResourceKey]]] | None = None,
+    ) -> T:
+        """Load once under the primary lock, then authorize dependencies derived
+        from that exact private payload before auditing and returning it. All
+        authority/resource locks remain held until the single final commit.
+
+        `prepare_reads` (F0009, opt-in) runs after the primary decision and before
+        `load`: it discovers metadata-only requirements, and every one of them is
+        authorized and locked before any protected payload is loaded. A denied or
+        missing requirement aborts the whole read. When it is supplied, authority
+        is rechecked again after `load`, so an expiry during the load still denies."""
+        evaluated = await self._guarded_decide(
+            authenticated, [key], action, requested, trace_id, delegation_id
+        )
+        if not evaluated[0].decision.allowed:
+            raise await self._deny(evaluated)
+        evaluated = self._recheck_all(evaluated)
+        if not evaluated[0].decision.allowed:
+            raise await self._deny(evaluated)
+        decision = evaluated[0].decision
+        if prepare_reads is not None:
+            # WHY: requirements come from metadata only, so no protected payload is
+            # materialized until every source READ has been decided in this UoW.
+            evaluated = await self._authorize_more(
+                evaluated, prepare_reads, authenticated, requested, trace_id, delegation_id
+            )
+        try:
+            payload = await load(decision)
+        except Exception:
+            await self._persist_fresh(
+                [e.decision.with_outcome(OperationOutcome.FAILED) for e in evaluated]
+            )
+            raise
+        if prepare_reads is not None:
+            evaluated = self._recheck_all(evaluated)
+            if not all(e.decision.allowed for e in evaluated):
+                raise await self._deny(evaluated)
+        if additional_reads is not None:
+            # WHY: a separate scope read would commit and release the current
+            # authority locks before returning the answer. Deriving keys from
+            # this exact payload also prevents authorizing one version's scope
+            # and then returning a freshly selected, different version.
+            try:
+                source_keys = sorted(set(await additional_reads(payload)))
+                source_evaluated = (
+                    await self._guarded_decide(
+                        authenticated, source_keys, Action.READ, requested, trace_id, delegation_id
+                    )
+                    if source_keys
+                    else []
+                )
+            except Exception:
+                await self._persist_fresh(
+                    [e.decision.with_outcome(OperationOutcome.FAILED) for e in evaluated]
+                )
+                raise
+            evaluated.extend(source_evaluated)
+            if not all(e.decision.allowed for e in evaluated):
+                raise await self._deny(evaluated)

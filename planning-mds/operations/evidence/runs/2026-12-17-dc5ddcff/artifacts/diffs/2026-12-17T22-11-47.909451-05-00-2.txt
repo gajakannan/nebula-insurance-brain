@@ -1,0 +1,235 @@
+     1	# Feature Assembly Plan — F0014: Document Profile model
+     2	
+     3	**Created:** 2026-12-18
+     4	**Author:** Claude / Architect
+     5	**Status:** Phase B approved 2026-12-18 by operator token `approve-phase-b` (R1–R6 confirmed; plan run `2026-12-17-0595a5ba`)
+     6	**Plan Run:** 2026-12-17-0595a5ba (A+B, new)
+     7	**Requirements:** Phase A approved 2026-12-18 (operator token `approve-phase-a`); eight stories, 52 ACs; G1 decisions D1–D4, D3a, D3b; assumptions A1–A13.
+     8	**Governing design:** [ADR-0085](../../architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md) (Proposed), on the as-built F0012 release runtime ([ADR-0081](../../architecture/decisions/ADR-0081-foundation-ontology-authoring-and-release-runtime.md)) and F0013 modules ([ADR-0084](../../architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md)).
+     9	
+    10	## Overview
+    11	
+    12	Add document profiles as release artifacts, one composed release `insurance-documents@1` with five vocabulary-only modules and seven profiles, declared classification and profile selection at the trusted submitter, package completeness as recorded metadata, and two read routes. No new role, resource type or grant; one migration.
+    13	
+    14	Design inputs in this folder:
+    15	
+    16	- [vocabulary-module-design.yaml](vocabulary-module-design.yaml) — `insurance-documents@1`, `loss-run@1`, `loss-run-property@1`, `loss-run-casualty@1`, `loss-run-workers-comp@1`; 27 terms; no predicates, constraints or projections. Trial-compiled with the shipped compiler into a scratch `insurance-documents@1` (pass; `--check` byte-identical; log `artifacts/test-results/phase-b-trial-compile.json` in the plan run). Profiles are not in the trial because the shipped compiler does not accept them yet (Step 1).
+    17	- [document-profile-design.yaml](document-profile-design.yaml) — the `document-profile-authoring/v1` contract, reason codes and the seven profiles.
+    18	
+    19	## Build Order
+    20	
+    21	| Step | Scope | Stories | Depends on |
+    22	|---|---|---|---|
+    23	| 1 | Profile authoring schema, validator, normalizer, matcher/overlap, compiler `profiles:` support, `profiles.json`, impact-report profile diff | S0001, S0003 AC2–AC4 | F0012 compiler |
+    24	| 2 | Vocabulary modules; profile files; compile and commit `ontology/releases/insurance-documents/1/`; foundation and insurance-gl `--check` unchanged | S0002, S0003 AC1, AC3 | Step 1 |
+    25	| 3 | Migration 0020; install writes `document_profile` rows; persistence adapters | S0003 AC5–AC7, S0004–S0006 storage | Step 2 |
+    26	| 4 | Submitter: declared classification, correction, selection, payload/request-key change; worker lease check; importer equality and run column | S0004, S0005 | Step 3 |
+    27	| 5 | Packages: declaration, members, pure completeness evaluator, importer recompute hook, recompute command | S0006 | Steps 3–4 |
+    28	| 6 | Read routes, schemas, OpenAPI, contract bundle | S0007 | Steps 4–5 |
+    29	| 7 | Case command, examples and glossary, CI reproducibility, coverage | S0008 | Steps 1–6 |
+    30	
+    31	## Existing Code (Must Be Modified)
+    32	
+    33	| Path | Change |
+    34	|---|---|
+    35	| `engine/packages/brain-ontology/src/brain_ontology/compiler.py` | Accept optional `profiles:` in `release.yaml`; validate each via `brain_ontology.profiles`; emit `profiles.json`; fill `artifact_slots.profiles` sorted by ref; absent key ⇒ unchanged output |
+    36	| `engine/packages/brain-ontology/src/brain_ontology/impact.py` | Add a `profiles` diff (added/changed/removed with digests); keep templates/compiler as `UNEXAMINED` owned by F0015 |
+    37	| `engine/packages/brain-ontology/src/brain_ontology/runtime.py`, `engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py` | Install inserts `document_profile` rows for the release in the same transaction; `active_profiles(tenant, kb)` reads profiles of the currently selected release |
+    38	| `neuron/packages/brain-ingestion/src/brain_ingestion/submission.py`, `worker_cli.py` | Replace `--profile` with `--document-kind`, `--line-of-business`, `--form-identifier`, `--form-edition`, `--attributed-to`; add `--correct-classification --change-reason corrected --rationale`; add `--declare-package`, `--add-member`, `--recompute-package`. `--classification` keeps its F0002 security-label meaning. Selection in the submission transaction (ADR-0085 D4); payload gains `profile_selection_id`, `document_profile_ref`, `document_profile_digest`; request key includes them |
+    39	| `neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py` | `_execute` reloads the selection by ID before `authorize(...)`/conversion; mismatch raises `queued profile selection changed` (terminal, pre-publication); loads extraction template from the selection's binding |
+    40	| `engine/apps/worker/src/brain_worker/document_delivery.py` | Importer: run extraction pair must equal the selection binding; set `semantic_interpretation_run.document_profile_selection_id`; verify classification artifact/version IDs equal the manifest; recompute packages containing the artifact in the same transaction |
+    41	| `engine/packages/brain-persistence/src/brain_persistence/models.py` | New ORM rows; nullable `SemanticInterpretationRun.document_profile_selection_id` |
+    42	| `engine/apps/api/src/brain_api/main.py` (router registration), `engine/apps/api/src/brain_api/routes/content.py` | `GET /content/{artifactId}/profile` |
+    43	| `planning-mds/api/brain-api.yaml` | Two paths, `Packages` tag, `info.version` 0.8.0; 400/401/404/503 ProblemDetails as on `/content/{artifactId}` |
+    44	| `planning-mds/schemas/ontology-release-manifest-v1.schema.json` | Optional top-level `profiles_digest`; slot item shape unchanged |
+    45	| `scripts/contracts/sources.yaml` (+ regenerated `schemas/contracts/v1/**`, `brain_contracts/resources/v1/**`, `generated/contracts_v1.py`) | Publish new schemas via `scripts/contracts/generate.py`; no hand edits |
+    46	| `scripts/validation/validate_semantic_examples.py`, `planning-mds/examples/README.md`, `planning-mds/domain/glossary.md` | S0008 AC4 entries and case validation |
+    47	
+    48	## New Files
+    49	
+    50	| Path | Purpose |
+    51	|---|---|
+    52	| `engine/packages/brain-ontology/src/brain_ontology/profiles.py` | Pure: load/validate/normalize profile, digest, `matches`, `overlaps`, `resolve_modules`, `check_against_release` |
+    53	| `engine/packages/brain-documents/` (`brain_documents`: `classification.py`, `selection.py`, `packages.py`, `completeness.py`, `store.py`, `errors.py`) | Runtime records and services over SQLAlchemy Core; `completeness.evaluate` is pure |
+    54	| `engine/apps/api/src/brain_api/routes/packages.py` | `GET /packages/{packageId}` |
+    55	| `engine/migrations/versions/0020_f0014_document_profiles.py` | DDL below |
+    56	| `ontology/modules/{insurance-documents,loss-run,loss-run-property,loss-run-casualty,loss-run-workers-comp}/module.yaml`, `changes.yaml` | From the design file |
+    57	| `profiles/documents/<id>.v1.yaml` (seven) | From the design file |
+    58	| `ontology/releases/insurance-documents/1/release.yaml` + six compiled outputs (`profiles.json` new) | Composed release |
+    59	| `planning-mds/schemas/document-profile-authoring-v1.schema.json`, `document-profile-read-v1.schema.json`, `package-completeness-v1.schema.json` | Authored contracts |
+    60	| `scripts/validation/f0014_profile_cases.py` | S0008 case command (isolated PostgreSQL) |
+    61	| `engine/packages/brain-ontology/tests/test_f0014_*.py`, `engine/packages/brain-documents/tests/`, `engine/tests/integration/test_f0014_*.py`, `neuron/packages/brain-ingestion/tests/test_f0014_*.py` | Unit, integration and worker proofs |
+    62	
+    63	## Step 1 — Profile contract and compiler (S0001, S0003 AC2–AC4)
+    64	
+    65	1. `profiles.load(path)` validates against `document-profile-authoring/v1` (AJV/Python parity via F0011 runtime); unknown fields → `PROFILE_SCHEMA_INVALID`; `version` integer ≥ 1.
+    66	2. Kind rules → `PROFILE_KIND_FIELD_INVALID` (`expected_components` on a document profile; `match`/`sections` on a package).
+    67	3. Normalize: sort sets and keys, JCS; `digest = sha256_jcs(normalized)`.
+    68	4. `check_against_release(profile, release)`: every module ID is a release member (`PROFILE_MODULE_UNKNOWN`); every match/conditional value is a `code_value` whose `code_of` is the key's code list (`PROFILE_CODE_UNKNOWN`); key without a code list (`PROFILE_KEY_UNSUPPORTED`); conditional key not in `match` or value not in its allowed set (`PROFILE_CONDITIONAL_INVALID`); section route not in `v0_1_supported_routes` (`ROUTE_NOT_ACTIVATED`, message names F0066's parity gate); package `completeness_rule` not a release constraint (`PROFILE_RULE_UNKNOWN`).
+    69	5. Pairwise `overlaps` over document profiles → `PROFILES_OVERLAP` naming both IDs.
+    70	6. `PROFILE_VERSION_CONFLICT` when `<id>@<version>` exists in any committed release lock under `ontology/releases/**/profiles.json` with another digest.
+    71	7. A standalone `brain_ontology.cli validate-profile <files>` runs steps 1–3 offline (S0001 AC7); steps 4–6 run in `compile`.
+    72	
+    73	## Step 2 — Release content (S0002, S0003 AC1, AC3)
+    74	
+    75	Copy the module and profile designs; set `gl-declarations` `extraction.schema_sha256` from `PROFILES["gl-limits-a"].schema_sha256`; compile; `compile --check` all three releases in CI. Expected `artifact_slots.profiles`: seven refs.
+    76	
+    77	## Step 3 — Migration 0020 and install (S0003 AC5–AC7)
+    78	
+    79	All tables: `tenant_id`, `knowledge_base_id`, composite FKs to `knowledge_base(id, tenant_id)` and parents' `(id, tenant_id, knowledge_base_id)`, `brain_f0014_append_only()` triggers (UPDATE/DELETE/TRUNCATE), same privilege grants as 0017.
+    80	
+    81	```sql
+    82	CREATE TABLE document_profile (id uuid PRIMARY KEY, tenant_id uuid NOT NULL, knowledge_base_id uuid NOT NULL,
+    83	  release_id uuid NOT NULL, profile_id text NOT NULL, version integer NOT NULL CHECK (version >= 1),
+    84	  kind text NOT NULL CHECK (kind IN ('document','package')), digest char(64) NOT NULL, normalized jsonb NOT NULL,
+    85	  created_at timestamptz NOT NULL, UNIQUE (tenant_id, knowledge_base_id, release_id, profile_id),
+    86	  UNIQUE (id, tenant_id, knowledge_base_id),
+    87	  FOREIGN KEY (release_id, tenant_id, knowledge_base_id) REFERENCES ontology_release(id, tenant_id, knowledge_base_id));
+    88	CREATE TABLE document_classification (id uuid PRIMARY KEY, tenant_id uuid NOT NULL, knowledge_base_id uuid NOT NULL,
+    89	  artifact_id uuid NOT NULL, document_version_id uuid NOT NULL, document_kind text NOT NULL, line_of_business text,
+    90	  form_identifier jsonb, form_edition text, basis text NOT NULL CHECK (basis = 'DECLARED'), release_id uuid NOT NULL,
+    91	  declared_by uuid NOT NULL REFERENCES principal(id), attributed_to uuid REFERENCES principal(id),
+    92	  supersedes uuid, change_reason text, rationale text, recorded_at timestamptz NOT NULL,
+    93	  CHECK ((supersedes IS NULL AND change_reason IS NULL) OR (supersedes IS NOT NULL AND change_reason = 'corrected'
+    94	         AND length(rationale) > 0)),
+    95	  UNIQUE (id, tenant_id, knowledge_base_id));
+    96	CREATE UNIQUE INDEX uq_f0014_classification_successor ON document_classification (supersedes) WHERE supersedes IS NOT NULL;
+    97	CREATE UNIQUE INDEX uq_f0014_classification_first ON document_classification (tenant_id, knowledge_base_id, document_version_id) WHERE supersedes IS NULL;
+    98	CREATE TABLE document_profile_selection (id uuid PRIMARY KEY, tenant_id uuid NOT NULL, knowledge_base_id uuid NOT NULL,
+    99	  artifact_id uuid NOT NULL, document_version_id uuid NOT NULL, classification_id uuid NOT NULL, release_id uuid,
+   100	  outcome text NOT NULL CHECK (outcome IN ('SELECTED','REJECTED')), reason text, profile_row_id uuid,
+   101	  resolved_modules jsonb NOT NULL, extraction_ref text, extraction_schema_sha256 char(64), job_id uuid,
+   102	  recorded_at timestamptz NOT NULL,
+   103	  CHECK ((outcome = 'SELECTED' AND reason IS NULL AND profile_row_id IS NOT NULL AND extraction_ref IS NOT NULL)
+   104	      OR (outcome = 'REJECTED' AND reason IN ('NO_ACTIVE_RELEASE','NO_PROFILE','AMBIGUOUS_PROFILE','EXTRACTION_PROFILE_UNBOUND') AND job_id IS NULL)));
+   105	CREATE TABLE document_package (id uuid PRIMARY KEY, tenant_id uuid NOT NULL, knowledge_base_id uuid NOT NULL,
+   106	  package_profile_row_id uuid NOT NULL, policy_identifier jsonb NOT NULL, policy_identifier_key text NOT NULL,
+   107	  term_start date NOT NULL, term_end date NOT NULL CHECK (term_end > term_start), declared_by uuid NOT NULL,
+   108	  attributed_to uuid, created_at timestamptz NOT NULL,
+   109	  UNIQUE (tenant_id, knowledge_base_id, policy_identifier_key, term_start, term_end));
+   110	CREATE TABLE document_package_member (package_id uuid NOT NULL, tenant_id uuid NOT NULL, knowledge_base_id uuid NOT NULL,
+   111	  artifact_id uuid NOT NULL, document_version_id uuid NOT NULL, added_by uuid NOT NULL, added_at timestamptz NOT NULL,
+   112	  PRIMARY KEY (package_id, document_version_id));
+   113	CREATE TABLE package_completeness_result (id uuid PRIMARY KEY, package_id uuid NOT NULL, tenant_id uuid NOT NULL,
+   114	  knowledge_base_id uuid NOT NULL, sequence bigint NOT NULL CHECK (sequence >= 1),
+   115	  state text NOT NULL CHECK (state IN ('COMPLETE','INCOMPLETE','UNDETERMINED')), components jsonb NOT NULL,
+   116	  processing jsonb NOT NULL, source_freshness timestamptz, inputs_digest char(64) NOT NULL,
+   117	  cause text NOT NULL CHECK (cause IN ('declared','member_added','run_imported','recompute')),
+   118	  recorded_at timestamptz NOT NULL, UNIQUE (package_id, sequence));
+   119	ALTER TABLE semantic_interpretation_run ADD COLUMN document_profile_selection_id uuid
+   120	  REFERENCES document_profile_selection(id);
+   121	```
+   122	
+   123	Install of a release with profiles inserts one `document_profile` row per profile in the install transaction (idempotent re-install). Activation and rollback are unchanged F0012 commands; `active_profiles` joins the latest `ontology_release_selection`.
+   124	
+   125	## Step 4 — Classification and selection (S0004, S0005)
+   126	
+   127	Submission transaction, in order (all inside the existing `source_submission` advisory lock):
+   128	
+   129	1. Validate flags → `DOCUMENT_KIND_REQUIRED`; `FORM_IDENTIFIER_REQUIRED` for coverage-form/endorsement kinds (R4). Nothing written on failure.
+   130	2. Authorize `ingest` on the artifact through `DocumentJobAuthorization.decide` (existing). Deny → generic not-found exit, no write.
+   131	3. Resolve the active release (`NO_ACTIVE_RELEASE`, nothing written) and codes (`CLASSIFICATION_CODE_UNKNOWN`, `CLASSIFICATION_KEY_UNSUPPORTED`).
+   132	4. Insert `document_classification` (first, or a correction with `supersedes` = current row; missing reason → `CHANGE_REASON_REQUIRED`). An identical resubmission of the current values inserts nothing. Unique-index violation on concurrent corrections → retry once by reloading current, then report conflict.
+   133	5. Select: `matches` over active document profiles. 0 → `NO_PROFILE`; >1 → `AMBIGUOUS_PROFILE`; extraction binding null → `EXTRACTION_PROFILE_UNBOUND`. Insert the selection row (SELECTED or REJECTED) and an `audit_event` (action `ingest`, outcome, reason).
+   134	6. On SELECTED only: enqueue with the extended payload; set `job_id` on the selection in the same transaction. A correction alone enqueues nothing (A5).
+   135	
+   136	Lease (neuron worker): reload selection by `profile_selection_id`; require `outcome = SELECTED`, equal profile ref/digest/extraction binding and same tenant/KB; else terminal `queued profile selection changed`. Retries reuse it (S0005 AC6).
+   137	
+   138	Import (engine): `run_configuration.(profile_id, profile_version)` must equal the selection's `extraction_ref`; else `ArtifactIntegrityError("interpretation profile mismatch")` and no publication. Write `document_profile_selection_id` on the run.
+   139	
+   140	## Step 5 — Packages and completeness (S0006)
+   141	
+   142	- `--declare-package --policy-number <scheme:type:value> --term-start --term-end --package-profile gl-policy-package [--member <artifactId>…]`: authorize `ingest` on every member; `PACKAGE_PROFILE_UNKNOWN`, `PACKAGE_EXISTS`, `MEMBER_SCOPE_INVALID`, `MEMBER_KIND_INVALID` (loss-run member). Insert package, members, first result (`cause=declared`), audit.
+   143	- `--add-member`: duplicate document version is a no-op; new member → result (`cause=member_added`).
+   144	- `completeness.evaluate(profile, members, assertions, runs) -> Result` (pure): implements the D5 rules from ADR-0085 and the `gl-policy-package` components. Component entries: `{id, status: RECEIVED|MISSING|UNDETERMINED, expected: {document_kind, form?}, received_by?: artifactId, reason?}`. `processing`: per member `{artifact_id, latest_run_status | NOT_PROCESSED}`. `source_freshness`: max first-classification `recorded_at` over members.
+   145	- Write a result only when `inputs_digest` differs from the latest row; the importer hook runs after the run's assertions commit, in the same transaction (`cause=run_imported`); `--recompute-package` runs it on demand (`cause=recompute`).
+   146	
+   147	## Step 6 — Read routes (S0007)
+   148	
+   149	| Route | Authorization | 200 body | Errors |
+   150	|---|---|---|---|
+   151	| `GET /content/{artifactId}/profile` | `AuthorizationExecution.read` on `content_artifact` `read` for the artifact | `document-profile-read/v1`: `classification` (current), `classification_history[]`, `selections[]` (outcome, reason, profile ref/digest, release ref, modules, extraction ref, recorded_at) | 400 malformed ID; 401; 404 absent/denied/cross-scope; 503 authorization unavailable |
+   152	| `GET /packages/{packageId}` | Load members server-side; `read` on every member artifact in one `decide(keys=[...])`; all must allow | `package-completeness/v1`: package identity, policy identifier, term, profile ref, latest result (state, components, processing, freshness, recorded_at, sequence) | as above; any member denial → 404 |
+   153	
+   154	GET only; other methods 405 by FastAPI routing. No recompute on read (S0007 AC6). Audit is the existing decision audit.
+   155	
+   156	## Mutation Traceability
+   157	
+   158	| Story interaction | Entry point → action | Service | Record | Authorization | Concurrency | Validation failure | Audit | Test expectation |
+   159	|---|---|---|---|---|---|---|---|---|
+   160	| S0004 declare | `worker_cli --enqueue … --document-kind` | `brain_documents.classification.declare` | `document_classification` | `ingest` on artifact | submission advisory lock; first-row unique index | named reason, nonzero exit, nothing written | `audit_event` | fresh read via route returns it |
+   161	| S0004 correct | `--correct-classification --change-reason corrected --rationale` | `classification.correct` | new row `supersedes` | `ingest` | successor unique index | `CHANGE_REASON_REQUIRED` | `audit_event` | history shows both; earlier run unchanged |
+   162	| S0005 select | same submission | `selection.select` | `document_profile_selection` (+job) | `ingest`; `interpret` at lease | same transaction as enqueue | REJECTED reason, no job | `audit_event` | payload/run equality |
+   163	| S0006 declare/add | `--declare-package`, `--add-member` | `packages.declare/add_member` | package, member, result | `ingest` on each member | package natural-key unique | named reason | `audit_event` | result sequence advances |
+   164	| S0006 recompute | importer hook; `--recompute-package` | `packages.recompute` | result | importer txn / `ingest` | `(package_id, sequence)` unique | n/a | result row | digest-gated, no duplicate |
+   165	
+   166	## Acceptance Criteria to Implementation / Proof Map
+   167	
+   168	| Story | ACs | Proof |
+   169	|---|---|---|
+   170	| S0001 | AC1–AC7 | `test_f0014_profiles.py` fixtures per reason; offline validator run |
+   171	| S0002 | AC1–AC6 | module fixtures, duplicate/predicate rejection, `compile --check` |
+   172	| S0003 | AC1–AC7 | compile rejections, impact diff, `test_f0014_release_install.py` (PostgreSQL) |
+   173	| S0004 | AC1–AC7 | `test_f0014_classification.py` (PostgreSQL, concurrency, idempotency, cross-scope) |
+   174	| S0005 | AC1–AC7 | `test_f0014_selection.py`, worker lease tests, importer mismatch test |
+   175	| S0006 | AC1–AC7 | `test_f0014_completeness.py` (pure) + PostgreSQL package tests; no-fact query |
+   176	| S0007 | AC1–AC6 | API tests per case; schema validation of responses |
+   177	| S0008 | AC1–AC5 | `scripts/validation/f0014_profile_cases.py`, CI logs, coverage |
+   178	
+   179	## Phase B Reconciliation (story text amended with this plan)
+   180	
+   181	1. **R1 — S0005 AC1:** selection happens at submission and is verified at lease (ADR-0085 D4), not made at lease. Reason: request-key idempotency and retry pinning.
+   182	2. **R2 — S0005 AC3:** a rejection stops the submission (no job), and `EXTRACTION_PROFILE_UNBOUND` is a fourth reason until F0015 compiles templates. Only `gl-declarations@1` is runnable in v0.1.
+   183	3. **R3 — S0005 AC4:** the run records its `document_profile_selection_id`; its extraction-profile pair equals the selection's binding (master blueprint §28 keeps document and extraction profile identity separate).
+   184	4. **R4 — S0004 AC2:** a coverage form or endorsement without a form identifier is rejected, because A8 matching needs it.
+   185	5. **R5 — S0006 AC6:** edition must match only when the expected component states one; the trigger-matched coverage form states none (F0013 rule).
+   186	6. **R6 — S0007 AC3:** reads use the existing per-artifact content read decision (tenant/KB plus F0002 labels and ACLs); a package is visible only when every member is readable. This is stricter than A13's tenant/KB scope and satisfies its EX-OWN-002 boundary now.
+   187	7. **Existing assembly plan:** none existed; nothing overwritten. **PRD conflict:** none; A1–A13 hold. AC count stays 52.
+   188	8. **Authorization:** no new role, resource type or grant.
+   189	
+   190	## Scope Breakdown and Handoffs
+   191	
+   192	| Role | Scope |
+   193	|---|---|
+   194	| Backend Developer | Steps 1, 3–6 (engine) |
+   195	| AI Engineer | Step 4 neuron submitter/worker changes (no model or prompt change) |
+   196	| Quality Engineer | Proof map, S0008 case command |
+   197	| DevOps | CI `compile --check` for three releases, migration in Compose stack |
+   198	| Frontend Developer | Regenerated contract snapshots only; no UI |
+   199	
+   200	Handoffs: F0015 (replace extraction binding; templates in release slots), F0016 (run scope uses selection; schedule assertions), F0022/F0023 (routes), F0066 (route activation), F0031 (editing).
+   201	
+   202	## Integration Checkpoints and Completion Criteria
+   203	
+   204	1. After Step 2: three releases `--check` byte-identical; seven profile refs in the manifest.
+   205	2. After Step 4: on PostgreSQL, the GL declarations fixture enqueues with a selection; loss-run fixtures reject `EXTRACTION_PROFILE_UNBOUND` with recorded modules (§7/§83 sets); importer mismatch fails closed.
+   206	3. After Step 5: EX-OWN-002 `INCOMPLETE`, complete and undetermined fixtures; zero rows in fact tables added by completeness.
+   207	4. After Step 6: route matrix green; OpenAPI and schemas validated by `scripts/contracts/check.py`.
+   208	5. Coverage ≥ 80% on changed executable code.
+   209	
+   210	## Risks and Blockers
+   211	
+   212	- Activating `insurance-documents@1` changes the KB's active release; the impact report must show GL predicates unchanged. Mitigation: proof compares predicate lists.
+   213	- `--profile` removal changes the operator command line; existing scripts/tests that pass it must migrate in the same change.
+   214	- Importer hook adds work to the import transaction; measure import time before/after.
+   215	
+   216	## DI Registration / Runtime Deployment
+   217	
+   218	`brain_documents` is a new uv workspace member used by the API, worker and neuron submitter; `compose()` in `worker_cli.py` wires it. No new service or container.
+   219	
+   220	## Required Role Matrix
+   221	
+   222	| Role | Required | Reason |
+   223	|---|---|---|
+   224	| Backend Developer | Yes | Compiler, migration, services, routes |
+   225	| AI Engineer | Yes | Neuron submitter and worker lease changes |
+   226	| Quality Engineer | Yes | PostgreSQL and case proofs |
+   227	| Code Reviewer | Yes | Contract, runtime and migration changes |
+   228	| Security Reviewer | Yes | New read routes and multi-artifact authorization |
+   229	| DevOps | Yes | CI release checks, migration |
+   230	| Frontend Developer | Yes | Generated contract delivery; no UI |
+   231	| Architect | Yes | G0 reconciliation and ADR-0085 proof |
+   232	
+   233	## Knowledge-Graph Binding Plan
+   234	
+   235	Pre-build prediction; G7 reconciles against the diff. New nodes: `capability:document-profile-release`, `capability:document-profile-selection`, `capability:package-completeness`; entities `entity:document-profile`, `entity:document-classification`, `entity:document-profile-selection`, `entity:document-package`, `entity:package-completeness-result`; `adr:0085`. Code bindings (`kg-source/bindings/f0014.yaml`) and endpoint/schema nodes are added at G7 when the paths exist.

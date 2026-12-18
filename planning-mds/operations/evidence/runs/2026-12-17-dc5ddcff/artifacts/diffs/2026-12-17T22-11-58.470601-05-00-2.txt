@@ -1,0 +1,331 @@
+# F0014-S0001 — Author and validate document profiles
+
+**Story ID:** F0014-S0001
+**Feature:** F0014 — Document Profile model
+**Title:** Author and validate document profiles
+**Priority:** Critical
+**Phase:** MVP — v0.1A
+**Status:** Not Started
+
+## User Story
+
+**As a** domain steward (Sameer)
+**I want** document profiles authored against one validated contract that names their classification keys, ontology modules, sections and expected package components
+**So that** a profile that names a missing module, omits a route or overlaps another profile is refused before it can change any interpretation.
+
+## Context & Background
+
+Master blueprint §7 lists the classification keys a profile may depend on; §83 shows base and conditional modules; ADR-0063 requires `interpretation_route` per section; ADR-0039 rule 6 requires expected forms, pages and attachments. Operator decisions D1 and D3 (G1, 2026-12-17) set the v0.1 profile set. PM assumptions A1, A3 and A4 are in the [PRD](PRD.md#risks--assumptions).
+
+## Acceptance Criteria
+
+- [ ] **AC1:** A profile with a stable ID, an integer version, a document type, at least one base module, at least one section and a route on every section validates, and its normalized form and content digest are identical across two validations of the same file.
+- [ ] **AC2:** Validation rejects, each with a distinct named reason: a missing document type; a missing or non-integer version; a section without `interpretation_route`; a route value outside `TEMPLATE`, `OPEN`, `TEMPLATE_AND_OPEN`; and an unknown top-level field.
+- [ ] **AC3:** A conditional module entry keyed on a classification key the profile does not declare, or on a value that is not a term of the target release, is rejected with a named reason (§83 shape).
+- [ ] **AC4:** A section declaring `OPEN` or `TEMPLATE_AND_OPEN` validates as stored data, but validation for a v0.1 release refuses it with a reason naming F0066's parity gate (A4).
+- [ ] **AC5:** Two profiles in the same profile set whose match keys can both match one classification are refused as overlapping, naming both profile IDs (A1). Profiles that differ in a declared key value do not overlap.
+- [ ] **AC6:** A package profile declares its expected components as kinds (declarations, trigger-matched coverage form, scheduled forms and endorsements) consistent with the F0013 expected-forms rule. A non-package profile that declares expected components is refused (A11).
+- [ ] **AC7:** Validation is offline: it reads files only, makes zero network or model calls and writes no database row or audit record.
+
+## Edge Cases & Error Scenarios
+
+A profile that keys a conditional module on line of business but declares no line-of-business match key is refused (AC3). The same profile ID and version with different content is refused as a version conflict; a changed profile needs a new version. An empty sections list is refused. A profile that names a module version not present in the target release is refused at release time (S0003), not here, when validation runs without a release.
+
+## Interaction Contract
+
+Entry point: the profile validation command (F0012 authoring command-line pattern), run by a developer, the Domain Steward or CI over authored profile files. Files only; no editable runtime state, no database effect, no audit record. Success prints the normalized digest; failure lists every named reason and exits non-zero.
+
+## Data Requirements
+
+Profile ID, version, digest, classification match keys and values, base modules, conditional modules per key value, sections with `interpretation_route`, expected package components, reference slot for the F0015 extraction profile. The file format, field names and reason codes are Phase B decisions.
+
+## Role-Based Visibility
+
+No runtime principal is involved and no authorization decision is made. See the [PRD role matrix](PRD.md#role-based-access).
+
+## Non-Functional Expectations
+
+Deterministic output and digests. Zero network or model calls. At least 80% changed executable-code coverage in the later feature run.
+
+## Dependencies
+
+F0012 authoring and release runtime; F0013 expected-forms rule. Consumed by S0003 (release) and S0005 (selection).
+
+## Out of Scope
+
+Compiling extraction templates (F0015); runtime activation of `OPEN` routes (F0066); profile editing UI (F0031); tenant-specific extensions.
+
+## Questions & Assumptions
+
+No open business-rule question. Operator decisions D1, D3 and PM assumptions A1, A3, A4, A11 are in the [PRD](PRD.md#risks--assumptions).
+
+## Definition of Done
+
+- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [ ] One positive fixture and one negative fixture per refusal reason.
+- [ ] Documentation and tracker state reflect observed results.
+- [ ] Required story-level review provenance is appended to STATUS.md in the feature action.
+# F0014-S0002 — Author vocabulary-only loss-run modules
+
+**Story ID:** F0014-S0002
+**Feature:** F0014 — Document Profile model
+**Title:** Author vocabulary-only loss-run modules
+**Priority:** High
+**Phase:** MVP — v0.1A
+**Status:** Not Started
+
+## User Story
+
+**As a** domain steward (Sameer)
+**I want** a loss-run base module, property and casualty extensions and a workers-comp conditional module declared as reviewed vocabulary
+**So that** loss-run profiles can name real released modules and prove different module sets per line of business, without claiming any extraction semantics yet.
+
+## Context & Background
+
+Master blueprint §7 shows property and casualty loss-run profiles loading different modules; §8 lists the base (identity, financials, status) and each extension's concepts; §83 shows a workers-comp conditional module. Operator decisions D3a and D3b (G1, 2026-12-17) make F0014 author them as vocabulary only. Insurance-core declares `Claim` and `Loss` as vocabulary that "the claims module owns" (F0013).
+
+## Acceptance Criteria
+
+- [ ] **AC1:** Four modules validate on the F0012 authoring path: a loss-run base, a property extension, a casualty extension and a workers-comp conditional module. Each depends on exact module versions (`module@version#sha256`), never a floating version.
+- [ ] **AC2:** The base declares the §8 base concepts (loss-run document, claim entry, identity, financials, status). The property extension declares location, cause of loss, property damage, CAT event, business interruption and contents. The casualty extension declares claimant, injury, attorney, litigation, medical and indemnity.
+- [ ] **AC3:** The workers-comp module declares a workers-comp claim class and only further terms with a Domain Steward-sourced definition (A12); its manifest lists the source of every term.
+- [ ] **AC4:** Loss-run claim and loss classes specialize the insurance-core `Claim` and `Loss` classes. Redeclaring either class, or any term that duplicates an insurance-core term, is rejected.
+- [ ] **AC5:** No loss-run module declares a FactSlot predicate, a constraint or a projection mapping. Every class definition states that it is declared vocabulary only, and an attempt to add a predicate is refused by the module's validation fixture.
+- [ ] **AC6:** Compiling the four modules twice gives byte-identical normalized output and digests; each term has a stable IRI that a later label edit does not alter (§112). Validation and compile are offline and write no audit record.
+
+## Edge Cases & Error Scenarios
+
+A property-extension term that already exists in insurance-core (for example a location) reuses or specializes the existing term instead of declaring a second one. A term whose definition cannot be sourced is left out and recorded as omitted, not invented. A module that depends on itself or on another extension is refused (extensions depend only on the base and shared modules).
+
+## Interaction Contract
+
+Entry point: the F0012 authoring and compile commands, run by a developer, the Domain Steward or CI over the module files. Files only; no database effect, no editable runtime state, no audit record. Installation and activation are S0003.
+
+## Data Requirements
+
+Module IDs, versions and dependencies; term IDs, labels, definitions, parents, source references. Module identifiers, namespaces and term local names are Phase B decisions.
+
+## Role-Based Visibility
+
+No runtime principal is involved and no authorization decision is made. See the [PRD role matrix](PRD.md#role-based-access).
+
+## Non-Functional Expectations
+
+Deterministic compile output. Zero network or model calls. At least 80% changed executable-code coverage in the later feature run.
+
+## Dependencies
+
+F0012 authoring runtime; F0013 insurance-core module (`Claim`, `Loss`). Consumed by S0003 and the loss-run profiles in S0001.
+
+## Out of Scope
+
+Loss-run predicates, money semantics, claim lifecycle, constraints, projections and extraction; claims-module runtime semantics; other lines of business.
+
+## Questions & Assumptions
+
+No open business-rule question. Operator decisions D3a, D3b and PM assumption A12 are in the [PRD](PRD.md#risks--assumptions).
+
+## Definition of Done
+
+- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [ ] A §8 concept-to-term mapping list with each source and any omission reason.
+- [ ] Documentation and tracker state reflect observed results.
+- [ ] Required story-level review provenance is appended to STATUS.md in the feature action.
+# F0014-S0003 — Release profiles with an exact ontology release
+
+**Story ID:** F0014-S0003
+**Feature:** F0014 — Document Profile model
+**Title:** Release profiles with an exact ontology release
+**Priority:** Critical
+**Phase:** MVP — v0.1A
+**Status:** Not Started
+
+## User Story
+
+**As a** domain steward (Sameer)
+**I want** the GL and loss-run profiles digest-pinned into a composed ontology release that contains every module they name, and activated only through my review of its impact report
+**So that** every selection and run can cite one immutable, reviewed release, and a rollback stops new use without erasing history.
+
+## Context & Background
+
+F0012 reserved the `profiles` slot of `ontology-release-manifest/v1` and the reviewed-impact-report activation gate (ADR-0045, ADR-0081). Master blueprint §112 requires profile hashes in the release and pinning every run to an ontology/profile release. Operator decisions D3, D3a and D3b (G1, 2026-12-17) set the released set. PM assumption A6 is in the [PRD](PRD.md#risks--assumptions).
+
+## Acceptance Criteria
+
+- [ ] **AC1:** The composed release lists every released profile in its `profiles` slot with reference and digest, and contains every module each profile names as a base or conditional module. The released set is: GL declarations, GL coverage form, GL forms schedule and GL endorsement profiles plus a GL policy-package profile, a property loss-run profile, and a casualty loss-run profile with a workers-comp conditional module.
+- [ ] **AC2:** Compiling the release refuses, with a named reason, a profile that names a module absent from the release, a profile that fails S0001 validation, and two overlapping profiles (S0001 AC5).
+- [ ] **AC3:** Compiling the same sources twice produces a byte-identical manifest and digest; changing one profile's content without a new version is refused as a version conflict.
+- [ ] **AC4:** The impact report for the candidate release lists added, changed and removed profiles with their digests in addition to the module changes F0012 already reports.
+- [ ] **AC5:** A `ServicePrincipal` with the existing install grant installs the release for one tenant/knowledge base; it cannot activate it. An `OntologySteward` activates it only with a recorded review of that report (F0012 gate); activation without that review is rejected. Each install, review and activation writes the existing audit record.
+- [ ] **AC6:** With the release active, the active release's profiles are the only ones eligible for selection in that tenant/knowledge base; another tenant or knowledge base without an activation has none.
+- [ ] **AC7:** A rollback by an `OntologySteward` makes the rolled-back release's profiles ineligible for future selection. Profiles, selections and runs that cite it remain readable and unchanged (A6).
+
+## Edge Cases & Error Scenarios
+
+Activating a release while an interpretation job is in flight does not change that job's selection (S0005). Installing the same release twice is idempotent and writes no second release. A release with an empty `profiles` slot remains valid (existing releases) but offers nothing to select, so selection refuses with a no-profile reason.
+
+## Interaction Contract
+
+Entry point: the F0012 compile, install, review and activate/roll-back command-line and service entry points; no new route. Install runs as a `ServicePrincipal` holding the existing `install` grant; review, activation and rollback run as an `OntologySteward` in one tenant/knowledge base. Refused states: missing grant, unreviewed report, cross-tenant/knowledge-base target. Persistence evidence: a fresh read of the active release shows its profile references and digests; each action has its audit record.
+
+## Data Requirements
+
+Release manifest profile references and digests; module membership; impact-report profile changes; release selection history. Whether loss-run and GL modules share one composed release is a Phase B decision.
+
+## Role-Based Visibility
+
+`ServicePrincipal` installs; `OntologySteward` reviews, activates and rolls back; tenant members read the active release through existing scoped reads. No new role or grant; authorization uses the existing F0012 grants. See the [PRD role matrix](PRD.md#role-based-access).
+
+## Non-Functional Expectations
+
+Deterministic compile and digests. Zero model calls. Install and activation measured and recorded; no budget invented. At least 80% changed executable-code coverage in the later feature run.
+
+## Dependencies
+
+S0001, S0002; F0012 release runtime and activation gate; F0013 `insurance-gl@1` modules.
+
+## Out of Scope
+
+Extraction-template and compiler artifacts in the release (F0015); automatic reinterpretation after activation; tenant-specific profile extensions.
+
+## Questions & Assumptions
+
+No open business-rule question. Operator decisions D3, D3a, D3b and PM assumption A6 are in the [PRD](PRD.md#risks--assumptions).
+
+## Definition of Done
+
+- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [ ] PostgreSQL proof of install, refused activation without review, activation and rollback.
+- [ ] Documentation and tracker state reflect observed results.
+- [ ] Required story-level review provenance is appended to STATUS.md in the feature action.
+# F0014-S0007 — Read profile selection and package completeness
+
+**Story ID:** F0014-S0007
+**Feature:** F0014 — Document Profile model
+**Title:** Read profile selection and package completeness
+**Priority:** High
+**Phase:** MVP — v0.1A
+**Status:** Not Started
+
+## User Story
+
+**As a** business reviewer (Rosa)
+**I want** read-only access to a document's current classification and recorded profile selections, and a package's completeness with each missing or undetermined component named
+**So that** Document 360 and Entity 360 can later show why a document was interpreted the way it was and what a package is missing, without revealing anything outside my scope.
+
+## Context & Background
+
+Operator decision D1 (G1, 2026-12-17) adds a read-only HTTP route group to the runtime scope. The API is session-authenticated (F0021) and publishes contracts through the F0011 offline bundle. ADR-0039 rule 3 forbids revealing restricted evidence through a missingness explanation. PM assumption A13 is in the [PRD](PRD.md#risks--assumptions).
+
+## Acceptance Criteria
+
+- [ ] **AC1:** Given an authenticated tenant member in the document's tenant/knowledge base, when they read a document's profile information, then the response contains the current classification, its supersession history and every recorded selection or refusal with profile ID, version, digest and release reference.
+- [ ] **AC2:** Given the same member reading a package, the response contains the latest completeness state, expected, received, missing and undetermined components (forms by scoped identifier), processing completeness, source freshness and the recorded time of the result.
+- [ ] **AC3:** Given a nonmember, a cross-tenant or cross-knowledge-base caller, a caller denied read on the artifact or on any package member artifact (R6), or an unknown identifier, the response is the same not-found ProblemDetails for all of them and contains no component, form or document name (A13).
+- [ ] **AC4:** An unauthenticated request is rejected by the existing session contract; the route performs no write and accepts only read methods; any other method is refused.
+- [ ] **AC5:** The response payloads are published as versioned schemas in the F0011 offline contract bundle and the OpenAPI document, and the observed responses validate against them.
+- [ ] **AC6:** Reading never recomputes completeness or reselects a profile; repeated reads return the same recorded result until a new result is recorded.
+
+## Edge Cases & Error Scenarios
+
+A document with only a refused selection shows the refusal reason. A package whose latest result is `UNDETERMINED` shows the undetermined components without implying absence. A document that belongs to no package returns its profile information and no package reference. A member read after the caller's membership is revoked returns not-found under current authority.
+
+## Interaction Contract
+
+Entry point: read-only API routes for a document's profile information and a package's completeness, called by a session-authenticated principal (later by F0022/F0023 screens). Display-only: no edit, save or submit. Allowed: tenant members with current membership in the tenant/knowledge base. Refused: unauthenticated, nonmember, cross-scope, unknown. Evidence: the response equals the latest recorded classification, selection and completeness from S0004 to S0006.
+
+## Data Requirements
+
+Read payloads as listed in AC1 and AC2; ProblemDetails errors. Route paths, resource types, grants and payload shapes are Phase B decisions.
+
+## Role-Based Visibility
+
+Tenant members and reviewers read within their current tenant/knowledge base. Nonmembers and cross-scope callers receive not-found without existence leakage. No principal gains write authority. See the [PRD role matrix](PRD.md#role-based-access).
+
+## Non-Functional Expectations
+
+Read latency measured and recorded; no budget invented. Errors use ProblemDetails. At least 80% changed executable-code coverage in the later feature run.
+
+## Dependencies
+
+S0004, S0005, S0006; F0021 session-authenticated API; F0011 offline contract bundle. Consumers F0022 and F0023.
+
+## Out of Scope
+
+Screens (F0022, F0023); write routes; per-document evidence restrictions beyond tenant/knowledge-base scope (F0018/F0026); search or listing of all packages.
+
+## Questions & Assumptions
+
+No open business-rule question. Operator decision D1 and PM assumption A13 are in the [PRD](PRD.md#risks--assumptions).
+
+## Definition of Done
+
+- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [ ] API tests for in-scope, nonmember, cross-tenant, cross-KB, unknown and unauthenticated cases; schema validation of responses.
+- [ ] Documentation and tracker state reflect observed results.
+- [ ] Required story-level review provenance is appended to STATUS.md in the feature action.
+# F0014-S0008 — Prove profile cases and reproducible delivery
+
+**Story ID:** F0014-S0008
+**Feature:** F0014 — Document Profile model
+**Title:** Prove profile cases and reproducible delivery
+**Priority:** High
+**Phase:** MVP — v0.1A
+**Status:** Not Started
+
+## User Story
+
+**As a** persistence engineer (Ingrid)
+**I want** the profile, selection and completeness cases proved on PostgreSQL with reproducible release delivery and documented semantic examples
+**So that** F0015, F0016, F0022 and F0023 can build on profile behavior that has observed evidence, not only design text.
+
+## Context & Background
+
+The product instructions require a glossary definition, worked example, boundary case and owning links for each introduced concept in `planning-mds/examples/README.md`, reusing EX-GL-001 where it fits. EX-OWN-002 is the ADR-0039 acceptance example; master blueprint §7 and §83 give the loss-run composition cases.
+
+## Acceptance Criteria
+
+- [ ] **AC1:** One documented command runs, on PostgreSQL, these cases with expected outcomes: GL declarations selection; property versus casualty loss-run module sets (§7); casualty with workers-comp conditional module (§83); `NO_PROFILE`, `NO_ACTIVE_RELEASE` and `AMBIGUOUS_PROFILE`; and a classification correction that leaves the earlier run's selection unchanged, each with the audit records it expects.
+- [ ] **AC2:** The same command proves EX-OWN-002 (`INCOMPLETE` with EX-ERP-01 named and no negative fact), a `COMPLETE` package and an `UNDETERMINED` package with an unprocessed schedule.
+- [ ] **AC3:** Recompiling the composed release from committed sources is byte-identical in CI, and a modified profile without a new version is rejected by the check.
+- [ ] **AC4:** Glossary entries, worked examples and boundary cases for document profile, document classification assertion, profile selection and package completeness are recorded with owning story and contract links, and the semantic-examples validation passes.
+- [ ] **AC5:** Existing document delivery, interpretation and commit tests still pass, legacy runs with free-text profile strings remain readable, and changed executable code has at least 80% coverage.
+
+## Edge Cases & Error Scenarios
+
+A case that depends on forms-schedule entries seeds them through the existing assertion admission path and labels them synthetic (A9). A failure in any case fails the command with the case name. Examples stay outside any frozen holdout.
+
+## Interaction Contract
+
+Entry point: a documented developer/CI command that provisions an isolated PostgreSQL database, installs and activates the release, and runs the cases. Test fixtures only; no production data. Persistence evidence: the command's machine-readable results and CI log.
+
+## Data Requirements
+
+Synthetic documents and classifications, packages, seeded schedule entries, expected outcomes per case. Fixture formats are Phase B decisions.
+
+## Role-Based Visibility
+
+Authorization cases run under test principals for `ServicePrincipal`, `OntologySteward` and tenant members in two tenants/knowledge bases to prove isolation. See the [PRD role matrix](PRD.md#role-based-access).
+
+## Non-Functional Expectations
+
+Deterministic results; zero model or external network calls. Runtime measured and recorded. At least 80% changed executable-code coverage.
+
+## Dependencies
+
+S0001 to S0007; F0012/F0013 release runtime; semantic-examples validation.
+
+## Out of Scope
+
+Live model interpretation (F0016, F0024); golden-corpus labeling (F0026); screen tests (F0022, F0023).
+
+## Questions & Assumptions
+
+No open business-rule question. PM assumption A9 is in the [PRD](PRD.md#risks--assumptions).
+
+## Definition of Done
+
+- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [ ] Case results and CI reproducibility logs retained in the feature run evidence.
+- [ ] Documentation and tracker state reflect observed results.
+- [ ] Required story-level review provenance is appended to STATUS.md in the feature action.

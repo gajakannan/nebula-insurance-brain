@@ -1,0 +1,55 @@
+19:from brain_content.manifest import ArtifactManifest, Manifest
+20:from brain_content.outputs import parse_run_manifest
+32:from brain_persistence.content_repository import ContentArtifactRepository
+36:    ContentArtifact,
+37:    DocumentVersion,
+141:                    metadata = ContentArtifactRepository(session).get_metadata(artifact)
+182:def _register_artifact(session: Session, manifest: ArtifactManifest) -> None:
+183:    source = session.get(SourceDocument, manifest.document_id)
+186:            id=manifest.document_id,
+187:            tenant_id=manifest.tenant_id,
+188:            knowledge_base_id=manifest.knowledge_base_id,
+189:            source_sha256=manifest.source_sha256,
+194:        manifest.tenant_id,
+195:        manifest.knowledge_base_id,
+196:        manifest.source_sha256,
+199:    version = session.get(DocumentVersion, manifest.version_id)
+200:    owner = {"tenant_id": manifest.tenant_id, "knowledge_base_id": manifest.knowledge_base_id}
+202:        session.add(DocumentVersion(id=manifest.version_id, source_document_id=source.id, **owner))
+206:    artifact = session.get(ContentArtifact, manifest.artifact_id)
+209:            ContentArtifact(
+210:                id=manifest.artifact_id,
+211:                document_version_id=manifest.version_id,
+212:                artifact_sha256=manifest.artifact_sha256,
+213:                page_count=manifest.page_count,
+214:                extraction_status=manifest.extraction_quality.status,
+219:    elif (artifact.document_version_id, artifact.artifact_sha256) != (
+220:        manifest.version_id,
+221:        manifest.artifact_sha256,
+226:def register_document_artifact(connection: Connection, manifest: ArtifactManifest) -> None:
+233:        _register_artifact(session, manifest)
+294:            if not result_ref.startswith(prefix) or not result_ref.endswith("/manifest.json"):
+296:            run_id = UUID(result_ref[len(prefix) : -len("/manifest.json")])
+297:            manifest: Manifest
+300:                manifest, _ = self.store.load(
+305:                marker = parse_run_manifest(self.store.objects.read(result_ref))
+313:                manifest, key = bundle.manifest, bundle.key
+340:                str(manifest.document_id),
+341:                str(manifest.version_id),
+342:                manifest.source_sha256,
+343:                manifest.execution.configuration_hash,
+351:            if manifest.source_sha256 != lease.payload["source_sha256"]:
+355:                    assert isinstance(manifest, ArtifactManifest)
+356:                    _register_artifact(session, manifest)
+358:                    repository = ContentArtifactRepository(session)
+370:                        artifact_id=manifest.artifact_id,
+377:                        tenant_id=manifest.tenant_id,
+378:                        knowledge_base_id=manifest.knowledge_base_id,
+384:                        e.artifact_id != manifest.artifact_id for e in candidate.evidence
+398:                            tenant_id=manifest.tenant_id,
+399:                            knowledge_base_id=manifest.knowledge_base_id,
+410:                                tenant_id=manifest.tenant_id,
+411:                                knowledge_base_id=manifest.knowledge_base_id,
+442:                                tenant_id=manifest.tenant_id,
+443:                                knowledge_base_id=manifest.knowledge_base_id,
+452:                            ResourceKey(ResourceType.CONTENT_ARTIFACT, manifest.artifact_id),

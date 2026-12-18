@@ -1,0 +1,290 @@
+# F0014-S0004 — Declare document classification at intake
+
+**Story ID:** F0014-S0004
+**Feature:** F0014 — Document Profile model
+**Title:** Declare document classification at intake
+**Priority:** Critical
+**Phase:** MVP — v0.1A
+**Status:** Not Started
+
+## User Story
+
+**As a** document intelligence engineer (Mateo)
+**I want** to declare each document's type and business context when I submit it, recorded as an append-only classification assertion
+**So that** profile selection keys on an attributable, correctable declaration instead of a free-text profile string or an inferred guess.
+
+## Context & Background
+
+Master blueprint §7 lists the classification keys; the data model reserves `document_classification_assertion` (§78, F0003 reservation). Operator decision D2 (G1, 2026-12-17) makes the classification declared at intake, with basis `DECLARED`, and corrections superseding through F0009 lineage. The README forbids delegating classification authority to upstream graph inference. PM assumptions A2, A3 and A5 are in the [PRD](PRD.md#risks--assumptions).
+
+## Acceptance Criteria
+
+- [ ] **AC1:** Given a trusted submission with a declared classification (document type required; line of business, purpose and other declared keys optional), when the submission is accepted, then one classification assertion is recorded for the document version with each declared value, basis `DECLARED`, the declaring principal, the human attribution supplied with the submission and the recorded time.
+- [ ] **AC2:** Given a submission without a document type, or a coverage form or endorsement without a form identifier (R4), when it is submitted, then it is rejected with a named reason and no document version, job or classification is written (A2).
+- [ ] **AC3:** Given a declared value that is not a term of the active release for that tenant/knowledge base, or a key no released profile declares, when it is submitted, then it is refused with a reason naming the key and value (A3).
+- [ ] **AC4:** Given an existing classification, when a correction is declared for the same document version with a governed change reason, then a new assertion supersedes it. The earlier assertion stays readable in history with its superseded-by link, and a correction without a change reason is refused (A5).
+- [ ] **AC5:** A correction affects only selections made after it. Existing jobs and runs keep the selection and classification they recorded, and no reinterpretation job is enqueued by the correction (A5, scope guard).
+- [ ] **AC6:** Only a principal with submission authority in the target tenant/knowledge base can declare or correct. A nonmember or cross-tenant/knowledge-base attempt is refused, writes nothing and reveals nothing about the document's existence.
+- [ ] **AC7:** Every accepted declaration and correction writes an audit record with principal, attribution, document version, assertion identity and time; refused attempts write no classification. The declaration path makes zero model calls.
+
+## Edge Cases & Error Scenarios
+
+Re-submitting identical bytes with the same classification is idempotent and records no second assertion. Re-submitting identical bytes with a different classification is a correction and needs a change reason. Two concurrent corrections for one document version serialize; exactly one supersedes the other, and neither is lost. A declared value that becomes non-current after a later release keeps its recorded meaning in history.
+
+## Interaction Contract
+
+Entry point: the trusted document-submission entry point (the worker submission service, invoked by an operator script or CLI as a `ServicePrincipal`), extended to carry a declared classification and, for corrections, a change reason. Allowed: a principal with submission authority in the tenant/knowledge base. Refused: missing document type, unknown term, missing change reason on correction, missing authority. Persistence evidence: a fresh read of the document version returns the current classification and its history; the audit record exists. No screen and no write route.
+
+## Data Requirements
+
+Document version, declared key/value pairs, basis `DECLARED`, declaring principal, human attribution, recorded time, superseded-by link, change reason. Storage, identifiers and attribution fields are Phase B decisions.
+
+## Role-Based Visibility
+
+Authorization: a `ServicePrincipal` with submission authority declares and corrects for its tenant/knowledge base; tenant members read classifications through S0007. See the [PRD role matrix](PRD.md#role-based-access).
+
+## Non-Functional Expectations
+
+Append-only history; idempotent resubmission; zero model calls. Declaration latency measured and recorded; no budget invented. At least 80% changed executable-code coverage in the later feature run.
+
+## Dependencies
+
+F0004 document versions and trusted submission; F0009 correction lineage; F0010 governed change reasons; S0003 active release vocabulary.
+
+## Out of Scope
+
+Any classifier or classification proposal; classification UI; write routes; connectors and non-local intake (F0050); reinterpretation after correction.
+
+## Questions & Assumptions
+
+No open business-rule question. Operator decision D2 and PM assumptions A2, A3, A5 are in the [PRD](PRD.md#risks--assumptions).
+
+## Definition of Done
+
+- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [ ] PostgreSQL proof of declaration, refusals, correction history, idempotency and concurrency.
+- [ ] Documentation and tracker state reflect observed results.
+- [ ] Required story-level review provenance is appended to STATUS.md in the feature action.
+# F0014-S0005 — Select one released profile before extraction
+
+**Story ID:** F0014-S0005
+**Feature:** F0014 — Document Profile model
+**Title:** Select one released profile before extraction
+**Priority:** Critical
+**Phase:** MVP — v0.1A
+**Status:** Not Started
+
+## User Story
+
+**As a** document intelligence engineer (Mateo)
+**I want** Nebula to select exactly one released profile from a document's declared classification before the direct-baseline pipeline runs, and to record that selection as the run's profile identity
+**So that** every interpretation run cites one reviewed profile and module set, and an unmatched or ambiguous document is refused instead of interpreted with a default.
+
+## Context & Background
+
+ADR-0014 makes interpretation scope depend on document type plus business context; the README requires Nebula to select the released profile before the direct-baseline pipeline executes (ADR-0055, ADR-0074) and to pass the selected profile and version to F0015 and F0016. Master blueprint §28 lists `document_profile_id` on every run. Today the job payload carries a hand-typed profile pair. PM assumptions A1 and A6 are in the [PRD](PRD.md#risks--assumptions).
+
+## Acceptance Criteria
+
+- [ ] **AC1:** Given a document whose current classification matches exactly one profile in the active release, when its interpretation job is submitted, then the trusted submitter records one selection (profile ID, version, digest, release reference, classification assertion used, resolved module list, time) and the worker verifies it at lease before any extraction step runs (R1).
+- [ ] **AC2:** Given a casualty loss run declared with line of business workers compensation, the resolved module list is the loss-run base, the casualty extension and the workers-comp module. A property loss run resolves to the base and the property extension (§7, §83).
+- [ ] **AC3:** Given no matching profile, no active release, more than one matching profile, or a selected profile with no extraction binding, then the submission is rejected and no job is enqueued, with the reason `NO_PROFILE`, `NO_ACTIVE_RELEASE`, `AMBIGUOUS_PROFILE` or `EXTRACTION_PROFILE_UNBOUND` respectively (R2). The rejection is recorded in the job's audit trail, no run or assertion is written and no default profile is used (A1).
+- [ ] **AC4:** The run created for the job records its profile selection, its extraction-profile ID and version equal the selection's binding, and the job no longer accepts a caller-supplied profile pair (R3). A mismatch between the selection and the run's profile identity fails the job without publishing results.
+- [ ] **AC5:** Selection is deterministic and makes zero model or network calls: the same classification and active release produce the same selection and module list in two runs.
+- [ ] **AC6:** A selection is made once per job. Activating or rolling back a release after selection does not change that job's selection or its run (A6); a retry of the same job reuses the recorded selection.
+- [ ] **AC7:** A selection is recorded only inside the job's own tenant/knowledge base, and the worker never selects a profile from another tenant's or knowledge base's release.
+
+## Edge Cases & Error Scenarios
+
+A document whose classification was corrected after its job was leased keeps the leased selection; a new job uses the corrected classification. A job leased under a release later rolled back still completes with its recorded selection. A crashed job that resumes reuses its recorded selection, never reselects. Legacy runs with free-text profile strings stay readable and unchanged; no backfill.
+
+## Interaction Contract
+
+Entry point: the worker's document job, leased by the existing durable job runtime (ADR-0074) as a `ServicePrincipal`; no human entry point. Refused states: `NO_PROFILE`, `NO_ACTIVE_RELEASE`, `AMBIGUOUS_PROFILE`, cross-tenant/knowledge-base release. Persistence evidence: a fresh read of the job and its run shows the recorded selection and equal run profile identity; refusals are recorded on the job.
+
+## Data Requirements
+
+Selection record fields listed in AC1; refusal reason; job and run identity. How the selection is attached to the job lease and the run record is a Phase B decision.
+
+## Role-Based Visibility
+
+Authorization: the worker's `ServicePrincipal` selects for its own jobs only; tenant members read selections through S0007. See the [PRD role matrix](PRD.md#role-based-access).
+
+## Non-Functional Expectations
+
+Deterministic, model-free selection. Selection time measured and recorded per job; no budget invented. At least 80% changed executable-code coverage in the later feature run.
+
+## Dependencies
+
+S0003 (active release with profiles), S0004 (classification); F0004/F0005 document delivery path; ADR-0074 job controls. Consumed by F0015 (compile) and F0016 (run pinning).
+
+## Out of Scope
+
+Extraction-template compilation and prompts (F0015); run scope recording and interpretation outcomes (F0016); OPEN-route execution (F0066); reinterpretation scheduling.
+
+## Questions & Assumptions
+
+No open business-rule question. PM assumptions A1 and A6 are in the [PRD](PRD.md#risks--assumptions).
+
+## Definition of Done
+
+- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [ ] PostgreSQL proof of selection, each refusal, pinning across activation, retry reuse and tenant isolation.
+- [ ] Documentation and tracker state reflect observed results.
+- [ ] Required story-level review provenance is appended to STATUS.md in the feature action.
+# F0014 — Document Profile model
+
+**Status:** Planned — Phase A and Phase B approved 2026-12-18 in plan run `2026-12-17-0595a5ba`; plan-review precedes the feature action
+**Phase:** v0.1A
+**Roadmap:** Now (2026-12-15 roadmap review)
+
+## Overview
+
+Document profiles select which ontology modules and extraction profiles apply to a document type and business context (section 7). Nebula selects the released profile before the direct-baseline extraction pipeline executes.
+
+Source: `planning-mds/architecture/master-blueprint.md` section 95 (epic roadmap) and section 115.3 (sequencing). Governing ADRs: [ADR-0014](../../architecture/decisions/ADR-0014-document-profiles-drive-interpretation.md).
+
+## Requirement-ownership amendment (2026-11-08)
+
+The 2026-11-08 review of the master blueprint against the feature portfolio assigned these requirements to this feature (master blueprint section 106.3). Carry them into the PRD and stories when the feature is planned; the feature status is unchanged.
+
+- **Dependencies:** F0004, F0012 (previously F0001).
+- ADR-0060 was Rejected by the operator on 2026-11-08 (the reopen decision this feature previously recorded). Plan against the direct-baseline pipeline (ADR-0055) and the ADR-0074 execution controls.
+- Carry master blueprint 107.4 and ADR-0039 rule 6: a profile declares expected forms, pages and attachments; each package records expected versus received and is INCOMPLETE when a component is missing.
+
+## Documents
+
+- [PRD](PRD.md) — scope, operator decisions D1–D4 (G1, 2026-12-17) and PM assumptions A1–A13
+- [Personas](personas.md)
+- [Acceptance criteria checklist](acceptance-criteria-checklist.md) — 52 ACs
+- [STATUS](STATUS.md)
+- [GETTING-STARTED](GETTING-STARTED.md)
+- [Feature assembly plan](feature-assembly-plan.md), [document-profile design](document-profile-design.yaml), [vocabulary module design](vocabulary-module-design.yaml) — Phase B; governing [ADR-0085](../../architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md) (Proposed)
+
+The feature shard is `planning-mds/kg-source/features/F0014.yaml`. The dated amendments below are preserved as history; the PRD carries their requirements.
+
+## Stories
+
+| ID | Title | Status |
+|----|-------|--------|
+| [F0014-S0001](F0014-S0001-author-and-validate-document-profiles.md) | Author and validate document profiles | Not Started |
+| [F0014-S0002](F0014-S0002-author-vocabulary-only-loss-run-modules.md) | Author vocabulary-only loss-run modules | Not Started |
+| [F0014-S0003](F0014-S0003-release-profiles-with-an-exact-ontology-release.md) | Release profiles with an exact ontology release | Not Started |
+| [F0014-S0004](F0014-S0004-declare-document-classification-at-intake.md) | Declare document classification at intake | Not Started |
+| [F0014-S0005](F0014-S0005-select-one-released-profile-before-extraction.md) | Select one released profile before extraction | Not Started |
+| [F0014-S0006](F0014-S0006-record-expected-versus-received-package-components.md) | Record expected versus received package components | Not Started |
+| [F0014-S0007](F0014-S0007-read-profile-selection-and-package-completeness.md) | Read profile selection and package completeness | Not Started |
+| [F0014-S0008](F0014-S0008-prove-profile-cases-and-reproducible-delivery.md) | Prove profile cases and reproducible delivery | Not Started |
+
+**Total Stories:** 8
+
+## Docling-Graph scope amendment (2026-09-15) — withdrawn 2026-11-08
+
+> **Withdrawn 2026-11-08.** The operator Rejected [ADR-0060](../../architecture/decisions/ADR-0060-docling-graph-document-pipeline-orchestration.md). Requirements below that are specific to Docling-Graph (templates, compiled Graph configuration, run-owned extraction graphs, upstream chunk/item provenance, Graph quality gates) no longer apply. Pipeline-neutral requirements (checkpoint before model, zero-reconversion reuse, honest evidence precision, idempotent authorized commit, isolation from canonical tables) still apply to the direct-baseline pipeline. The text is kept as history.
+
+> **F0005 outcome (2026-10-28) supersedes the scope amendment below.** Graph dense was qualified live and rejected (F0005 run `2026-10-25-4020923b`, PR #30).
+> - **Defaults:** `direct-baseline` and the v1 writer stay the defaults.
+> - **ADR-0060 status:** **Rejected** by the operator on 2026-11-08 (the reopen decision).
+> - **Plan** against the direct baseline and the accepted execution controls in [ADR-0074](../../architecture/decisions/ADR-0074-local-document-job-execution-controls.md). The Docling-Graph-specific requirements below are withdrawn.
+> - **A Graph re-plan must also carry** F0005's activation preconditions (SEC-F5-M1 converter isolation, Docling ≥ 2.132 / pillow ≥ 13 requalification, the SEC-F5-L4 residual) and its qualification process fixes: commit the corpus with its generation command, write `commands.log` at execution time, retain predicted values, add a table-aware baseline, and define OCR-count semantics in the AC. Source: the [F0005 PM closeout](../../operations/evidence/runs/2026-10-25-4020923b/pm-closeout.md).
+
+[ADR-0060](../../architecture/decisions/ADR-0060-docling-graph-document-pipeline-orchestration.md) governed this planned work until the operator Rejected it on 2026-11-08; see the withdrawal note above.
+
+- Pass the selected profile/version to the F0015 compiler and F0016 run; do not delegate tenant policy, document classification authority, or ontology release selection to upstream graph inference.
+
+## Statements, time, and governance scope amendment (2026-09-25)
+
+[ADR-0063](../../architecture/decisions/ADR-0063-open-statements-and-signature-alignment.md) govern this planned work. Carry these requirements into the feature PRD and stories when the feature is planned; the feature status is unchanged. Examples: [statements, time, and governance](../../examples/statements-time-and-governance.md).
+
+- Each document profile section declares `interpretation_route` (`TEMPLATE`, `OPEN`, `TEMPLATE_AND_OPEN`). v0.1 GL profiles use `TEMPLATE`; `OPEN` is activated per profile only after F0066's parity gate (ADR-0063).
+- **v0.1 scope guard (validate finding P-2):** this feature's Phase A admits only the storage fields, contract checks, and review/display hooks listed here. Alignment, automated deciders, fingerprint-driven scheduling, and time-mention resolution that replaces template fields stay in v0.2+ unless the operator amends the scope (BLUEPRINT §4.11).
+# F0014 — Document Profile model — Getting Started
+
+**Status:** Skeleton — Phase A (plan run `2026-12-17-0595a5ba`). Implementers fill commands, paths and seed data in the feature action; nothing below has been run.
+
+## Prerequisites
+
+- Sibling checkouts: `nebula-agents` (framework session root) and this product repository, with `NEBULA_PRODUCT_ROOT` set to this repository's absolute path.
+- The engine toolchain and local PostgreSQL stack used by F0012/F0013 (see the root README and `engine/`).
+- Installed and activated composed ontology release from F0013 (`ontology/releases/insurance-gl/`) as the starting point.
+
+## Read First
+
+1. [PRD](PRD.md) — scope, operator decisions D1–D4 and PM assumptions A1–A13.
+2. The eight story files listed in [README](README.md#stories).
+3. The feature assembly plan (authored in Phase B).
+4. [F0013 expected-forms rule](../archive/F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md) and [EX-OWN-002](../../examples/source-authority-and-information-state.md#ex-own-002--listed-endorsement-not-supplied).
+
+## Key Entry Points (planned, unverified)
+
+- Profile validation and release compile — F0012 authoring command-line pattern (S0001–S0003).
+- Trusted document submission with declared classification and package (S0004, S0006).
+- Worker document job selection before the direct-baseline pipeline (S0005).
+- Read-only API route group (S0007).
+- Case proof command (S0008).
+
+Exact commands, file paths, seed data and verification steps are added by implementers once they exist.
+
+## Gotchas
+
+- Legacy interpretation runs carry free-text `profile_id`/`profile_version`; they stay readable and are never backfilled.
+- A package is never `COMPLETE` while its forms schedule has no entries; schedule entries are seeded through assertion admission until F0016 exists.
+- Only `TEMPLATE` sections can be released in v0.1.
+# F0014 acceptance criteria checklist
+
+52 independently reviewable ACs across eight stories. None has observed proof yet; each row is satisfied only by evidence from the later feature run.
+
+| Story / AC | Required observed proof | Status |
+|---|---|---|
+| [F0014-S0001 AC1](F0014-S0001-author-and-validate-document-profiles.md#acceptance-criteria) | One positive fixture and one negative fixture per rejection reason; repeated-digest check; offline (no network/DB) assertion. | [ ] Not started |
+| [F0014-S0001 AC2](F0014-S0001-author-and-validate-document-profiles.md#acceptance-criteria) | One positive fixture and one negative fixture per rejection reason; repeated-digest check; offline (no network/DB) assertion. | [ ] Not started |
+| [F0014-S0001 AC3](F0014-S0001-author-and-validate-document-profiles.md#acceptance-criteria) | One positive fixture and one negative fixture per rejection reason; repeated-digest check; offline (no network/DB) assertion. | [ ] Not started |
+| [F0014-S0001 AC4](F0014-S0001-author-and-validate-document-profiles.md#acceptance-criteria) | One positive fixture and one negative fixture per rejection reason; repeated-digest check; offline (no network/DB) assertion. | [ ] Not started |
+| [F0014-S0001 AC5](F0014-S0001-author-and-validate-document-profiles.md#acceptance-criteria) | One positive fixture and one negative fixture per rejection reason; repeated-digest check; offline (no network/DB) assertion. | [ ] Not started |
+| [F0014-S0001 AC6](F0014-S0001-author-and-validate-document-profiles.md#acceptance-criteria) | One positive fixture and one negative fixture per rejection reason; repeated-digest check; offline (no network/DB) assertion. | [ ] Not started |
+| [F0014-S0001 AC7](F0014-S0001-author-and-validate-document-profiles.md#acceptance-criteria) | One positive fixture and one negative fixture per rejection reason; repeated-digest check; offline (no network/DB) assertion. | [ ] Not started |
+| [F0014-S0002 AC1](F0014-S0002-author-vocabulary-only-loss-run-modules.md#acceptance-criteria) | Four module fixtures, §8 concept-to-term mapping with sources/omissions, duplicate-term and predicate rejection fixtures, byte-identical compile. | [ ] Not started |
+| [F0014-S0002 AC2](F0014-S0002-author-vocabulary-only-loss-run-modules.md#acceptance-criteria) | Four module fixtures, §8 concept-to-term mapping with sources/omissions, duplicate-term and predicate rejection fixtures, byte-identical compile. | [ ] Not started |
+| [F0014-S0002 AC3](F0014-S0002-author-vocabulary-only-loss-run-modules.md#acceptance-criteria) | Four module fixtures, §8 concept-to-term mapping with sources/omissions, duplicate-term and predicate rejection fixtures, byte-identical compile. | [ ] Not started |
+| [F0014-S0002 AC4](F0014-S0002-author-vocabulary-only-loss-run-modules.md#acceptance-criteria) | Four module fixtures, §8 concept-to-term mapping with sources/omissions, duplicate-term and predicate rejection fixtures, byte-identical compile. | [ ] Not started |
+| [F0014-S0002 AC5](F0014-S0002-author-vocabulary-only-loss-run-modules.md#acceptance-criteria) | Four module fixtures, §8 concept-to-term mapping with sources/omissions, duplicate-term and predicate rejection fixtures, byte-identical compile. | [ ] Not started |
+| [F0014-S0002 AC6](F0014-S0002-author-vocabulary-only-loss-run-modules.md#acceptance-criteria) | Four module fixtures, §8 concept-to-term mapping with sources/omissions, duplicate-term and predicate rejection fixtures, byte-identical compile. | [ ] Not started |
+| [F0014-S0003 AC1](F0014-S0003-release-profiles-with-an-exact-ontology-release.md#acceptance-criteria) | Release compile with profile slot, missing-module/overlap/version-conflict rejections, impact report profile diff, PostgreSQL install/review/activate/rollback with audit rows. | [ ] Not started |
+| [F0014-S0003 AC2](F0014-S0003-release-profiles-with-an-exact-ontology-release.md#acceptance-criteria) | Release compile with profile slot, missing-module/overlap/version-conflict rejections, impact report profile diff, PostgreSQL install/review/activate/rollback with audit rows. | [ ] Not started |
+| [F0014-S0003 AC3](F0014-S0003-release-profiles-with-an-exact-ontology-release.md#acceptance-criteria) | Release compile with profile slot, missing-module/overlap/version-conflict rejections, impact report profile diff, PostgreSQL install/review/activate/rollback with audit rows. | [ ] Not started |
+| [F0014-S0003 AC4](F0014-S0003-release-profiles-with-an-exact-ontology-release.md#acceptance-criteria) | Release compile with profile slot, missing-module/overlap/version-conflict rejections, impact report profile diff, PostgreSQL install/review/activate/rollback with audit rows. | [ ] Not started |
+| [F0014-S0003 AC5](F0014-S0003-release-profiles-with-an-exact-ontology-release.md#acceptance-criteria) | Release compile with profile slot, missing-module/overlap/version-conflict rejections, impact report profile diff, PostgreSQL install/review/activate/rollback with audit rows. | [ ] Not started |
+| [F0014-S0003 AC6](F0014-S0003-release-profiles-with-an-exact-ontology-release.md#acceptance-criteria) | Release compile with profile slot, missing-module/overlap/version-conflict rejections, impact report profile diff, PostgreSQL install/review/activate/rollback with audit rows. | [ ] Not started |
+| [F0014-S0003 AC7](F0014-S0003-release-profiles-with-an-exact-ontology-release.md#acceptance-criteria) | Release compile with profile slot, missing-module/overlap/version-conflict rejections, impact report profile diff, PostgreSQL install/review/activate/rollback with audit rows. | [ ] Not started |
+| [F0014-S0004 AC1](F0014-S0004-declare-document-classification-at-intake.md#acceptance-criteria) | PostgreSQL declaration, rejected submissions, correction history with change reason, idempotent resubmission, concurrent correction and cross-scope tests with audit rows. | [ ] Not started |
+| [F0014-S0004 AC2](F0014-S0004-declare-document-classification-at-intake.md#acceptance-criteria) | PostgreSQL declaration, rejected submissions, correction history with change reason, idempotent resubmission, concurrent correction and cross-scope tests with audit rows. | [ ] Not started |
+| [F0014-S0004 AC3](F0014-S0004-declare-document-classification-at-intake.md#acceptance-criteria) | PostgreSQL declaration, rejected submissions, correction history with change reason, idempotent resubmission, concurrent correction and cross-scope tests with audit rows. | [ ] Not started |
+| [F0014-S0004 AC4](F0014-S0004-declare-document-classification-at-intake.md#acceptance-criteria) | PostgreSQL declaration, rejected submissions, correction history with change reason, idempotent resubmission, concurrent correction and cross-scope tests with audit rows. | [ ] Not started |
+| [F0014-S0004 AC5](F0014-S0004-declare-document-classification-at-intake.md#acceptance-criteria) | PostgreSQL declaration, rejected submissions, correction history with change reason, idempotent resubmission, concurrent correction and cross-scope tests with audit rows. | [ ] Not started |
+| [F0014-S0004 AC6](F0014-S0004-declare-document-classification-at-intake.md#acceptance-criteria) | PostgreSQL declaration, rejected submissions, correction history with change reason, idempotent resubmission, concurrent correction and cross-scope tests with audit rows. | [ ] Not started |
+| [F0014-S0004 AC7](F0014-S0004-declare-document-classification-at-intake.md#acceptance-criteria) | PostgreSQL declaration, rejected submissions, correction history with change reason, idempotent resubmission, concurrent correction and cross-scope tests with audit rows. | [ ] Not started |
+| [F0014-S0005 AC1](F0014-S0005-select-one-released-profile-before-extraction.md#acceptance-criteria) | Worker tests for selection, §7/§83 module sets, NO_PROFILE/NO_ACTIVE_RELEASE/AMBIGUOUS_PROFILE, run identity equality, pinning across activation, retry reuse and tenant isolation. | [ ] Not started |
+| [F0014-S0005 AC2](F0014-S0005-select-one-released-profile-before-extraction.md#acceptance-criteria) | Worker tests for selection, §7/§83 module sets, NO_PROFILE/NO_ACTIVE_RELEASE/AMBIGUOUS_PROFILE, run identity equality, pinning across activation, retry reuse and tenant isolation. | [ ] Not started |
+| [F0014-S0005 AC3](F0014-S0005-select-one-released-profile-before-extraction.md#acceptance-criteria) | Worker tests for selection, §7/§83 module sets, NO_PROFILE/NO_ACTIVE_RELEASE/AMBIGUOUS_PROFILE, run identity equality, pinning across activation, retry reuse and tenant isolation. | [ ] Not started |
+| [F0014-S0005 AC4](F0014-S0005-select-one-released-profile-before-extraction.md#acceptance-criteria) | Worker tests for selection, §7/§83 module sets, NO_PROFILE/NO_ACTIVE_RELEASE/AMBIGUOUS_PROFILE, run identity equality, pinning across activation, retry reuse and tenant isolation. | [ ] Not started |
+| [F0014-S0005 AC5](F0014-S0005-select-one-released-profile-before-extraction.md#acceptance-criteria) | Worker tests for selection, §7/§83 module sets, NO_PROFILE/NO_ACTIVE_RELEASE/AMBIGUOUS_PROFILE, run identity equality, pinning across activation, retry reuse and tenant isolation. | [ ] Not started |
+| [F0014-S0005 AC6](F0014-S0005-select-one-released-profile-before-extraction.md#acceptance-criteria) | Worker tests for selection, §7/§83 module sets, NO_PROFILE/NO_ACTIVE_RELEASE/AMBIGUOUS_PROFILE, run identity equality, pinning across activation, retry reuse and tenant isolation. | [ ] Not started |
+| [F0014-S0005 AC7](F0014-S0005-select-one-released-profile-before-extraction.md#acceptance-criteria) | Worker tests for selection, §7/§83 module sets, NO_PROFILE/NO_ACTIVE_RELEASE/AMBIGUOUS_PROFILE, run identity equality, pinning across activation, retry reuse and tenant isolation. | [ ] Not started |
+| [F0014-S0006 AC1](F0014-S0006-record-expected-versus-received-package-components.md#acceptance-criteria) | PostgreSQL COMPLETE, INCOMPLETE (EX-OWN-002), UNDETERMINED, history, edition mismatch, rejected cross-scope/loss-run members, no-negative-fact query. | [ ] Not started |
+| [F0014-S0006 AC2](F0014-S0006-record-expected-versus-received-package-components.md#acceptance-criteria) | PostgreSQL COMPLETE, INCOMPLETE (EX-OWN-002), UNDETERMINED, history, edition mismatch, rejected cross-scope/loss-run members, no-negative-fact query. | [ ] Not started |
+| [F0014-S0006 AC3](F0014-S0006-record-expected-versus-received-package-components.md#acceptance-criteria) | PostgreSQL COMPLETE, INCOMPLETE (EX-OWN-002), UNDETERMINED, history, edition mismatch, rejected cross-scope/loss-run members, no-negative-fact query. | [ ] Not started |
+| [F0014-S0006 AC4](F0014-S0006-record-expected-versus-received-package-components.md#acceptance-criteria) | PostgreSQL COMPLETE, INCOMPLETE (EX-OWN-002), UNDETERMINED, history, edition mismatch, rejected cross-scope/loss-run members, no-negative-fact query. | [ ] Not started |
+| [F0014-S0006 AC5](F0014-S0006-record-expected-versus-received-package-components.md#acceptance-criteria) | PostgreSQL COMPLETE, INCOMPLETE (EX-OWN-002), UNDETERMINED, history, edition mismatch, rejected cross-scope/loss-run members, no-negative-fact query. | [ ] Not started |
+| [F0014-S0006 AC6](F0014-S0006-record-expected-versus-received-package-components.md#acceptance-criteria) | PostgreSQL COMPLETE, INCOMPLETE (EX-OWN-002), UNDETERMINED, history, edition mismatch, rejected cross-scope/loss-run members, no-negative-fact query. | [ ] Not started |
+| [F0014-S0006 AC7](F0014-S0006-record-expected-versus-received-package-components.md#acceptance-criteria) | PostgreSQL COMPLETE, INCOMPLETE (EX-OWN-002), UNDETERMINED, history, edition mismatch, rejected cross-scope/loss-run members, no-negative-fact query. | [ ] Not started |
+| [F0014-S0007 AC1](F0014-S0007-read-profile-selection-and-package-completeness.md#acceptance-criteria) | API tests for in-scope, nonmember, cross-tenant, cross-KB, unknown, unauthenticated and non-read methods; response schema validation; no-recompute check. | [ ] Not started |
+| [F0014-S0007 AC2](F0014-S0007-read-profile-selection-and-package-completeness.md#acceptance-criteria) | API tests for in-scope, nonmember, cross-tenant, cross-KB, unknown, unauthenticated and non-read methods; response schema validation; no-recompute check. | [ ] Not started |
+| [F0014-S0007 AC3](F0014-S0007-read-profile-selection-and-package-completeness.md#acceptance-criteria) | API tests for in-scope, nonmember, cross-tenant, cross-KB, unknown, unauthenticated and non-read methods; response schema validation; no-recompute check. | [ ] Not started |
+| [F0014-S0007 AC4](F0014-S0007-read-profile-selection-and-package-completeness.md#acceptance-criteria) | API tests for in-scope, nonmember, cross-tenant, cross-KB, unknown, unauthenticated and non-read methods; response schema validation; no-recompute check. | [ ] Not started |
+| [F0014-S0007 AC5](F0014-S0007-read-profile-selection-and-package-completeness.md#acceptance-criteria) | API tests for in-scope, nonmember, cross-tenant, cross-KB, unknown, unauthenticated and non-read methods; response schema validation; no-recompute check. | [ ] Not started |
+| [F0014-S0007 AC6](F0014-S0007-read-profile-selection-and-package-completeness.md#acceptance-criteria) | API tests for in-scope, nonmember, cross-tenant, cross-KB, unknown, unauthenticated and non-read methods; response schema validation; no-recompute check. | [ ] Not started |
+| [F0014-S0008 AC1](F0014-S0008-prove-profile-cases-and-reproducible-delivery.md#acceptance-criteria) | Documented case command output, CI byte-identical recompile, glossary/examples validation, regression suite and coverage report. | [ ] Not started |
+| [F0014-S0008 AC2](F0014-S0008-prove-profile-cases-and-reproducible-delivery.md#acceptance-criteria) | Documented case command output, CI byte-identical recompile, glossary/examples validation, regression suite and coverage report. | [ ] Not started |
+| [F0014-S0008 AC3](F0014-S0008-prove-profile-cases-and-reproducible-delivery.md#acceptance-criteria) | Documented case command output, CI byte-identical recompile, glossary/examples validation, regression suite and coverage report. | [ ] Not started |
+| [F0014-S0008 AC4](F0014-S0008-prove-profile-cases-and-reproducible-delivery.md#acceptance-criteria) | Documented case command output, CI byte-identical recompile, glossary/examples validation, regression suite and coverage report. | [ ] Not started |
+| [F0014-S0008 AC5](F0014-S0008-prove-profile-cases-and-reproducible-delivery.md#acceptance-criteria) | Documented case command output, CI byte-identical recompile, glossary/examples validation, regression suite and coverage report. | [ ] Not started |

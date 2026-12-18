@@ -1,0 +1,111 @@
+        and delegation.acting_principal_id == peeked.acting_principal_id
+        and delegation.executor_principal_id == authenticated_id
+    )
+    at = clock()
+    if not delegation_valid:
+        # A forged/unknown/mis-bound delegation: evaluate as the executor alone and
+        # deny; the executor's own grants are never substituted (S0005 AC4).
+        acting_id, delegation = authenticated_id, None
+    context = assemble_context(
+        authenticated=authorities[authenticated_id],
+        acting=authorities[acting_id],
+        delegation=delegation,
+        at=at,
+        release=release,
+        slices=reader.scope_slices(acting_id),
+        requested=requested,
+        trace_id=trace_id,
+    )
+    results: list[Evaluated] = []
+    for key in sorted(set(keys)):
+        envelope = reader.hydrate(key, require_record=require_record)
+        dependencies = DependencySet()
+        if envelope is not None:
+            hydrated: dict[ResourceKey, ResourceEnvelope | None] = {}
+            while pending := pending_dependency_keys(envelope, hydrated):
+                for dependency_key in pending:
+                    hydrated[dependency_key] = reader.hydrate(dependency_key)
+            dependencies = collect_dependencies(envelope, hydrated)
+        decision = evaluate(
+            context,
+            key,
+            envelope,
+            dependencies,
+            action,
+            policy,
+            decision_id=new_id(),
+            delegation_unresolved=not delegation_valid,
+        )
+        results.append(
+            Evaluated(context, key, envelope, dependencies, decision, not delegation_valid)
+        )
+    return results
+
+
+class AuthorizationExecution:
+    def __init__(
+        self,
+        store: AuthorityStore,
+        policy: PolicyEvaluator,
+        release: PolicyRelease,
+        *,
+        clock: Callable[[], datetime] = utc_now,
+        new_id: Callable[[], UUID] = uuid4,
+    ) -> None:
+        self._store = store
+        self._policy = policy
+        self._release = release
+        self._clock = clock
+        self._new_id = new_id
+
+    async def _decide(
+        self,
+        authenticated: Principal,
+        keys: Sequence[ResourceKey],
+        action: str,
+        requested: RequestedScope,
+        trace_id: str,
+        delegation_id: UUID | None,
+    ) -> list[Evaluated]:
+        return await self._store.run_sync(
+            lambda reader: decide(
+                reader,
+                self._policy,
+                self._release,
+                authenticated_id=authenticated.id,
+                keys=keys,
+                action=action,
+                requested=requested,
+                trace_id=trace_id,
+                delegation_id=delegation_id,
+                clock=self._clock,
+                new_id=self._new_id,
+            )
+        )
+
+    async def _guarded_decide(
+        self,
+        authenticated: Principal,
+        keys: Sequence[ResourceKey],
+        action: str,
+        requested: RequestedScope,
+        trace_id: str,
+        delegation_id: UUID | None,
+    ) -> list[Evaluated]:
+        try:
+            return await self._decide(
+                authenticated, keys, action, requested, trace_id, delegation_id
+            )
+        except AuthorizationUnavailable:
+            await self._safe_rollback()
+            raise
+        except Exception as exc:  # noqa: BLE001 - any authority read failure fails closed
+            await self._safe_rollback()
+            raise AuthorizationUnavailable("current authority unavailable") from exc
+
+    async def _safe_rollback(self) -> None:
+        # The original failure is what matters; a failed rollback adds nothing.
+        with contextlib.suppress(Exception):
+            await self._store.rollback()
+
+    async def _persist_fresh(self, decisions: Sequence[AuthorizationDecision]) -> None:

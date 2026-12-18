@@ -1,0 +1,26 @@
+## Risks and Blockers
+
+- Activating `insurance-documents@1` changes the KB's active release; the impact report must show GL predicates unchanged. Mitigation: proof compares predicate lists.
+- `--profile` removal changes the operator command line; existing scripts/tests that pass it must migrate in the same change.
+- Importer hook adds work to the import transaction; measure import time before/after.
+
+## DI Registration / Runtime Deployment
+
+`brain_documents` is a new uv workspace member used by the API, worker and neuron submitter; `compose()` in `worker_cli.py` wires it. No new service or container.
+
+## Required Role Matrix
+
+| Role | Required | Reason |
+|---|---|---|
+| Backend Developer | Yes | Compiler, migration, services, routes |
+| AI Engineer | Yes | Neuron submitter and worker lease changes |
+| Quality Engineer | Yes | PostgreSQL and case proofs |
+| Code Reviewer | Yes | Contract, runtime and migration changes |
+| Security Reviewer | Yes | New read routes and multi-artifact authorization |
+| DevOps | Yes | CI release checks, migration |
+| Frontend Developer | Yes | Generated contract delivery; no UI |
+| Architect | Yes | G0 reconciliation and ADR-0085 proof |
+
+## Knowledge-Graph Binding Plan
+
+Pre-build prediction; G7 reconciles against the diff. New nodes: `capability:document-profile-release`, `capability:document-profile-selection`, `capability:package-completeness`; entities `entity:document-profile`, `entity:document-classification`, `entity:document-profile-selection`, `entity:document-package`, `entity:package-completeness-result`; `adr:0085`. Code bindings (`kg-source/bindings/f0014.yaml`) and endpoint/schema nodes are added at G7 when the paths exist.

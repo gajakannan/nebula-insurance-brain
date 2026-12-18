@@ -1,0 +1,3 @@
+# Setup telemetry
+
+The setup commands preceding the creation of commands.log were backfilled from tool results. Their timestamps are capture times, not original execution times. The resolver and context loader succeeded; no context error occurred. Subsequent commands record execution start time and full output artifacts through /tmp/f0014_review_exec.py. The initial multi-file reads exceeded the display cap; role reviewers reload their required raw context. Failed reads of guessed plan-approval.json and contract-inventory.yaml paths are discovery diagnostics, not findings; the actual approval is in evidence-manifest.json and design contracts are in the assembly plan.

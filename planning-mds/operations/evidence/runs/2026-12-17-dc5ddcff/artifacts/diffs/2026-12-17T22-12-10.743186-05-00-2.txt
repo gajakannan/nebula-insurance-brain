@@ -1,0 +1,30 @@
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:15:from brain_extraction.profiles import load_profile
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:22:from brain_worker.document_delivery import DocumentJobAuthorization
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:35:    authorization: DocumentJobAuthorization,
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:42:    profile_id: str,
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:52:    profile = load_profile(profile_id)
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:73:                raise ParserMigrationRequired("source has ambiguous accepted artifacts")
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:79:                key.artifact_id,
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:88:            retained = access.read(probe, key.artifact_id)
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:103:                    UUID(row["artifact_id"]),
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:109:            document_id, version_id, recipe, contract, artifact_id = identities.pop()
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:112:            key = ArtifactKey(artifact_id, tenant_id, knowledge_base_id, contract)
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:137:            profile_id=profile.profile_id,
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:138:            profile_version=profile.profile_version,
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:139:            schema_sha256=profile.schema_sha256,
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:145:        # immutable artifact is a different job/run, not a conflicting payload.
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:147:            f"{key.artifact_id}:{actor_id}:{profile.profile_id}:{profile.profile_version}:{profile.schema_sha256}:{pipeline}".encode()
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:149:        task.correlation_id = uuid5(key.artifact_id, request_key)
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:165:        lease = JobLease(uuid4(), tenant_id, knowledge_base_id, key.artifact_id, 0, 0, payload)
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:173:                prior = session.get(ResourceAccessRow, ("content_artifact", resource.artifact_id))
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:189:                        ResourceKey(ResourceType.CONTENT_ARTIFACT, resource.artifact_id),
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:200:            authorize(tenant_id, knowledge_base_id, resource.artifact_id, "ingest")
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:201:            authorize(tenant_id, knowledge_base_id, resource.artifact_id, "interpret")
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:223:            artifact_id=key.artifact_id,
+neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py:42:    DocumentJobAuthorization,
+neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py:66:    authorization: DocumentJobAuthorization
+neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py:77:    authorization = DocumentJobAuthorization(
+neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py:89:        engine, store, authorization.for_job, read_artifact=access.read
+neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py:176:    parser.add_argument("--profile", default="gl-limits-a")
+neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py:177:    # F0002-S0004: the trusted submitter declares the artifact's restrictions; there
+neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py:209:                    profile_id=args.profile,

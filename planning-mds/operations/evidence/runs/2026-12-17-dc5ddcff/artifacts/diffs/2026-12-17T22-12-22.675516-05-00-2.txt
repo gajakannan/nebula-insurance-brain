@@ -1,0 +1,23 @@
+planning-mds/domain/glossary.md:328:| Requested line | A source request for quotations/coverage, which does not prove an issued policy or global absence of coverage | [EX-PC-005](../examples/commercial-pc-account/cases.md#ex-pc-005--requested-is-not-issued) | F0014/F0016, ADR-0065 |
+planning-mds/domain/glossary.md:370:| Interpretation route | A document profile section's declared route to typed assertions: `TEMPLATE`, `OPEN`, or `TEMPLATE_AND_OPEN` | Declarations pages use `TEMPLATE`; broker correspondence uses `OPEN` | F0014 |
+planning-mds/domain/glossary.md:452:The state of a FactSlot answer, kept separate from its value: `NOT_PROCESSED`, `NOT_FOUND`, `NOT_STATED`, `ILLEGIBLE`, `AMBIGUOUS`, `CONFLICTING`, `EXPLICIT_NEGATIVE`, `NOT_APPLICABLE`, or a present value. Absence states carry the exact scope searched. Access denial is never an information state (EX-OWN-002/003; ADR-0039; F0007/F0011/F0016/F0020/F0023).
+planning-mds/domain/glossary.md:456:The comparison between the forms, pages and attachments a document profile expects and those actually received. A missing expected component makes the package `INCOMPLETE`; it never creates a negative fact (EX-OWN-002; ADR-0039; F0013/F0014/F0023).
+planning-mds/examples/README.md:21:| Missing/aggregate-only limit versus malformed supplied value; occurrence retroactive date; expected versus received forms; location-scoped endorsement; structurally valid PerPerson with future consumer applicability | [Authored counterfactual snapshots](commercial-pc-account/insurance-gl/boundary-cases.json), [production example method](commercial-pc-account/insurance-gl/README.md) | F0013 S0002/S0005/S0007 example-validation; future package/assessment execution stays F0014/F0065; no negative coverage facts |
+planning-mds/examples/README.md:29:| Package completeness; information state separate from value | [EX-OWN-002/003](source-authority-and-information-state.md#ex-own-002--listed-endorsement-not-supplied) | F0007/F0013/F0014/F0016/F0020/F0023, v0.1A–B; proposed ADR-0039 |
+planning-mds/examples/README.md:74:| Nine information states; scoped absence versus explicit negative and missing endorsement | [Glossary](../domain/glossary.md#information-state), [EX-OWN-002/003](source-authority-and-information-state.md#ex-own-002--listed-endorsement-not-supplied), [F0007 worked cases](../features/archive/F0007-factslot-model/contract-examples.json) | [F0011-S0002](../features/archive/F0011-json-schema-contract-system/F0011-S0002-validate-information-state-and-scoped-absence.md), [fact-answer/v1](../schemas/fact-answer-v1.schema.json); completeness/display stays F0014/F0023 |
+planning-mds/architecture/data-model.md:47:document_profile
+planning-mds/architecture/data-model.md:48:document_classification_assertion
+planning-mds/examples/source-authority-and-information-state.md:5:**Delivery:** v0.1A–v0.1C (F0007, F0011, F0013, F0014, F0016, F0018, F0020, F0023, F0024, F0026, F0069). Governing records are proposed ADR-0038, ADR-0039, ADR-0042, ADR-0043 and ADR-0053, with decisions recorded on 2026-11-08. The owners have no stories yet; their Phase A plans bind these stable IDs to stories and, at runtime, to reproduction commands.
+planning-mds/examples/source-authority-and-information-state.md:17:## EX-OWN-002 — Listed endorsement not supplied
+planning-mds/examples/source-authority-and-information-state.md:23:**Owners:** [F0014](../features/F0014-document-profile-model/README.md), [F0013](../features/archive/F0013-insurance-core-gl-ontology/README.md), [F0023](../features/F0023-minimal-entity-360/README.md); ADR-0039.
+planning-mds/architecture/master-blueprint.md:293:- **missingness states** (section 107.4);
+planning-mds/architecture/master-blueprint.md:1559:document_profile_id
+planning-mds/architecture/master-blueprint.md:2086:document_profile_candidates
+planning-mds/architecture/master-blueprint.md:3614:document_profile
+planning-mds/architecture/master-blueprint.md:3615:document_classification_assertion
+planning-mds/architecture/master-blueprint.md:4024:DocumentProfile
+planning-mds/architecture/master-blueprint.md:4190:F0014 Document Profile model
+planning-mds/architecture/master-blueprint.md:4271:| Next | F0010, F0013, F0014, F0017, F0015, F0016 |
+planning-mds/architecture/master-blueprint.md:4827:| Information state separate from value; scoped absence | 107.4 | F0007 (carrier), F0011 (schemas), F0016 (scope searched), F0020/F0023 (return and display) | ADR-0039 |
+planning-mds/architecture/master-blueprint.md:4829:| Package completeness (expected versus received) | 107.4 | F0014 (profile), F0013 (GL forms), F0023 (display) | ADR-0039 |
+planning-mds/architecture/master-blueprint.md:4917:## 107.4 Model missingness and package completeness

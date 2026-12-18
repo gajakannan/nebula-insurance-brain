@@ -1,0 +1,218 @@
+id: feature:F0014
+name: Document Profile model
+path: planning-mds/features/F0014-document-profile-model
+status: planned
+registry_section: Planned
+phase: v0.1A
+roadmap_section: Now
+roadmap_order: 3
+rationale: 'Now (2026-12-15 roadmap review, after F0013): dependency-ready (F0004, F0012 done) and the last open blocker
+  for F0015, which heads the F0015 → F0016 → F0022 interpretation path. Document profiles select which ontology modules
+  and extraction profiles apply to a document type and business context (section 7). Nebula selects the released profile
+  before the direct-baseline extraction pipeline executes. Phase A and B approved 2026-12-18 (plan run 2026-12-17-0595a5ba);
+  runtime not started.'
+validation_gate: Plan action Phase A and Phase B approved, then plan-review READY (or High findings accepted with owner
+  and date), before the feature action.
+affects:
+- capability:document-profile-release
+- capability:document-profile-selection
+- capability:package-completeness
+- entity:document-profile
+- entity:document-classification
+- entity:document-profile-selection
+- entity:document-package
+- entity:package-completeness-result
+- entity:ontology-release
+- entity:semantic-interpretation-run
+- entity:content-artifact
+- capability:foundation-ontology-release
+- capability:semantic-interpretation-run
+depends_on:
+- feature:F0004
+- feature:F0012
+- feature:F0013
+governed_by:
+- adr:0014
+- adr:0039
+- adr:0045
+- adr:0063
+- adr:0074
+- adr:0081
+- adr:0084
+- adr:0085
+uses_schema:
+- schema:ontology-release-manifest-v1
+- schema:ontology-module-authoring-v1
+- schema:ontology-impact-report-v1
+- schema:scoped-identifier-v1
+- schema:interpretation-result
+notes:
+- Requirement-ownership amendment 2026-11-08 - ADR-0060 was Rejected by the operator on 2026-11-08 (the reopen decision
+  this feature previously recorded). Plan against the direct-baseline pipeline (ADR-0055) and the ADR-0074 execution
+  controls.
+- 'Requirement-ownership amendment 2026-11-08 - Carry master blueprint 107.4 and ADR-0039 rule 6: a profile declares
+  expected forms, pages and attachments; each package records expected versus received and is INCOMPLETE when a component
+  is missing.'
+- 'Plan run 2026-12-17-0595a5ba G1 operator decisions D1-D4: runtime selection, records and a read-only route (no UI);
+  classification declared at intake (basis DECLARED, corrections supersede); GL policy-package profiles plus vocabulary-only
+  loss-run modules and profiles for property, casualty and a workers-comp conditional module; declared package for one
+  policy term, UNDETERMINED until forms-schedule entries exist, INCOMPLETE never a negative fact.'
+- Phase A draft 2026-12-17 - eight stories, 52 ACs, PM assumptions A1-A13 in the PRD; F0013 (expected-forms rule, insurance-core
+  Claim/Loss) added as a direct dependency. Architect completes bindings at Phase B.
+- 'Phase B draft 2026-12-18 (plan run 2026-12-17-0595a5ba): ADR-0085 (Proposed); insurance-documents@1 with five vocabulary-only
+  modules and seven profiles (trial compile pass); selection at submission, verified at lease; package completeness as
+  metadata; read routes on content_artifact read; migration 0020; story amendments R1-R6. Code bindings and endpoint/schema
+  nodes are added at feature G7.'
+- Phase B approved 2026-12-18 (operator token approve-phase-b; story amendments R1-R6 confirmed). ADR-0085 remains Proposed.
+  No implementation or feature evidence index; plan-review precedes the feature action.
+story_mappings:
+- id: story:F0014-S0001
+  path: planning-mds/features/F0014-document-profile-model/F0014-S0001-author-and-validate-document-profiles.md
+  affects:
+  - capability:document-profile-release
+  - entity:document-profile
+  governed_by:
+  - adr:0085
+  - adr:0063
+  - adr:0014
+  uses_schema:
+  - schema:ontology-module-authoring-v1
+- id: story:F0014-S0002
+  path: planning-mds/features/F0014-document-profile-model/F0014-S0002-author-vocabulary-only-loss-run-modules.md
+  affects:
+  - capability:document-profile-release
+  - entity:ontology-release
+  governed_by:
+  - adr:0085
+  - adr:0081
+  - adr:0084
+  uses_schema:
+  - schema:ontology-module-authoring-v1
+- id: story:F0014-S0003
+  path: planning-mds/features/F0014-document-profile-model/F0014-S0003-release-profiles-with-an-exact-ontology-release.md
+  affects:
+  - capability:document-profile-release
+  - entity:document-profile
+  - entity:ontology-release
+  - capability:foundation-ontology-release
+  governed_by:
+  - adr:0085
+  - adr:0045
+  - adr:0081
+  uses_schema:
+  - schema:ontology-release-manifest-v1
+  - schema:ontology-impact-report-v1
+- id: story:F0014-S0004
+  path: planning-mds/features/F0014-document-profile-model/F0014-S0004-declare-document-classification-at-intake.md
+  affects:
+  - capability:document-profile-selection
+  - entity:document-classification
+  - entity:content-artifact
+  governed_by:
+  - adr:0085
+  - adr:0014
+  uses_schema:
+  - schema:scoped-identifier-v1
+- id: story:F0014-S0005
+  path: planning-mds/features/F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md
+  affects:
+  - capability:document-profile-selection
+  - entity:document-profile-selection
+  - entity:semantic-interpretation-run
+  - capability:semantic-interpretation-run
+  governed_by:
+  - adr:0085
+  - adr:0074
+  - adr:0014
+  uses_schema:
+  - schema:interpretation-result
+- id: story:F0014-S0006
+  path: planning-mds/features/F0014-document-profile-model/F0014-S0006-record-expected-versus-received-package-components.md
+  affects:
+  - capability:package-completeness
+  - entity:document-package
+  - entity:package-completeness-result
+  governed_by:
+  - adr:0085
+  - adr:0039
+  - adr:0084
+  uses_schema:
+  - schema:scoped-identifier-v1
+- id: story:F0014-S0007
+  path: planning-mds/features/F0014-document-profile-model/F0014-S0007-read-profile-selection-and-package-completeness.md
+  affects:
+  - capability:package-completeness
+  - capability:document-profile-selection
+  governed_by:
+  - adr:0085
+  - adr:0039
+- id: story:F0014-S0008
+  path: planning-mds/features/F0014-document-profile-model/F0014-S0008-prove-profile-cases-and-reproducible-delivery.md
+  affects:
+  - capability:document-profile-release
+  - capability:document-profile-selection
+  - capability:package-completeness
+  governed_by:
+  - adr:0085
+  - adr:0039
+# Action Context
+
+Read-only audit, policy 2026-12-05. Root source: shell environment, explicitly normalized with _product_root.py before discovery.
+
+## Run Identity
+
+- **NEBULA_PRODUCT_ROOT:** /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain
+- **action:** plan-review
+- **contract_effective_date:** 2026-12-05
+- **contract_version:** 2026-12-05
+- **mode:** clean
+- **product_root:** /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain
+- **run_folder:** /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/operations/evidence/runs/2026-12-17-dc5ddcff
+- **run_id:** 2026-12-17-dc5ddcff
+
+## Inputs
+
+- PLAN_SCOPE: feature; TARGET: F0014 (operator supplied).
+- DIFF_RANGE: omitted; full current planning package.
+- FEATURE_SLUG: document-profile-model.
+- FEATURE_PATH: /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/features/F0014-document-profile-model.
+- Framework: /home/gajap/uSandbox/repos/nebula/nebula-agents; starting directory: /home/gajap/uSandbox/repos/nebula.
+- Run ID generated once using secrets.token_hex(4).
+
+## Assumptions
+
+- Registry F0014 resolves uniquely. Bounded KG routing is partial (omitted code routes) with complete index and zero binding gaps; raw target references are concrete and unambiguous. Raw artifacts govern.
+- Required declared local check: plan-readiness via run-gate.py PR2.
+
+## Scope Boundaries
+
+- Review F0014 requirements, stories, contracts, schemas, designs, dependencies, authorization, ADRs, examples, trackers and KG alignment. Read shared sources only to assess F0014; record external impacts without widening scope.
+- PM owns Product Readiness, Architect owns Architecture Readiness, Code Reviewer owns Buildability Challenge; three parallel lanes per operator prompt.
+- Write only this base run package. No plan/source/KG/tracker/approval/feature-evidence repairs; no evidence manifest.
+- Baseline product git status clean except the new review run.
+
+## Lifecycle Stage
+
+- PR0 scope locked; pending PR1.
+# Brain plan review checklist
+
+These are product review criteria for `plan-review`. The script validates the structure and source references in this checklist and the target planning package. Reviewers judge whether the referenced plan addresses the criteria adequately; a script pass does not mean approval or regulatory compliance.
+
+For each target, record each applicable rule's outcome and a feature-specific planning evidence reference in the review report. If a rule does not apply, record the reason explicitly. The governing references below orient the reviewer; they do not assert that every target already satisfies each rule.
+
+| Rule ID | Owner | Criterion | Governing source | Planning evidence to inspect |
+|---|---|---|---|---|
+| BRAIN-SCOPE | product-manager | Requirements, exclusions, and acceptance criteria are explicit. | planning-mds/BLUEPRINT.md | Target PRD.md and story acceptance criteria |
+| BRAIN-AUTHORITY | architect | Accepted requirements and proposed decisions remain distinguishable. | planning-mds/architecture/master-blueprint.md | Target dependencies, design decisions, and referenced ADR status |
+| BRAIN-EVIDENCE | architect | Assertion and canonical fact authority are tied to evidence or derivation lineage. | planning-mds/architecture/decisions/ADR-0010-provenance-is-mandatory.md | Target data requirements and proof/evidence plan; or an explicit scope exclusion |
+| BRAIN-PARSE-ONCE | architect | Reinterpretation preserves the accepted content artifact. | planning-mds/architecture/decisions/ADR-0003-one-time-content-extraction.md | Target ingestion/interpretation requirements; or an explicit scope exclusion |
+| BRAIN-TEMPORAL | architect | Changes preserve the valid-time and recorded-time contract. | planning-mds/architecture/decisions/ADR-0007-full-bitemporality.md | Target persistence requirements and planned tests; or an explicit scope exclusion |
+| BRAIN-AUTHORIZATION | security | Protected reads and writes establish identity and enforce resource scope. | planning-mds/security/authorization-review.md | Target permission requirements and negative test plan; or an explicit scope exclusion |
+| BRAIN-BUILDABILITY | code-reviewer | Ownership, prerequisites, interfaces, and planned validation let implementation begin without invented rules. | planning-mds/features/TRACKER-GOVERNANCE.md | Target stories, dependencies, planning artifacts, and required signoff roles |
+| BRAIN-EXAMPLES | architect | Each introduced/changed semantic concept has a definition, worked example, boundary example, and owning feature/story/contract links; structured examples validate, phases/provenance are labeled, and runtime reproduction/holdout separation are planned. | planning-mds/examples/README.md | Target example coverage, schema/reference checks, story acceptance, and actual reproduction evidence when implemented; or an explicit no-semantic-change rationale |
+
+## Evidence boundary
+
+Required planning artifacts must exist and contain substantive sections. Runtime paths explicitly described as future deliverables are allowed to be absent. Do not require completed runtime proof results merely to review the plan for conducting those proofs.
+
+Record review findings in the action's base evidence package. Preserve its normal PR0–PR4 ownership and readiness rules. A failing required local check blocks completion; a passing check supplies validation evidence for reviewer judgment.

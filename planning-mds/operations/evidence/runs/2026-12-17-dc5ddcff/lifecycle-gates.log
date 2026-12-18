@@ -1,0 +1,94 @@
+
+### PR2
+Command: python3 agents/scripts/check-plan-approvals.py --product-root /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain --plan-scope feature --target F0014
+Stage: PR2
+Exit Code: 0
+Result: PASS
+Output References: -
+Skipped Gates: -
+
+### PR2
+Command: python3 agents/product-manager/scripts/validate-stories.py /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/features/F0014-document-profile-model
+Stage: PR2
+Exit Code: 0
+Result: PASS
+Output References: -
+Skipped Gates: -
+
+### PR2
+Command: python3 agents/product-manager/scripts/validate-trackers.py
+Stage: PR2
+Exit Code: 0
+Result: PASS
+Output References: -
+Skipped Gates: -
+
+### PR2
+Command: python3 /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/scripts/kg/validate.py
+Stage: PR2
+Exit Code: 0
+Result: PASS
+Output References: -
+Skipped Gates: -
+
+### PR2
+Command: python3 /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/scripts/kg/validate.py --check-drift
+Stage: PR2
+Exit Code: 0
+Result: PASS
+Output References: -
+Skipped Gates: -
+
+### PR2
+Command: python3 agents/scripts/validate_templates.py
+Stage: PR2
+Exit Code: 0
+Result: PASS
+Output References: -
+Skipped Gates: -
+
+### PR2
+Command: /usr/bin/python3 /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/scripts/validation/validate_plan_readiness.py --product-root /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain --plan-scope feature --target F0014
+Stage: PR2
+Exit Code: 0
+Result: PASS
+Output References: /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/operations/evidence/runs/2026-12-17-dc5ddcff/artifacts/project-checks/PR2-plan-readiness-df95d8641abc4042a0a3929f5c80c4d0.stdout.json, /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/operations/evidence/runs/2026-12-17-dc5ddcff/artifacts/project-checks/PR2-plan-readiness-df95d8641abc4042a0a3929f5c80c4d0.stderr.txt, /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/operations/evidence/runs/2026-12-17-dc5ddcff/artifacts/project-checks/PR2-plan-readiness-df95d8641abc4042a0a3929f5c80c4d0.result.json
+Skipped Gates: -
+
+## PR2 evidence references (supplement to runner entries)
+
+Command: python3 agents/scripts/check-plan-approvals.py --product-root /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain --plan-scope feature --target F0014
+Exit Code: 0
+Summary: One current base-run-only F0014 planning approval; no active rework or invalid explicit supersession.
+Artifact: artifacts/test-results/pr2-01.md
+
+Command: python3 agents/product-manager/scripts/validate-stories.py /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/features/F0014-document-profile-model
+Exit Code: 0
+Summary: F0014 story validation completed successfully.
+Artifact: artifacts/test-results/pr2-02.md
+
+Command: python3 agents/product-manager/scripts/validate-trackers.py
+Exit Code: 0
+Summary: Required tracker validation completed successfully against the bound product.
+Artifact: artifacts/test-results/pr2-03.md
+
+Command: python3 /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/scripts/kg/validate.py
+Exit Code: 0
+Summary: Read-only KG integrity validation completed successfully.
+Artifact: artifacts/test-results/pr2-04.md
+
+Command: python3 /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/scripts/kg/validate.py --check-drift
+Exit Code: 0
+Summary: Read-only KG drift check completed successfully.
+Artifact: artifacts/test-results/pr2-05.md
+
+Command: python3 agents/scripts/validate_templates.py
+Exit Code: 0
+Summary: Framework template validation completed successfully.
+Artifact: artifacts/test-results/pr2-06.md
+
+Command: /usr/bin/python3 /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/scripts/validation/validate_plan_readiness.py --product-root /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain --plan-scope feature --target F0014
+Exit Code: 0
+Summary: Declared structural plan-readiness check passed with no findings.
+Artifact: artifacts/test-results/pr2-07.md
+

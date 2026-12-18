@@ -1,0 +1,161 @@
+| `feature-action-execution.md` | Orchestrator | G6 | every feature run |
+| `g0-assembly-plan-validation.md` | Architect | G0 | every feature run |
+| `g1-runtime-preflight.md` | DevOps / orchestrator | G1 | `runtime_bearing = true` |
+| `g2-self-review.md` | Orchestrator | G2 | every feature run |
+| `test-plan.md`, `test-execution-report.md`, `coverage-report.md` | QE | G2/G5 | every completed terminal feature |
+| `deployability-check.md` | DevOps / orchestrator | G2/G5 | every completed terminal feature |
+| `code-review-report.md` | Code Reviewer | G3/G5 | every completed terminal feature |
+| `security-review-report.md` | Security | G3/G5 | Security required or `security_sensitive_scope = true` |
+| `signoff-ledger.md` | PM | G5/G6 | every completed terminal feature |
+| `pm-closeout.md` | PM | G8 | every completed terminal feature |
+| `artifacts/{coverage,diffs,test-results,security,screenshots}/` | QE / FE / orchestrator | varies | when that artifact class exists |
+
+`coverage-report.md` must exist even when coverage is waived. The `diffs/`
+artifact is required for implementation-changing runs (manifest
+`scm.diff_artifact` must resolve and list the changed files).
+
+## The Manifest
+
+`evidence-manifest.json` is the machine-readable index for a feature run.
+It declares the run's identity, scope, required roles, gate and role
+results, the file map, and any omissions/waivers. Schema example lives in
+`agents/templates/evidence-manifest-template.json`. Key fields:
+
+- **Identity:** `feature_id`, `feature_slug`, `run_id`, `status`
+  (`approved` / `superseded` / draft), `recorded_on`,
+  `contract_effective_date`, `feature_path_at_run_start` /
+  `_at_closeout`, `feature_state`, `rerun_of`.
+- **Change scope:** `changed_paths[]`, `scm.{base_ref, head_ref, diff_artifact}`.
+- **Scope booleans (below):** drive which evidence is required.
+- **Results:** `required_roles[]`, `gate_results{}`, `role_results{}`, `files{}`.
+- **Security scans:** `security_scans{}` — required when `security_sensitive_scope = true` (see *Security scan handoff* below).
+- **Escape hatches:** `omissions[]`, `waivers{}`.
+
+### Scope booleans
+
+Booleans are mandatory so the validator never has to infer conditional
+evidence from prose. Each `true` forces downstream evidence; the validator
+cross-checks them against `changed_paths[]` (case-sensitive glob match).
+
+| Boolean | Set `true` when… | Forces |
+|---------|------------------|--------|
+| `runtime_bearing` | runtime code/tests/migrations/Docker/CI/app-config/frontend/backend/AI changed | `g1-runtime-preflight.md` |
+| `deployment_config_changed` | Dockerfiles, compose, CI deploy, env contracts, migrations, startup, secrets/config, topology changed | DevOps required; rollback/config notes in `deployability-check.md` |
+| `frontend_in_scope` | UI, routes, tokens, fetching, forms, a11y, or `experience/**` changed | feature-level frontend test notes (global lanes may be linked, not substituted) |
+| `security_sensitive_scope` | authn/authz, session/token, permissions, tenant/data boundary, secrets, audit logging, PII, dependency/container exposure, or external trust boundary changed | Security required; `security-review-report.md` |
+
+A `false` boolean contradicted by a matching `changed_paths[]` entry fires
+`scope_boolean_false_with_changed_paths_fails`. Products may strengthen the
+path-class→boolean mapping (additively) in
+`planning-mds/operations/evidence/README.md` under `Path Class Extensions`.
+
+### Security scan handoff (QE → Security)
+
+Security scanning is a split responsibility, recorded once in
+`security_scans{}` so neither role can assume the other did it:
+
+- **QE is Responsible (R)** for *running* the four scan classes and publishing
+  raw output under `artifacts/security/`: `dependency` (e.g. `pnpm audit`,
+  `dotnet list package --vulnerable`), `secrets` (Gitleaks), `sast` (Semgrep —
+  zero-infra; SonarQube is release-cadence reporting, not this gate),
+  `dast` (OWASP ZAP). QE records each result in `security_scans{}`.
+- **Security is Accountable (A)** for *interpreting* those artifacts —
+  threat model, exploitability, severity — and owns the verdict in
+  `security-review-report.md`. A Security `PASS` is only defensible when every
+  scan class either ran with a resolvable artifact or carries a complete waiver.
+
+Each class is one of:
+
+```json
+"sast": {"ran": true,  "result": "clean",   "artifact": "artifacts/security/sast-semgrep.sarif", "waiver": null}
+"dast": {"ran": false, "result": "not_run", "artifact": null, "waiver": {"reason": "no running target", "owner": "DevOps", "approved_on": "2026-06-01"}}
+```
+
+When `security_sensitive_scope = true` **and** the run's
+`contract_effective_date >= 2026-05-25`, the validator requires all four
+classes to be backed-or-waived. A scanner that is unavailable is recorded as a
+waiver (never silently skipped). Rules: `security_scans_missing_fails`,
+`security_scan_class_missing_fails`, `security_scan_unbacked_fails` (claimed
+`ran` with no resolvable artifact), `security_scan_unwaived_skip_fails` (did not
+run, no complete waiver). Runs on earlier contract dates are exempt. The
+requirement applies from G2 (QE scan handoff) onward; G0/G1 validations do not
+require scans, so setup never needs placeholder waivers.
+
+## Telemetry: the Command Log
+
+`commands.log` is **JSON Lines** — one JSON object per non-empty line,
+append-only across the whole run:
+
+```json
+{"schema_version":1,"timestamp":"2026-05-19T14:20:00-04:00","cwd":"{NEBULA_PRODUCT_ROOT}","command":"pnpm test","exit_code":0,"artifacts":["…/artifacts/test-results/pnpm-test.log"],"redactions":[]}
+```
+
+| Field | Notes |
+|-------|-------|
+| `schema_version` | supported integer |
+| `timestamp` | ISO 8601 with timezone or `Z` |
+| `cwd` | repo-relative or `{NEBULA_PRODUCT_ROOT}` preferred; absolute paths warn unless justified in `artifact-trace.md` → `Run Environment` |
+| `command` | non-empty, sanitized |
+| `exit_code` | integer |
+| `artifacts` | paths produced; resolve where committed |
+| `redactions` | names of redacted fields/token classes |
+
+**Secret scanning is mandatory and self-contained.** The validator scans a
+per-record surface (`command` + `artifacts` strings) against named patterns
+in `agents/product-manager/scripts/secret_patterns.json` — bearer tokens,
+cookies, private keys, raw connection strings, access keys (single-line
+regex), and `env_dump` / `env_file_contents` (multi-line scanners). The
+pattern file is the maintained source of truth and is loaded at startup;
+products may extend it (name conflicts error). Public scanners like
+`detect-secrets`/`trufflehog` may inform the pattern set but are **not**
+invoked at runtime, so validation stays deterministic. Each class has a
+must-detect and must-not-detect (redaction-marker) acceptance set proven by
+fixtures.
+
+## Verdicts & Recommendations
+
+Canonical **passing** verdicts: `PASS`, `PASS WITH RECOMMENDATIONS`,
+`APPROVED`, `APPROVED WITH RECOMMENDATIONS`. Canonical **blocking**
+verdicts: `FAIL`, `REQUEST CHANGES`, `REJECTED`. `NOT_REQUIRED` is valid
+only for non-required roles/gates.
+
+Recommendations under a `WITH RECOMMENDATIONS` verdict must each be a
+discrete, parseable item in the role report:
+
+```
+- [severity] <text> — owner: <name-or-role>; follow-up: <ticket | deferred-to-story | explicit-deferred-no-followup>
+```
+
+Severity is exactly one of `low` / `medium` / `high` / `critical`. `low`
+and `medium` need disposition (owner + follow-up). `high` and `critical`
+are **blocking** — they cannot be closeout-passing unless `pm-closeout.md`
+explicitly mitigates them via the **PM Acceptance Line**:
+
+```
+- Accepted: <identifier> — <type-specific details>
+```
+
+The PM Acceptance Line is the one canonical form for *every* PM acceptance
+(coverage waiver → identifier `coverage`; validator-defect waiver →
+the rule ID; unknown waiver key → the key; high/critical recommendation →
+recommendation ID/text with a `mitigation:` prefix). The validator accepts
+`—` or `-` as the separator and is case-insensitive on `Accepted:` and
+`mitigation:`.
+
+## Validation & Stages
+
+The validator is stage-aware so gaps surface during the run:
+
+```bash
+# in-progress / candidate (latest-run.json does not exist yet)
+python3 agents/product-manager/scripts/validate-feature-evidence.py \
+  --product-root {NEBULA_PRODUCT_ROOT} --feature F#### --run-id YYYY-MM-DD-xxxxxxxx --stage G2
+
+# final closeout (requires latest-run.json)
+python3 agents/product-manager/scripts/validate-feature-evidence.py \
+  --product-root {NEBULA_PRODUCT_ROOT} --feature F#### --stage closeout
+```
+
+| Stage | Newly required at this stage |
+|-------|------------------------------|
+| `G0` | evidence root + run folder, draft manifest, the 4 base markdown files, parseable (possibly empty) `commands.log`/`lifecycle-gates.log`, `g0-assembly-plan-validation.md` |
