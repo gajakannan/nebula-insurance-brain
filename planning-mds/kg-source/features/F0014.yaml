@@ -3,28 +3,155 @@ name: Document Profile model
 path: planning-mds/features/F0014-document-profile-model
 status: planned
 registry_section: Planned
-coverage_excluded:
-  reason: Planned feature reserved from master blueprint section 95; no PRD, stories, or implementation to bind
-    yet. The plan action removes this exclusion at Phase B.
 phase: v0.1A
 roadmap_section: Now
 roadmap_order: 3
-rationale: 'Now (2026-12-15 roadmap review, after F0013): dependency-ready (F0004, F0012 done) and the last open
-  blocker for F0015, which heads the F0015 → F0016 → F0022 interpretation path. Document profiles select which ontology
-  modules and extraction profiles apply to a document type and business context (section 7). Nebula selects the released
-  profile before the direct-baseline extraction pipeline executes.'
-validation_gate: Plan action Phase A and Phase B approved, then plan-review READY (or High findings accepted with owner and date), before the feature action.
+rationale: 'Now (2026-12-15 roadmap review, after F0013): dependency-ready (F0004, F0012 done) and the last open blocker
+  for F0015, which heads the F0015 → F0016 → F0022 interpretation path. Document profiles select which ontology modules
+  and extraction profiles apply to a document type and business context (section 7). Nebula selects the released profile
+  before the direct-baseline extraction pipeline executes. Phase A and B approved 2026-12-18 (plan run 2026-12-17-0595a5ba);
+  runtime not started.'
+validation_gate: Plan action Phase A and Phase B approved, then plan-review READY (or High findings accepted with owner
+  and date), before the feature action.
+affects:
+- capability:document-profile-release
+- capability:document-profile-selection
+- capability:package-completeness
+- entity:document-profile
+- entity:document-classification
+- entity:document-profile-selection
+- entity:document-package
+- entity:package-completeness-result
+- entity:ontology-release
+- entity:semantic-interpretation-run
+- entity:content-artifact
+- capability:foundation-ontology-release
+- capability:semantic-interpretation-run
 depends_on:
 - feature:F0004
 - feature:F0012
+- feature:F0013
 governed_by:
 - adr:0014
-- adr:0063
 - adr:0039
+- adr:0045
+- adr:0063
+- adr:0074
+- adr:0081
+- adr:0084
+- adr:0085
+uses_schema:
+- schema:ontology-release-manifest-v1
+- schema:ontology-module-authoring-v1
+- schema:ontology-impact-report-v1
+- schema:scoped-identifier-v1
+- schema:interpretation-result
 notes:
-- Requirement-ownership amendment 2026-11-08 - ADR-0060 was Rejected by the operator on 2026-11-08 (the
-  reopen decision this feature previously recorded). Plan against the direct-baseline pipeline (ADR-0055)
-  and the ADR-0074 execution controls.
-- 'Requirement-ownership amendment 2026-11-08 - Carry master blueprint 107.4 and ADR-0039 rule 6: a profile
-  declares expected forms, pages and attachments; each package records expected versus received and is
-  INCOMPLETE when a component is missing.'
+- Requirement-ownership amendment 2026-11-08 - ADR-0060 was Rejected by the operator on 2026-11-08 (the reopen decision
+  this feature previously recorded). Plan against the direct-baseline pipeline (ADR-0055) and the ADR-0074 execution
+  controls.
+- 'Requirement-ownership amendment 2026-11-08 - Carry master blueprint 107.4 and ADR-0039 rule 6: a profile declares
+  expected forms, pages and attachments; each package records expected versus received and is INCOMPLETE when a component
+  is missing.'
+- 'Plan run 2026-12-17-0595a5ba G1 operator decisions D1-D4: runtime selection, records and a read-only route (no UI);
+  classification declared at intake (basis DECLARED, corrections supersede); GL policy-package profiles plus vocabulary-only
+  loss-run modules and profiles for property, casualty and a workers-comp conditional module; declared package for one
+  policy term, UNDETERMINED until forms-schedule entries exist, INCOMPLETE never a negative fact.'
+- Phase A draft 2026-12-17 - eight stories, 52 ACs, PM assumptions A1-A13 in the PRD; F0013 (expected-forms rule, insurance-core
+  Claim/Loss) added as a direct dependency. Architect completes bindings at Phase B.
+- 'Phase B draft 2026-12-18 (plan run 2026-12-17-0595a5ba): ADR-0085 (Proposed); insurance-documents@1 with five vocabulary-only
+  modules and seven profiles (trial compile pass); selection at submission, verified at lease; package completeness as
+  metadata; read routes on content_artifact read; migration 0020; story amendments R1-R6. Code bindings and endpoint/schema
+  nodes are added at feature G7.'
+- Phase B approved 2026-12-18 (operator token approve-phase-b; story amendments R1-R6 confirmed). ADR-0085 remains Proposed.
+  No implementation or feature evidence index; plan-review precedes the feature action.
+story_mappings:
+- id: story:F0014-S0001
+  path: planning-mds/features/F0014-document-profile-model/F0014-S0001-author-and-validate-document-profiles.md
+  affects:
+  - capability:document-profile-release
+  - entity:document-profile
+  governed_by:
+  - adr:0085
+  - adr:0063
+  - adr:0014
+  uses_schema:
+  - schema:ontology-module-authoring-v1
+- id: story:F0014-S0002
+  path: planning-mds/features/F0014-document-profile-model/F0014-S0002-author-vocabulary-only-loss-run-modules.md
+  affects:
+  - capability:document-profile-release
+  - entity:ontology-release
+  governed_by:
+  - adr:0085
+  - adr:0081
+  - adr:0084
+  uses_schema:
+  - schema:ontology-module-authoring-v1
+- id: story:F0014-S0003
+  path: planning-mds/features/F0014-document-profile-model/F0014-S0003-release-profiles-with-an-exact-ontology-release.md
+  affects:
+  - capability:document-profile-release
+  - entity:document-profile
+  - entity:ontology-release
+  - capability:foundation-ontology-release
+  governed_by:
+  - adr:0085
+  - adr:0045
+  - adr:0081
+  uses_schema:
+  - schema:ontology-release-manifest-v1
+  - schema:ontology-impact-report-v1
+- id: story:F0014-S0004
+  path: planning-mds/features/F0014-document-profile-model/F0014-S0004-declare-document-classification-at-intake.md
+  affects:
+  - capability:document-profile-selection
+  - entity:document-classification
+  - entity:content-artifact
+  governed_by:
+  - adr:0085
+  - adr:0014
+  uses_schema:
+  - schema:scoped-identifier-v1
+- id: story:F0014-S0005
+  path: planning-mds/features/F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md
+  affects:
+  - capability:document-profile-selection
+  - entity:document-profile-selection
+  - entity:semantic-interpretation-run
+  - capability:semantic-interpretation-run
+  governed_by:
+  - adr:0085
+  - adr:0074
+  - adr:0014
+  uses_schema:
+  - schema:interpretation-result
+- id: story:F0014-S0006
+  path: planning-mds/features/F0014-document-profile-model/F0014-S0006-record-expected-versus-received-package-components.md
+  affects:
+  - capability:package-completeness
+  - entity:document-package
+  - entity:package-completeness-result
+  governed_by:
+  - adr:0085
+  - adr:0039
+  - adr:0084
+  uses_schema:
+  - schema:scoped-identifier-v1
+- id: story:F0014-S0007
+  path: planning-mds/features/F0014-document-profile-model/F0014-S0007-read-profile-selection-and-package-completeness.md
+  affects:
+  - capability:package-completeness
+  - capability:document-profile-selection
+  governed_by:
+  - adr:0085
+  - adr:0039
+- id: story:F0014-S0008
+  path: planning-mds/features/F0014-document-profile-model/F0014-S0008-prove-profile-cases-and-reproducible-delivery.md
+  affects:
+  - capability:document-profile-release
+  - capability:document-profile-selection
+  - capability:package-completeness
+  governed_by:
+  - adr:0085
+  - adr:0039

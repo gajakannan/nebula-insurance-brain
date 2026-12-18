@@ -1,9 +1,9 @@
 version: 0
 summary:
-  canonical_nodes: 280
-  features_mapped: 20
-  stories_mapped: 95
-  features_excluded: 49
+  canonical_nodes: 289
+  features_mapped: 21
+  stories_mapped: 103
+  features_excluded: 48
   features_uncovered: 0
   code_bindings: 83
   symbol_count: 7609
@@ -25,6 +25,7 @@ coverage:
   - feature:F0011
   - feature:F0012
   - feature:F0013
+  - feature:F0014
   - feature:F0015
   - feature:F0021
   - feature:F0024
@@ -33,11 +34,6 @@ coverage:
   - feature:F0064
   - feature:F0065
   excluded_features:
-  - id: feature:F0014
-    path: planning-mds/features/F0014-document-profile-model
-    reason: Planned feature reserved from master blueprint section 95; no PRD, stories,
-      or implementation to bind yet. The plan action removes this exclusion at Phase
-      B.
   - id: feature:F0016
     path: planning-mds/features/F0016-semantic-interpretation-runs
     reason: Planned feature reserved from master blueprint section 95; no PRD, stories,
@@ -356,6 +352,14 @@ coverage:
   - story:F0013-S0005
   - story:F0013-S0006
   - story:F0013-S0007
+  - story:F0014-S0001
+  - story:F0014-S0002
+  - story:F0014-S0003
+  - story:F0014-S0004
+  - story:F0014-S0005
+  - story:F0014-S0006
+  - story:F0014-S0007
+  - story:F0014-S0008
   - story:F0021-S0001
   - story:F0021-S0002
   - story:F0021-S0003
@@ -388,7 +392,7 @@ freshness:
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
       source_count: 8
-      last_modified: '2026-12-15'
+      last_modified: '2026-12-16'
       source_hash: 5935acaccd3ff64f
     entity:assertion:
       source_paths:
@@ -549,6 +553,14 @@ freshness:
       source_count: 2
       last_modified: '2026-12-08'
       source_hash: 892d3cc6e99dd671
+    entity:document-classification:
+      source_paths:
+      - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
+      - planning-mds/features/F0014-document-profile-model/PRD.md
+      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
+      source_count: 3
+      last_modified: '2026-12-18'
+      source_hash: e5bb8e06375a3dd8
     entity:document-date-candidate:
       source_paths:
       - planning-mds/domain/glossary.md
@@ -575,6 +587,30 @@ freshness:
       primary_owner: gajapathi.kannan@live.com
       primary_owner_pct: 100
       bus_factor_flag: true
+    entity:document-package:
+      source_paths:
+      - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
+      - planning-mds/features/F0014-document-profile-model/PRD.md
+      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
+      source_count: 3
+      last_modified: '2026-12-18'
+      source_hash: e5bb8e06375a3dd8
+    entity:document-profile:
+      source_paths:
+      - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
+      - planning-mds/features/F0014-document-profile-model/PRD.md
+      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
+      source_count: 3
+      last_modified: '2026-12-18'
+      source_hash: e5bb8e06375a3dd8
+    entity:document-profile-selection:
+      source_paths:
+      - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
+      - planning-mds/features/F0014-document-profile-model/PRD.md
+      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
+      source_count: 3
+      last_modified: '2026-12-18'
+      source_hash: e5bb8e06375a3dd8
     entity:fact-slot:
       source_paths:
       - planning-mds/architecture/master-blueprint.md
@@ -620,7 +656,7 @@ freshness:
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
       source_count: 5
-      last_modified: '2026-12-15'
+      last_modified: '2026-12-16'
       source_hash: d2c52d38f293da81
     entity:knowledge-base:
       source_paths:
@@ -652,7 +688,7 @@ freshness:
       - planning-mds/features/archive/F0012-foundation-ontology/migration-design.sql
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
       source_count: 6
-      last_modified: '2026-12-15'
+      last_modified: '2026-12-16'
       source_hash: 00a1f3aec370d1dc
     entity:ontology-release:
       source_paths:
@@ -664,7 +700,7 @@ freshness:
       - planning-mds/features/archive/F0012-foundation-ontology/migration-design.sql
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
       source_count: 7
-      last_modified: '2026-12-15'
+      last_modified: '2026-12-16'
       source_hash: 250d3774b4d9e0a0
       hotspot_rank: 43
       hotspot_score: 0.0
@@ -679,7 +715,7 @@ freshness:
       - planning-mds/features/archive/F0012-foundation-ontology/migration-design.sql
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
       source_count: 5
-      last_modified: '2026-12-15'
+      last_modified: '2026-12-16'
       source_hash: 6356cf0efc62aa4a
     entity:outbox-event:
       source_paths:
@@ -697,13 +733,21 @@ freshness:
       source_count: 4
       last_modified: '2026-12-08'
       source_hash: 5f348d6ee3331117
+    entity:package-completeness-result:
+      source_paths:
+      - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
+      - planning-mds/features/F0014-document-profile-model/PRD.md
+      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
+      source_count: 3
+      last_modified: '2026-12-18'
+      source_hash: e5bb8e06375a3dd8
     entity:policy-term:
       source_paths:
       - planning-mds/architecture/commercial-pc-example-handoff.md
       - planning-mds/domain/glossary.md
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
       source_count: 3
-      last_modified: '2026-12-15'
+      last_modified: '2026-12-16'
       source_hash: e710154b4e119a2d
     entity:principal:
       source_paths:
@@ -792,7 +836,7 @@ freshness:
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
       source_count: 5
-      last_modified: '2026-12-15'
+      last_modified: '2026-12-16'
       source_hash: 42a7ebacab7f0528
     glossary_term:evidence-block:
       source_paths:
@@ -815,7 +859,7 @@ freshness:
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
       source_count: 4
-      last_modified: '2026-12-15'
+      last_modified: '2026-12-16'
       source_hash: f69cd79cb2118fad
     glossary_term:ontology-projection-mapping:
       source_paths:
@@ -826,7 +870,7 @@ freshness:
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
       source_count: 6
-      last_modified: '2026-12-15'
+      last_modified: '2026-12-16'
       source_hash: e6566b2ed8d0288d
     glossary_term:projection-compatibility:
       source_paths:
@@ -1065,6 +1109,24 @@ freshness:
       primary_owner: gajapathi.kannan@live.com
       primary_owner_pct: 100
       bus_factor_flag: true
+    capability:document-profile-release:
+      source_paths:
+      - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
+      - planning-mds/features/F0014-document-profile-model/PRD.md
+      - planning-mds/features/F0014-document-profile-model/document-profile-design.yaml
+      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
+      - planning-mds/features/F0014-document-profile-model/vocabulary-module-design.yaml
+      source_count: 5
+      last_modified: '2026-12-18'
+      source_hash: dc97c7a5579066c1
+    capability:document-profile-selection:
+      source_paths:
+      - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
+      - planning-mds/features/F0014-document-profile-model/PRD.md
+      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
+      source_count: 3
+      last_modified: '2026-12-18'
+      source_hash: e5bb8e06375a3dd8
     capability:durable-authorization-decisions:
       source_paths:
       - planning-mds/features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/PRD.md
@@ -1096,7 +1158,7 @@ freshness:
       - planning-mds/features/archive/F0007-factslot-model/feature-assembly-plan.md
       - planning-mds/features/archive/F0007-factslot-model/worked-examples.md
       source_count: 3
-      last_modified: '2026-12-14'
+      last_modified: '2026-12-15'
       source_hash: b6c4940fa65056b1
       hotspot_rank: 11
       hotspot_score: 0.08
@@ -1111,7 +1173,7 @@ freshness:
       - planning-mds/features/archive/F0012-foundation-ontology/foundation-module-design.yaml
       - planning-mds/features/archive/F0012-foundation-ontology/migration-design.sql
       source_count: 5
-      last_modified: '2026-12-13'
+      last_modified: '2026-12-15'
       source_hash: c2a380e4286ddabd
       hotspot_rank: 13
       hotspot_score: 0.07
@@ -1150,10 +1212,10 @@ freshness:
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/general-liability-module-design.yaml
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/insurance-core-module-design.yaml
       source_count: 5
-      last_modified: '2026-12-15'
+      last_modified: '2026-12-16'
       source_hash: 0e7846e1978b73df
       hotspot_rank: 12
-      hotspot_score: 0.08
+      hotspot_score: 0.07
       primary_owner: gajapathi.kannan@live.com
       primary_owner_pct: 100
       bus_factor_flag: true
@@ -1211,7 +1273,7 @@ freshness:
       - planning-mds/features/archive/F0011-json-schema-contract-system/contract-design.md
       - planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md
       source_count: 2
-      last_modified: '2026-12-14'
+      last_modified: '2026-12-15'
       source_hash: aaf21796c7f36194
       hotspot_rank: 1
       hotspot_score: 1.0
@@ -1231,13 +1293,22 @@ freshness:
       - planning-mds/features/archive/F0012-foundation-ontology/feature-assembly-plan.md
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
       source_count: 10
-      last_modified: '2026-12-15'
+      last_modified: '2026-12-16'
       source_hash: a936afea342145f5
       hotspot_rank: 18
       hotspot_score: 0.04
       primary_owner: gajapathi.kannan@live.com
       primary_owner_pct: 100
       bus_factor_flag: true
+    capability:package-completeness:
+      source_paths:
+      - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
+      - planning-mds/features/F0014-document-profile-model/PRD.md
+      - planning-mds/features/F0014-document-profile-model/document-profile-design.yaml
+      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
+      source_count: 4
+      last_modified: '2026-12-18'
+      source_hash: 9fb3ad4daff6c6be
     capability:parse-once-content-artifact:
       source_paths:
       - planning-mds/architecture/decisions/ADR-0060-docling-graph-document-pipeline-orchestration.md
@@ -1284,7 +1355,7 @@ freshness:
       - planning-mds/features/archive/F0064-repository-instructions-and-planning-check-adoption/F0064-S0004-enforce-checks-in-ci-and-document-setup.md
       - planning-mds/features/archive/F0064-repository-instructions-and-planning-check-adoption/PRD.md
       source_count: 2
-      last_modified: '2026-12-14'
+      last_modified: '2026-12-15'
       source_hash: 33df6366b3b4a3f0
       hotspot_rank: 27
       hotspot_score: 0.02
@@ -1359,7 +1430,7 @@ freshness:
       - planning-mds/architecture/ontology-planning-handoff.md
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/feature-assembly-plan.md
       source_count: 3
-      last_modified: '2026-12-14'
+      last_modified: '2026-12-16'
       source_hash: 93960a270c9cb763
       hotspot_rank: 10
       hotspot_score: 0.1
@@ -1412,7 +1483,7 @@ freshness:
       - planning-mds/features/archive/F0006-assertion-plane-origin-and-interpretation-basis/feature-assembly-plan.md
       - planning-mds/features/archive/F0006-assertion-plane-origin-and-interpretation-basis/worked-examples.md
       source_count: 3
-      last_modified: '2026-12-13'
+      last_modified: '2026-12-15'
       source_hash: 8c9953efb46764a7
       hotspot_rank: 19
       hotspot_score: 0.03
@@ -1450,7 +1521,7 @@ freshness:
       - planning-mds/features/archive/F0007-factslot-model/feature-assembly-plan.md
       - planning-mds/features/archive/F0007-factslot-model/worked-examples.md
       source_count: 3
-      last_modified: '2026-12-13'
+      last_modified: '2026-12-15'
       source_hash: 4b1e104e2ea2c16e
       hotspot_rank: 20
       hotspot_score: 0.03
@@ -2269,8 +2340,14 @@ freshness:
       source_paths:
       - planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md
       source_count: 1
-      last_modified: '2026-12-15'
+      last_modified: '2026-12-16'
       source_hash: 9c2127772165b187
+    adr:0085:
+      source_paths:
+      - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
+      source_count: 1
+      last_modified: '2026-12-18'
+      source_hash: 3ad7dfbfe65e3f4c
     schema:active-knowledge-base-update-v1:
       source_paths:
       - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/contract-inventory.yaml
@@ -2348,10 +2425,10 @@ freshness:
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
       - planning-mds/schemas/commercial-pc-example.schema.json
       source_count: 4
-      last_modified: '2026-12-15'
+      last_modified: '2026-12-16'
       source_hash: dcfa93a816a22b42
       hotspot_rank: 6
-      hotspot_score: 0.33
+      hotspot_score: 0.34
       primary_owner: gajapathi.kannan@live.com
       primary_owner_pct: 100
       bus_factor_flag: true
@@ -2851,8 +2928,30 @@ freshness:
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/legacy-slot-type-inventory.md
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/personas.md
       source_count: 17
-      last_modified: '2026-12-15'
+      last_modified: '2026-12-16'
       source_hash: 544c82692448e5c7
+    feature:F0014:
+      source_paths:
+      - planning-mds/features/F0014-document-profile-model/F0014-S0001-author-and-validate-document-profiles.md
+      - planning-mds/features/F0014-document-profile-model/F0014-S0002-author-vocabulary-only-loss-run-modules.md
+      - planning-mds/features/F0014-document-profile-model/F0014-S0003-release-profiles-with-an-exact-ontology-release.md
+      - planning-mds/features/F0014-document-profile-model/F0014-S0004-declare-document-classification-at-intake.md
+      - planning-mds/features/F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md
+      - planning-mds/features/F0014-document-profile-model/F0014-S0006-record-expected-versus-received-package-components.md
+      - planning-mds/features/F0014-document-profile-model/F0014-S0007-read-profile-selection-and-package-completeness.md
+      - planning-mds/features/F0014-document-profile-model/F0014-S0008-prove-profile-cases-and-reproducible-delivery.md
+      - planning-mds/features/F0014-document-profile-model/GETTING-STARTED.md
+      - planning-mds/features/F0014-document-profile-model/PRD.md
+      - planning-mds/features/F0014-document-profile-model/README.md
+      - planning-mds/features/F0014-document-profile-model/STATUS.md
+      - planning-mds/features/F0014-document-profile-model/acceptance-criteria-checklist.md
+      - planning-mds/features/F0014-document-profile-model/document-profile-design.yaml
+      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
+      - planning-mds/features/F0014-document-profile-model/personas.md
+      - planning-mds/features/F0014-document-profile-model/vocabulary-module-design.yaml
+      source_count: 17
+      last_modified: '2026-12-18'
+      source_hash: b0da447d6a84c0fe
     feature:F0015:
       source_paths:
       - planning-mds/features/F0015-extraction-profile-compiler/README.md
@@ -3389,6 +3488,54 @@ freshness:
       source_count: 1
       last_modified: '2026-12-14'
       source_hash: e46da75d9f358b18
+    story:F0014-S0001:
+      source_paths:
+      - planning-mds/features/F0014-document-profile-model/F0014-S0001-author-and-validate-document-profiles.md
+      source_count: 1
+      last_modified: '2026-12-18'
+      source_hash: c9ed4afc863e3f96
+    story:F0014-S0002:
+      source_paths:
+      - planning-mds/features/F0014-document-profile-model/F0014-S0002-author-vocabulary-only-loss-run-modules.md
+      source_count: 1
+      last_modified: '2026-12-18'
+      source_hash: dc71d19d8ebdc364
+    story:F0014-S0003:
+      source_paths:
+      - planning-mds/features/F0014-document-profile-model/F0014-S0003-release-profiles-with-an-exact-ontology-release.md
+      source_count: 1
+      last_modified: '2026-12-18'
+      source_hash: 88cda414243417f0
+    story:F0014-S0004:
+      source_paths:
+      - planning-mds/features/F0014-document-profile-model/F0014-S0004-declare-document-classification-at-intake.md
+      source_count: 1
+      last_modified: '2026-12-18'
+      source_hash: 9e747474bb9377a7
+    story:F0014-S0005:
+      source_paths:
+      - planning-mds/features/F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md
+      source_count: 1
+      last_modified: '2026-12-18'
+      source_hash: d514f7ef37c677c5
+    story:F0014-S0006:
+      source_paths:
+      - planning-mds/features/F0014-document-profile-model/F0014-S0006-record-expected-versus-received-package-components.md
+      source_count: 1
+      last_modified: '2026-12-18'
+      source_hash: 7bd03a0f8762ae89
+    story:F0014-S0007:
+      source_paths:
+      - planning-mds/features/F0014-document-profile-model/F0014-S0007-read-profile-selection-and-package-completeness.md
+      source_count: 1
+      last_modified: '2026-12-18'
+      source_hash: f8666ddbd68ba635
+    story:F0014-S0008:
+      source_paths:
+      - planning-mds/features/F0014-document-profile-model/F0014-S0008-prove-profile-cases-and-reproducible-delivery.md
+      source_count: 1
+      last_modified: '2026-12-18'
+      source_hash: 28e5c0985a81a783
     story:F0021-S0001:
       source_paths:
       - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0001-sign-in-through-the-bff-with-an-opaque-session.md
@@ -3903,7 +4050,7 @@ freshness:
       - engine/tests/integration/test_factslot_ownership.py
       - engine/tests/integration/test_factslot_resolution.py
       source_count: 21
-      last_modified: '2026-12-14'
+      last_modified: '2026-12-16'
       source_hash: 12d1f80189b5fb53
     capability:foundation-ontology-release:
       source_paths:
@@ -3933,7 +4080,7 @@ freshness:
       - engine/tests/integration/test_ontology_release_install.py
       - scripts/validation/build_foundation_examples.py
       source_count: 25
-      last_modified: '2026-12-14'
+      last_modified: '2026-12-16'
       source_hash: e745d5c67a453a2e
     capability:governed-evidence-retrieval:
       source_paths:
@@ -3963,7 +4110,7 @@ freshness:
       - engine/packages/brain-ontology/tests/test_f0013_qualifier_authoring.py
       - engine/tests/integration/test_f0013_gl_release.py
       source_count: 17
-      last_modified: '2026-12-14'
+      last_modified: '2026-12-16'
       source_hash: 481c150fcf393650
     capability:learning-candidate-reservation:
       source_paths:
@@ -4094,7 +4241,7 @@ freshness:
       - scripts/contracts/run_installed_probe.py
       - scripts/contracts/sources.yaml
       source_count: 77
-      last_modified: '2026-12-14'
+      last_modified: '2026-12-16'
       source_hash: c8aeef1d14ce3837
     capability:ontology-release-compatibility:
       source_paths:
@@ -4242,7 +4389,7 @@ freshness:
       - .github/workflows/ci-gates.yml
       - nebula.code-workspace
       source_count: 5
-      last_modified: '2026-12-14'
+      last_modified: '2026-12-16'
       source_hash: 4336cbb4a42a7b04
     capability:project-context-manifest:
       source_paths:
@@ -4341,7 +4488,7 @@ freshness:
       - scripts/validation/validate_semantic_examples.py
       - scripts/validation/validate_semantic_rdf.py
       source_count: 26
-      last_modified: '2026-12-14'
+      last_modified: '2026-12-16'
       source_hash: eece8bb6318eb096
     capability:semantic-interpretation-run:
       source_paths:
@@ -4468,7 +4615,7 @@ freshness:
       - engine/tests/fixtures/assertions/native-sources.json
       - engine/tests/integration/test_assertion_admission.py
       source_count: 17
-      last_modified: '2026-12-14'
+      last_modified: '2026-12-16'
       source_hash: 8eb748a87cbb19f1
     capability:structural-tenancy-and-entity-identity:
       source_paths:
@@ -4507,7 +4654,7 @@ freshness:
       - engine/tests/integration/test_factslot_answers.py
       - engine/tests/integration/test_factslot_authorized_reads.py
       source_count: 11
-      last_modified: '2026-12-14'
+      last_modified: '2026-12-16'
       source_hash: 4471237d9e5532bf
     capability:versioned-assertion-semantics:
       source_paths:

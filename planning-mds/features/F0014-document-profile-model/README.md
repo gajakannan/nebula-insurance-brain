@@ -1,8 +1,8 @@
 # F0014 — Document Profile model
 
-**Status:** Planned
+**Status:** Planned — Phase A and Phase B approved 2026-12-18 in plan run `2026-12-17-0595a5ba`; plan-review precedes the feature action
 **Phase:** v0.1A
-**Roadmap:** Now (2026-11-29 roadmap review)
+**Roadmap:** Now (2026-12-15 roadmap review)
 
 ## Overview
 
@@ -20,14 +20,29 @@ The 2026-11-08 review of the master blueprint against the feature portfolio assi
 
 ## Documents
 
-The PRD, STATUS, GETTING-STARTED, and story files are authored by the `plan` action (Phase A and Phase B). Until then this folder is a reserved identifier; the feature shard is `planning-mds/kg-source/features/F0014.yaml`.
+- [PRD](PRD.md) — scope, operator decisions D1–D4 (G1, 2026-12-17) and PM assumptions A1–A13
+- [Personas](personas.md)
+- [Acceptance criteria checklist](acceptance-criteria-checklist.md) — 52 ACs
+- [STATUS](STATUS.md)
+- [GETTING-STARTED](GETTING-STARTED.md)
+- [Feature assembly plan](feature-assembly-plan.md), [document-profile design](document-profile-design.yaml), [vocabulary module design](vocabulary-module-design.yaml) — Phase B; governing [ADR-0085](../../architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md) (Proposed)
+
+The feature shard is `planning-mds/kg-source/features/F0014.yaml`. The dated amendments below are preserved as history; the PRD carries their requirements.
 
 ## Stories
 
 | ID | Title | Status |
 |----|-------|--------|
+| [F0014-S0001](F0014-S0001-author-and-validate-document-profiles.md) | Author and validate document profiles | Not Started |
+| [F0014-S0002](F0014-S0002-author-vocabulary-only-loss-run-modules.md) | Author vocabulary-only loss-run modules | Not Started |
+| [F0014-S0003](F0014-S0003-release-profiles-with-an-exact-ontology-release.md) | Release profiles with an exact ontology release | Not Started |
+| [F0014-S0004](F0014-S0004-declare-document-classification-at-intake.md) | Declare document classification at intake | Not Started |
+| [F0014-S0005](F0014-S0005-select-one-released-profile-before-extraction.md) | Select one released profile before extraction | Not Started |
+| [F0014-S0006](F0014-S0006-record-expected-versus-received-package-components.md) | Record expected versus received package components | Not Started |
+| [F0014-S0007](F0014-S0007-read-profile-selection-and-package-completeness.md) | Read profile selection and package completeness | Not Started |
+| [F0014-S0008](F0014-S0008-prove-profile-cases-and-reproducible-delivery.md) | Prove profile cases and reproducible delivery | Not Started |
 
-**Total Stories:** 0
+**Total Stories:** 8
 
 ## Docling-Graph scope amendment (2026-09-15) — withdrawn 2026-11-08
 
