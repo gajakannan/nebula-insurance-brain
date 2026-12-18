@@ -1,0 +1,27 @@
+id: capability:document-profile-release
+label: Document profiles released with an exact ontology release
+notes: Planned (F0014 Phase B, plan run 2026-12-17-0595a5ba; ADR-0085 Proposed). Profiles are document-profile-authoring/v1
+  files compiled into the artifact_slots.profiles slot of insurance-documents@1 (predecessor insurance-gl@1) with five
+  vocabulary-only modules; overlap, unknown module/code and non-TEMPLATE routes are compile rejections. Not implemented.
+source_docs:
+- F0014/feature-assembly-plan.md
+- F0014/PRD.md
+- planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
+- F0014/document-profile-design.yaml
+- F0014/vocabulary-module-design.yaml
+rationale:
+- adr: adr:0085
+  section: D1
+  summary: Profiles are digest-pinned release artifacts validated against the composed release.
+related_nodes:
+- adr:0085
+- adr:0014
+- adr:0081
+- adr:0045
+- capability:foundation-ontology-release
+- capability:insurance-gl-ontology-release
+- schema:ontology-release-manifest-v1
+- schema:ontology-module-authoring-v1
+related_entities:
+- entity:document-profile
+- entity:ontology-release

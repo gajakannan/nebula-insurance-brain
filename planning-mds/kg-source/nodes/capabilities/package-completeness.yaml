@@ -1,0 +1,27 @@
+id: capability:package-completeness
+label: 'Package completeness: expected versus received components'
+notes: Planned (F0014; ADR-0039 decision 6). A declared package for one policy term records COMPLETE, INCOMPLETE or UNDETERMINED
+  results from the gl-policy-package profile (executes insurance.gl.constraint.expected-forms), member classifications
+  and asserted-mode schedule/trigger assertions; recomputed on declaration, member addition and run import. Never a fact.
+  Read via GET /packages/{packageId} only when every member artifact is readable. Not implemented.
+source_docs:
+- F0014/feature-assembly-plan.md
+- F0014/PRD.md
+- planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
+- F0014/document-profile-design.yaml
+rationale:
+- adr: adr:0085
+  section: D5, D6
+  summary: Completeness is recorded metadata and never reveals a restricted member.
+related_nodes:
+- adr:0085
+- adr:0039
+- adr:0084
+- capability:insurance-gl-ontology-release
+- schema:scoped-identifier-v1
+- schema:information-state-v1
+related_entities:
+- entity:document-package
+- entity:package-completeness-result
+- entity:document-classification
+- entity:policy-term

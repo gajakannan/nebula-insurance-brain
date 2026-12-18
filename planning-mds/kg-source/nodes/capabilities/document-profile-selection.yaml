@@ -1,0 +1,26 @@
+id: capability:document-profile-selection
+label: Declared document classification and deterministic profile selection
+notes: Planned (F0014). The trusted submitter records an append-only DECLARED classification and selects exactly one
+  active profile in the same transaction (NO_ACTIVE_RELEASE, NO_PROFILE, AMBIGUOUS_PROFILE, EXTRACTION_PROFILE_UNBOUND);
+  the neuron worker verifies the selection at lease and the importer binds the run to it. The submitter --classification
+  flag stays the F0002 security-label input. Not implemented.
+source_docs:
+- F0014/feature-assembly-plan.md
+- F0014/PRD.md
+- planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
+rationale:
+- adr: adr:0085
+  section: D3, D4
+  summary: Selection is made once at submission, pinned for retries, and never defaults.
+related_nodes:
+- adr:0085
+- adr:0074
+- capability:semantic-interpretation-run
+- capability:parse-once-content-artifact
+- capability:authorization-enforcement
+related_entities:
+- entity:document-classification
+- entity:document-profile-selection
+- entity:document-profile
+- entity:semantic-interpretation-run
+- entity:content-artifact

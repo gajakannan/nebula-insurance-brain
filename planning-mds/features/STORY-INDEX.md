@@ -2,7 +2,7 @@
 
 Auto-generated index of all user stories across feature folders.
 
-**Total Stories:** 95
+**Total Stories:** 103
 
 ---
 
@@ -173,6 +173,21 @@ Auto-generated index of all user stories across feature folders.
 
 ---
 
+## F0014 — Document Profile model
+
+| Story ID | Title | Priority | Phase | Persona |
+|----------|-------|----------|-------|---------|
+| [F0014-S0001](./F0014-document-profile-model/F0014-S0001-author-and-validate-document-profiles.md) | Author and validate document profiles | Critical | MVP — v0.1A | domain steward (Sameer) |
+| [F0014-S0002](./F0014-document-profile-model/F0014-S0002-author-vocabulary-only-loss-run-modules.md) | Author vocabulary-only loss-run modules | High | MVP — v0.1A | domain steward (Sameer) |
+| [F0014-S0003](./F0014-document-profile-model/F0014-S0003-release-profiles-with-an-exact-ontology-release.md) | Release profiles with an exact ontology release | Critical | MVP — v0.1A | domain steward (Sameer) |
+| [F0014-S0004](./F0014-document-profile-model/F0014-S0004-declare-document-classification-at-intake.md) | Declare document classification at intake | Critical | MVP — v0.1A | document intelligence engineer (Mateo) |
+| [F0014-S0005](./F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md) | Select one released profile before extraction | Critical | MVP — v0.1A | document intelligence engineer (Mateo) |
+| [F0014-S0006](./F0014-document-profile-model/F0014-S0006-record-expected-versus-received-package-components.md) | Record expected versus received package components | Critical | MVP — v0.1A | document intelligence engineer (Mateo) |
+| [F0014-S0007](./F0014-document-profile-model/F0014-S0007-read-profile-selection-and-package-completeness.md) | Read profile selection and package completeness | High | MVP — v0.1A | business reviewer (Rosa) |
+| [F0014-S0008](./F0014-document-profile-model/F0014-S0008-prove-profile-cases-and-reproducible-delivery.md) | Prove profile cases and reproducible delivery | High | MVP — v0.1A | persistence engineer (Ingrid) |
+
+---
+
 ## F0021 — Native React semantic shell + OIDC/session contract and safe re-auth behavior
 
 | Story ID | Title | Priority | Phase | Persona |
@@ -219,7 +234,7 @@ Auto-generated index of all user stories across feature folders.
 |-------|-------|
 | Infrastructure | 11 |
 | MVP | 30 |
-| MVP — v0.1A | 35 |
+| MVP — v0.1A | 43 |
 | MVP — v0.1B | 9 |
 | v0.1A | 4 |
 | v0.1B | 6 |
@@ -230,8 +245,8 @@ Auto-generated index of all user stories across feature folders.
 
 | Priority | Count |
 |----------|-------|
-| Critical | 60 |
-| High | 31 |
+| Critical | 65 |
+| High | 34 |
 | Medium | 4 |
 
 ---

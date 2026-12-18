@@ -30,7 +30,7 @@ IMPORTANT RULES:
 
 ### Framework binding
 
-- Framework: `nebula-agents` pinned at commit `a86b389470a811bc99526183e447e8c230e8f3af` (2026-12-06). Advance the pin deliberately, in step with `.github/workflows/ci-gates.yml`, and record the new commit here.
+- Framework: `nebula-agents` pinned at commit `d9bb977594539d94c85db73a36b7ef2123621868` (2026-12-17). Advance the pin deliberately, in step with `.github/workflows/ci-gates.yml`, and record the new commit here.
 - Session setup: export `NEBULA_PRODUCT_ROOT=<absolute path to this repo>` before running any framework script. The framework default points at the CRM repo, not this one.
 - Layout convention: `engine/`, `experience/`, `neuron/` runtime roots (section 2.3). Path-class extensions for the additional roots are declared in section 2.4 and registered in `operations/evidence/README.md` at init.
 - Local guidance: [agent instructions](../docs/agent-instructions.md) and [plan review checklist](../docs/plan-review-checklist.md), declared in `../.nebula-project.yaml`, supplement this blueprint without changing its authority.
@@ -297,7 +297,15 @@ The runtime epic inventory is the master blueprint section 95 roadmap (original 
   - [F0013-S0005 — Declare GL completeness and expected forms](features/archive/F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md) — Done
   - [F0013-S0006 — Compile, install and activate the GL release](features/archive/F0013-insurance-core-gl-ontology/F0013-S0006-compile-install-and-activate-gl-release.md) — Done
   - [F0013-S0007 — Prove GL cases and reproducible delivery](features/archive/F0013-insurance-core-gl-ontology/F0013-S0007-prove-gl-cases-and-reproducible-delivery.md) — Done
-- [F0014 — Document Profile model](features/F0014-document-profile-model/README.md) - Planned
+- [F0014 — Document Profile model](features/F0014-document-profile-model/README.md) - Planned (plan run `2026-12-17-0595a5ba`; Phase A and Phase B approved 2026-12-18)
+  - [F0014-S0001 — Author and validate document profiles](features/F0014-document-profile-model/F0014-S0001-author-and-validate-document-profiles.md) — Not Started
+  - [F0014-S0002 — Author vocabulary-only loss-run modules](features/F0014-document-profile-model/F0014-S0002-author-vocabulary-only-loss-run-modules.md) — Not Started
+  - [F0014-S0003 — Release profiles with an exact ontology release](features/F0014-document-profile-model/F0014-S0003-release-profiles-with-an-exact-ontology-release.md) — Not Started
+  - [F0014-S0004 — Declare document classification at intake](features/F0014-document-profile-model/F0014-S0004-declare-document-classification-at-intake.md) — Not Started
+  - [F0014-S0005 — Select one released profile before extraction](features/F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md) — Not Started
+  - [F0014-S0006 — Record expected versus received package components](features/F0014-document-profile-model/F0014-S0006-record-expected-versus-received-package-components.md) — Not Started
+  - [F0014-S0007 — Read profile selection and package completeness](features/F0014-document-profile-model/F0014-S0007-read-profile-selection-and-package-completeness.md) — Not Started
+  - [F0014-S0008 — Prove profile cases and reproducible delivery](features/F0014-document-profile-model/F0014-S0008-prove-profile-cases-and-reproducible-delivery.md) — Not Started
 - [F0015 — Extraction Profile compiler](features/F0015-extraction-profile-compiler/README.md) - Planned
 - [F0016 — Semantic interpretation runs](features/F0016-semantic-interpretation-runs/README.md) - Planned
 - [F0017 — Deterministic entity resolution](features/F0017-deterministic-entity-resolution/README.md) - Planned
@@ -688,6 +696,10 @@ ADR-0051 and ADR-0082 were accepted on 2026-11-29 after S0009 passed.
 Plan run `2026-12-11-f7db6927`; Phase A approved 2026-12-12 by operator reply `approve phase a` (seven stories, 46 ACs; G1 decisions D1–D4). The [assembly plan](features/archive/F0013-insurance-core-gl-ontology/feature-assembly-plan.md) and [ADR-0084](architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md) add `insurance-core@1` (`ins`) and `general-liability@1` (`gl`) on `foundation@1`, composed as `insurance-gl@1`. GL limits, deductibles and retentions are SINGLE money predicates qualified by a required `basis` and an optional `location`; `QUALIFIER_CODE_UNKNOWN` (slot resolution) and `BASIS_QUALIFIER_MISMATCH` (answer canonicalization in `FactAnswerPolicy`, per rework run `2026-12-11-55bce0f4`) keep the value basis and qualifier aligned. No migration, route, screen or grant is added. Phase B approved by operator token `approve-phase-b` and re-approved after the D3 rework; plan-review precedes the feature action.
 
 Feature run `2026-12-11-b713d54f` implemented and archived F0013 on 2026-12-12 after explicit G4 operator approval `approve`. All seven stories / 46 ACs and 49 required role signoffs pass. The composed insurance-gl@1 release reproduces unchanged foundation definitions, records qualified GL money against the named installed release, preserves exact amounts/legacy history, and supplies production-IRI example/RDF/CI proofs. Authored changed-line coverage is 96.04%; no new migration, route, grant, screen, model call or production activation. G7 graph/caller reconciliation passes. The development-tool advisories (F0013-SEC-01) were resolved on 2026-12-12. Drift-reconcile run `2026-12-13-bc44f6c0` (after feature review `2026-12-13-89b8cdfd`) re-proved the feature on a committed head. It generalised the GL-only guards (no shipped behaviour change), hardened CI and the validation images, and closed the tracker drift. ADR-0084 was accepted by the operator on 2026-12-14. [PM closeout](operations/evidence/runs/2026-12-11-b713d54f/pm-closeout.md).
+
+### 4.22 F0014 document profile model (Phase B approved 2026-12-18)
+
+Plan run `2026-12-17-0595a5ba`; Phase A approved 2026-12-18 by operator token `approve-phase-a` (eight stories, 52 ACs; G1 decisions D1–D4, D3a, D3b). The [assembly plan](features/F0014-document-profile-model/feature-assembly-plan.md) and proposed [ADR-0085](architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md) make document profiles release artifacts of one composed `insurance-documents@1` (predecessor `insurance-gl@1`; five vocabulary-only modules, seven profiles; only `TEMPLATE` sections in v0.1). The trusted submitter records a declared classification and selects exactly one profile in the same transaction (rejections `NO_ACTIVE_RELEASE`, `NO_PROFILE`, `AMBIGUOUS_PROFILE`, `EXTRACTION_PROFILE_UNBOUND`); the worker verifies it at lease and the importer binds the run to it. Package completeness (`COMPLETE`/`INCOMPLETE`/`UNDETERMINED`) is recorded metadata, never a fact. Two read routes reuse the content-artifact `read` decision; no role, resource type or grant is added; one migration (0020). Story amendments R1–R6 are recorded in the plan. Phase B approved 2026-12-18 by operator token `approve-phase-b`; plan-review precedes the feature action.
 
 ---
 
