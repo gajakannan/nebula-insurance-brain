@@ -21,19 +21,20 @@ ADR-0014 makes interpretation scope depend on document type plus business contex
 
 - [ ] **AC1:** Given a document whose current classification matches exactly one profile in the active release, when its interpretation job is submitted, then the trusted submitter records one selection (profile ID, version, digest, release reference, classification assertion used, resolved module list, time) and the worker verifies it at lease before any extraction step runs (R1).
 - [ ] **AC2:** Given a casualty loss run declared with line of business workers compensation, the resolved module list is the loss-run base, the casualty extension and the workers-comp module. A property loss run resolves to the base and the property extension (§7, §83).
-- [ ] **AC3:** Given no matching profile, no active release, more than one matching profile, or a selected profile with no extraction binding, then the submission is rejected and no job is enqueued, with the reason `NO_PROFILE`, `NO_ACTIVE_RELEASE`, `AMBIGUOUS_PROFILE` or `EXTRACTION_PROFILE_UNBOUND` respectively (R2). The rejection is recorded in the job's audit trail, no run or assertion is written and no default profile is used (A1).
+- [ ] **AC3:** Given no matching profile, no active release or more than one matching profile, then the submission is rejected and no job is enqueued, with the reason `NO_PROFILE`, `NO_ACTIVE_RELEASE` or `AMBIGUOUS_PROFILE` respectively (R2; `EXTRACTION_PROFILE_UNBOUND` is retired by D7, see AC8). The rejection is recorded in the job's audit trail, no run or assertion is written and no default profile is used (A1).
 - [ ] **AC4:** The run created for the job records its profile selection, its extraction-profile ID and version equal the selection's binding, and the job no longer accepts a caller-supplied profile pair (R3). A mismatch between the selection and the run's profile identity fails the job without publishing results.
 - [ ] **AC5:** Selection is deterministic and makes zero model or network calls: the same classification and active release produce the same selection and module list in two runs.
 - [ ] **AC6:** A selection is made once per job. Activating or rolling back a release after selection does not change that job's selection or its run (A6); a retry of the same job reuses the recorded selection.
 - [ ] **AC7:** A selection is recorded only inside the job's own tenant/knowledge base, and the worker never selects a profile from another tenant's or knowledge base's release.
+- [ ] **AC8:** Given a selected profile with no extraction binding (in v0.1 the GL coverage-form, forms-schedule and endorsement profiles and both loss-run profiles), the submission records a `SELECTED` selection with job mode `CONTENT_ONLY` and enqueues a content-only job. At lease the worker verifies the selection, then converts and retains the document version and content artifact through the existing parse-once path under `ingest` authority only. It creates no interpretation run, admits no assertion and makes zero model calls. A re-submission of the same bytes and classification reuses the retained artifact. An extraction binding added by a later release applies only to later submissions (D7).
 
 ## Edge Cases & Error Scenarios
 
-A document whose classification was corrected after its job was leased keeps the leased selection; a new job uses the corrected classification. A job leased under a release later rolled back still completes with its recorded selection. A crashed job that resumes reuses its recorded selection, never reselects. Legacy runs with free-text profile strings stay readable and unchanged; no backfill.
+A document whose classification was corrected after its job was leased keeps the leased selection; a new job uses the corrected classification. A job leased under a release later rolled back still completes with its recorded selection. A crashed job that resumes reuses its recorded selection, never reselects. A content-only job whose conversion fails is recorded as a failed job with the existing conversion reason; the classification and selection stay recorded and a later submission of the same bytes may retry it. A content-only job never falls back to interpretation, and an interpretation job never degrades to content-only. Legacy runs with free-text profile strings stay readable and unchanged; no backfill.
 
 ## Interaction Contract
 
-Entry point: the worker's document job, leased by the existing durable job runtime (ADR-0074) as a `ServicePrincipal`; no human entry point. Refused states: `NO_PROFILE`, `NO_ACTIVE_RELEASE`, `AMBIGUOUS_PROFILE`, cross-tenant/knowledge-base release. Persistence evidence: a fresh read of the job and its run shows the recorded selection and equal run profile identity; refusals are recorded on the job.
+Entry point: the worker's document job, leased by the existing durable job runtime (ADR-0074) as a `ServicePrincipal`; no human entry point. Refused states: `NO_PROFILE`, `NO_ACTIVE_RELEASE`, `AMBIGUOUS_PROFILE`, cross-tenant/knowledge-base release. Persistence evidence: a fresh read of the job and its run shows the recorded selection and equal run profile identity; for a content-only job, the selection's job mode, the finished job and the retained content artifact, with no run; refusals are recorded on the job.
 
 ## Data Requirements
 
@@ -57,7 +58,7 @@ Extraction-template compilation and prompts (F0015); run scope recording and int
 
 ## Questions & Assumptions
 
-No open business-rule question. PM assumptions A1 and A6 are in the [PRD](PRD.md#risks--assumptions).
+No open business-rule question. Operator decision D7 and PM assumptions A1 and A6 are in the [PRD](PRD.md#risks--assumptions).
 
 ## Definition of Done
 

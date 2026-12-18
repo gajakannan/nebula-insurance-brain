@@ -1,0 +1,103 @@
+{
+  "action": "plan",
+  "contract_version": "2026-12-05",
+  "project_context": {
+    "action": "plan",
+    "manifest_hash": "dedbcb948fd89e3e2dce365347f322db03bcd479b5d5823095e2ef2773c3e089",
+    "product_root": "/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain",
+    "scope": {
+      "plan_scope": "feature",
+      "target": "F0014"
+    }
+  },
+  "run_id": "2026-12-17-7291e063",
+  "schema_version": 1,
+  "stages": {
+    "G1": {
+      "attestations": [],
+      "completed_operations": [],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    },
+    "G2": {
+      "attestations": [],
+      "completed_operations": [],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    },
+    "G3": {
+      "attestations": [
+        {
+          "acknowledged_preconditions": [],
+          "actor": "operator",
+          "checkpoint_id": "approve-phase-a",
+          "evidence": [
+            {
+              "path": "gate-decisions.md",
+              "sha256": "3969fd0756e6d643cf78fd18577a4a0ccb1f0fcc4bc4867dcde7d82a8b05ffa2"
+            }
+          ],
+          "note": "operator token approve-phase-a (rework D5-D8, 57 ACs)",
+          "role": "product-manager",
+          "timestamp": "2026-12-17T22:32:10-05:00"
+        }
+      ],
+      "completed_operations": [
+        "checkpoint:approve-phase-a",
+        "approve-plan-phase-a"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    },
+    "G4": {
+      "attestations": [],
+      "completed_operations": [
+        "kg-compile",
+        "kg-check-drift"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    },
+    "G5": {
+      "attestations": [
+        {
+          "acknowledged_preconditions": [],
+          "actor": "operator",
+          "checkpoint_id": "approve-phase-b",
+          "evidence": [
+            {
+              "path": "gate-decisions.md",
+              "sha256": "64a4ba147d0a63fd1f14c6328463d71fa72c29e9db91f190a2c2e443ccf5ff68"
+            }
+          ],
+          "note": "operator token approve-phase-b (rework R7-R10)",
+          "role": "architect",
+          "timestamp": "2026-12-17T22:37:40-05:00"
+        }
+      ],
+      "completed_operations": [
+        "validate-stories",
+        "generate-story-index",
+        "validate-trackers",
+        "kg-write-coverage",
+        "kg-check-drift-exit",
+        "kg-check-reproducible",
+        "validate-templates",
+        "checkpoint:approve-phase-b",
+        "kg-compile-post-approval",
+        "kg-write-coverage-post-approval",
+        "kg-check-reproducible-post-approval",
+        "kg-validate-post-approval",
+        "validate-trackers-post-approval",
+        "approve-plan"
+      ],
+      "pending_checkpoint": null,
+      "project_checks": {},
+      "status": "completed"
+    }
+  }
+}

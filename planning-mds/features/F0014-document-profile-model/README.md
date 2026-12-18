@@ -1,6 +1,6 @@
 # F0014 — Document Profile model
 
-**Status:** Planned — Phase A and Phase B approved 2026-12-18 in plan run `2026-12-17-0595a5ba`; plan-review precedes the feature action
+**Status:** Planned — Phase A and Phase B approved 2026-12-18 in plan run `2026-12-17-0595a5ba`; reworked in plan run `2026-12-17-7291e063` after plan review `2026-12-17-dc5ddcff` (Phase A and Phase B re-approved 2026-12-18; decisions D5–D8, 57 ACs, reconciliation R7–R10); a fresh plan-review precedes the feature action
 **Phase:** v0.1A
 **Roadmap:** Now (2026-12-15 roadmap review)
 
@@ -20,9 +20,9 @@ The 2026-11-08 review of the master blueprint against the feature portfolio assi
 
 ## Documents
 
-- [PRD](PRD.md) — scope, operator decisions D1–D4 (G1, 2026-12-17) and PM assumptions A1–A13
+- [PRD](PRD.md) — scope, operator decisions D1–D4 (G1, 2026-12-17), D5–D8 (rework G1, 2026-12-17) and PM assumptions A1–A13
 - [Personas](personas.md)
-- [Acceptance criteria checklist](acceptance-criteria-checklist.md) — 52 ACs
+- [Acceptance criteria checklist](acceptance-criteria-checklist.md) — 57 ACs
 - [STATUS](STATUS.md)
 - [GETTING-STARTED](GETTING-STARTED.md)
 - [Feature assembly plan](feature-assembly-plan.md), [document-profile design](document-profile-design.yaml), [vocabulary module design](vocabulary-module-design.yaml) — Phase B; governing [ADR-0085](../../architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md) (Proposed)

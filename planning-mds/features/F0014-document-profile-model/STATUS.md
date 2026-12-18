@@ -1,10 +1,10 @@
 # F0014 — Document Profile model — Status
 
-**Overall Status:** Planned — Phase A and Phase B approved in plan run `2026-12-17-0595a5ba` (A+B, new); plan-review precedes the feature action
+**Overall Status:** Planned — Phase A and Phase B approved in plan run `2026-12-17-0595a5ba` (A+B, new) and re-approved in rework run `2026-12-17-7291e063` (A+B, existing); a fresh plan-review precedes the feature action
 **Last Updated:** 2026-12-18
-**Plan Run:** `2026-12-17-0595a5ba` (A+B, new)
-**Phase A:** Approved 2026-12-18 — operator token `approve-phase-a`
-**Phase B:** Approved 2026-12-18 — operator token `approve-phase-b` (ADR-0085 Proposed; story amendments R1–R6 confirmed)
+**Plan Run:** `2026-12-17-0595a5ba` (A+B, new); rework `2026-12-17-7291e063` (A+B, existing) after plan review `2026-12-17-dc5ddcff`
+**Phase A:** Approved 2026-12-18 — operator token `approve-phase-a`; re-approved 2026-12-18 in rework run `2026-12-17-7291e063` (decisions D5–D8; 57 ACs)
+**Phase B:** Approved 2026-12-18 — operator token `approve-phase-b` (ADR-0085 Proposed; story amendments R1–R6 confirmed); re-approved 2026-12-18 with rework reconciliation R7–R10 (operator token `approve-phase-b`, run `2026-12-17-7291e063`)
 
 ## Story Checklist
 
@@ -21,7 +21,7 @@
 
 ## Planning Deliverables
 
-Phase A: PRD, personas, eight story files (52 ACs) and the acceptance checklist. Phase B (approved 2026-12-18): [feature assembly plan](feature-assembly-plan.md), [document-profile design](document-profile-design.yaml), [vocabulary module design](vocabulary-module-design.yaml), proposed [ADR-0085](../../architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md), story amendments R1–R6 and kg-source bindings. Contracts and schemas are specified in the plan and authored in the feature action.
+Phase A: PRD, personas, eight story files (57 ACs after rework run `2026-12-17-7291e063`; 52 originally) and the acceptance checklist. Phase B (approved 2026-12-18; re-approved 2026-12-18 in rework run `2026-12-17-7291e063`): [feature assembly plan](feature-assembly-plan.md), [document-profile design](document-profile-design.yaml), [vocabulary module design](vocabulary-module-design.yaml), proposed [ADR-0085](../../architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md), story amendments R1–R6, rework reconciliation R7–R10 (run `2026-12-17-7291e063`) and kg-source bindings. Contracts and schemas are specified in the plan and authored in the feature action.
 
 ## Story × Role Progress
 
@@ -34,10 +34,10 @@ Set by the Architect in Phase B (plan run `2026-12-17-0595a5ba`); see the [assem
 | Role | Required | Why Required | Set By | Date |
 |---|---|---|---|---|
 | Backend Developer | Yes | Compiler, migration 0020, `brain_documents` services, routes | Architect (Phase B) | 2026-12-18 |
-| AI Engineer | Yes | Neuron submitter and worker lease changes (no model or prompt change) | Architect (Phase B) | 2026-12-18 |
+| AI Engineer | Yes | Neuron submitter, worker lease and content-only job branch (no model or prompt change) | Architect (Phase B; rework) | 2026-12-18 |
 | Quality Engineer | Yes | Selection, completeness and refusal cases on PostgreSQL | Architect (Phase B) | 2026-12-18 |
 | Code Reviewer | Yes | Contract, runtime and migration review | Architect (Phase B) | 2026-12-18 |
-| Security Reviewer | Yes | New read routes and multi-artifact authorization | Architect (Phase B) | 2026-12-18 |
+| Security Reviewer | Yes | New read routes, multi-artifact authorization, empty-member fail-closed and ingest-only content jobs | Architect (Phase B; rework) | 2026-12-18 |
 | DevOps | Yes | CI release checks and migration in the Compose stack | Architect (Phase B) | 2026-12-18 |
 | Frontend Developer | Yes | Generated contract delivery only; no UI | Architect (Phase B) | 2026-12-18 |
 | Architect | Yes | G0 reconciliation and ADR-0085 proof | Architect (Phase B) | 2026-12-18 |

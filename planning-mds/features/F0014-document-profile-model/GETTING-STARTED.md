@@ -10,7 +10,7 @@
 
 ## Read First
 
-1. [PRD](PRD.md) — scope, operator decisions D1–D4 and PM assumptions A1–A13.
+1. [PRD](PRD.md) — scope, operator decisions D1–D8 and PM assumptions A1–A13.
 2. The eight story files listed in [README](README.md#stories).
 3. The feature assembly plan (authored in Phase B).
 4. [F0013 expected-forms rule](../archive/F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md) and [EX-OWN-002](../../examples/source-authority-and-information-state.md#ex-own-002--listed-endorsement-not-supplied).
@@ -28,5 +28,8 @@ Exact commands, file paths, seed data and verification steps are added by implem
 ## Gotchas
 
 - Legacy interpretation runs carry free-text `profile_id`/`profile_version`; they stay readable and are never backfilled.
-- A package is never `COMPLETE` while its forms schedule has no entries; schedule entries are seeded through assertion admission until F0016 exists.
+- A package is never `COMPLETE` while its forms schedule has no entries; schedule entries are seeded through assertion admission in the isolated proof database until F0016 exists.
+- Coverage forms, forms schedules, endorsements and loss runs run content-only jobs (no run, no model call) until F0015 binds their templates; the content-only worker path needs the supervised converter.
+- A classification correction recomputes completeness of every package containing the document version in the same transaction; every recompute locks the package row first.
+- `--declare-package` needs at least one `--member`; a second declarations member is refused.
 - Only `TEMPLATE` sections can be released in v0.1.
