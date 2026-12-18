@@ -5,7 +5,7 @@
 **Priority:** Critical
 **Phase:** MVP — v0.1A
 **Status:** Phase A approved 2026-12-18 by operator token `approve-phase-a` (plan run `2026-12-17-0595a5ba`); Phase B approved 2026-12-18 by operator token `approve-phase-b` ([assembly plan](feature-assembly-plan.md), proposed [ADR-0085](../../architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md); story amendments R1–R6)
-**Plan Run:** `2026-12-17-0595a5ba` (A+B, new)
+**Plan Run:** `2026-12-17-0595a5ba` (A+B, new); rework `2026-12-17-7291e063` (A+B, existing) after plan review `2026-12-17-dc5ddcff` — operator decisions D5–D8, 57 ACs; Phase A re-approved 2026-12-18 by operator token `approve-phase-a`; Phase B re-approved 2026-12-18 by operator token `approve-phase-b` (reconciliation R7–R10)
 
 ## Feature Statement
 
@@ -17,7 +17,7 @@
 
 - **Goal:** deliver the document-profile model of master blueprint §§7, 8, 83 and the package-completeness half of §107.4 under [ADR-0014](../../architecture/decisions/ADR-0014-document-profiles-drive-interpretation.md) and [ADR-0039](../../architecture/decisions/ADR-0039-typed-insurance-values-and-completeness.md) rule 6, so that F0015 compiles extraction profiles from a released profile, F0016 pins every run to one, and F0022/F0023 can show an incomplete package.
 - **Baseline:** no document profile exists. A document job carries a hand-typed `profile_id`/`profile_version` pair in its payload, and the interpretation run copies it as free text. The `ontology-release-manifest/v1` schema reserves an empty `profiles` slot (F0012). F0013 declared the GL expected-forms rule for a "F0014 package completeness" consumer, but nothing executes it. No loss-run vocabulary exists; insurance-core declares `Claim` and `Loss` as vocabulary only.
-- **Target:** all 52 ACs across eight stories have observed evidence in the later feature run. Zero interpretation jobs start without a selected released profile; zero runs whose profile identity differs from the selection; zero negative facts created from a missing package component; zero ambiguous or default profile selections.
+- **Target:** all 57 ACs across eight stories have observed evidence in the later feature run. Zero interpretation jobs start without a selected released profile; zero runs whose profile identity differs from the selection; zero negative facts created from a missing package component; zero ambiguous or default profile selections.
 
 ## Problem Statement
 
@@ -31,8 +31,8 @@ Interpretation scope depends on document type and business context (ADR-0014), b
 2. Vocabulary-only loss-run ontology modules (operator decisions D3a, D3b): a loss-run base, a property extension, a casualty extension and a workers-comp conditional module, authored on the F0012 path and specializing the insurance-core `Claim` and `Loss` classes. No predicates, constraints or projections.
 3. Released profiles: GL policy-package profiles (declarations, coverage form, forms schedule, endorsement) and loss-run profiles (property; casualty with a workers-comp conditional module), digest-pinned in the `profiles` slot of a composed ontology release and activated only through the F0012 reviewed-impact-report gate.
 4. Declared classification at intake (operator decision D2): the submitting principal declares the classification with each document. It is recorded as an append-only classification assertion with basis `DECLARED`, the declaring principal and recorded time. A correction supersedes it and never deletes it.
-5. Deterministic profile selection before extraction: exactly one released profile from the active release, or an explicit refusal. The selection (profile, version, digest, release, resolved module set, classification used) is recorded and becomes the run's profile identity, replacing the hand-typed payload pair.
-6. Package completeness (operator decision D4): a submitter-declared package of document versions for one policy term. Expected components come from the package profile plus every form its forms schedule lists; received components come from each member's declared classification. The result is `COMPLETE`, `INCOMPLETE` (missing components named) or `UNDETERMINED`, with processing completeness and source freshness. It never creates a negative fact.
+5. Deterministic profile selection before extraction: exactly one released profile from the active release, or an explicit refusal. The selection (profile, version, digest, release, resolved module set, classification used, job mode) is recorded and becomes the run's profile identity, replacing the hand-typed payload pair. A selected profile without an extraction binding enqueues a content-only job that retains the document's content and creates no run (operator decision D7).
+6. Package completeness (operator decisions D4–D8): a submitter-declared package of one or more document versions for one policy term, with at most one declarations member. Expected components come from the package profile plus every form its forms schedule lists; received components come from each member's declared classification. The result is `COMPLETE`, `INCOMPLETE` (missing components named) or `UNDETERMINED`, with processing completeness and source freshness. It is recomputed when a member's classification is corrected, and it never creates a negative fact.
 7. One read-only HTTP route group (operator decision D1): a document's current classification and recorded selections, and a package's completeness result, under existing tenant/knowledge-base read authority, with no existence leak.
 8. Reproducible proof: EX-OWN-002, the §7 property-versus-casualty composition, the §83 workers-comp conditional module, the refusal cases and byte-identical release recompilation.
 
@@ -58,8 +58,8 @@ See [personas.md](personas.md). Mateo (Document Intelligence Engineer) declares 
 - Loss-run base, property, casualty and workers-comp modules declare vocabulary only and specialize, never duplicate, insurance-core `Claim` and `Loss`.
 - Every released profile is digest-pinned to one composed release that contains every module it names; recompilation is byte-identical; only an `OntologySteward` activates it.
 - Every intake carries a declared classification recorded as an append-only assertion; codes resolve to the active release; a correction supersedes without deleting and without rerunning anything.
-- Selection returns exactly one released profile and its resolved module set, or a named refusal; it calls no model and is recorded as the run's profile identity.
-- A declared package reports `COMPLETE`, `INCOMPLETE` or `UNDETERMINED` with named components, processing completeness and freshness; no negative fact is ever created.
+- Selection returns exactly one released profile and its resolved module set, or a named refusal; it calls no model and is recorded as the run's profile identity. A profile without an extraction binding retains the document by a content-only job with no run.
+- A declared package has at least one member and at most one declarations member, reports `COMPLETE`, `INCOMPLETE` or `UNDETERMINED` with named components, processing completeness and freshness, stays current after a classification correction, never resolves a conflicting coverage trigger by choice, and never creates a negative fact.
 - The read route returns classification, selections and completeness only inside the caller's tenant/knowledge base, with ProblemDetails errors and no existence leak.
 - EX-OWN-002, §7, §83 and the refusal cases have observed proof on PostgreSQL.
 
@@ -78,8 +78,8 @@ No UI — this feature adds authored profile files, a release artifact, intake d
 - **Profile:** stable profile ID, immutable integer version, content digest, classification match keys, base modules, conditional modules per classification value, sections with `interpretation_route`, expected package components (package profiles only), a reference slot for the F0015 extraction profile, and the composed release it is pinned to.
 - **Loss-run vocabulary:** module IDs, classes and definitions for the §8 base (identity, financials, status), property extension (location, cause of loss, property damage, CAT event, business interruption, contents), casualty extension (claimant, injury, attorney, litigation, medical, indemnity) and workers-comp conditional module; exact module dependencies.
 - **Classification assertion:** document version, declared values per match key, basis `DECLARED`, declaring principal, human attribution where the submitter acts for an operator, recorded time, superseded-by link and change reason for corrections.
-- **Selection record:** job and run identity, selected profile ID, version, digest, release reference, resolved module list, classification assertion used, outcome or refusal reason, recorded time.
-- **Package:** tenant/knowledge base, policy identity (scoped policy number and policy term), member document versions, package profile; completeness result with expected, received, missing and undetermined components, processing completeness per member, source freshness (latest member receipt time) and recorded time.
+- **Selection record:** job and run identity, selected profile ID, version, digest, release reference, resolved module list, classification assertion used, job mode (interpret or content-only), outcome or refusal reason, recorded time.
+- **Package:** tenant/knowledge base, policy identity (scoped policy number and policy term), member document versions (at least one; at most one declarations member; never removed), package profile; completeness result with expected, received, missing and undetermined components (each undetermined component with a reason), the cause of the recompute, processing completeness per member, source freshness (latest member receipt time) and recorded time.
 - **Read route payloads:** published through the F0011 offline contract bundle and OpenAPI; errors as ProblemDetails.
 
 Physical tables, identifiers, code vocabularies for document types and lines of business, payload shapes and route paths are Phase B decisions.
@@ -98,7 +98,7 @@ F0014 adds no role and no business authority. Whether the read route needs a new
 
 ## Success Criteria
 
-All 52 ACs pass with later observed evidence. Byte-identical recompilation of the composed release including profiles; 100% of interpretation jobs in the proof suite carry a recorded selection equal to their run's profile identity; zero `COMPLETE` results while a schedule is unprocessed; zero negative facts from missing components; zero route responses that reveal another tenant's or knowledge base's documents. PostgreSQL proves intake, selection, completeness and the route. At least 80% changed executable-code coverage. No latency budget is invented; selection and completeness times are measured and recorded.
+All 57 ACs pass with later observed evidence. Byte-identical recompilation of the composed release including profiles; 100% of interpretation jobs in the proof suite carry a recorded selection equal to their run's profile identity; zero `COMPLETE` results while a schedule is unprocessed, while the coverage trigger conflicts, or after a correction that removed a received component; zero negative facts from missing components; zero packages without a member; zero route responses that reveal another tenant's or knowledge base's documents. PostgreSQL proves intake, selection, completeness and the route. At least 80% changed executable-code coverage. No latency budget is invented; selection and completeness times are measured and recorded.
 
 ## Risks & Assumptions
 
@@ -111,15 +111,22 @@ All 52 ACs pass with later observed evidence. Byte-identical recompilation of th
 - **D3b loss-run lines:** property, casualty and workers compensation (base, two extensions, one conditional module).
 - **D4 package completeness:** declared package for one policy term; expected = profile components plus scheduled forms; `UNDETERMINED` until schedule entries exist; missing → `INCOMPLETE`, never a negative fact.
 
+**Operator decisions at G1 of rework run `2026-12-17-7291e063` (2026-12-17),** answering plan review `2026-12-17-dc5ddcff` findings PM-01, PM-02, ARCH-001 and ARCH-002; recorded in that run's [gate decisions](../../operations/evidence/runs/2026-12-17-7291e063/gate-decisions.md):
+
+- **D5 correction freshness (PM-01):** an accepted classification correction recomputes, in its own transaction, the completeness of every package that contains the corrected document version. The recompute is metadata only: digest-gated, append-only, no interpretation job, and existing runs keep their selections.
+- **D6 declarations cardinality and trigger conflict (PM-02):** a package has at most one declarations member; a second is refused `DECLARATIONS_MEMBER_DUPLICATE`. When the current asserted coverage-trigger values across the declarations members contain more than one distinct value, the coverage-form component is `UNDETERMINED` with reason `COVERAGE_TRIGGER_CONFLICT`. Nebula never chooses a value and never requires both forms.
+- **D7 members without an extraction binding (ARCH-001):** selecting a profile whose extraction binding is null enqueues a content-only job. The job converts and retains the document version and content artifact through the parse-once path, creates no interpretation run and makes zero model calls. `EXTRACTION_PROFILE_UNBOUND` is retired. Coverage forms, forms schedules, endorsements and loss runs can therefore be submitted fresh and become package members; their processing reads `NOT_INTERPRETED`.
+- **D8 empty packages (ARCH-002):** a package declaration needs at least one member (`PACKAGE_MEMBERS_REQUIRED`). Members are never removed, so package authority is always decided on at least one member artifact, and the read route fails closed on an empty member set.
+
 **PM assumptions for G3 review:**
 
 - **A1 — one match, no fallback:** selection succeeds only when exactly one profile in the active release matches the declared classification. No default, "generic" or most-specific-wins rule. Release validation refuses two profiles whose match keys can match the same classification, so ambiguity is caught before activation; a runtime ambiguity is still refused.
 - **A2 — classification is required at intake:** a document submitted without a declared classification is refused with a named reason and nothing is enqueued. Parse-once behavior is unchanged for documents that are accepted.
 - **A3 — codes are release vocabulary:** document types, lines of business and other match-key values are terms of the active composed release, not free strings. Missing document-type terms (declarations, coverage form, forms schedule, endorsement, loss run) are added as vocabulary in Phase B; the Architect chooses the module.
 - **A4 — routes in v0.1:** a profile section may store any of `TEMPLATE`, `OPEN`, `TEMPLATE_AND_OPEN`, but a v0.1 release refuses any non-`TEMPLATE` section, naming F0066's parity gate (ADR-0063, BLUEPRINT §4.11 scope guard).
-- **A5 — corrections:** a correction is a new declaration for the same document version, through the same entry point, with a governed change reason (F0010) and the human operator's attribution (F0009). It supersedes the earlier assertion, keeps it in history and affects only future selections; existing runs keep their selection. No reinterpretation is scheduled.
+- **A5 — corrections:** a correction is a new declaration for the same document version, through the same entry point, with a governed change reason (F0010) and the human operator's attribution (F0009). It supersedes the earlier assertion, keeps it in history and affects only future selections; existing runs keep their selection. No reinterpretation is scheduled. Package completeness is recomputed from the corrected classification (D5); that recompute is metadata, not reinterpretation.
 - **A6 — selection is pinned:** a job's selection is made once, before extraction, from the release active at that moment. A later activation or rollback does not change an in-flight or finished job's selection. Rollback stops future selection of the rolled-back release's profiles.
-- **A7 — completeness composition:** `INCOMPLETE` when any expected component is known missing; otherwise `UNDETERMINED` when any expected component cannot yet be determined (forms schedule not processed, or coverage trigger unknown so the coverage form is undetermined per F0013); otherwise `COMPLETE`. A package without a forms-schedule member expects only its declarations and trigger-matched coverage form, per the F0013 rule.
+- **A7 — completeness composition:** `INCOMPLETE` when any expected component is known missing; otherwise `UNDETERMINED` when any expected component cannot yet be determined (forms schedule not processed, coverage trigger unknown so the coverage form is undetermined per F0013, or coverage trigger conflicting per D6); otherwise `COMPLETE`. A package without a forms-schedule member expects only its declarations and trigger-matched coverage form, per the F0013 rule.
 - **A8 — received components:** a member counts as received for a component when its declared classification names that component's document type and, for forms and endorsements, the same scoped form identifier (issuer, form number, edition). Matching by content is out of scope.
 - **A9 — schedule entries:** in v0.1 the forms-schedule list is read from admitted assertions on the forms-schedule member. Until F0016 produces them, proofs seed them through the existing assertion admission path; no schedule is parsed or inferred by F0014.
 - **A10 — completeness is not a fact:** completeness results are recorded package metadata, versioned in recorded time. They are never FactSlot answers, never canonical facts and never negative coverage facts.
@@ -142,8 +149,8 @@ Direct: [F0004](../archive/F0004-content-artifact-model/README.md) (content arti
 | [F0014-S0002](F0014-S0002-author-vocabulary-only-loss-run-modules.md) | Author vocabulary-only loss-run modules | 6 |
 | [F0014-S0003](F0014-S0003-release-profiles-with-an-exact-ontology-release.md) | Release profiles with an exact ontology release | 7 |
 | [F0014-S0004](F0014-S0004-declare-document-classification-at-intake.md) | Declare document classification at intake | 7 |
-| [F0014-S0005](F0014-S0005-select-one-released-profile-before-extraction.md) | Select one released profile before extraction | 7 |
-| [F0014-S0006](F0014-S0006-record-expected-versus-received-package-components.md) | Record expected versus received package components | 7 |
+| [F0014-S0005](F0014-S0005-select-one-released-profile-before-extraction.md) | Select one released profile before extraction | 8 |
+| [F0014-S0006](F0014-S0006-record-expected-versus-received-package-components.md) | Record expected versus received package components | 11 |
 | [F0014-S0007](F0014-S0007-read-profile-selection-and-package-completeness.md) | Read profile selection and package completeness | 6 |
 | [F0014-S0008](F0014-S0008-prove-profile-cases-and-reproducible-delivery.md) | Prove profile cases and reproducible delivery | 5 |
 

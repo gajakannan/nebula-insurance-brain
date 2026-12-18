@@ -988,10 +988,12 @@ features:
     id: feature:F0014
     path: planning-mds/features/F0014-document-profile-model
     affects:
+      - capability:authorization-enforcement
       - capability:document-profile-release
       - capability:document-profile-selection
       - capability:foundation-ontology-release
       - capability:package-completeness
+      - capability:parse-once-content-artifact
       - capability:semantic-interpretation-run
       - entity:content-artifact
       - entity:document-classification
@@ -1036,6 +1038,14 @@ features:
       - 'Requirement-ownership amendment 2026-11-08 - Carry master blueprint 107.4 and ADR-0039 rule 6:
         a profile declares expected forms, pages and attachments; each package records expected versus
         received and is INCOMPLETE when a component is missing.'
+      - 'Rework plan run 2026-12-17-7291e063 (A+B, existing) after plan review 2026-12-17-dc5ddcff (CONDITIONALLY
+        READY, four High). Operator decisions D5-D8: a classification correction recomputes containing
+        packages in its transaction; at most one declarations member, conflicting triggers UNDETERMINED
+        (COVERAGE_TRIGGER_CONFLICT); unbound profiles run CONTENT_ONLY jobs (EXTRACTION_PROFILE_UNBOUND
+        retired); at least one member (PACKAGE_MEMBERS_REQUIRED), empty member set fails closed. 57 ACs
+        (S0005 AC8, S0006 AC8-AC11 new); reconciliation R7-R10. Phase A and Phase B re-approved 2026-12-18
+        (approve-phase-a, approve-phase-b). ADR-0085 remains Proposed; a fresh plan-review precedes the
+        feature action.'
     uses_schema:
       - schema:interpretation-result
       - schema:ontology-impact-report-v1
@@ -2348,8 +2358,10 @@ stories:
     path: planning-mds/features/F0014-document-profile-model/F0014-S0004-declare-document-classification-at-intake.md
     affects:
       - capability:document-profile-selection
+      - capability:package-completeness
       - entity:content-artifact
       - entity:document-classification
+      - entity:package-completeness-result
     governed_by:
       - adr:0014
       - adr:0085
@@ -2360,7 +2372,9 @@ stories:
     path: planning-mds/features/F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md
     affects:
       - capability:document-profile-selection
+      - capability:parse-once-content-artifact
       - capability:semantic-interpretation-run
+      - entity:content-artifact
       - entity:document-profile-selection
       - entity:semantic-interpretation-run
     governed_by:
@@ -2373,7 +2387,9 @@ stories:
     feature: feature:F0014
     path: planning-mds/features/F0014-document-profile-model/F0014-S0006-record-expected-versus-received-package-components.md
     affects:
+      - capability:authorization-enforcement
       - capability:package-completeness
+      - entity:document-classification
       - entity:document-package
       - entity:package-completeness-result
     governed_by:
@@ -2386,6 +2402,7 @@ stories:
     feature: feature:F0014
     path: planning-mds/features/F0014-document-profile-model/F0014-S0007-read-profile-selection-and-package-completeness.md
     affects:
+      - capability:authorization-enforcement
       - capability:document-profile-selection
       - capability:package-completeness
     governed_by:

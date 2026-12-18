@@ -1,8 +1,10 @@
 id: capability:document-profile-selection
 label: Declared document classification and deterministic profile selection
 notes: Planned (F0014). The trusted submitter records an append-only DECLARED classification and selects exactly one
-  active profile in the same transaction (NO_ACTIVE_RELEASE, NO_PROFILE, AMBIGUOUS_PROFILE, EXTRACTION_PROFILE_UNBOUND);
-  the neuron worker verifies the selection at lease and the importer binds the run to it. The submitter --classification
+  active profile in the same transaction (NO_ACTIVE_RELEASE, NO_PROFILE, AMBIGUOUS_PROFILE); a profile with an extraction
+  binding gets job mode INTERPRET, one without gets CONTENT_ONLY (supervised conversion and artifact registration, no
+  run, zero model calls; rework D7). The neuron worker verifies the selection at lease and the importer binds the run to it.
+  A correction recomputes the completeness of packages containing the version (rework D5). The submitter --classification
   flag stays the F0002 security-label input. Not implemented.
 source_docs:
 - F0014/feature-assembly-plan.md
@@ -11,13 +13,14 @@ source_docs:
 rationale:
 - adr: adr:0085
   section: D3, D4
-  summary: Selection is made once at submission, pinned for retries, and never defaults.
+  summary: Selection is made once at submission, pinned for retries, never defaults, and fixes the job mode.
 related_nodes:
 - adr:0085
 - adr:0074
 - capability:semantic-interpretation-run
 - capability:parse-once-content-artifact
 - capability:authorization-enforcement
+- capability:package-completeness
 related_entities:
 - entity:document-classification
 - entity:document-profile-selection

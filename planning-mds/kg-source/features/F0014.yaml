@@ -10,7 +10,8 @@ rationale: 'Now (2026-12-15 roadmap review, after F0013): dependency-ready (F000
   for F0015, which heads the F0015 → F0016 → F0022 interpretation path. Document profiles select which ontology modules
   and extraction profiles apply to a document type and business context (section 7). Nebula selects the released profile
   before the direct-baseline extraction pipeline executes. Phase A and B approved 2026-12-18 (plan run 2026-12-17-0595a5ba);
-  runtime not started.'
+  reworked in plan run 2026-12-17-7291e063 after plan review 2026-12-17-dc5ddcff (decisions D5-D8, 57 ACs); runtime
+  not started.'
 validation_gate: Plan action Phase A and Phase B approved, then plan-review READY (or High findings accepted with owner
   and date), before the feature action.
 affects:
@@ -27,6 +28,8 @@ affects:
 - entity:content-artifact
 - capability:foundation-ontology-release
 - capability:semantic-interpretation-run
+- capability:parse-once-content-artifact
+- capability:authorization-enforcement
 depends_on:
 - feature:F0004
 - feature:F0012
@@ -65,6 +68,12 @@ notes:
   nodes are added at feature G7.'
 - Phase B approved 2026-12-18 (operator token approve-phase-b; story amendments R1-R6 confirmed). ADR-0085 remains Proposed.
   No implementation or feature evidence index; plan-review precedes the feature action.
+- 'Rework plan run 2026-12-17-7291e063 (A+B, existing) after plan review 2026-12-17-dc5ddcff (CONDITIONALLY READY, four
+  High). Operator decisions D5-D8: a classification correction recomputes containing packages in its transaction; at most
+  one declarations member, conflicting triggers UNDETERMINED (COVERAGE_TRIGGER_CONFLICT); unbound profiles run CONTENT_ONLY
+  jobs (EXTRACTION_PROFILE_UNBOUND retired); at least one member (PACKAGE_MEMBERS_REQUIRED), empty member set fails closed.
+  57 ACs (S0005 AC8, S0006 AC8-AC11 new); reconciliation R7-R10. Phase A and Phase B re-approved 2026-12-18 (approve-phase-a,
+  approve-phase-b). ADR-0085 remains Proposed; a fresh plan-review precedes the feature action.'
 story_mappings:
 - id: story:F0014-S0001
   path: planning-mds/features/F0014-document-profile-model/F0014-S0001-author-and-validate-document-profiles.md
@@ -108,6 +117,8 @@ story_mappings:
   - capability:document-profile-selection
   - entity:document-classification
   - entity:content-artifact
+  - capability:package-completeness
+  - entity:package-completeness-result
   governed_by:
   - adr:0085
   - adr:0014
@@ -120,6 +131,8 @@ story_mappings:
   - entity:document-profile-selection
   - entity:semantic-interpretation-run
   - capability:semantic-interpretation-run
+  - capability:parse-once-content-artifact
+  - entity:content-artifact
   governed_by:
   - adr:0085
   - adr:0074
@@ -132,6 +145,8 @@ story_mappings:
   - capability:package-completeness
   - entity:document-package
   - entity:package-completeness-result
+  - entity:document-classification
+  - capability:authorization-enforcement
   governed_by:
   - adr:0085
   - adr:0039
@@ -143,6 +158,7 @@ story_mappings:
   affects:
   - capability:package-completeness
   - capability:document-profile-selection
+  - capability:authorization-enforcement
   governed_by:
   - adr:0085
   - adr:0039

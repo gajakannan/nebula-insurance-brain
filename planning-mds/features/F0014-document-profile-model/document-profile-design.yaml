@@ -19,7 +19,7 @@ contract:
     sections: {type: 'array of {id, interpretation_route}', min_items: 1, required_for: document,
       interpretation_route: [TEMPLATE, OPEN, TEMPLATE_AND_OPEN]}
     extraction: {type: '{profile_ref: <id>@<version>, schema_sha256} | null', required_for: document,
-      description: 'v0.1 binding to an existing hand-written extraction template; F0015 replaces it'}
+      description: 'v0.1 binding to an existing hand-written extraction template; F0015 replaces it. null selects job mode CONTENT_ONLY (D7)'}
     package.subject: {enum: [policy-term], required_for: package}
     package.completeness_rule: {type: 'constraint ID in the release', required_for: package}
     expected_components: {required_for: package, forbidden_for: document}
@@ -39,8 +39,17 @@ contract:
       PROFILE_VERSION_CONFLICT, PROFILE_RULE_UNKNOWN]
     intake: [DOCUMENT_KIND_REQUIRED, CLASSIFICATION_CODE_UNKNOWN, CLASSIFICATION_KEY_UNSUPPORTED,
       FORM_IDENTIFIER_REQUIRED, CHANGE_REASON_REQUIRED, NO_ACTIVE_RELEASE]
-    selection: [NO_ACTIVE_RELEASE, NO_PROFILE, AMBIGUOUS_PROFILE, EXTRACTION_PROFILE_UNBOUND]
-    package: [PACKAGE_PROFILE_UNKNOWN, PACKAGE_EXISTS, MEMBER_SCOPE_INVALID, MEMBER_KIND_INVALID]
+    selection: [NO_ACTIVE_RELEASE, NO_PROFILE, AMBIGUOUS_PROFILE]  # EXTRACTION_PROFILE_UNBOUND retired by D7
+    package: [PACKAGE_PROFILE_UNKNOWN, PACKAGE_EXISTS, MEMBER_SCOPE_INVALID, MEMBER_KIND_INVALID,
+      PACKAGE_MEMBERS_REQUIRED, DECLARATIONS_MEMBER_DUPLICATE]
+    undetermined_component: [SCHEDULE_NOT_PROCESSED, COVERAGE_TRIGGER_UNKNOWN, COVERAGE_TRIGGER_CONFLICT]
+  job_modes:
+    INTERPRET: selected profile has an extraction binding; conversion, interpretation run and import as today
+    CONTENT_ONLY: selected profile has extraction null; supervised conversion and artifact registration only; no run, zero model calls; member processing NOT_INTERPRETED
+  package_rules:
+    members: at least one at declaration (PACKAGE_MEMBERS_REQUIRED); append-only, never removed
+    declarations_members: at most one currently classified declarations at declaration or add-member (DECLARATIONS_MEMBER_DUPLICATE); a correction may still create two, evaluated by trigger_source.conflict
+    recompute_causes: [declared, member_added, run_imported, classification_corrected, recompute]
 
 profiles:
 - profile: {id: gl-declarations, version: 1, kind: document, label: GL declarations}
@@ -101,11 +110,17 @@ profiles:
   expected_components:
   - id: declarations
     rule: required
+    cardinality: at-most-one
     document_kind: insurance.document-kind.declarations
   - id: coverage-form
     rule: by-trigger
     document_kind: insurance.document-kind.coverage-form
-    trigger_source: {member_kind: insurance.document-kind.declarations, predicate: 'ins:coverageTrigger@v1'}
+    trigger_source:
+      member_kind: insurance.document-kind.declarations
+      predicate: 'ins:coverageTrigger@v1'
+      value_set: distinct current asserted-mode values over every member currently classified declarations
+      empty: UNDETERMINED COVERAGE_TRIGGER_UNKNOWN
+      conflict: UNDETERMINED COVERAGE_TRIGGER_CONFLICT  # more than one distinct value; no value chosen, neither form expected (D6)
     forms:
       insurance.coverage-trigger.occurrence: {scheme: iso, identifier_type: form-number, value: CG 00 01}
       insurance.coverage-trigger.claims-made: {scheme: iso, identifier_type: form-number, value: CG 00 02}
@@ -117,6 +132,6 @@ profiles:
       member_kind: insurance.document-kind.forms-schedule
       predicates: ['ins:formIdentifier@v1', 'ins:formEdition@v1']
       pairing: same assertion subject
-      processed_when: latest run of the forms-schedule member is COMPLETE
+      processed_when: latest run of the forms-schedule member is COMPLETE  # else UNDETERMINED SCHEDULE_NOT_PROCESSED; a CONTENT_ONLY schedule has no run until F0016
   absent_schedule_member: expect declarations and the trigger-matched coverage form only (F0013 rule)
   sources: [planning-mds/features/archive/F0013-insurance-core-gl-ontology/general-liability-module-design.yaml]
