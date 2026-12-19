@@ -34,6 +34,16 @@ The delivery is on `feature/F0014-document-profile-model` (base `4a00a45`): impl
 - Changed-line coverage: 92.8%.
 - Scans: secrets clean, SAST triaged, dependencies clean after the filelock floor raise, DAST 7/7.
 
+## Post-closeout CI fix (2026-12-19, PR #90)
+
+PR #90 CI (`runtime-suites`, `contracts`) failed: the five F0014 modules and seven profiles cited `planning-mds/features/F0014-document-profile-model/PRD.md`, which the G8 archive move relocated, and the G2 recompile checks ran before the move. The references now point at the archived PRD.
+
+- The module digests changed, so the exact dependency pins (`loss-run@1`, `loss-run-casualty@1`) were recomputed.
+- `insurance-documents@1` recompiles to `ontrel:sha256-a9c4dbba…` (was `3678955c…`). `foundation@1` and `insurance-gl@1` are unchanged. The release had been installed only in test databases.
+- KG recompile, coverage rewrite, drift check and `validate.py` all pass. The affected engine and neuron F0014 suites were re-run (`artifacts/postclose-*`).
+
+Lesson (DEV/Architect): authored ontology content should cite references that survive the archive move, so recompile checks belong after it as well.
+
 ## Open Follow-ups
 
 - CR-F14-01 (medium): retire or fence `enqueue_extraction` when F0015 binds templates. Owner: AI Engineer.
