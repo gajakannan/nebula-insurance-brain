@@ -500,9 +500,10 @@ adrs:
   - id: adr:0085
     label: Released Document Profiles, Declared Classification and Package Completeness
     path: planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
-    notes: 'Proposed F0014 design (plan run 2026-12-17-0595a5ba): profiles as release artifacts in insurance-documents@1;
-      DECLARED classification and single selection at submission; package completeness as recorded metadata;
-      read routes on existing content_artifact read; migration 0020; no new grant.'
+    notes: 'Accepted 2026-12-19 (F0014 feature run 2026-12-18-bfac554b, operator G4); designed in plan
+      run 2026-12-17-0595a5ba: profiles as release artifacts in insurance-documents@1; DECLARED classification
+      and single selection at submission; package completeness as recorded metadata; read routes on existing
+      content_artifact read; migration 0020; no new grant.'
     related_nodes:
       - adr:0014
       - adr:0039
@@ -807,10 +808,11 @@ capabilities:
       - planning-mds/features/archive/F0004-content-artifact-model/worked-examples.md
   - id: capability:document-profile-release
     label: Document profiles released with an exact ontology release
-    notes: Planned (F0014 Phase B, plan run 2026-12-17-0595a5ba; ADR-0085 Proposed). Profiles are document-profile-authoring/v1
-      files compiled into the artifact_slots.profiles slot of insurance-documents@1 (predecessor insurance-gl@1)
-      with five vocabulary-only modules; overlap, unknown module/code and non-TEMPLATE routes are compile
-      rejections. Not implemented.
+    notes: Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the
+      operator 2026-12-19). Designed (F0014 Phase B, plan run 2026-12-17-0595a5ba; ADR-0085 Proposed).
+      Profiles are document-profile-authoring/v1 files compiled into the artifact_slots.profiles slot
+      of insurance-documents@1 (predecessor insurance-gl@1) with five vocabulary-only modules; overlap,
+      unknown module/code and non-TEMPLATE routes are compile rejections.
     rationale:
       - adr: adr:0085
         section: D1
@@ -829,19 +831,20 @@ capabilities:
       - schema:ontology-release-manifest-v1
     source_docs:
       - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
-      - planning-mds/features/F0014-document-profile-model/PRD.md
-      - planning-mds/features/F0014-document-profile-model/document-profile-design.yaml
-      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
-      - planning-mds/features/F0014-document-profile-model/vocabulary-module-design.yaml
+      - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+      - planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml
+      - planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md
+      - planning-mds/features/archive/F0014-document-profile-model/vocabulary-module-design.yaml
   - id: capability:document-profile-selection
     label: Declared document classification and deterministic profile selection
-    notes: Planned (F0014). The trusted submitter records an append-only DECLARED classification and selects
-      exactly one active profile in the same transaction (NO_ACTIVE_RELEASE, NO_PROFILE, AMBIGUOUS_PROFILE);
+    notes: Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the
+      operator 2026-12-19). Designed (F0014). The trusted submitter records an append-only DECLARED classification
+      and selects exactly one active profile in the same transaction (NO_ACTIVE_RELEASE, NO_PROFILE, AMBIGUOUS_PROFILE);
       a profile with an extraction binding gets job mode INTERPRET, one without gets CONTENT_ONLY (supervised
       conversion and artifact registration, no run, zero model calls; rework D7). The neuron worker verifies
       the selection at lease and the importer binds the run to it. A correction recomputes the completeness
       of packages containing the version (rework D5). The submitter --classification flag stays the F0002
-      security-label input. Not implemented.
+      security-label input.
     rationale:
       - adr: adr:0085
         section: D3, D4
@@ -862,8 +865,8 @@ capabilities:
       - capability:semantic-interpretation-run
     source_docs:
       - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
-      - planning-mds/features/F0014-document-profile-model/PRD.md
-      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
+      - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+      - planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md
   - id: capability:durable-authorization-decisions
     label: Durable authorization decisions
     notes: 'Implemented in F0002 (run 2026-09-27-bb7c8d1d): AuthorizationExecution commits a schema-v1
@@ -1155,13 +1158,15 @@ capabilities:
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
   - id: capability:package-completeness
     label: 'Package completeness: expected versus received components'
-    notes: Planned (F0014; ADR-0039 decision 6). A declared package for one policy term records COMPLETE,
-      INCOMPLETE or UNDETERMINED results from the gl-policy-package profile (executes insurance.gl.constraint.expected-forms),
-      member classifications and asserted-mode schedule/trigger assertions; recomputed under a package
-      row lock on declaration, member addition, run import and classification correction (rework D5).
-      At least one member and at most one declarations member (rework D6, D8); conflicting trigger values
-      leave the coverage form UNDETERMINED (COVERAGE_TRIGGER_CONFLICT). Never a fact. Read via GET /packages/{packageId}
-      only when every member artifact is readable; an empty member set fails closed. Not implemented.
+    notes: Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the
+      operator 2026-12-19). Designed (F0014; ADR-0039 decision 6). A declared package for one policy term
+      records COMPLETE, INCOMPLETE or UNDETERMINED results from the gl-policy-package profile (executes
+      insurance.gl.constraint.expected-forms), member classifications and asserted-mode schedule/trigger
+      assertions; recomputed under a package row lock on declaration, member addition, run import and
+      classification correction (rework D5). At least one member and at most one declarations member (rework
+      D6, D8); conflicting trigger values leave the coverage form UNDETERMINED (COVERAGE_TRIGGER_CONFLICT).
+      Never a fact. Read via GET /packages/{packageId} only when every member artifact is readable; an
+      empty member set fails closed.
     rationale:
       - adr: adr:0085
         section: D5, D6
@@ -1182,9 +1187,9 @@ capabilities:
       - schema:scoped-identifier-v1
     source_docs:
       - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
-      - planning-mds/features/F0014-document-profile-model/PRD.md
-      - planning-mds/features/F0014-document-profile-model/document-profile-design.yaml
-      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
+      - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+      - planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml
+      - planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md
   - id: capability:parse-once-content-artifact
     label: Parse-once content artifact
     notes: 'As built (F0005, 2026-10-28): Docling converts in a supervised conversion-only child with
@@ -1587,6 +1592,20 @@ endpoints:
     source_docs:
       - planning-mds/api/brain-api.yaml
       - planning-mds/features/archive/F0004-content-artifact-model/feature-assembly-plan.md
+  - id: endpoint:content-artifact-profile-get
+    label: GET /content/{artifactId}/profile
+    method: GET
+    notes: F0014-S0007 AC1 (ADR-0085 D6). Current declared classification, its supersession history and
+      every recorded selection or refusal under the existing content-artifact read decision; recorded
+      rows only. Implemented in feature run 2026-12-18-bfac554b.
+    related_nodes:
+      - capability:authorization-enforcement
+      - capability:document-profile-selection
+      - schema:document-profile-read-v1
+    resource: content_artifact
+    route: /content/{artifactId}/profile
+    source_docs:
+      - planning-mds/api/brain-api.yaml
   - id: endpoint:fact-commit
     label: POST /facts/{factSlotId}/commits
     method: POST
@@ -1619,6 +1638,20 @@ endpoints:
     related_nodes:
       - capability:runtime-roots-and-toolchain
     route: /health
+    source_docs:
+      - planning-mds/api/brain-api.yaml
+  - id: endpoint:package-completeness-get
+    label: GET /packages/{packageId}
+    method: GET
+    notes: F0014-S0007 AC2/AC3 (ADR-0085 D6, rework D8). Latest recorded completeness result; read on
+      every member artifact must allow; an empty member set is a 404 before any decision; never recomputes.
+      Implemented in feature run 2026-12-18-bfac554b.
+    related_nodes:
+      - capability:authorization-enforcement
+      - capability:package-completeness
+      - schema:package-completeness-v1
+    resource: content_artifact
+    route: /packages/{packageId}
     source_docs:
       - planning-mds/api/brain-api.yaml
   - id: endpoint:review-decisions-submit
@@ -1963,9 +1996,10 @@ entities:
       - planning-mds/features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/feature-assembly-plan.md
   - id: entity:document-classification
     label: Document classification
-    notes: Planned (F0014 Phase B; migration 0020 design). Append-only DECLARED classification of a document
-      version (document kind, line of business, form identifier/edition), keyed by the minted artifact
-      and version IDs; corrections supersede with reason corrected.
+    notes: Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the
+      operator 2026-12-19). Designed (F0014 Phase B; migration 0020 design). Append-only DECLARED classification
+      of a document version (document kind, line of business, form identifier/edition), keyed by the minted
+      artifact and version IDs; corrections supersede with reason corrected.
     related_entities:
       - entity:content-artifact
       - entity:principal
@@ -1973,8 +2007,8 @@ entities:
       - adr:0085
     source_docs:
       - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
-      - planning-mds/features/F0014-document-profile-model/PRD.md
-      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
+      - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+      - planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md
   - id: entity:document-date-candidate
     label: Document-date candidate
     notes: Implemented F0004 append-only dated candidate with exact CONTENT line/hash/quote or trusted
@@ -2005,8 +2039,9 @@ entities:
       - planning-mds/features/archive/F0004-content-artifact-model/persistence-design.sql
   - id: entity:document-package
     label: Document package
-    notes: Planned (F0014 Phase B; migration 0020 design). Declared set of document versions for one policy
-      term (scoped policy identifier, term start/end) and its package profile.
+    notes: Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the
+      operator 2026-12-19). Designed (F0014 Phase B; migration 0020 design). Declared set of document
+      versions for one policy term (scoped policy identifier, term start/end) and its package profile.
     related_entities:
       - entity:document-profile
       - entity:policy-term
@@ -2014,26 +2049,28 @@ entities:
       - adr:0085
     source_docs:
       - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
-      - planning-mds/features/F0014-document-profile-model/PRD.md
-      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
+      - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+      - planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md
   - id: entity:document-profile
     label: Document profile
-    notes: Planned (F0014 Phase B; migration 0020 design). Installed immutable profile row (tenant/KB,
-      release, profile ID, version, kind, digest, normalized) written when a release with profiles is
-      installed.
+    notes: Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the
+      operator 2026-12-19). Designed (F0014 Phase B; migration 0020 design). Installed immutable profile
+      row (tenant/KB, release, profile ID, version, kind, digest, normalized) written when a release with
+      profiles is installed.
     related_entities:
       - entity:ontology-release
     related_nodes:
       - adr:0085
     source_docs:
       - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
-      - planning-mds/features/F0014-document-profile-model/PRD.md
-      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
+      - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+      - planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md
   - id: entity:document-profile-selection
     label: Document profile selection
-    notes: 'Planned (F0014 Phase B; migration 0020 design). Outcome of selecting one released profile
-      for a submission: SELECTED with resolved modules and extraction binding, or REJECTED with a reason;
-      referenced by the job payload and the interpretation run.'
+    notes: 'Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the
+      operator 2026-12-19). Designed (F0014 Phase B; migration 0020 design). Outcome of selecting one
+      released profile for a submission: SELECTED with resolved modules and extraction binding, or REJECTED
+      with a reason; referenced by the job payload and the interpretation run.'
     related_entities:
       - entity:document-classification
       - entity:document-profile
@@ -2042,8 +2079,8 @@ entities:
       - adr:0085
     source_docs:
       - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
-      - planning-mds/features/F0014-document-profile-model/PRD.md
-      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
+      - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+      - planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md
   - id: entity:fact-slot
     label: Fact slot
     notes: 'Canonical semantic identity of one fact about an entity (for example the EachOccurrence limit
@@ -2336,9 +2373,10 @@ entities:
       - planning-mds/features/archive/F0012-foundation-ontology/README.md
   - id: entity:package-completeness-result
     label: Package completeness result
-    notes: Planned (F0014 Phase B; migration 0020 design). Sequenced append-only result (COMPLETE, INCOMPLETE,
-      UNDETERMINED) with expected/received/missing/undetermined components, member processing state and
-      source freshness; never a fact.
+    notes: Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the
+      operator 2026-12-19). Designed (F0014 Phase B; migration 0020 design). Sequenced append-only result
+      (COMPLETE, INCOMPLETE, UNDETERMINED) with expected/received/missing/undetermined components, member
+      processing state and source freshness; never a fact.
     related_entities:
       - entity:assertion
       - entity:document-package
@@ -2346,8 +2384,8 @@ entities:
       - adr:0085
     source_docs:
       - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
-      - planning-mds/features/F0014-document-profile-model/PRD.md
-      - planning-mds/features/F0014-document-profile-model/feature-assembly-plan.md
+      - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+      - planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md
   - id: entity:policy-term
     label: Insurance policy term
     notes: A particular period of an identified policy. Preserve issuer-scoped policy identifiers, scoped
@@ -2739,6 +2777,28 @@ migrations:
       - entity:ontology-module-version
       - entity:ontology-release
       - entity:ontology-release-module
+  - id: migration:f0014-document-profiles
+    label: F0014 document profiles, declared classification, selection and package completeness (revision
+      0020)
+    path: engine/migrations/versions/0020_f0014_document_profiles.py
+    notes: Adds six tenant/KB-owned append-only tables (document_profile, document_classification, document_profile_selection,
+      document_package, document_package_member, package_completeness_result) with composite owner FKs,
+      UPDATE/DELETE/TRUNCATE refusal triggers, first-row and successor partial unique indexes for classification
+      chains, and a deferred constraint trigger refusing a package without a member (rework D8). Adds
+      nullable semantic_interpretation_run.document_profile_selection_id (legacy runs untouched) and widens
+      ck_document_job_event_reason with profile_selection_changed (G0 R15). Downgrade refuses under ACCESS
+      EXCLUSIVE locks while any F0014 row, bound run or new-reason event exists. Implemented in feature
+      run 2026-12-18-bfac554b.
+    related_nodes:
+      - adr:0085
+      - capability:document-profile-release
+      - capability:document-profile-selection
+      - capability:package-completeness
+      - entity:document-classification
+      - entity:document-package
+      - entity:document-profile
+      - entity:document-profile-selection
+      - entity:package-completeness-result
   - id: migration:f0021-browser-sessions
     label: F0021 browser login attempts, server-side sessions, append-only session events and rejection
       windows (revision 0018)
@@ -3072,6 +3132,24 @@ schemas:
       - capability:document-date-provenance
       - entity:document-date-candidate
       - entity:document-date-selection
+  - id: schema:document-profile-authoring-v1
+    label: Document profile authoring contract
+    path: planning-mds/schemas/document-profile-authoring-v1.schema.json
+    related_nodes:
+      - adr:0085
+      - capability:document-profile-release
+    source_docs:
+      - planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml
+      - planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md
+  - id: schema:document-profile-read-v1
+    label: Document profile read payload (classification history and selections)
+    path: planning-mds/schemas/document-profile-read-v1.schema.json
+    related_nodes:
+      - adr:0085
+      - capability:document-profile-selection
+    source_docs:
+      - planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml
+      - planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md
   - id: schema:fact-answer-v1
     label: Fact Answer V1
     path: planning-mds/schemas/fact-answer-v1.schema.json
@@ -3222,6 +3300,15 @@ schemas:
     source_docs:
       - planning-mds/features/archive/F0012-foundation-ontology/contract-inventory.yaml
       - planning-mds/features/archive/F0012-foundation-ontology/feature-assembly-plan.md
+  - id: schema:package-completeness-v1
+    label: Package completeness read payload
+    path: planning-mds/schemas/package-completeness-v1.schema.json
+    related_nodes:
+      - adr:0085
+      - capability:package-completeness
+    source_docs:
+      - planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml
+      - planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md
   - id: schema:problem-details
     label: ProblemDetails
     path: planning-mds/schemas/problem-details.schema.json

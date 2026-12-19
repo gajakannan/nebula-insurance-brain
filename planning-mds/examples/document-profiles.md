@@ -1,6 +1,6 @@
 # Document profiles, declared classification, selection and package completeness (F0014)
 
-Synthetic teaching examples for the F0014 runtime (v0.1A; [ADR-0085](../architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md), Proposed). Expected outcomes were authored from the [PRD](../features/F0014-document-profile-model/PRD.md) and stories, not from the implementation. The observed reproduction is `scripts/validation/f0014_profile_cases.py` (F0014-S0008); its receipt is recorded in the feature run's operations evidence. None of these examples is in a frozen holdout, and none is a real document.
+Synthetic teaching examples for the F0014 runtime (v0.1A; [ADR-0085](../architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md), Proposed). Expected outcomes were authored from the [PRD](../features/archive/F0014-document-profile-model/PRD.md) and stories, not from the implementation. The observed reproduction is `scripts/validation/f0014_profile_cases.py` (F0014-S0008); its receipt is recorded in the feature run's operations evidence. None of these examples is in a frozen holdout, and none is a real document.
 
 ## EX-DOCPROF-001 — Document profile
 
@@ -10,7 +10,7 @@ Synthetic teaching examples for the F0014 runtime (v0.1A; [ADR-0085](../architec
 
 **Boundary:** A profile with a section routed `OPEN` validates as stored data, but compiling it into a v0.1 release is refused with `ROUTE_NOT_ACTIVATED`, naming F0066's parity gate. Changing a released profile without a new version is refused with `PROFILE_VERSION_CONFLICT`.
 
-**Owners:** [F0014-S0001](../features/F0014-document-profile-model/F0014-S0001-author-and-validate-document-profiles.md), [F0014-S0003](../features/F0014-document-profile-model/F0014-S0003-release-profiles-with-an-exact-ontology-release.md); contract `document-profile-authoring-v1` ([schema](../schemas/document-profile-authoring-v1.schema.json)).
+**Owners:** [F0014-S0001](../features/archive/F0014-document-profile-model/F0014-S0001-author-and-validate-document-profiles.md), [F0014-S0003](../features/archive/F0014-document-profile-model/F0014-S0003-release-profiles-with-an-exact-ontology-release.md); contract `document-profile-authoring-v1` ([schema](../schemas/document-profile-authoring-v1.schema.json)).
 
 ## EX-DOCPROF-002 — Document classification assertion
 
@@ -20,7 +20,7 @@ Synthetic teaching examples for the F0014 runtime (v0.1A; [ADR-0085](../architec
 
 **Boundary:** Re-submitting the same bytes as a loss run without a change reason is refused (`CHANGE_REASON_REQUIRED`). With `corrected` and a rationale, the new record supersedes the old one; the old record stays readable with its superseded-by link, and no job is enqueued.
 
-**Owners:** [F0014-S0004](../features/F0014-document-profile-model/F0014-S0004-declare-document-classification-at-intake.md); read contract `document-profile-read-v1` ([schema](../schemas/document-profile-read-v1.schema.json)).
+**Owners:** [F0014-S0004](../features/archive/F0014-document-profile-model/F0014-S0004-declare-document-classification-at-intake.md); read contract `document-profile-read-v1` ([schema](../schemas/document-profile-read-v1.schema.json)).
 
 ## EX-DOCPROF-003 — Profile selection
 
@@ -30,7 +30,7 @@ Synthetic teaching examples for the F0014 runtime (v0.1A; [ADR-0085](../architec
 
 **Boundary:** A property endorsement matches no released profile: the selection records `NO_PROFILE` and no job is enqueued. A knowledge base with no active release records no classification at all (`NO_ACTIVE_RELEASE`); two matching profiles record `AMBIGUOUS_PROFILE`. No default profile is ever used.
 
-**Owners:** [F0014-S0005](../features/F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md); read contract `document-profile-read-v1`.
+**Owners:** [F0014-S0005](../features/archive/F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md); read contract `document-profile-read-v1`.
 
 ## EX-DOCPROF-004 — Package completeness
 
@@ -40,4 +40,4 @@ Synthetic teaching examples for the F0014 runtime (v0.1A; [ADR-0085](../architec
 
 **Boundary:** A forms schedule without a `COMPLETE` run leaves the scheduled forms `UNDETERMINED` (`SCHEDULE_NOT_PROCESSED`); two distinct coverage-trigger values across declarations members leave the coverage form `UNDETERMINED` (`COVERAGE_TRIGGER_CONFLICT`), and no trigger is chosen. A package with two members classified declarations, or with no member, is refused. No FactSlot answer, canonical fact or negative coverage fact is written.
 
-**Owners:** [F0014-S0006](../features/F0014-document-profile-model/F0014-S0006-record-expected-versus-received-package-components.md), [EX-OWN-002](source-authority-and-information-state.md#ex-own-002--listed-endorsement-not-supplied); read contract `package-completeness-v1` ([schema](../schemas/package-completeness-v1.schema.json)).
+**Owners:** [F0014-S0006](../features/archive/F0014-document-profile-model/F0014-S0006-record-expected-versus-received-package-components.md), [EX-OWN-002](source-authority-and-information-state.md#ex-own-002--listed-endorsement-not-supplied); read contract `package-completeness-v1` ([schema](../schemas/package-completeness-v1.schema.json)).

@@ -1,15 +1,15 @@
 version: 0
-generated_at: '2026-12-15T03:38:38+00:00'
+generated_at: '2026-12-19T22:25:46+00:00'
 summary:
-  total_decisions: 39
+  total_decisions: 41
   by_kind:
     DECISION: 0
     SUPERSEDES: 0
     TRADEOFF: 0
-    WHY: 39
-  resolved_node_count: 19
-  resolved_symbol_count: 34
-  ambiguous_count: 0
+    WHY: 41
+  resolved_node_count: 21
+  resolved_symbol_count: 36
+  ambiguous_count: 3
 decisions:
 - id: decision:engine-apps-api-src-brain-api-contract-openapi-l12-why
   file: engine/apps/api/src/brain_api/contract_openapi.py
@@ -95,6 +95,13 @@ decisions:
     an
   resolved_node: capability:change-reason-governance
   resolved_symbol: symbol:capability-change-reason-governance:0019-f0010-change-reason-check.upgrade
+- id: decision:engine-migrations-versions-0020-f0014-document-profiles-l312-why
+  file: engine/migrations/versions/0020_f0014_document_profiles.py
+  line: 312
+  kind: WHY
+  text: ACCESS EXCLUSIVE in a fixed order makes the emptiness check and the
+  resolved_node: migration:f0014-document-profiles
+  resolved_symbol: symbol:migration-f0014-document-profiles:0020-f0014-document-profiles.downgrade
 - id: decision:engine-packages-brain-contracts-src-brain-contracts-assertions-l155-why
   file: engine/packages/brain-contracts/src/brain_contracts/assertions.py
   line: 155
@@ -254,19 +261,28 @@ decisions:
   line: 39
   kind: WHY
   text: failures before a ready bundle may reconvert once (S0002-AC3); never after.
-  resolved_node: capability:parse-once-content-artifact
+  resolved_node: capability:document-profile-selection
+  candidate_nodes:
+  - capability:document-profile-selection
+  - capability:parse-once-content-artifact
 - id: decision:neuron-packages-brain-ingestion-src-brain-ingestion-document-worker-l45-why
   file: neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py
   line: 45
   kind: WHY
   text: another attempt cannot change these outcomes, so they are terminal.
-  resolved_node: capability:parse-once-content-artifact
-- id: decision:neuron-packages-brain-ingestion-src-brain-ingestion-document-worker-l74-why
+  resolved_node: capability:document-profile-selection
+  candidate_nodes:
+  - capability:document-profile-selection
+  - capability:parse-once-content-artifact
+- id: decision:neuron-packages-brain-ingestion-src-brain-ingestion-document-worker-l76-why
   file: neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py
-  line: 74
+  line: 76
   kind: WHY
   text: jobs submitted before pipeline selection were processed by Graph's direct
-  resolved_node: capability:parse-once-content-artifact
+  resolved_node: capability:document-profile-selection
+  candidate_nodes:
+  - capability:document-profile-selection
+  - capability:parse-once-content-artifact
 - id: decision:scripts-contracts-generate-l74-why
   file: scripts/contracts/generate.py
   line: 74
@@ -274,9 +290,16 @@ decisions:
   text: UUID/datetime codegen specializations normalize wire strings.
   resolved_node: capability:offline-contract-bundle
   resolved_symbol: symbol:capability-offline-contract-bundle:generate.rewrite-schema
-- id: decision:scripts-ops-verify-content-l197-why
+- id: decision:scripts-ops-verify-content-l182-why
   file: scripts/ops/verify_content.py
-  line: 197
+  line: 182
+  kind: WHY
+  text: select only columns every revision has; a later additive column
+  resolved_node: capability:backup-and-restore
+  resolved_symbol: symbol:capability-backup-and-restore:verify-content.snapshot
+- id: decision:scripts-ops-verify-content-l206-why
+  file: scripts/ops/verify_content.py
+  line: 206
   kind: WHY
   text: hash the columns this revision actually has. Mapped
   resolved_node: capability:backup-and-restore

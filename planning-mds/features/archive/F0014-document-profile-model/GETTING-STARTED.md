@@ -1,6 +1,6 @@
 # F0014 — Document Profile model — Getting Started
 
-**Status:** Implemented in feature run `2026-12-18-bfac554b`. The commands below were run in that run's validation containers, against the local Compose PostgreSQL. Its evidence is under `planning-mds/operations/evidence/runs/2026-12-18-bfac554b/`.
+**Status:** Done / Archived 2026-12-19; implemented in feature run `2026-12-18-bfac554b`. The commands below were run in that run's validation containers, against the local Compose PostgreSQL. Its evidence is under `planning-mds/operations/evidence/runs/2026-12-18-bfac554b/`.
 
 ## Prerequisites
 
@@ -62,4 +62,5 @@ Exit codes from `worker_cli`: 5 is a named F0014 refusal (the reason is printed)
 - A package is never `COMPLETE` while its forms schedule has no `COMPLETE` run with entries. Until F0016 exists, schedule entries are seeded through assertion admission, in the isolated proof database only.
 - A classification correction recomputes every package containing the document version in the same transaction. Every recompute locks the package row first.
 - `--declare-package` needs at least one `--member`, and a second declarations member is refused. Members are never removed.
+- A correction rationale is returned to anyone who can read the artifact: keep it factual and free of sensitive content (SEC-F14-03).
 - Only `TEMPLATE` sections can be released in v0.1 (`ROUTE_NOT_ACTIVATED` names F0066's parity gate).

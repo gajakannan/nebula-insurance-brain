@@ -4,7 +4,7 @@
 **Feature Name:** Document Profile model
 **Priority:** Critical
 **Phase:** MVP — v0.1A
-**Status:** Phase A approved 2026-12-18 by operator token `approve-phase-a` (plan run `2026-12-17-0595a5ba`); Phase B approved 2026-12-18 by operator token `approve-phase-b` ([assembly plan](feature-assembly-plan.md), proposed [ADR-0085](../../architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md); story amendments R1–R6)
+**Status:** Phase A approved 2026-12-18 by operator token `approve-phase-a` (plan run `2026-12-17-0595a5ba`); Phase B approved 2026-12-18 by operator token `approve-phase-b` ([assembly plan](feature-assembly-plan.md), proposed [ADR-0085](../../../architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md); story amendments R1–R6)
 **Plan Run:** `2026-12-17-0595a5ba` (A+B, new); rework `2026-12-17-7291e063` (A+B, existing) after plan review `2026-12-17-dc5ddcff` — operator decisions D5–D8, 57 ACs; Phase A re-approved 2026-12-18 by operator token `approve-phase-a`; Phase B re-approved 2026-12-18 by operator token `approve-phase-b` (reconciliation R7–R10)
 
 ## Feature Statement
@@ -15,7 +15,7 @@
 
 ## Business Objective
 
-- **Goal:** deliver the document-profile model of master blueprint §§7, 8, 83 and the package-completeness half of §107.4 under [ADR-0014](../../architecture/decisions/ADR-0014-document-profiles-drive-interpretation.md) and [ADR-0039](../../architecture/decisions/ADR-0039-typed-insurance-values-and-completeness.md) rule 6, so that F0015 compiles extraction profiles from a released profile, F0016 pins every run to one, and F0022/F0023 can show an incomplete package.
+- **Goal:** deliver the document-profile model of master blueprint §§7, 8, 83 and the package-completeness half of §107.4 under [ADR-0014](../../../architecture/decisions/ADR-0014-document-profiles-drive-interpretation.md) and [ADR-0039](../../../architecture/decisions/ADR-0039-typed-insurance-values-and-completeness.md) rule 6, so that F0015 compiles extraction profiles from a released profile, F0016 pins every run to one, and F0022/F0023 can show an incomplete package.
 - **Baseline:** no document profile exists. A document job carries a hand-typed `profile_id`/`profile_version` pair in its payload, and the interpretation run copies it as free text. The `ontology-release-manifest/v1` schema reserves an empty `profiles` slot (F0012). F0013 declared the GL expected-forms rule for a "F0014 package completeness" consumer, but nothing executes it. No loss-run vocabulary exists; insurance-core declares `Claim` and `Loss` as vocabulary only.
 - **Target:** all 57 ACs across eight stories have observed evidence in the later feature run. Zero interpretation jobs start without a selected released profile; zero runs whose profile identity differs from the selection; zero negative facts created from a missing package component; zero ambiguous or default profile selections.
 
@@ -102,7 +102,7 @@ All 57 ACs pass with later observed evidence. Byte-identical recompilation of th
 
 ## Risks & Assumptions
 
-**Operator decisions at G1 (2026-12-17),** recorded in the run's [gate decisions](../../operations/evidence/runs/2026-12-17-0595a5ba/gate-decisions.md):
+**Operator decisions at G1 (2026-12-17),** recorded in the run's [gate decisions](../../../operations/evidence/runs/2026-12-17-0595a5ba/gate-decisions.md):
 
 - **D1 delivery depth:** runtime selection, database records and a read-only HTTP route; no UI.
 - **D2 classification authority:** declared at intake by the submitting principal; recorded with basis `DECLARED`; corrections supersede through F0009 lineage; no classifier.
@@ -111,7 +111,7 @@ All 57 ACs pass with later observed evidence. Byte-identical recompilation of th
 - **D3b loss-run lines:** property, casualty and workers compensation (base, two extensions, one conditional module).
 - **D4 package completeness:** declared package for one policy term; expected = profile components plus scheduled forms; `UNDETERMINED` until schedule entries exist; missing → `INCOMPLETE`, never a negative fact.
 
-**Operator decisions at G1 of rework run `2026-12-17-7291e063` (2026-12-17),** answering plan review `2026-12-17-dc5ddcff` findings PM-01, PM-02, ARCH-001 and ARCH-002; recorded in that run's [gate decisions](../../operations/evidence/runs/2026-12-17-7291e063/gate-decisions.md):
+**Operator decisions at G1 of rework run `2026-12-17-7291e063` (2026-12-17),** answering plan review `2026-12-17-dc5ddcff` findings PM-01, PM-02, ARCH-001 and ARCH-002; recorded in that run's [gate decisions](../../../operations/evidence/runs/2026-12-17-7291e063/gate-decisions.md):
 
 - **D5 correction freshness (PM-01):** an accepted classification correction recomputes, in its own transaction, the completeness of every package that contains the corrected document version. The recompute is metadata only: digest-gated, append-only, no interpretation job, and existing runs keep their selections.
 - **D6 declarations cardinality and trigger conflict (PM-02):** a package has at most one declarations member; a second is refused `DECLARATIONS_MEMBER_DUPLICATE`. When the current asserted coverage-trigger values across the declarations members contain more than one distinct value, the coverage-form component is `UNDETERMINED` with reason `COVERAGE_TRIGGER_CONFLICT`. Nebula never chooses a value and never requires both forms.
@@ -139,7 +139,7 @@ All 57 ACs pass with later observed evidence. Byte-identical recompilation of th
 
 ## Dependencies
 
-Direct: [F0004](../archive/F0004-content-artifact-model/README.md) (content artifacts and document versions, Done), [F0012](../archive/F0012-foundation-ontology/README.md) (authoring and release runtime, Done) and [F0013](../archive/F0013-insurance-core-gl-ontology/README.md) (insurance-core and GL modules and the expected-forms rule, Done). Kernel carry-ins: F0002 authority and audit, F0006 assertion admission, F0009 correction lineage, F0010 governed change reasons, F0011 offline contracts, F0021 session-authenticated API. Dependency evidence references and audit-pending notes are in the run's [artifact trace](../../operations/evidence/runs/2026-12-17-0595a5ba/artifact-trace.md). Downstream consumers F0015, F0016, F0022, F0023, F0024, F0031 and F0066 are not prerequisites.
+Direct: [F0004](../../F0004-content-artifact-model/README.md) (content artifacts and document versions, Done), [F0012](../../F0012-foundation-ontology/README.md) (authoring and release runtime, Done) and [F0013](../../F0013-insurance-core-gl-ontology/README.md) (insurance-core and GL modules and the expected-forms rule, Done). Kernel carry-ins: F0002 authority and audit, F0006 assertion admission, F0009 correction lineage, F0010 governed change reasons, F0011 offline contracts, F0021 session-authenticated API. Dependency evidence references and audit-pending notes are in the run's [artifact trace](../../../operations/evidence/runs/2026-12-17-0595a5ba/artifact-trace.md). Downstream consumers F0015, F0016, F0022, F0023, F0024, F0031 and F0066 are not prerequisites.
 
 ## Related Stories
 
@@ -160,4 +160,4 @@ No implementation or rollout is authorized by this planning checkpoint. After Ph
 
 ## Sources
 
-[BLUEPRINT](../../BLUEPRINT.md) §§0–4.11; [master blueprint](../../architecture/master-blueprint.md) §§7, 8, 28, 83, 106.3, 107.4, 112; the dated amendments in [README](README.md); [ADR-0014](../../architecture/decisions/ADR-0014-document-profiles-drive-interpretation.md), [ADR-0039](../../architecture/decisions/ADR-0039-typed-insurance-values-and-completeness.md), [ADR-0045](../../architecture/decisions/ADR-0045-ontology-release-compatibility.md), [ADR-0055](../../architecture/decisions/ADR-0055-local-inference-profile-phi-4-mini-on-vllm.md), [ADR-0063](../../architecture/decisions/ADR-0063-open-statements-and-signature-alignment.md), [ADR-0074](../../architecture/decisions/ADR-0074-local-document-job-execution-controls.md), [ADR-0081](../../architecture/decisions/ADR-0081-foundation-ontology-authoring-and-release-runtime.md), [ADR-0084](../../architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md); [F0013 expected-forms rule](../archive/F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md); [EX-OWN-002](../../examples/source-authority-and-information-state.md#ex-own-002--listed-endorsement-not-supplied); [glossary](../../domain/glossary.md). No external insurance or regulatory authority is asserted; ISO form numbers are cited as identifiers only.
+[BLUEPRINT](../../../BLUEPRINT.md) §§0–4.11; [master blueprint](../../../architecture/master-blueprint.md) §§7, 8, 28, 83, 106.3, 107.4, 112; the dated amendments in [README](README.md); [ADR-0014](../../../architecture/decisions/ADR-0014-document-profiles-drive-interpretation.md), [ADR-0039](../../../architecture/decisions/ADR-0039-typed-insurance-values-and-completeness.md), [ADR-0045](../../../architecture/decisions/ADR-0045-ontology-release-compatibility.md), [ADR-0055](../../../architecture/decisions/ADR-0055-local-inference-profile-phi-4-mini-on-vllm.md), [ADR-0063](../../../architecture/decisions/ADR-0063-open-statements-and-signature-alignment.md), [ADR-0074](../../../architecture/decisions/ADR-0074-local-document-job-execution-controls.md), [ADR-0081](../../../architecture/decisions/ADR-0081-foundation-ontology-authoring-and-release-runtime.md), [ADR-0084](../../../architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md); [F0013 expected-forms rule](../../F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md); [EX-OWN-002](../../../examples/source-authority-and-information-state.md#ex-own-002--listed-endorsement-not-supplied); [glossary](../../../domain/glossary.md). No external insurance or regulatory authority is asserted; ISO form numbers are cited as identifiers only.

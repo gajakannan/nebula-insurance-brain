@@ -1,11 +1,12 @@
 id: capability:package-completeness
 label: 'Package completeness: expected versus received components'
-notes: Planned (F0014; ADR-0039 decision 6). A declared package for one policy term records COMPLETE, INCOMPLETE or UNDETERMINED
-  results from the gl-policy-package profile (executes insurance.gl.constraint.expected-forms), member classifications
-  and asserted-mode schedule/trigger assertions; recomputed under a package row lock on declaration, member addition, run
-  import and classification correction (rework D5). At least one member and at most one declarations member (rework D6,
-  D8); conflicting trigger values leave the coverage form UNDETERMINED (COVERAGE_TRIGGER_CONFLICT). Never a fact. Read via
-  GET /packages/{packageId} only when every member artifact is readable; an empty member set fails closed. Not implemented.
+notes: Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the operator 2026-12-19).
+  Designed (F0014; ADR-0039 decision 6). A declared package for one policy term records COMPLETE, INCOMPLETE or UNDETERMINED
+  results from the gl-policy-package profile (executes insurance.gl.constraint.expected-forms), member classifications and
+  asserted-mode schedule/trigger assertions; recomputed under a package row lock on declaration, member addition, run import
+  and classification correction (rework D5). At least one member and at most one declarations member (rework D6, D8); conflicting
+  trigger values leave the coverage form UNDETERMINED (COVERAGE_TRIGGER_CONFLICT). Never a fact. Read via GET /packages/{packageId}
+  only when every member artifact is readable; an empty member set fails closed.
 source_docs:
 - F0014/feature-assembly-plan.md
 - F0014/PRD.md

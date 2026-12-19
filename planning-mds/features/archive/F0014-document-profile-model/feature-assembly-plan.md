@@ -5,7 +5,7 @@
 **Status:** Phase B approved 2026-12-18 by operator token `approve-phase-b` (R1–R6 confirmed; plan run `2026-12-17-0595a5ba`); re-approved 2026-12-18 by operator token `approve-phase-b` (R7–R10 confirmed; rework run `2026-12-17-7291e063`)
 **Plan Run:** 2026-12-17-0595a5ba (A+B, new); rework 2026-12-17-7291e063 (A+B, existing) after plan review 2026-12-17-dc5ddcff
 **Requirements:** Phase A approved 2026-12-18 (operator token `approve-phase-a`) and re-approved 2026-12-18 in rework run 2026-12-17-7291e063; eight stories, 57 ACs; G1 decisions D1–D4, D3a, D3b, rework decisions D5–D8; assumptions A1–A13.
-**Governing design:** [ADR-0085](../../architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md) (Proposed), on the as-built F0012 release runtime ([ADR-0081](../../architecture/decisions/ADR-0081-foundation-ontology-authoring-and-release-runtime.md)) and F0013 modules ([ADR-0084](../../architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md)).
+**Governing design:** [ADR-0085](../../../architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md) (Proposed), on the as-built F0012 release runtime ([ADR-0081](../../../architecture/decisions/ADR-0081-foundation-ontology-authoring-and-release-runtime.md)) and F0013 modules ([ADR-0084](../../../architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md)).
 
 ## Overview
 

@@ -5,7 +5,7 @@
 **Title:** Author vocabulary-only loss-run modules
 **Priority:** High
 **Phase:** MVP — v0.1A
-**Status:** Not Started
+**Status:** Done
 
 ## User Story
 
@@ -60,7 +60,7 @@ No open business-rule question. Operator decisions D3a, D3b and PM assumption A1
 
 ## Definition of Done
 
-- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [x] Every AC above has a concrete observed proof in the later feature run (run `2026-12-18-bfac554b`).
 - [ ] A §8 concept-to-term mapping list with each source and any omission reason.
 - [ ] Documentation and tracker state reflect observed results.
 - [ ] Required story-level review provenance is appended to STATUS.md in the feature action.

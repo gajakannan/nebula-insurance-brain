@@ -45,7 +45,9 @@ No screen, component or style changed, so the UX audit and theme checks do not a
 
 All 57 ACs have an observed proof (`test-plan.md` AC map): S0001 7/7, S0002 6/6, S0003 7/7, S0004 7/7, S0005 8/8, S0006 11/11, S0007 6/6, S0008 5/5.
 
-## Recommendations (non-blocking)
+## Recommendations
 
-- **QE-F14-01 (low):** `worker_cli.py` changed lines are 35/70 covered. The package commands are proved through the functions `main()` calls (`declare_package`, `add_package_member`, `recompute_package`), not through `main()`. Add CLI-level cases. Owner: QE; next F0014-touching change or F0026.
-- **QE-F14-02 (low):** the converter stand-in replaces process isolation in the F0014 proofs. Isolation remains F0005's proof; CI keeps that suite. Owner: QE; informational.
+Non-blocking; each is deferred with an owner and follow-up and needs the PM Acceptance Line in `pm-closeout.md`.
+
+- [low] QE-F14-01 CLI-level cases for the package commands in worker_cli main — owner: Quality Engineer; follow-up: next F0014-touching change or F0026; non-blocking
+- [low] QE-F14-02 converter stand-in replaces process isolation in F0014 proofs — owner: Quality Engineer; follow-up: informational; F0005 suite keeps isolation proof; non-blocking

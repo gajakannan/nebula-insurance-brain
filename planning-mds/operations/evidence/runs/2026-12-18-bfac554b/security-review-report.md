@@ -45,3 +45,12 @@ The first bandit attempt ran on Python 3.14 and could not parse any file; it is 
 ## Recommendation
 
 APPROVE. No critical or high finding. The low items carry owners and follow-ups.
+
+## Recommendations
+
+Non-blocking; each is deferred with an owner and follow-up and needs the PM Acceptance Line in `pm-closeout.md`.
+
+- [low] SEC-F14-01 provisioning precedes the ingest decision for new artifacts (pre-existing F0002) — owner: Security Reviewer; follow-up: F0026 AuthX negative tests; non-blocking
+- [low] SEC-F14-02 package read timing between unknown and denied IDs — owner: Security Reviewer; follow-up: F0026; non-blocking
+- [low] SEC-F14-03 operator guidance that correction rationales carry no sensitive content — owner: Product Manager; follow-up: GETTING-STARTED update at G8; non-blocking
+- [low] SEC-F14-04 pre-existing moderate semver ReDoS in the experience toolchain — owner: Frontend Developer; follow-up: next frontend dependency refresh; non-blocking

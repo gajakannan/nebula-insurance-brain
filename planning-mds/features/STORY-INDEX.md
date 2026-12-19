@@ -177,14 +177,14 @@ Auto-generated index of all user stories across feature folders.
 
 | Story ID | Title | Priority | Phase | Persona |
 |----------|-------|----------|-------|---------|
-| [F0014-S0001](./F0014-document-profile-model/F0014-S0001-author-and-validate-document-profiles.md) | Author and validate document profiles | Critical | MVP — v0.1A | domain steward (Sameer) |
-| [F0014-S0002](./F0014-document-profile-model/F0014-S0002-author-vocabulary-only-loss-run-modules.md) | Author vocabulary-only loss-run modules | High | MVP — v0.1A | domain steward (Sameer) |
-| [F0014-S0003](./F0014-document-profile-model/F0014-S0003-release-profiles-with-an-exact-ontology-release.md) | Release profiles with an exact ontology release | Critical | MVP — v0.1A | domain steward (Sameer) |
-| [F0014-S0004](./F0014-document-profile-model/F0014-S0004-declare-document-classification-at-intake.md) | Declare document classification at intake | Critical | MVP — v0.1A | document intelligence engineer (Mateo) |
-| [F0014-S0005](./F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md) | Select one released profile before extraction | Critical | MVP — v0.1A | document intelligence engineer (Mateo) |
-| [F0014-S0006](./F0014-document-profile-model/F0014-S0006-record-expected-versus-received-package-components.md) | Record expected versus received package components | Critical | MVP — v0.1A | document intelligence engineer (Mateo) |
-| [F0014-S0007](./F0014-document-profile-model/F0014-S0007-read-profile-selection-and-package-completeness.md) | Read profile selection and package completeness | High | MVP — v0.1A | business reviewer (Rosa) |
-| [F0014-S0008](./F0014-document-profile-model/F0014-S0008-prove-profile-cases-and-reproducible-delivery.md) | Prove profile cases and reproducible delivery | High | MVP — v0.1A | persistence engineer (Ingrid) |
+| [F0014-S0001](./archive/F0014-document-profile-model/F0014-S0001-author-and-validate-document-profiles.md) | Author and validate document profiles | Critical | MVP — v0.1A | domain steward (Sameer) |
+| [F0014-S0002](./archive/F0014-document-profile-model/F0014-S0002-author-vocabulary-only-loss-run-modules.md) | Author vocabulary-only loss-run modules | High | MVP — v0.1A | domain steward (Sameer) |
+| [F0014-S0003](./archive/F0014-document-profile-model/F0014-S0003-release-profiles-with-an-exact-ontology-release.md) | Release profiles with an exact ontology release | Critical | MVP — v0.1A | domain steward (Sameer) |
+| [F0014-S0004](./archive/F0014-document-profile-model/F0014-S0004-declare-document-classification-at-intake.md) | Declare document classification at intake | Critical | MVP — v0.1A | document intelligence engineer (Mateo) |
+| [F0014-S0005](./archive/F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md) | Select one released profile before extraction | Critical | MVP — v0.1A | document intelligence engineer (Mateo) |
+| [F0014-S0006](./archive/F0014-document-profile-model/F0014-S0006-record-expected-versus-received-package-components.md) | Record expected versus received package components | Critical | MVP — v0.1A | document intelligence engineer (Mateo) |
+| [F0014-S0007](./archive/F0014-document-profile-model/F0014-S0007-read-profile-selection-and-package-completeness.md) | Read profile selection and package completeness | High | MVP — v0.1A | business reviewer (Rosa) |
+| [F0014-S0008](./archive/F0014-document-profile-model/F0014-S0008-prove-profile-cases-and-reproducible-delivery.md) | Prove profile cases and reproducible delivery | High | MVP — v0.1A | persistence engineer (Ingrid) |
 
 ---
 

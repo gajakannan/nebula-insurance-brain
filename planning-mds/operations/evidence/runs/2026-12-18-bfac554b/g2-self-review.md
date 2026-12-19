@@ -57,3 +57,11 @@ Role self-checks:
 - Changed-line coverage: 92.8%.
 - Security scans: four classes recorded (see `security-review-report.md`).
 - Every attempt is logged in `commands.log`; every artifact is under `artifacts/`.
+
+## Recommendations
+
+Non-blocking; each is deferred with an owner and follow-up and needs the PM Acceptance Line in `pm-closeout.md`.
+
+- [medium] CR-F14-01 fence or retire the explicit-profile enqueue_extraction path — owner: AI Engineer; follow-up: F0015 when templates are bound; non-blocking
+- [low] QE-F14-01 CLI-level cases for the package commands in worker_cli main — owner: Quality Engineer; follow-up: next F0014-touching change or F0026; non-blocking
+- [low] DEV-F14-01 add Docling system libraries to the committed neuron-validation stage — owner: DevOps; follow-up: next conversion-touching feature; non-blocking

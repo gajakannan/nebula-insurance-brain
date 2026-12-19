@@ -1,19 +1,18 @@
 id: feature:F0014
 name: Document Profile model
-path: planning-mds/features/F0014-document-profile-model
-status: planned
-registry_section: Planned
+path: planning-mds/features/archive/F0014-document-profile-model
+status: archived-done
+registry_section: Archived
 phase: v0.1A
-roadmap_section: Now
-roadmap_order: 3
-rationale: 'Now (2026-12-15 roadmap review, after F0013): dependency-ready (F0004, F0012 done) and the last open blocker
-  for F0015, which heads the F0015 → F0016 → F0022 interpretation path. Document profiles select which ontology modules
-  and extraction profiles apply to a document type and business context (section 7). Nebula selects the released profile
-  before the direct-baseline extraction pipeline executes. Phase A and B approved 2026-12-18 (plan run 2026-12-17-0595a5ba);
-  reworked in plan run 2026-12-17-7291e063 after plan review 2026-12-17-dc5ddcff (decisions D5-D8, 57 ACs); runtime
-  not started.'
-validation_gate: Plan action Phase A and Phase B approved, then plan-review READY (or High findings accepted with owner
-  and date), before the feature action.
+roadmap_section: Completed
+roadmap_order: 15
+rationale: 'Completed and archived 2026-12-19 in feature run 2026-12-18-bfac554b. Document profiles as release
+  artifacts of insurance-documents@1 (five vocabulary-only modules, seven profiles; foundation@1 and insurance-gl@1
+  byte-identical), declared classification with corrections, released-profile selection with INTERPRET/CONTENT_ONLY job
+  modes, recorded package completeness, two read routes and migration 0020. All eight stories and 57 ACs pass, 64 role
+  signoffs. ADR-0085 Accepted 2026-12-19.'
+validation_gate: 'Met in feature run 2026-12-18-bfac554b (clean). G0–G7 passing on head a6e1746 plus closeout, operator G4
+  approve, 64 signoffs, final PM closeout checks recorded in the run.'
 affects:
 - capability:document-profile-release
 - capability:document-profile-selection
@@ -76,7 +75,7 @@ notes:
   approve-phase-b). ADR-0085 remains Proposed; a fresh plan-review precedes the feature action.'
 story_mappings:
 - id: story:F0014-S0001
-  path: planning-mds/features/F0014-document-profile-model/F0014-S0001-author-and-validate-document-profiles.md
+  path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0001-author-and-validate-document-profiles.md
   affects:
   - capability:document-profile-release
   - entity:document-profile
@@ -87,7 +86,7 @@ story_mappings:
   uses_schema:
   - schema:ontology-module-authoring-v1
 - id: story:F0014-S0002
-  path: planning-mds/features/F0014-document-profile-model/F0014-S0002-author-vocabulary-only-loss-run-modules.md
+  path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0002-author-vocabulary-only-loss-run-modules.md
   affects:
   - capability:document-profile-release
   - entity:ontology-release
@@ -98,7 +97,7 @@ story_mappings:
   uses_schema:
   - schema:ontology-module-authoring-v1
 - id: story:F0014-S0003
-  path: planning-mds/features/F0014-document-profile-model/F0014-S0003-release-profiles-with-an-exact-ontology-release.md
+  path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0003-release-profiles-with-an-exact-ontology-release.md
   affects:
   - capability:document-profile-release
   - entity:document-profile
@@ -112,7 +111,7 @@ story_mappings:
   - schema:ontology-release-manifest-v1
   - schema:ontology-impact-report-v1
 - id: story:F0014-S0004
-  path: planning-mds/features/F0014-document-profile-model/F0014-S0004-declare-document-classification-at-intake.md
+  path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0004-declare-document-classification-at-intake.md
   affects:
   - capability:document-profile-selection
   - entity:document-classification
@@ -125,7 +124,7 @@ story_mappings:
   uses_schema:
   - schema:scoped-identifier-v1
 - id: story:F0014-S0005
-  path: planning-mds/features/F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md
+  path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md
   affects:
   - capability:document-profile-selection
   - entity:document-profile-selection
@@ -140,7 +139,7 @@ story_mappings:
   uses_schema:
   - schema:interpretation-result
 - id: story:F0014-S0006
-  path: planning-mds/features/F0014-document-profile-model/F0014-S0006-record-expected-versus-received-package-components.md
+  path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0006-record-expected-versus-received-package-components.md
   affects:
   - capability:package-completeness
   - entity:document-package
@@ -154,7 +153,7 @@ story_mappings:
   uses_schema:
   - schema:scoped-identifier-v1
 - id: story:F0014-S0007
-  path: planning-mds/features/F0014-document-profile-model/F0014-S0007-read-profile-selection-and-package-completeness.md
+  path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0007-read-profile-selection-and-package-completeness.md
   affects:
   - capability:package-completeness
   - capability:document-profile-selection
@@ -163,7 +162,7 @@ story_mappings:
   - adr:0085
   - adr:0039
 - id: story:F0014-S0008
-  path: planning-mds/features/F0014-document-profile-model/F0014-S0008-prove-profile-cases-and-reproducible-delivery.md
+  path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0008-prove-profile-cases-and-reproducible-delivery.md
   affects:
   - capability:document-profile-release
   - capability:document-profile-selection
@@ -171,3 +170,5 @@ story_mappings:
   governed_by:
   - adr:0085
   - adr:0039
+archived_date: '2026-12-19'
+completion_state: Done / Archived in feature run 2026-12-18-bfac554b; ADR-0085 Accepted 2026-12-19; follow-ups CR-F14-01 (F0015), SEC-F14-01/02 (F0026).

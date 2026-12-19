@@ -304,6 +304,68 @@ node_bindings:
         - engine/packages/brain-content/tests/test_run_outputs.py
         - engine/tests/integration/test_content_migration_states.py
         - engine/tests/integration/test_content_restore_v2.py
+  - id: capability:document-profile-release
+    paths:
+      backend:
+        - engine/packages/brain-ontology/src/brain_ontology/cli.py
+        - engine/packages/brain-ontology/src/brain_ontology/compiler.py
+        - engine/packages/brain-ontology/src/brain_ontology/impact.py
+        - engine/packages/brain-ontology/src/brain_ontology/profiles.py
+        - engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py
+      content:
+        - ontology/modules/insurance-documents/changes.yaml
+        - ontology/modules/insurance-documents/module.yaml
+        - ontology/modules/loss-run-casualty/changes.yaml
+        - ontology/modules/loss-run-casualty/module.yaml
+        - ontology/modules/loss-run-property/changes.yaml
+        - ontology/modules/loss-run-property/module.yaml
+        - ontology/modules/loss-run-workers-comp/changes.yaml
+        - ontology/modules/loss-run-workers-comp/module.yaml
+        - ontology/modules/loss-run/changes.yaml
+        - ontology/modules/loss-run/module.yaml
+        - ontology/releases/insurance-documents/1/manifest.json
+        - ontology/releases/insurance-documents/1/normalized.json
+        - ontology/releases/insurance-documents/1/profiles.json
+        - ontology/releases/insurance-documents/1/projection-mapping.json
+        - ontology/releases/insurance-documents/1/release.jsonld
+        - ontology/releases/insurance-documents/1/release.ttl
+        - ontology/releases/insurance-documents/1/release.yaml
+        - profiles/documents/gl-coverage-form.v1.yaml
+        - profiles/documents/gl-declarations.v1.yaml
+        - profiles/documents/gl-endorsement.v1.yaml
+        - profiles/documents/gl-forms-schedule.v1.yaml
+        - profiles/documents/gl-policy-package.v1.yaml
+        - profiles/documents/loss-run-casualty.v1.yaml
+        - profiles/documents/loss-run-property.v1.yaml
+      tests:
+        - engine/packages/brain-ontology/tests/test_f0014_profiles.py
+  - id: capability:document-profile-selection
+    paths:
+      ai:
+        - neuron/packages/brain-ingestion/src/brain_ingestion/content_workflow.py
+        - neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py
+        - neuron/packages/brain-ingestion/src/brain_ingestion/submission.py
+        - neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py
+      backend:
+        - engine/apps/api/src/brain_api/routes/content.py
+        - engine/apps/worker/src/brain_worker/content_publication.py
+        - engine/apps/worker/src/brain_worker/document_delivery.py
+        - engine/packages/brain-documents/src/brain_documents/__init__.py
+        - engine/packages/brain-documents/src/brain_documents/audit.py
+        - engine/packages/brain-documents/src/brain_documents/classification.py
+        - engine/packages/brain-documents/src/brain_documents/errors.py
+        - engine/packages/brain-documents/src/brain_documents/selection.py
+        - engine/packages/brain-documents/src/brain_documents/store.py
+        - engine/packages/brain-jobs/src/brain_jobs/queue.py
+      tests:
+        - engine/packages/brain-testing/src/brain_testing/documents.py
+        - engine/tests/fixtures/documents.py
+        - engine/tests/integration/test_f0014_delivery.py
+        - engine/tests/integration/test_f0014_documents.py
+        - neuron/packages/brain-ingestion/tests/test_f0014_worker.py
+        - neuron/tests/integration/f0014_support.py
+        - neuron/tests/integration/test_f0014_submission.py
+        - neuron/tests/integration/test_worker_cli_enqueue.py
   - id: capability:durable-authorization-decisions
     paths:
       backend:
@@ -564,6 +626,20 @@ node_bindings:
       tests:
         - engine/packages/brain-ontology/tests/test_semantics_impact.py
         - engine/tests/integration/test_ontology_activation.py
+  - id: capability:package-completeness
+    paths:
+      backend:
+        - engine/apps/api/src/brain_api/routes/packages.py
+        - engine/packages/brain-documents/src/brain_documents/authority.py
+        - engine/packages/brain-documents/src/brain_documents/completeness.py
+        - engine/packages/brain-documents/src/brain_documents/packages.py
+        - engine/packages/brain-documents/src/brain_documents/reads.py
+      tests:
+        - engine/packages/brain-documents/tests/test_f0014_completeness.py
+        - engine/tests/integration/test_f0014_contracts.py
+        - neuron/tests/integration/test_f0014_cases.py
+      validation:
+        - scripts/validation/f0014_profile_cases.py
   - id: capability:parse-once-content-artifact
     paths:
       ai:
@@ -947,6 +1023,10 @@ node_bindings:
         - engine/packages/brain-content/src/brain_content/dates.py
         - engine/packages/brain-persistence/src/brain_persistence/content_models.py
         - engine/packages/brain-persistence/src/brain_persistence/document_dates.py
+  - id: entity:document-profile
+    paths:
+      backend:
+        - engine/packages/brain-persistence/src/brain_persistence/document_models.py
   - id: entity:fact-slot-qualifier
     paths:
       architecture:
@@ -1001,6 +1081,10 @@ node_bindings:
         - engine/migrations/versions/0017_f0012_ontology_releases.py
       tests:
         - engine/tests/integration/test_ontology_migration.py
+  - id: migration:f0014-document-profiles
+    paths:
+      backend:
+        - engine/migrations/versions/0020_f0014_document_profiles.py
   - id: migration:f0021-browser-sessions
     paths:
       backend:

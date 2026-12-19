@@ -33,7 +33,9 @@ Compose services stayed healthy throughout and were not recreated (`g1-*`).
 - The restore suites call `docker` and the kg tests call `git`; neither binary is in the images. Both were re-run on the host.
 - DNS was intermittent during image builds and scanner downloads. Each was retried with backoff, and every attempt is logged in `commands.log`.
 
-## Recommendations (non-blocking)
+## Recommendations
 
-- **DEV-F14-01 (low):** the committed `neuron-validation` stage has no Docling system libraries, so every feature run rebuilds a run-local layer. Fold `libgl1 libglib2.0-0 libgomp1 libxcb1` into the stage. Owner: DevOps; follow-up with the next feature that touches conversion.
-- **DEV-F14-02 (low):** apply migration 0020 in each environment before deploying the new worker CLI. Jobs submitted by the old CLI are legacy payloads and remain processable.
+Non-blocking; each is deferred with an owner and follow-up and needs the PM Acceptance Line in `pm-closeout.md`.
+
+- [low] DEV-F14-01 add Docling system libraries to the committed neuron-validation stage — owner: DevOps; follow-up: next conversion-touching feature; non-blocking
+- [low] DEV-F14-02 apply migration 0020 before deploying the new worker CLI — owner: DevOps; follow-up: deployment runbook at release; non-blocking

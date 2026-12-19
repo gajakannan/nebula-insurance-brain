@@ -28,4 +28,6 @@ The floor is the contract's `coverage_min_pct`. The F0014 total and every listed
 
 ## Recommendations
 
-- QE-F14-01 (low): CLI-level package command cases. Owner: QE.
+Non-blocking; each is deferred with an owner and follow-up and needs the PM Acceptance Line in `pm-closeout.md`.
+
+- [low] QE-F14-01 CLI-level cases for the package commands in worker_cli main — owner: Quality Engineer; follow-up: next F0014-touching change or F0026; non-blocking

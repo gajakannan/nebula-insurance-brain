@@ -84,3 +84,31 @@ endpoints:
   - capability:authorization-enforcement
   - capability:parse-once-content-artifact
   - capability:versioned-content-contracts
+- id: endpoint:content-artifact-profile-get
+  label: GET /content/{artifactId}/profile
+  method: GET
+  route: /content/{artifactId}/profile
+  resource: content_artifact
+  notes: F0014-S0007 AC1 (ADR-0085 D6). Current declared classification, its supersession history and every recorded
+    selection or refusal under the existing content-artifact read decision; recorded rows only. Implemented in feature
+    run 2026-12-18-bfac554b.
+  related_nodes:
+  - capability:document-profile-selection
+  - capability:authorization-enforcement
+  - schema:document-profile-read-v1
+  source_docs:
+  - planning-mds/api/brain-api.yaml
+- id: endpoint:package-completeness-get
+  label: GET /packages/{packageId}
+  method: GET
+  route: /packages/{packageId}
+  resource: content_artifact
+  notes: F0014-S0007 AC2/AC3 (ADR-0085 D6, rework D8). Latest recorded completeness result; read on every member artifact
+    must allow; an empty member set is a 404 before any decision; never recomputes. Implemented in feature run
+    2026-12-18-bfac554b.
+  related_nodes:
+  - capability:package-completeness
+  - capability:authorization-enforcement
+  - schema:package-completeness-v1
+  source_docs:
+  - planning-mds/api/brain-api.yaml

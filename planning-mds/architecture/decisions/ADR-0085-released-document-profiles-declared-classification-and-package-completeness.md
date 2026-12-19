@@ -2,16 +2,17 @@
 
 ## Status
 
-- [x] Proposed
-- [ ] Accepted
+- [ ] Proposed
+- [x] Accepted
 - [ ] Superseded
 - [ ] Rejected
 
 **Date:** 2026-12-18
 **Deciders:** Architect (F0014 plan run `2026-12-17-0595a5ba`; rework run `2026-12-17-7291e063`); operator decisions D1–D4, D3a, D3b at G1 and Phase A approval `approve-phase-a` (2026-12-18); rework decisions D5–D8 and Phase A re-approval `approve-phase-a` (2026-12-18)
 **Builds on:** [ADR-0014](ADR-0014-document-profiles-drive-interpretation.md) (Accepted), [ADR-0039](ADR-0039-typed-insurance-values-and-completeness.md) decision 6 (Proposed), [ADR-0045](ADR-0045-ontology-release-compatibility.md) (Proposed), [ADR-0063](ADR-0063-open-statements-and-signature-alignment.md) (accepted as direction), [ADR-0074](ADR-0074-local-document-job-execution-controls.md) (Accepted), [ADR-0081](ADR-0081-foundation-ontology-authoring-and-release-runtime.md) (Proposed; as built by F0012), [ADR-0084](ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md) (Accepted).
+**Accepted:** 2026-12-19 by the operator at the F0014 feature-run G4 (`2026-12-18-bfac554b`), after the acceptance proofs below were recorded in that run.
 **Plan approval:** Phase B approved 2026-12-18 by operator token `approve-phase-b`; rework (D5–D8, R7–R10) re-approved 2026-12-18 by operator token `approve-phase-b` in run `2026-12-17-7291e063`. Both approve the plan, not formal ADR acceptance.
-**Feature:** [F0014](../../features/F0014-document-profile-model/README.md); [assembly plan](../../features/F0014-document-profile-model/feature-assembly-plan.md).
+**Feature:** [F0014](../../features/archive/F0014-document-profile-model/README.md); [assembly plan](../../features/archive/F0014-document-profile-model/feature-assembly-plan.md).
 
 ## Context
 
@@ -68,8 +69,8 @@ The submitter selects in the same transaction that records the classification: t
 
 ## Acceptance (separate from Phase B approval)
 
-Proposed until the F0014 feature run records: byte-identical recompilation of all three releases; each compile rejection; PostgreSQL proof of declaration, correction, selection outcomes including content-only retention with no run and zero model calls, pinning across activation, importer equality, completeness states (EX-OWN-002) built from fresh submissions, correction recompute, trigger conflict, declarations and empty-package refusals, and route isolation including the empty member set; and operator acceptance.
+Accepted 2026-12-19. The F0014 feature run `2026-12-18-bfac554b` recorded every condition below (case receipt, engine/neuron PostgreSQL suites, route isolation), and the operator accepted the ADR at G4. Conditions (historical): byte-identical recompilation of all three releases; each compile rejection; PostgreSQL proof of declaration, correction, selection outcomes including content-only retention with no run and zero model calls, pinning across activation, importer equality, completeness states (EX-OWN-002) built from fresh submissions, correction recompute, trigger conflict, declarations and empty-package refusals, and route isolation including the empty member set; and operator acceptance.
 
 ## References
 
-- Master blueprint §§7, 8, 28, 83, 107.4, 112; [F0014 PRD](../../features/F0014-document-profile-model/PRD.md); [EX-OWN-002](../../examples/source-authority-and-information-state.md#ex-own-002--listed-endorsement-not-supplied); [F0013 expected-forms rule](../../features/archive/F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md).
+- Master blueprint §§7, 8, 28, 83, 107.4, 112; [F0014 PRD](../../features/archive/F0014-document-profile-model/PRD.md); [EX-OWN-002](../../examples/source-authority-and-information-state.md#ex-own-002--listed-endorsement-not-supplied); [F0013 expected-forms rule](../../features/archive/F0013-insurance-core-gl-ontology/F0013-S0005-declare-gl-completeness-and-expected-forms.md).

@@ -5,7 +5,7 @@
 **Title:** Release profiles with an exact ontology release
 **Priority:** Critical
 **Phase:** MVP — v0.1A
-**Status:** Not Started
+**Status:** Done
 
 ## User Story
 
@@ -61,7 +61,7 @@ No open business-rule question. Operator decisions D3, D3a, D3b and PM assumptio
 
 ## Definition of Done
 
-- [ ] Every AC above has a concrete observed proof in the later feature run.
+- [x] Every AC above has a concrete observed proof in the later feature run (run `2026-12-18-bfac554b`).
 - [ ] PostgreSQL proof of install, refused activation without review, activation and rollback.
 - [ ] Documentation and tracker state reflect observed results.
 - [ ] Required story-level review provenance is appended to STATUS.md in the feature action.

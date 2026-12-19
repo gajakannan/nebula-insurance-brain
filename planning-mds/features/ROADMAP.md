@@ -27,7 +27,6 @@ F0035 Phase A can clarify the downstream problem first. F0033/F0034 projection/c
 <!-- generated:begin roadmap:now -->
 | Feature | Status | Why Now | Validation Gate |
 |---------|--------|---------|-----------------|
-| [F0014 — Document Profile model](./F0014-document-profile-model/README.md) | Planned | Now (2026-12-15 roadmap review, after F0013): dependency-ready (F0004, F0012 done) and the last open blocker for F0015, which heads the F0015 → F0016 → F0022 interpretation path. Document profiles select which ontology modules and extraction profiles apply to a document type and business context (section 7). Nebula selects the released profile before the direct-baseline extraction pipeline executes. Phase A and B approved 2026-12-18 (plan run 2026-12-17-0595a5ba); reworked in plan run 2026-12-17-7291e063 after plan review 2026-12-17-dc5ddcff (decisions D5-D8, 57 ACs); runtime not started. | Plan action Phase A and Phase B approved, then plan-review READY (or High findings accepted with owner and date), before the feature action. |
 | [F0018 — Canonical commit service + action authorization and policy-version audit](./F0018-canonical-commit-service-and-action-authorization/README.md) | Planned | Now (2026-12-15 roadmap review, pulled forward from Later): all six dependencies (F0002, F0007 to F0011) are archived, and F0018 directly blocks F0019, F0020, F0022 and F0065, so it heads the v0.1B critical path. Runs as a second lane beside F0014; its v0.1B release grouping is unchanged. The canonical commit service is the only write path to truth, with action authorization, source-authority evaluation, policy-version audit, transactional outbox, and projection delivery (sections 66, 107.1, 109). | Plan action Phase A and Phase B approved, then plan-review READY (or High findings accepted with owner and date), before the feature action. Phase B absorbs the F0008 handoffs (SEC-F8-02, refusal reason codes) and is scheduled with the F0065 plan-review H1–H3 rework. |
 <!-- generated:end roadmap:now -->
 
@@ -124,12 +123,14 @@ F0035 Phase A can clarify the downstream problem first. F0033/F0034 projection/c
 | [F0021 — Native React semantic shell + OIDC/session contract and safe re-auth behavior](./archive/F0021-native-react-semantic-shell-and-oidc-session/README.md) | 2026-11-28 | All nine stories Done; 55/55 ACs observed; engine 2123 tests, shell 60 tests and 28/28 real-browser specs (Chromium and Firefox, authentik 2026.2.0) pass; ADR-0051/0082 Accepted 2026-11-29. |
 | [F0010 — Change/retraction semantics](./archive/F0010-change-and-retraction-semantics/README.md) | 2026-11-30 | Done / Archived 2026-11-30 (feature run 2026-11-30-119eb5ab); reclosed after approved remediation 2026-12-07-f3dec3e8; ADR-0083 Accepted 2026-12-07. |
 | [F0013 — Insurance Core GL ontology](./archive/F0013-insurance-core-gl-ontology/README.md) | 2026-12-12 | Done / Archived; re-proved in drift-reconcile run 2026-12-13-bc44f6c0; F0013-SEC-01 resolved; caller trace F0013-SEC-02 resolved at G7. |
+| [F0014 — Document Profile model](./archive/F0014-document-profile-model/README.md) | 2026-12-19 | Done / Archived in feature run 2026-12-18-bfac554b; ADR-0085 Accepted 2026-12-19; follow-ups CR-F14-01 (F0015), SEC-F14-01/02 (F0026). |
 <!-- generated:end roadmap:completed -->
 
 ## Review History
 
 Newest first. Each entry records why Now/Next changed at that review.
 
+- 2026-12-19: F0014 closed (feature run `2026-12-18-bfac554b`) and moved to Completed; Now keeps F0018; F0015 is dependency-ready. Full roadmap re-review left to the next PM review.
 - 2026-12-15: product-manager roadmap review after F0013 closed. F0018 pulled forward from Later into Now beside F0014 (all dependencies archived; gates F0019, F0020, F0022, F0065). F0020 moved from Later into Next. F0017 entry dependencies are met. Completed-table hygiene: F0010 sorted by date, F0010/F0012 evidence summaries added.
 - 2026-12-12: F0013 completed and archived in feature run `2026-12-11-b713d54f`; Now leaves F0014; Next/Later priorities unchanged.
 - 2026-12-07: F0010 remediation 2026-12-07-f3dec3e8 approved and ADR-0083 accepted; Now/Next priorities unchanged.

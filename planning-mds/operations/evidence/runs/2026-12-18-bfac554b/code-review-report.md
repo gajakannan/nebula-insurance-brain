@@ -17,7 +17,7 @@
 ## Vertical Slice Completeness
 
 - [x] Backend complete: compiler/profiles, migration 0020, `brain_documents`, importer and publisher seams, two GET routes
-- [x] Frontend complete: regenerated contract snapshots only (`experience/src/generated/contracts/v1`); no UI by scope
+- [x] Frontend complete: regenerated contract snapshots only (for example `experience/src/generated/contracts/v1/manifest.json`); no UI by scope
 - [x] AI layer complete: submitter, job modes, lease verification, content-only branch (no model or prompt change)
 - [x] Tests complete: unit, PostgreSQL integration, neuron end-to-end with real Docling, the S0008 case command
 - [x] Can be deployed independently: additive migration; legacy payloads stay processable
@@ -61,3 +61,13 @@ Things checked specifically:
 ## Recommendation
 
 APPROVE. No critical or high finding. The medium and low items are non-blocking, each with an owner and a follow-up. The reviewer-independence condition is an operator decision at G4.
+
+## Recommendations
+
+Non-blocking; each is deferred with an owner and follow-up and needs the PM Acceptance Line in `pm-closeout.md`.
+
+- [medium] CR-F14-01 fence or retire the explicit-profile enqueue_extraction path — owner: AI Engineer; follow-up: F0015 when templates are bound; non-blocking
+- [low] CR-F14-02 batch release and profile lookups in profile_view — owner: Backend Developer; follow-up: F0022 Document 360 reads; non-blocking
+- [low] CR-F14-03 PM acceptance of the empty-schedule UNDETERMINED reading — owner: Product Manager; follow-up: accepted in pm-closeout.md at G8; non-blocking
+- [low] CR-F14-04 record the added profile reason codes as built — owner: Architect; follow-up: G7 of this run; non-blocking
+- [low] CR-F14-05 fold Docling system libraries into neuron-validation — owner: DevOps; follow-up: next conversion-touching feature; non-blocking

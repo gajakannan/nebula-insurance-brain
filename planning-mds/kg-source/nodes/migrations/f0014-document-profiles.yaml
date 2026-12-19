@@ -1,0 +1,20 @@
+id: migration:f0014-document-profiles
+label: F0014 document profiles, declared classification, selection and package completeness (revision 0020)
+path: engine/migrations/versions/0020_f0014_document_profiles.py
+notes: Adds six tenant/KB-owned append-only tables (document_profile, document_classification, document_profile_selection,
+  document_package, document_package_member, package_completeness_result) with composite owner FKs, UPDATE/DELETE/TRUNCATE
+  refusal triggers, first-row and successor partial unique indexes for classification chains, and a deferred constraint
+  trigger refusing a package without a member (rework D8). Adds nullable semantic_interpretation_run.document_profile_selection_id
+  (legacy runs untouched) and widens ck_document_job_event_reason with profile_selection_changed (G0 R15). Downgrade refuses
+  under ACCESS EXCLUSIVE locks while any F0014 row, bound run or new-reason event exists. Implemented in feature run
+  2026-12-18-bfac554b.
+related_nodes:
+- capability:document-profile-release
+- capability:document-profile-selection
+- capability:package-completeness
+- entity:document-profile
+- entity:document-classification
+- entity:document-profile-selection
+- entity:document-package
+- entity:package-completeness-result
+- adr:0085
