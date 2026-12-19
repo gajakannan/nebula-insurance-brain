@@ -1,0 +1,577 @@
+{
+  "properties": [
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "ACCOUNT_ORGANIZATION",
+      "object_types": [
+        "urn:nebula:ont:foundation.organization"
+      ],
+      "predicate_key": "fnd:accountOrganization@v1",
+      "subject_types": [
+        "urn:nebula:ont:foundation.account"
+      ],
+      "term_iri": "urn:nebula:ont:foundation.account.organization"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "PARENT_ACCOUNT",
+      "object_types": [
+        "urn:nebula:ont:foundation.account"
+      ],
+      "predicate_key": "fnd:parentAccount@v1",
+      "subject_types": [
+        "urn:nebula:ont:foundation.account"
+      ],
+      "term_iri": "urn:nebula:ont:foundation.account.parent-account"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "account_status",
+      "object_types": [
+        "urn:nebula:ont:foundation.account-status"
+      ],
+      "predicate_key": "fnd:accountStatus@v1",
+      "subject_types": [
+        "urn:nebula:ont:foundation.account"
+      ],
+      "term_iri": "urn:nebula:ont:foundation.account.status"
+    },
+    {
+      "disposition": "omitted",
+      "reason": "Inverse of parent organization; derived, never materialized as a duplicate edge.",
+      "term_iri": "urn:nebula:ont:foundation.organization.child-organization"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "OPERATES_AT",
+      "object_types": [
+        "urn:nebula:ont:foundation.place"
+      ],
+      "predicate_key": "fnd:operatesAt@v1",
+      "subject_types": [
+        "urn:nebula:ont:foundation.organization"
+      ],
+      "term_iri": "urn:nebula:ont:foundation.organization.operates-at"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "PARENT_ORGANIZATION",
+      "object_types": [
+        "urn:nebula:ont:foundation.organization"
+      ],
+      "predicate_key": "fnd:parentOrganization@v1",
+      "subject_types": [
+        "urn:nebula:ont:foundation.organization"
+      ],
+      "term_iri": "urn:nebula:ont:foundation.organization.parent-organization"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "OWNED_ORGANIZATION",
+      "object_types": [
+        "urn:nebula:ont:foundation.organization"
+      ],
+      "predicate_key": "fnd:ownershipOwnedOrganization@v1",
+      "subject_types": [
+        "urn:nebula:ont:foundation.ownership-interest"
+      ],
+      "term_iri": "urn:nebula:ont:foundation.ownership-interest.owned-organization"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "OWNER",
+      "object_types": [
+        "urn:nebula:ont:foundation.party"
+      ],
+      "predicate_key": "fnd:ownershipOwner@v1",
+      "subject_types": [
+        "urn:nebula:ont:foundation.ownership-interest"
+      ],
+      "term_iri": "urn:nebula:ont:foundation.ownership-interest.owner"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "percentage",
+      "object_types": [
+        "xsd:decimal"
+      ],
+      "predicate_key": "fnd:ownershipPercentage@v1",
+      "subject_types": [
+        "urn:nebula:ont:foundation.ownership-interest"
+      ],
+      "term_iri": "urn:nebula:ont:foundation.ownership-interest.percentage"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "EMPLOYED_BY",
+      "object_types": [
+        "urn:nebula:ont:foundation.organization"
+      ],
+      "predicate_key": "fnd:employedBy@v1",
+      "subject_types": [
+        "urn:nebula:ont:foundation.person"
+      ],
+      "term_iri": "urn:nebula:ont:foundation.person.employed-by"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "ACTED_FOR",
+      "object_types": [
+        "urn:nebula:ont:foundation.organization"
+      ],
+      "predicate_key": "fnd:roleActedFor@v1",
+      "subject_types": [
+        "urn:nebula:ont:foundation.role-assignment"
+      ],
+      "term_iri": "urn:nebula:ont:foundation.role-assignment.acted-for"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "authoritative_source",
+      "object_types": [
+        "xsd:string"
+      ],
+      "predicate_key": "fnd:roleAuthoritativeSource@v1",
+      "subject_types": [
+        "urn:nebula:ont:foundation.role-assignment"
+      ],
+      "term_iri": "urn:nebula:ont:foundation.role-assignment.authoritative-source"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "ROLE_COVERAGE_PART",
+      "object_types": [
+        "urn:nebula:ont:foundation.thing"
+      ],
+      "predicate_key": "fnd:roleCoveragePart@v1",
+      "subject_types": [
+        "urn:nebula:ont:foundation.role-assignment"
+      ],
+      "term_iri": "urn:nebula:ont:foundation.role-assignment.coverage-part"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "ROLE_PARTY",
+      "object_types": [
+        "urn:nebula:ont:foundation.party"
+      ],
+      "predicate_key": "fnd:roleParty@v1",
+      "subject_types": [
+        "urn:nebula:ont:foundation.role-assignment"
+      ],
+      "term_iri": "urn:nebula:ont:foundation.role-assignment.party"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "role_kind",
+      "object_types": [
+        "urn:nebula:ont:foundation.role-kind"
+      ],
+      "predicate_key": "fnd:roleKind@v1",
+      "subject_types": [
+        "urn:nebula:ont:foundation.role-assignment"
+      ],
+      "term_iri": "urn:nebula:ont:foundation.role-assignment.role-kind"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "ROLE_SCOPE",
+      "object_types": [
+        "urn:nebula:ont:foundation.role-scope"
+      ],
+      "predicate_key": "fnd:roleScope@v1",
+      "subject_types": [
+        "urn:nebula:ont:foundation.role-assignment"
+      ],
+      "term_iri": "urn:nebula:ont:foundation.role-assignment.scope"
+    },
+    {
+      "disposition": "omitted",
+      "reason": "Inverse of has form; derived, never materialized as a duplicate edge.",
+      "term_iri": "urn:nebula:ont:insurance.coverage-form.coverage"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "edition",
+      "object_types": [
+        "xsd:string"
+      ],
+      "predicate_key": "ins:formEdition@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.coverage-form"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.coverage-form.edition"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "form_identifier",
+      "object_types": [
+        "xsd:string"
+      ],
+      "predicate_key": "ins:formIdentifier@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.coverage-form"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.coverage-form.form-identifier"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "HAS_FORM",
+      "object_types": [
+        "urn:nebula:ont:insurance.coverage-form"
+      ],
+      "predicate_key": "ins:coverageForm@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.coverage"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.coverage.form"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "COVERAGE_OF_TERM",
+      "object_types": [
+        "urn:nebula:ont:insurance.policy-term"
+      ],
+      "predicate_key": "ins:coveragePolicyTerm@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.coverage"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.coverage.policy-term"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "HAS_TRIGGER",
+      "object_types": [
+        "urn:nebula:ont:insurance.coverage-trigger"
+      ],
+      "predicate_key": "ins:coverageTrigger@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.coverage"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.coverage.trigger"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "AFFECTS_COVERAGE",
+      "object_types": [
+        "urn:nebula:ont:insurance.coverage"
+      ],
+      "predicate_key": "ins:endorsementAffectedCoverage@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.endorsement"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.endorsement.affected-coverage"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "AFFECTS_LOCATION",
+      "object_types": [
+        "urn:nebula:ont:insurance.location"
+      ],
+      "predicate_key": "ins:endorsementAffectedLocation@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.endorsement"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.endorsement.affected-location"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "AMENDS",
+      "object_types": [
+        "urn:nebula:ont:insurance.policy-term"
+      ],
+      "predicate_key": "ins:endorsementAmends@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.endorsement"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.endorsement.amends"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "effective_date",
+      "object_types": [
+        "xsd:date"
+      ],
+      "predicate_key": "ins:endorsementEffectiveDate@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.endorsement"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.endorsement.effective-date"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "operation",
+      "object_types": [
+        "urn:nebula:ont:insurance.endorsement-operation"
+      ],
+      "predicate_key": "ins:endorsementOperation@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.endorsement"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.endorsement.operation"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "HAS_DEDUCTIBLE",
+      "object_types": [
+        "xsd:string"
+      ],
+      "optional_context": [
+        "location"
+      ],
+      "predicate_key": "gl:deductible@v1",
+      "required_context": [
+        "basis",
+        "currency"
+      ],
+      "subject_types": [
+        "urn:nebula:ont:insurance.gl.coverage"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.gl.coverage.deductible",
+      "value_vertex": {
+        "source": "fact_slot",
+        "value_type": "money"
+      }
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "HAS_LIMIT",
+      "object_types": [
+        "xsd:string"
+      ],
+      "optional_context": [
+        "location"
+      ],
+      "predicate_key": "gl:limit@v1",
+      "required_context": [
+        "basis",
+        "currency"
+      ],
+      "subject_types": [
+        "urn:nebula:ont:insurance.gl.coverage"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.gl.coverage.limit",
+      "value_vertex": {
+        "source": "fact_slot",
+        "value_type": "money"
+      }
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "HAS_RETENTION",
+      "object_types": [
+        "xsd:string"
+      ],
+      "optional_context": [
+        "location"
+      ],
+      "predicate_key": "gl:retention@v1",
+      "required_context": [
+        "basis",
+        "currency"
+      ],
+      "subject_types": [
+        "urn:nebula:ont:insurance.gl.coverage"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.gl.coverage.retention",
+      "value_vertex": {
+        "source": "fact_slot",
+        "value_type": "money"
+      }
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "retroactive_date",
+      "object_types": [
+        "xsd:date"
+      ],
+      "predicate_key": "gl:retroactiveDate@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.gl.coverage"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.gl.coverage.retroactive-date"
+    },
+    {
+      "disposition": "omitted",
+      "reason": "Names are served by the system name predicates and the entity_alias projection (ADR-0066), not by this mapping.",
+      "term_iri": "urn:nebula:ont:insurance.name"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "effective_date",
+      "object_types": [
+        "xsd:date"
+      ],
+      "predicate_key": "ins:termEffectiveDate@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.policy-term"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.policy-term.effective-date"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "expiration_date",
+      "object_types": [
+        "xsd:date"
+      ],
+      "predicate_key": "ins:termExpirationDate@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.policy-term"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.policy-term.expiration-date"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "period_convention",
+      "object_types": [
+        "urn:nebula:ont:insurance.policy-period-convention"
+      ],
+      "predicate_key": "ins:termPeriodConvention@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.policy-term"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.policy-term.period-convention"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "TERM_OF_POLICY",
+      "object_types": [
+        "urn:nebula:ont:insurance.policy"
+      ],
+      "predicate_key": "ins:termPolicy@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.policy-term"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.policy-term.policy"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "policy_number",
+      "object_types": [
+        "xsd:string"
+      ],
+      "predicate_key": "ins:policyNumber@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.policy-term"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.policy-term.policy-number"
+    },
+    {
+      "disposition": "vertex_property",
+      "label": "product",
+      "object_types": [
+        "urn:nebula:ont:insurance.product"
+      ],
+      "predicate_key": "ins:termProduct@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.policy-term"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.policy-term.product"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "POLICY_ACCOUNT",
+      "object_types": [
+        "urn:nebula:ont:foundation.account"
+      ],
+      "predicate_key": "ins:policyAccount@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.policy"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.policy.account"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "POLICY_PROGRAM",
+      "object_types": [
+        "urn:nebula:ont:insurance.program"
+      ],
+      "predicate_key": "ins:policyProgram@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.policy"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.policy.program"
+    },
+    {
+      "disposition": "omitted",
+      "reason": "Inverse of term of policy; derived, never materialized as a duplicate edge.",
+      "term_iri": "urn:nebula:ont:insurance.policy.term"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "PROGRAM_ACCOUNT",
+      "object_types": [
+        "urn:nebula:ont:foundation.account"
+      ],
+      "predicate_key": "ins:programAccount@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.program"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.program.account"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "SUBMISSION_ACCOUNT",
+      "object_types": [
+        "urn:nebula:ont:foundation.account"
+      ],
+      "predicate_key": "ins:submissionAccount@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.submission"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.submission.account"
+    },
+    {
+      "direction": "subject-to-object",
+      "disposition": "edge",
+      "label": "REQUESTS_TERM",
+      "object_types": [
+        "urn:nebula:ont:insurance.policy-term"
+      ],
+      "predicate_key": "ins:submissionRequestedTerm@v1",
+      "subject_types": [
+        "urn:nebula:ont:insurance.submission"
+      ],
+      "term_iri": "urn:nebula:ont:insurance.submission.requested-term"
+    }
+  ],
+  "required_context": [
+    "tenant_id",
+    "knowledge_base_id",
+    "valid_as_of",
+    "known_as_of",
+    "source_fact_version_ids",
+    "source_relationship_version_ids",
+    "assertion_refs",
+    "evidence_refs",
+    "ontology_release_ref",
+    "mapping_version",
+    "asserted_or_derived_basis"
+  ],
+  "version": "nebula-age-mapping/v1"
+}

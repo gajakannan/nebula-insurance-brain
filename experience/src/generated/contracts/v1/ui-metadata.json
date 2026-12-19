@@ -113,6 +113,18 @@
       "description": "Verified human selection decision (F0022 producer). actor_principal_id here is the deciding human; the record's top-level actor_principal_id is the calling principal. Schema validity is not authority: the trusted verifier binds decision, document version, candidate (or clear) and expected previous selection."
     }
   },
+  "https://nebula.local/schemas/document-profile-authoring-v1.schema.json": {
+    "": {
+      "description": "Authored document or package profile (ADR-0085 D1; F0014-S0001). Structure only: kind rules, code values, module membership, overlap and route activation are checked by brain_ontology.profiles and the release compiler.",
+      "title": "Document profile authoring v1"
+    }
+  },
+  "https://nebula.local/schemas/document-profile-read-v1.schema.json": {
+    "": {
+      "description": "F0014-S0007 AC1 (ADR-0085 D6): an artifact's current declared classification, its supersession history (oldest first) and every recorded selection or refusal. Recorded rows only; reading never reselects.",
+      "title": "Document profile read v1"
+    }
+  },
   "https://nebula.local/schemas/fact-answer-v1.schema.json": {
     "": {
       "description": "F0007 answer carrier (ADR-0039 D1-D5, ADR-0077 D5). Stored as the canonical_fact_version.value of an identity-v1 slot; legacy pilot slots keep their unwrapped values. Only PRESENT carries a value. There is no access-denied state: authorization is decided before any answer is produced. Server canonicalization (decimal form, identifier and name normalization) happens before storage.",
@@ -262,6 +274,9 @@
     "": {
       "description": "Predecessor-to-candidate impact report (ADR-0081 D8, ADR-0045). Separates structural reach, inference change, constraint change and unexamined populations.",
       "title": "Ontology release impact report v1"
+    },
+    "/properties/profiles": {
+      "description": "F0014-S0003 AC4: added, changed and removed document profiles by profile ID with digests; present only when either release carries profiles."
     }
   },
   "https://nebula.local/schemas/ontology-module-authoring-v1.schema.json": {
@@ -277,6 +292,15 @@
     "": {
       "description": "Compiled, content-addressed composed release (ADR-0081 D3). release_ref is ontrel:sha256-<manifest_digest>.",
       "title": "Ontology release manifest v1"
+    },
+    "/properties/profiles_digest": {
+      "description": "F0014 (ADR-0085 D1): JCS sha256 of the profiles.json profile rows; present only when the release carries profiles."
+    }
+  },
+  "https://nebula.local/schemas/package-completeness-v1.schema.json": {
+    "": {
+      "description": "F0014-S0007 AC2 (ADR-0085 D5/D6): the latest recorded completeness result of a document package. Completeness is recorded metadata, never a fact: a MISSING component reports an absent member, not a negative coverage fact. Reading never recomputes.",
+      "title": "Package completeness v1"
     }
   },
   "https://nebula.local/schemas/problem-details.schema.json": {

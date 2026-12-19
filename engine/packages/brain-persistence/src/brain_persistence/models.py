@@ -142,6 +142,11 @@ class SemanticInterpretationRun(Base):
     tenant_id: Mapped[uuid.UUID] = mapped_column(_UUIDVariant, nullable=False)
     knowledge_base_id: Mapped[uuid.UUID] = mapped_column(_UUIDVariant, nullable=False)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    # F0014 (ADR-0085 D4, migration 0020): the selection the run was bound to. Null on
+    # legacy runs, which keep their free-text profile pair (never backfilled).
+    document_profile_selection_id: Mapped[uuid.UUID | None] = mapped_column(
+        _UUIDVariant, ForeignKey("document_profile_selection.id"), nullable=True
+    )
 
     artifact: Mapped[ContentArtifact] = relationship(back_populates="runs")
     assertions: Mapped[list[Assertion]] = relationship(back_populates="run")
@@ -712,6 +717,7 @@ class CanonicalCommitRow(Base):
 from brain_persistence import assertion_models as _assertion_models  # noqa: E402, F401
 from brain_persistence import browser_session_models as _browser_session_models  # noqa: E402, F401
 from brain_persistence import content_models as _content_models  # noqa: E402, F401
+from brain_persistence import document_models as _document_models  # noqa: E402, F401
 from brain_persistence import fact_slot_models as _fact_slot_models  # noqa: E402, F401
 from brain_persistence import ontology_models as _ontology_models  # noqa: E402, F401
 from brain_persistence import provenance_models as _provenance_models  # noqa: E402, F401

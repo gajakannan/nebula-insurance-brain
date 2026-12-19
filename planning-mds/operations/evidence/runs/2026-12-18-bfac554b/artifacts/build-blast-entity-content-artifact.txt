@@ -1,0 +1,100 @@
+{
+  "query": {
+    "node": "entity:content-artifact"
+  },
+  "direct_nodes": [
+    "entity:content-artifact"
+  ],
+  "neighbor_nodes": [],
+  "impacted_by_type": {
+    "entity": [
+      "entity:content-artifact"
+    ]
+  },
+  "features": [
+    {
+      "id": "feature:F0001",
+      "path": "planning-mds/features/archive/F0001-repository-and-engineering-foundation",
+      "status": "archived-done"
+    },
+    {
+      "id": "feature:F0003",
+      "path": "planning-mds/features/archive/F0003-postgresql-persistence",
+      "status": "archived-done"
+    },
+    {
+      "id": "feature:F0004",
+      "path": "planning-mds/features/archive/F0004-content-artifact-model",
+      "status": "archived-done"
+    },
+    {
+      "id": "feature:F0005",
+      "path": "planning-mds/features/archive/F0005-one-time-docling-ingestion",
+      "status": "archived-done"
+    },
+    {
+      "id": "feature:F0014",
+      "path": "planning-mds/features/F0014-document-profile-model",
+      "status": "planned"
+    }
+  ],
+  "stories": [
+    {
+      "id": "story:F0001-S0003",
+      "path": "planning-mds/features/archive/F0001-repository-and-engineering-foundation/F0001-S0003-proof-parse-once-reinterpret-evidence.md"
+    },
+    {
+      "id": "story:F0003-S0004",
+      "path": "planning-mds/features/archive/F0003-postgresql-persistence/F0003-S0004-safe-schema-evolution.md"
+    },
+    {
+      "id": "story:F0004-S0001",
+      "path": "planning-mds/features/archive/F0004-content-artifact-model/F0004-S0001-publish-and-reuse-content-bundle.md"
+    },
+    {
+      "id": "story:F0014-S0004",
+      "path": "planning-mds/features/F0014-document-profile-model/F0014-S0004-declare-document-classification-at-intake.md"
+    },
+    {
+      "id": "story:F0014-S0005",
+      "path": "planning-mds/features/F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md"
+    }
+  ],
+  "indirect_features": [],
+  "indirect_stories": [],
+  "policy_rules": [
+    "policy_rule:content-artifact-ingest",
+    "policy_rule:content-artifact-interpret",
+    "policy_rule:content-artifact-read",
+    "policy_rule:fact-slot-commit",
+    "policy_rule:fact-slot-read",
+    "policy_rule:review-task-annotate",
+    "policy_rule:review-task-read"
+  ],
+  "code_bindings": {
+    "entity:content-artifact": {
+      "backend": [
+        "engine/packages/brain-content/src/brain_content/manifest.py",
+        "engine/packages/brain-content/src/brain_content/validation.py",
+        "engine/packages/brain-persistence/src/brain_persistence/content_repository.py",
+        "engine/packages/brain-persistence/src/brain_persistence/models.py"
+      ]
+    }
+  },
+  "resolved_files": [
+    "engine/packages/brain-content/src/brain_content/manifest.py",
+    "engine/packages/brain-content/src/brain_content/validation.py",
+    "engine/packages/brain-persistence/src/brain_persistence/content_repository.py",
+    "engine/packages/brain-persistence/src/brain_persistence/models.py"
+  ],
+  "summary": {
+    "direct_node_count": 1,
+    "neighbor_node_count": 0,
+    "feature_count": 5,
+    "indirect_feature_count": 0,
+    "story_count": 5,
+    "indirect_story_count": 0,
+    "policy_rule_count": 7,
+    "resolved_file_count": 4
+  }
+}

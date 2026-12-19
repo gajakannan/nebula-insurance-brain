@@ -1,0 +1,201 @@
+{
+  "query": {
+    "node": "capability:semantic-interpretation-run"
+  },
+  "direct_nodes": [
+    "capability:semantic-interpretation-run"
+  ],
+  "neighbor_nodes": [
+    "capability:versioned-assertion-semantics"
+  ],
+  "impacted_by_type": {
+    "capability": [
+      "capability:semantic-interpretation-run",
+      "capability:versioned-assertion-semantics"
+    ]
+  },
+  "features": [
+    {
+      "id": "feature:F0001",
+      "path": "planning-mds/features/archive/F0001-repository-and-engineering-foundation",
+      "status": "archived-done"
+    },
+    {
+      "id": "feature:F0005",
+      "path": "planning-mds/features/archive/F0005-one-time-docling-ingestion",
+      "status": "archived-done"
+    },
+    {
+      "id": "feature:F0014",
+      "path": "planning-mds/features/F0014-document-profile-model",
+      "status": "planned"
+    }
+  ],
+  "stories": [
+    {
+      "id": "story:F0001-S0003",
+      "path": "planning-mds/features/archive/F0001-repository-and-engineering-foundation/F0001-S0003-proof-parse-once-reinterpret-evidence.md"
+    },
+    {
+      "id": "story:F0005-S0001",
+      "path": "planning-mds/features/archive/F0005-one-time-docling-ingestion/F0005-S0001-pin-and-process-source-documents.md"
+    },
+    {
+      "id": "story:F0005-S0002",
+      "path": "planning-mds/features/archive/F0005-one-time-docling-ingestion/F0005-S0002-persist-artifacts-and-recover-jobs.md"
+    },
+    {
+      "id": "story:F0005-S0003",
+      "path": "planning-mds/features/archive/F0005-one-time-docling-ingestion/F0005-S0003-reinterpret-saved-json-and-map-evidence.md"
+    },
+    {
+      "id": "story:F0005-S0004",
+      "path": "planning-mds/features/archive/F0005-one-time-docling-ingestion/F0005-S0004-evaluate-and-activate-proven-pipeline.md"
+    },
+    {
+      "id": "story:F0014-S0005",
+      "path": "planning-mds/features/F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md"
+    }
+  ],
+  "indirect_features": [
+    {
+      "id": "feature:F0006",
+      "path": "planning-mds/features/archive/F0006-assertion-plane-origin-and-interpretation-basis",
+      "status": "archived-done"
+    },
+    {
+      "id": "feature:F0011",
+      "path": "planning-mds/features/archive/F0011-json-schema-contract-system",
+      "status": "archived-done"
+    }
+  ],
+  "indirect_stories": [
+    {
+      "id": "story:F0006-S0001",
+      "path": "planning-mds/features/archive/F0006-assertion-plane-origin-and-interpretation-basis/F0006-S0001-preserve-typed-source-claims.md"
+    },
+    {
+      "id": "story:F0006-S0002",
+      "path": "planning-mds/features/archive/F0006-assertion-plane-origin-and-interpretation-basis/F0006-S0002-retain-open-statements-and-version-contracts.md"
+    },
+    {
+      "id": "story:F0006-S0005",
+      "path": "planning-mds/features/archive/F0006-assertion-plane-origin-and-interpretation-basis/F0006-S0005-preserve-existing-consumer-boundaries.md"
+    }
+  ],
+  "policy_rules": [
+    "policy_rule:content-artifact-ingest",
+    "policy_rule:content-artifact-interpret",
+    "policy_rule:content-artifact-read",
+    "policy_rule:fact-slot-commit",
+    "policy_rule:fact-slot-read",
+    "policy_rule:review-task-annotate",
+    "policy_rule:review-task-read"
+  ],
+  "code_bindings": {
+    "capability:semantic-interpretation-run": {
+      "ai": [
+        "neuron/benchmarks/docling_graph_comparison.py",
+        "neuron/packages/brain-extraction/src/**",
+        "neuron/packages/brain-interpretation/src/**"
+      ],
+      "backend": [
+        "engine/packages/brain-contracts/src/**"
+      ],
+      "tests": [
+        "engine/packages/brain-assertions/tests/test_contracts.py",
+        "neuron/benchmarks/f0005_qualification.py",
+        "neuron/tests/integration/test_interpretation_rejections.py",
+        "neuron/tests/integration/test_live_reinterpretation_qualification.py",
+        "neuron/tests/integration/test_pipeline_selection.py"
+      ]
+    }
+  },
+  "resolved_files": [
+    "engine/packages/brain-assertions/tests/test_contracts.py",
+    "engine/packages/brain-contracts/src/brain_contracts/__init__.py",
+    "engine/packages/brain-contracts/src/brain_contracts/assertions.py",
+    "engine/packages/brain-contracts/src/brain_contracts/dispatch.py",
+    "engine/packages/brain-contracts/src/brain_contracts/generated/__init__.py",
+    "engine/packages/brain-contracts/src/brain_contracts/generated/contracts_v1.py",
+    "engine/packages/brain-contracts/src/brain_contracts/lifecycle.py",
+    "engine/packages/brain-contracts/src/brain_contracts/model_adapter.py",
+    "engine/packages/brain-contracts/src/brain_contracts/py.typed",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/active-knowledge-base-update-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/assertion-admission-result-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/assertion-record-v2.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/brain-api.openapi.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/browser-session-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/canonical-commit-request.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/canonical-commit-response.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/change-history-result-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/change-history-result-v2.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/change-reason-policy-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/content-artifact-manifest-read.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/content-artifact-manifest-v2.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/content-artifact-manifest.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/content-records-v2.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/document-date-record.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-answer-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-slot-key-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-slot-resolution-result-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-temporal-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/fact-version-read-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/information-state-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/interpretation-output-manifest.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/interpretation-result-v2.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/interpretation-result.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/learning-candidate-reservation-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/lifecycle-event-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/logout-result-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/manifest.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/ontology-impact-report-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/ontology-module-authoring-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/ontology-release-manifest-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/problem-details.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/profile.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/provenance-query-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/provenance-result-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/qualified-money-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/review-decision.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/review-submission-attempt-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/scoped-identifier-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/resources/v1/ui-metadata.json",
+    "engine/packages/brain-contracts/src/brain_contracts/result.py",
+    "engine/packages/brain-contracts/src/brain_contracts/schema_runtime.py",
+    "engine/packages/brain-contracts/src/brain_contracts/schemas/assertion-admission-result-v1.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/schemas/assertion-record-v2.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/schemas/interpretation-result-v2.schema.json",
+    "engine/packages/brain-contracts/src/brain_contracts/schemas/interpretation-result.schema.json",
+    "neuron/benchmarks/docling_graph_comparison.py",
+    "neuron/benchmarks/f0005_qualification.py",
+    "neuron/packages/brain-extraction/src/brain_extraction/__init__.py",
+    "neuron/packages/brain-extraction/src/brain_extraction/context_guard.py",
+    "neuron/packages/brain-extraction/src/brain_extraction/docling_graph_adapter.py",
+    "neuron/packages/brain-extraction/src/brain_extraction/docling_graph_pipeline.py",
+    "neuron/packages/brain-extraction/src/brain_extraction/graph_evidence.py",
+    "neuron/packages/brain-extraction/src/brain_extraction/graph_interpretation.py",
+    "neuron/packages/brain-extraction/src/brain_extraction/openai_compatible_adapter.py",
+    "neuron/packages/brain-extraction/src/brain_extraction/pins.py",
+    "neuron/packages/brain-extraction/src/brain_extraction/profiles.py",
+    "neuron/packages/brain-extraction/src/brain_extraction/vllm_graph_client.py",
+    "neuron/packages/brain-interpretation/src/brain_interpretation/__init__.py",
+    "neuron/packages/brain-interpretation/src/brain_interpretation/counters.py",
+    "neuron/packages/brain-interpretation/src/brain_interpretation/parsed_content.py",
+    "neuron/packages/brain-interpretation/src/brain_interpretation/result.py",
+    "neuron/packages/brain-interpretation/src/brain_interpretation/runs.py",
+    "neuron/tests/integration/test_interpretation_rejections.py",
+    "neuron/tests/integration/test_live_reinterpretation_qualification.py",
+    "neuron/tests/integration/test_pipeline_selection.py"
+  ],
+  "summary": {
+    "direct_node_count": 1,
+    "neighbor_node_count": 1,
+    "feature_count": 3,
+    "indirect_feature_count": 2,
+    "story_count": 6,
+    "indirect_story_count": 3,
+    "policy_rule_count": 7,
+    "resolved_file_count": 75
+  }
+}

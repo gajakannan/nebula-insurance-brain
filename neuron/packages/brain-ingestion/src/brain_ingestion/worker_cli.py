@@ -10,10 +10,12 @@ from __future__ import annotations
 import argparse
 import os
 import signal
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from threading import BoundedSemaphore, Event
+from typing import Any
 from uuid import UUID
 
 import yaml  # type: ignore[import-untyped]
@@ -28,6 +30,10 @@ from brain_content.config import (
     load_local_object_store_config,
 )
 from brain_content.object_store import LocalFilesystemObjectStore
+from brain_documents import store as documents
+from brain_documents.authority import AuthorityDenied
+from brain_documents.classification import CORRECTED, Declared
+from brain_documents.errors import DocumentRefused
 from brain_extraction.vllm_graph_client import (
     DEFAULT_LIMITS,
     InferenceLimits,
@@ -44,6 +50,7 @@ from brain_worker.document_delivery import (
 )
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session
 
 from brain_ingestion.conversion_process import (
     MIB,
@@ -52,7 +59,12 @@ from brain_ingestion.conversion_process import (
     SupervisedConverter,
 )
 from brain_ingestion.document_worker import DocumentWorker, WorkerStopped
-from brain_ingestion.submission import enqueue_document
+from brain_ingestion.submission import (
+    add_package_member,
+    declare_package,
+    enqueue_document,
+    recompute_package,
+)
 from brain_ingestion.worker_guard import GuardError, HostInferenceGuard, load_provider
 
 # The host guard directory is fixed by the account UID; configuration cannot move it.
@@ -67,6 +79,7 @@ class Composition:
     access: SourceContentAccess
     publication: AuthorizedContentPublisher
     importer: DocumentResultImporter
+    load_selection: Callable[[UUID], Mapping[str, Any] | None]
 
 
 def compose(engine: Engine, policy_dir: Path) -> Composition:
@@ -88,7 +101,13 @@ def compose(engine: Engine, policy_dir: Path) -> Composition:
     importer = DocumentResultImporter(
         engine, store, authorization.for_job, read_artifact=access.read
     )
-    return Composition(queue, store, authorization, access, publication, importer)
+
+    def load_selection(selection_id: UUID) -> Mapping[str, Any] | None:
+        # F0014 (G0 R15): the lease-time selection check reads the recorded row.
+        with Session(engine) as session:
+            return documents.selection_binding(session, selection_id)
+
+    return Composition(queue, store, authorization, access, publication, importer, load_selection)
 
 
 def reject_guard_override() -> None:
@@ -162,6 +181,7 @@ def processing_worker(
         supervisor=supervisor,
         guard=guard,
         observe=observe,
+        load_selection=parts.load_selection,
     )
 
 
@@ -173,9 +193,36 @@ def main() -> int:
     parser.add_argument("--enqueue", type=Path, help="Trusted operator submission of one PDF")
     parser.add_argument("--tenant", type=UUID)
     parser.add_argument("--knowledge-base", type=UUID)
-    parser.add_argument("--profile", default="gl-limits-a")
-    # F0002-S0004: the trusted submitter declares the artifact's restrictions; there
-    # is no default label, and missing metadata denies every later job step.
+    # F0014 (ADR-0085 D3): the declared document classification replaces `--profile`;
+    # the released profile is selected from it, never named by the operator.
+    parser.add_argument(
+        "--document-kind", help="code value, e.g. insurance.document-kind.declarations"
+    )
+    parser.add_argument(
+        "--line-of-business", help="code value, e.g. insurance.line-of-business.general-liability"
+    )
+    parser.add_argument(
+        "--form-identifier", help="scheme:identifier_type:value, e.g. iso:form-number:CG 00 01"
+    )
+    parser.add_argument("--form-edition")
+    parser.add_argument(
+        "--attributed-to", type=UUID, help="human operator the declaration is attributed to"
+    )
+    parser.add_argument("--correct-classification", action="store_true")
+    parser.add_argument("--change-reason")
+    parser.add_argument("--rationale")
+    # F0014-S0006: package declaration and completeness commands.
+    parser.add_argument("--declare-package", action="store_true")
+    parser.add_argument("--policy-number", help="scheme:identifier_type:value")
+    parser.add_argument("--term-start", type=date.fromisoformat)
+    parser.add_argument("--term-end", type=date.fromisoformat)
+    parser.add_argument("--package-profile", default="gl-policy-package")
+    parser.add_argument("--member", type=UUID, action="append", default=[])
+    parser.add_argument("--add-member", type=UUID, metavar="PACKAGE_ID")
+    parser.add_argument("--recompute-package", type=UUID, metavar="PACKAGE_ID")
+    # F0002-S0004: the trusted submitter declares the artifact's restrictions (security
+    # labels, not document type); there is no default label, and missing metadata
+    # denies every later job step.
     parser.add_argument("--classification", action="append", default=[])
     parser.add_argument("--source-acl", action="append", default=[])
     args = parser.parse_args()
@@ -189,14 +236,72 @@ def main() -> int:
     guard: HostInferenceGuard | None = None
     try:
         parts = compose(engine, args.policy_dir)
+        package_command = args.declare_package or args.add_member or args.recompute_package
+        if package_command:
+            if not args.tenant or not args.knowledge_base:
+                parser.error("package commands require --tenant and --knowledge-base")
+            actor = UUID(os.environ["BRAIN_WORKER_PRINCIPAL_ID"])
+            scope = {
+                "tenant_id": args.tenant,
+                "knowledge_base_id": args.knowledge_base,
+                "actor_id": actor,
+            }
+            try:
+                if args.declare_package:
+                    if not args.policy_number or not args.term_start or not args.term_end:
+                        parser.error(
+                            "--declare-package requires --policy-number, --term-start "
+                            "and --term-end"
+                        )
+                    recorded = declare_package(
+                        engine,
+                        parts.authorization,
+                        **scope,
+                        package_profile=args.package_profile,
+                        policy_identifier=args.policy_number,
+                        term_start=args.term_start,
+                        term_end=args.term_end,
+                        members=args.member,
+                        attributed_to=args.attributed_to,
+                    )
+                elif args.add_member:
+                    if len(args.member) != 1:
+                        parser.error("--add-member requires exactly one --member")
+                    recorded = add_package_member(
+                        engine,
+                        parts.authorization,
+                        **scope,
+                        package_id=args.add_member,
+                        member=args.member[0],
+                    )
+                else:
+                    recorded = recompute_package(
+                        engine, parts.authorization, **scope, package_id=args.recompute_package
+                    )
+            except DocumentRefused as exc:
+                print(exc.reason.value)
+                return 5
+            except (AuthorityDenied, PermissionError):
+                # Missing authority and cross-scope members look like absence.
+                print("not_found")
+                return 6
+            state = recorded.result.state if recorded.result is not None else "unchanged"
+            print(f"{recorded.package_id} {state}")
+            return 0
         if args.enqueue:
             if not args.tenant or not args.knowledge_base or args.enqueue.suffix.lower() != ".pdf":
                 parser.error("enqueue requires a PDF, --tenant, and --knowledge-base")
             if not args.classification:
                 parser.error("enqueue requires at least one --classification")
+            if args.correct_classification and (
+                args.change_reason != CORRECTED or not args.rationale
+            ):
+                parser.error(
+                    "--correct-classification requires --change-reason corrected and --rationale"
+                )
             actor = UUID(os.environ["BRAIN_WORKER_PRINCIPAL_ID"])
             try:
-                job = enqueue_document(
+                submission = enqueue_document(
                     engine,
                     parts.queue,
                     parts.store,
@@ -206,7 +311,16 @@ def main() -> int:
                     tenant_id=args.tenant,
                     knowledge_base_id=args.knowledge_base,
                     actor_id=actor,
-                    profile_id=args.profile,
+                    declared=Declared(
+                        args.document_kind,
+                        args.line_of_business,
+                        args.form_identifier,
+                        args.form_edition,
+                    ),
+                    attributed_to=args.attributed_to,
+                    correction=args.correct_classification,
+                    change_reason=args.change_reason,
+                    rationale=args.rationale,
                     classifications=args.classification,
                     source_acl_ids=args.source_acl,
                     v2_writer_enabled=load_content_writer_config().v2_writer_enabled,
@@ -215,7 +329,19 @@ def main() -> int:
             except QueueFull as exc:
                 print(exc.code)
                 return 4
-            print(job)
+            except DocumentRefused as exc:
+                print(exc.reason.value)
+                return 5
+            except PermissionError:
+                print("not_found")
+                return 6
+            if submission.outcome == "REJECTED":
+                print(submission.reason)
+                return 5
+            if submission.job_id is not None:
+                print(f"{submission.job_id} {submission.job_mode}")
+            else:
+                print(f"{submission.classification_id} {submission.outcome.lower()}")
             return 0
         stop = Event()
         for sig in (signal.SIGINT, signal.SIGTERM):

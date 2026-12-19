@@ -1,0 +1,113 @@
+# F0014 authored vocabulary-only module (ADR-0085 D2); from planning-mds/features/F0014-document-profile-model/vocabulary-module-design.yaml.
+authoring_schema: ontology-module-authoring/v1
+module:
+  id: insurance-documents
+  version: 1
+  predicate_namespace: doc
+  dependencies:
+  - foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020
+  - insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5
+terms:
+- id: insurance.document-kind
+  kind: class
+  labels:
+    en-US: Document kind
+  definition: The kind of insurance document a submitter declares at intake; document profiles select on it (ADR-0014).
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/F0014-document-profile-model/PRD.md
+- id: insurance.document-kind.declarations
+  kind: code_value
+  code_of: insurance.document-kind
+  labels:
+    en-US: Declarations
+  definition: A policy declarations page or section stating the insured, term, coverages and limits.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/F0014-document-profile-model/PRD.md
+- id: insurance.document-kind.coverage-form
+  kind: code_value
+  code_of: insurance.document-kind
+  labels:
+    en-US: Coverage form
+  definition: A standard or manuscript coverage form identified by issuer, form number and edition.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/F0014-document-profile-model/PRD.md
+- id: insurance.document-kind.forms-schedule
+  kind: code_value
+  code_of: insurance.document-kind
+  labels:
+    en-US: Forms schedule
+  definition: A list of the forms and endorsements that make up a policy.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/F0014-document-profile-model/PRD.md
+- id: insurance.document-kind.endorsement
+  kind: code_value
+  code_of: insurance.document-kind
+  labels:
+    en-US: Endorsement
+  definition: A form that adds, replaces, deletes or amends provisions of a policy term.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/F0014-document-profile-model/PRD.md
+- id: insurance.document-kind.loss-run
+  kind: code_value
+  code_of: insurance.document-kind
+  labels:
+    en-US: Loss run
+  definition: A report of claims and losses for an insured over a period.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/F0014-document-profile-model/PRD.md
+- id: insurance.line-of-business
+  kind: class
+  labels:
+    en-US: Line of business
+  definition: The line of business a submitter declares for a document; document profiles select on it and key conditional
+    modules on it.
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/F0014-document-profile-model/PRD.md
+- id: insurance.line-of-business.general-liability
+  kind: code_value
+  code_of: insurance.line-of-business
+  labels:
+    en-US: General liability
+  definition: Commercial general liability.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/F0014-document-profile-model/PRD.md
+- id: insurance.line-of-business.property
+  kind: code_value
+  code_of: insurance.line-of-business
+  labels:
+    en-US: Property
+  definition: Commercial property.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/F0014-document-profile-model/PRD.md
+- id: insurance.line-of-business.workers-compensation
+  kind: code_value
+  code_of: insurance.line-of-business
+  labels:
+    en-US: Workers compensation
+  definition: Workers compensation and employers liability.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/F0014-document-profile-model/PRD.md

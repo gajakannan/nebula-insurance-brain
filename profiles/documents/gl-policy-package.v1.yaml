@@ -1,0 +1,48 @@
+# F0014 released document profile (ADR-0085 D1); from planning-mds/features/F0014-document-profile-model/document-profile-design.yaml.
+authoring_schema: document-profile-authoring/v1
+profile:
+  id: gl-policy-package
+  version: 1
+  kind: package
+  label: GL policy package
+package:
+  subject: policy-term
+  completeness_rule: insurance.gl.constraint.expected-forms
+expected_components:
+- id: declarations
+  rule: required
+  cardinality: at-most-one
+  document_kind: insurance.document-kind.declarations
+- id: coverage-form
+  rule: by-trigger
+  document_kind: insurance.document-kind.coverage-form
+  trigger_source:
+    member_kind: insurance.document-kind.declarations
+    predicate: ins:coverageTrigger@v1
+    value_set: distinct current asserted-mode values over every member currently classified declarations
+    empty: UNDETERMINED COVERAGE_TRIGGER_UNKNOWN
+    conflict: UNDETERMINED COVERAGE_TRIGGER_CONFLICT
+  forms:
+    insurance.coverage-trigger.occurrence:
+      scheme: iso
+      identifier_type: form-number
+      value: CG 00 01
+    insurance.coverage-trigger.claims-made:
+      scheme: iso
+      identifier_type: form-number
+      value: CG 00 02
+- id: scheduled-forms
+  rule: from-schedule
+  document_kind:
+  - insurance.document-kind.coverage-form
+  - insurance.document-kind.endorsement
+  schedule_source:
+    member_kind: insurance.document-kind.forms-schedule
+    predicates:
+    - ins:formIdentifier@v1
+    - ins:formEdition@v1
+    pairing: same assertion subject
+    processed_when: latest run of the forms-schedule member is COMPLETE
+absent_schedule_member: expect declarations and the trigger-matched coverage form only (F0013 rule)
+sources:
+- planning-mds/features/archive/F0013-insurance-core-gl-ontology/general-liability-module-design.yaml

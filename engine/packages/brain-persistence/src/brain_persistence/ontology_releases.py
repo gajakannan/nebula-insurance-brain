@@ -31,6 +31,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from brain_persistence.assertion_models import AssertionSemantics
 from brain_persistence.authx import audit_timestamp
+from brain_persistence.document_models import DocumentProfileRow
 from brain_persistence.models import AuditEventRow, FactSlotRow
 from brain_persistence.ontology_models import (
     OntologyChangeRecordRow,
@@ -105,6 +106,31 @@ class StoredReview:
     id: UUID
     report_id: UUID
     decision: str
+
+
+def verify_profile_content(manifest: Mapping[str, Any], profiles: Mapping[str, Any] | None) -> None:
+    """F0014-S0003: the profiles lock must equal the manifest's profile slot, digest by digest."""
+    slots = manifest["artifact_slots"]["profiles"]
+    declared = manifest.get("profiles_digest")
+    if profiles is None:
+        if slots or declared is not None:
+            raise OntologyRefused(OntologyReason.MANIFEST_DIGEST_MISMATCH, "profiles missing")
+        return
+    rows = profiles.get("profiles", [])
+    if declared is None or sha256_jcs(rows) != declared:
+        raise OntologyRefused(OntologyReason.MANIFEST_DIGEST_MISMATCH, "profiles")
+    if [{"ref": r["ref"], "digest": r["digest"]} for r in rows] != list(slots):
+        raise OntologyRefused(OntologyReason.MANIFEST_DIGEST_MISMATCH, "profile slots")
+    for row in rows:
+        normalized_profile = row["normalized"]
+        identity = normalized_profile["profile"]
+        if (
+            sha256_jcs(normalized_profile) != row["digest"]
+            or f"{identity['id']}@{identity['version']}" != row["ref"]
+            or (identity["id"], identity["version"], identity["kind"])
+            != (row["id"], row["version"], row["kind"])
+        ):
+            raise OntologyRefused(OntologyReason.MANIFEST_DIGEST_MISMATCH, f"profile {row['ref']}")
 
 
 def verify_release_content(manifest: Mapping[str, Any], normalized: Mapping[str, Any]) -> None:
@@ -182,8 +208,10 @@ class OntologyReleaseStore:
         *,
         actor_id: UUID,
         at: datetime,
+        profiles: Mapping[str, Any] | None = None,
     ) -> InstallResult:
         verify_release_content(manifest, normalized)
+        verify_profile_content(manifest, profiles)
         tenant_id, kb_id = scope
         await self._lock_scope(scope)
         existing = await self.release_by_ref(scope, manifest["release_ref"])
@@ -292,6 +320,22 @@ class OntologyReleaseStore:
                     cardinality=term.get("cardinality") if has_predicate else None,
                     value_type=term.get("value_type") if has_predicate else None,
                     temporal_kind=term.get("temporal_kind") if has_predicate else None,
+                )
+            )
+        # F0014-S0003 AC5: the release's profiles in the same install transaction.
+        for row in (profiles or {}).get("profiles", []):
+            self._session.add(
+                DocumentProfileRow(
+                    id=uuid4(),
+                    tenant_id=tenant_id,
+                    knowledge_base_id=kb_id,
+                    release_id=release_id,
+                    profile_id=row["id"],
+                    version=row["version"],
+                    kind=row["kind"],
+                    digest=row["digest"],
+                    normalized=row["normalized"],
+                    created_at=at,
                 )
             )
         for record in manifest["change_records"]:
@@ -723,5 +767,6 @@ __all__ = [
     "Selection",
     "StoredReport",
     "StoredReview",
+    "verify_profile_content",
     "verify_release_content",
 ]

@@ -28,6 +28,7 @@ _migration = runpy.run_path(
 _expansion = runpy.run_path(
     str(PRODUCT / "engine/migrations/versions/0010_f0005_job_event_reason_expand.py")
 )
+_f0014 = runpy.run_path(str(PRODUCT / "engine/migrations/versions/0020_f0014_document_profiles.py"))
 
 
 def _legacy_job(url: str) -> tuple[str, str]:
@@ -54,7 +55,9 @@ def _legacy_job(url: str) -> tuple[str, str]:
 
 
 def test_queue_reasons_match_the_frozen_migration_enumeration():
-    assert set(_expansion["REASONS"]) == FAILURE_REASONS
+    # 0020 (F0014) adds `profile_selection_changed` on top of the frozen 0010 set.
+    assert set(_expansion["REASONS"]) | set(_f0014["ADDED_REASONS"]) == FAILURE_REASONS
+    assert _f0014["PREVIOUS_REASONS"] == _expansion["REASONS"]
     # 0010 only adds: every 0009 value keeps its meaning.
     assert _expansion["PREVIOUS"] == _migration["REASONS"]
 

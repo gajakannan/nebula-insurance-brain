@@ -297,9 +297,9 @@ def test_installed_bundle_resource_count_and_identity():
     # F0011 shipped 21; F0009 adds provenance-query/result, the reservation and
     # attempt carriers, and review-decision as their closed $ref dependency.
     # F0012 adds the ontology module authoring, release manifest and impact report.
-    assert (
-        len(bundle._manifest["resources"]) == 36
-    )  # F0010 adds lifecycle-event, history v1/v2 and change-reason-policy.
+    # F0010 adds lifecycle-event, history v1/v2 and change-reason-policy.
+    # F0014 adds document-profile-authoring, document-profile-read and package-completeness.
+    assert len(bundle._manifest["resources"]) == 39
     for name in (
         "ontology-module-authoring-v1",
         "ontology-release-manifest-v1",

@@ -9,5 +9,10 @@ extend-exclude = ["fixtures/qualification/build_corpus.py"]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 ignore = []
 
+[lint.per-file-ignores]
+# F0014 PostgreSQL proofs: pytest fixtures are imported from the shared harness and
+# re-bound as test arguments (F811), and they assert on raw SQL rows (E501).
+"tests/integration/test_f0014_*.py" = ["E501", "F811"]
+
 [format]
 quote-style = "double"

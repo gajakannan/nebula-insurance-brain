@@ -1,6 +1,6 @@
 # F0014 — Document Profile model — Status
 
-**Overall Status:** Planned — Phase A and Phase B approved in plan run `2026-12-17-0595a5ba` (A+B, new) and re-approved in rework run `2026-12-17-7291e063` (A+B, existing); a fresh plan-review precedes the feature action
+**Overall Status:** In Progress — feature run `2026-12-18-bfac554b` (clean; G0–G3 passed; awaiting G4 operator approval). Planned in `2026-12-17-0595a5ba`, reworked in `2026-12-17-7291e063`; the operator chose G0 reconciliation instead of a fresh plan-review (2026-12-18)
 **Last Updated:** 2026-12-18
 **Plan Run:** `2026-12-17-0595a5ba` (A+B, new); rework `2026-12-17-7291e063` (A+B, existing) after plan review `2026-12-17-dc5ddcff`
 **Phase A:** Approved 2026-12-18 — operator token `approve-phase-a`; re-approved 2026-12-18 in rework run `2026-12-17-7291e063` (decisions D5–D8; 57 ACs)
@@ -25,7 +25,18 @@ Phase A: PRD, personas, eight story files (57 ACs after rework run `2026-12-17-7
 
 ## Story × Role Progress
 
-No implementation has started. Cells advance only on observed implementation, test or review proof in the feature action.
+Feature run `2026-12-18-bfac554b`. Implementation cells reflect built slices with passing development proofs. QA and DevOps flip at G2 on the committed head, and Code Review and Security resolve at G3. Frontend is the regenerated contract delivery (no UI), so it is in scope only for S0007.
+
+| Story | Backend | Frontend | AI | QA | DevOps | Code Review | Security | Overall |
+|---|---|---|---|---|---|---|---|---|
+| F0014-S0001 | done | not-in-scope | not-in-scope | done | done | PASS | PASS | done |
+| F0014-S0002 | done | not-in-scope | not-in-scope | done | done | PASS | PASS | done |
+| F0014-S0003 | done | not-in-scope | not-in-scope | done | done | PASS | PASS | done |
+| F0014-S0004 | done | not-in-scope | done | done | done | PASS | PASS | done |
+| F0014-S0005 | done | not-in-scope | done | done | done | PASS | PASS | done |
+| F0014-S0006 | done | not-in-scope | done | done | done | PASS | PASS | done |
+| F0014-S0007 | done | done | not-in-scope | done | done | PASS | PASS | done |
+| F0014-S0008 | done | not-in-scope | done | done | done | PASS | PASS | done |
 
 ## Required Signoff Roles
 

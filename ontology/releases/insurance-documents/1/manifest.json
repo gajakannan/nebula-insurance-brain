@@ -1,0 +1,633 @@
+{
+  "artifact_slots": {
+    "compiler": [],
+    "profiles": [
+      {
+        "digest": "a01aa6fc5a0ba29cdf2069a0d6c05c01409edb1b19be4de886efff28d81a9870",
+        "ref": "gl-coverage-form@1"
+      },
+      {
+        "digest": "56ba5e7eca69780765cf3b335ab64ac59c0b2634be8522dd9cd149994253cc5b",
+        "ref": "gl-declarations@1"
+      },
+      {
+        "digest": "08eb4e8e77cfeab9e97e6a2efaa6e43d4d394443d9d4f512c6bac9b461987b51",
+        "ref": "gl-endorsement@1"
+      },
+      {
+        "digest": "c854dac889b211ca14368d840a26d4a50c5bc0845abc5e37be1d3c864be4d6cd",
+        "ref": "gl-forms-schedule@1"
+      },
+      {
+        "digest": "c08498a8b981872f24deb7c8e64f192026912a45fa018637bdb10a54f5939cc5",
+        "ref": "gl-policy-package@1"
+      },
+      {
+        "digest": "46adec47c96e93d10e0a0a4fee6f2bec32333229ef4da3cba5fc7a583ceb97ee",
+        "ref": "loss-run-casualty@1"
+      },
+      {
+        "digest": "d53f6dd7ee726d9f13726cb8a38c896585dabd0fde6962b22aba946794fd1816",
+        "ref": "loss-run-property@1"
+      }
+    ],
+    "templates": [],
+    "validation": []
+  },
+  "authoring_schema": "ontology-module-authoring/v1",
+  "change_records": [],
+  "compiler_version": "brain-ontology-compiler/1",
+  "contract": "ontology-release-manifest/v1",
+  "dependency_lock": [
+    {
+      "module": "general-liability",
+      "requires": "foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020"
+    },
+    {
+      "module": "general-liability",
+      "requires": "insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5"
+    },
+    {
+      "module": "insurance-core",
+      "requires": "foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020"
+    },
+    {
+      "module": "insurance-documents",
+      "requires": "foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020"
+    },
+    {
+      "module": "insurance-documents",
+      "requires": "insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5"
+    },
+    {
+      "module": "loss-run",
+      "requires": "foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020"
+    },
+    {
+      "module": "loss-run",
+      "requires": "insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5"
+    },
+    {
+      "module": "loss-run-casualty",
+      "requires": "foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020"
+    },
+    {
+      "module": "loss-run-casualty",
+      "requires": "insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5"
+    },
+    {
+      "module": "loss-run-casualty",
+      "requires": "loss-run@1#sha256:76a5989277b4ff780341d6354e0ee4bee1370d0e21179e1f0c7fb9f881b687a1"
+    },
+    {
+      "module": "loss-run-property",
+      "requires": "foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020"
+    },
+    {
+      "module": "loss-run-property",
+      "requires": "insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5"
+    },
+    {
+      "module": "loss-run-property",
+      "requires": "loss-run@1#sha256:76a5989277b4ff780341d6354e0ee4bee1370d0e21179e1f0c7fb9f881b687a1"
+    },
+    {
+      "module": "loss-run-workers-comp",
+      "requires": "foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020"
+    },
+    {
+      "module": "loss-run-workers-comp",
+      "requires": "insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5"
+    },
+    {
+      "module": "loss-run-workers-comp",
+      "requires": "loss-run-casualty@1#sha256:793dfed002a69f7f49361fa0dcb1986cbd716c92a1c70389fdda386937818221"
+    },
+    {
+      "module": "loss-run-workers-comp",
+      "requires": "loss-run@1#sha256:76a5989277b4ff780341d6354e0ee4bee1370d0e21179e1f0c7fb9f881b687a1"
+    }
+  ],
+  "manifest_digest": "3678955ce2ffd2a5aaa575c2b5301f5b71836734ab2204fbd3419f61ff5cf426",
+  "modules": [
+    {
+      "digest": "5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020",
+      "id": "foundation",
+      "version": 1
+    },
+    {
+      "digest": "4e4121416114fcbdeedf25dbec7a388b7e6bd5b80a82e7d4782f4e60dfd09f0b",
+      "id": "general-liability",
+      "version": 1
+    },
+    {
+      "digest": "c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5",
+      "id": "insurance-core",
+      "version": 1
+    },
+    {
+      "digest": "6e8959fd50167dcbdcad6848c1f95bf11072c28fa953931854da6aa22bd00a73",
+      "id": "insurance-documents",
+      "version": 1
+    },
+    {
+      "digest": "76a5989277b4ff780341d6354e0ee4bee1370d0e21179e1f0c7fb9f881b687a1",
+      "id": "loss-run",
+      "version": 1
+    },
+    {
+      "digest": "793dfed002a69f7f49361fa0dcb1986cbd716c92a1c70389fdda386937818221",
+      "id": "loss-run-casualty",
+      "version": 1
+    },
+    {
+      "digest": "aa620b12c6ec0aad0abe5009f6bc64a9d2f56b19e91ad2713b833fbd20dde4f8",
+      "id": "loss-run-property",
+      "version": 1
+    },
+    {
+      "digest": "de25446e7fc8457cc98bd6009225ac3bbac910137cb2954085689b6860b512b1",
+      "id": "loss-run-workers-comp",
+      "version": 1
+    }
+  ],
+  "name": "insurance-documents",
+  "predicates": [
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "fnd:accountOrganization@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:foundation.account.organization",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "fnd:parentAccount@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:foundation.account.parent-account",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "fnd:accountStatus@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:foundation.account.status",
+      "value_type": "code"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "RELATIONSHIP",
+      "member_key_source": null,
+      "predicate_key": "fnd:operatesAt@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:foundation.organization.operates-at",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "fnd:parentOrganization@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:foundation.organization.parent-organization",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "fnd:ownershipOwnedOrganization@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:foundation.ownership-interest.owned-organization",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "fnd:ownershipOwner@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:foundation.ownership-interest.owner",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "fnd:ownershipPercentage@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:foundation.ownership-interest.percentage",
+      "value_type": "decimal"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "RELATIONSHIP",
+      "member_key_source": null,
+      "predicate_key": "fnd:employedBy@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:foundation.person.employed-by",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "fnd:roleActedFor@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:foundation.role-assignment.acted-for",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "fnd:roleAuthoritativeSource@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:foundation.role-assignment.authoritative-source",
+      "value_type": "code"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "MULTI",
+      "member_key_source": "entity",
+      "predicate_key": "fnd:roleCoveragePart@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:foundation.role-assignment.coverage-part",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "fnd:roleParty@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:foundation.role-assignment.party",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "fnd:roleKind@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:foundation.role-assignment.role-kind",
+      "value_type": "code"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "fnd:roleScope@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:foundation.role-assignment.scope",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:formEdition@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:insurance.coverage-form.edition",
+      "value_type": "text"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:formIdentifier@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:insurance.coverage-form.form-identifier",
+      "value_type": "identifier"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "RELATIONSHIP",
+      "member_key_source": null,
+      "predicate_key": "ins:coverageForm@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:insurance.coverage.form",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:coveragePolicyTerm@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:insurance.coverage.policy-term",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:coverageTrigger@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:insurance.coverage.trigger",
+      "value_type": "code"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "RELATIONSHIP",
+      "member_key_source": null,
+      "predicate_key": "ins:endorsementAffectedCoverage@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:insurance.endorsement.affected-coverage",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "RELATIONSHIP",
+      "member_key_source": null,
+      "predicate_key": "ins:endorsementAffectedLocation@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:insurance.endorsement.affected-location",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:endorsementAmends@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:insurance.endorsement.amends",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:endorsementEffectiveDate@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:insurance.endorsement.effective-date",
+      "value_type": "date"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:endorsementOperation@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:insurance.endorsement.operation",
+      "value_type": "code"
+    },
+    {
+      "basis_required": true,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "gl:deductible@v1",
+      "qualifiers": [
+        {
+          "code_of": "insurance.limit-basis",
+          "name": "basis",
+          "required": true,
+          "value_type": "code"
+        },
+        {
+          "name": "location",
+          "range": "insurance.location",
+          "required": false,
+          "value_type": "entity_ref"
+        }
+      ],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:insurance.gl.coverage.deductible",
+      "value_type": "money"
+    },
+    {
+      "basis_required": true,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "gl:limit@v1",
+      "qualifiers": [
+        {
+          "code_of": "insurance.limit-basis",
+          "name": "basis",
+          "required": true,
+          "value_type": "code"
+        },
+        {
+          "name": "location",
+          "range": "insurance.location",
+          "required": false,
+          "value_type": "entity_ref"
+        }
+      ],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:insurance.gl.coverage.limit",
+      "value_type": "money"
+    },
+    {
+      "basis_required": true,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "gl:retention@v1",
+      "qualifiers": [
+        {
+          "code_of": "insurance.limit-basis",
+          "name": "basis",
+          "required": true,
+          "value_type": "code"
+        },
+        {
+          "name": "location",
+          "range": "insurance.location",
+          "required": false,
+          "value_type": "entity_ref"
+        }
+      ],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:insurance.gl.coverage.retention",
+      "value_type": "money"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "gl:retroactiveDate@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:insurance.gl.coverage.retroactive-date",
+      "value_type": "date"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:termEffectiveDate@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:insurance.policy-term.effective-date",
+      "value_type": "date"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:termExpirationDate@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:insurance.policy-term.expiration-date",
+      "value_type": "date"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:termPeriodConvention@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:insurance.policy-term.period-convention",
+      "value_type": "code"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:termPolicy@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:insurance.policy-term.policy",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:policyNumber@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:insurance.policy-term.policy-number",
+      "value_type": "identifier"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:termProduct@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:insurance.policy-term.product",
+      "value_type": "code"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:policyAccount@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:insurance.policy.account",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:policyProgram@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:insurance.policy.program",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:programAccount@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:insurance.program.account",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "SINGLE",
+      "member_key_source": null,
+      "predicate_key": "ins:submissionAccount@v1",
+      "qualifiers": [],
+      "temporal_kind": "ETERNAL",
+      "term_iri": "urn:nebula:ont:insurance.submission.account",
+      "value_type": "entity_ref"
+    },
+    {
+      "basis_required": false,
+      "cardinality": "RELATIONSHIP",
+      "member_key_source": null,
+      "predicate_key": "ins:submissionRequestedTerm@v1",
+      "qualifiers": [],
+      "temporal_kind": "STATE",
+      "term_iri": "urn:nebula:ont:insurance.submission.requested-term",
+      "value_type": "entity_ref"
+    }
+  ],
+  "profiles_digest": "9b05edb9dffc3e43f46c020ecfc8de91227dafeb5ca65f4d11607e345ff92bf7",
+  "projection_mapping": {
+    "digest": "c5b2cb719b6dc16235b1fedc153629f7e34c9deff65303193454cdabf394c63e",
+    "required_context": [
+      "tenant_id",
+      "knowledge_base_id",
+      "valid_as_of",
+      "known_as_of",
+      "source_fact_version_ids",
+      "source_relationship_version_ids",
+      "assertion_refs",
+      "evidence_refs",
+      "ontology_release_ref",
+      "mapping_version",
+      "asserted_or_derived_basis"
+    ],
+    "version": "nebula-age-mapping/v1"
+  },
+  "release_ref": "ontrel:sha256-3678955ce2ffd2a5aaa575c2b5301f5b71836734ab2204fbd3419f61ff5cf426",
+  "semantics": {
+    "inference": [
+      "subClassOf",
+      "subPropertyOf",
+      "inverseOf"
+    ],
+    "ruleset": "nebula-tbox-subset/v1",
+    "validation": [
+      "domain",
+      "range",
+      "disjoint",
+      "minCardinality",
+      "maxCardinality",
+      "custom"
+    ]
+  },
+  "sequence": 1,
+  "terms_digest": "e76ccb70448e5e9c4245f2eff9cabe6a02f4cb99a1118429d3c5f7ad0e68bbc3"
+}

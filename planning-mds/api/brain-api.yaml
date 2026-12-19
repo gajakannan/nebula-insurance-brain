@@ -15,7 +15,7 @@ info:
     cookie requests also need `X-CSRF-Token` and a same-origin Origin (403 csrf_rejected); an expired session is
     401 session_expired; a client with too many rejected credentials gets 429 rate_limited. Route handlers, bodies
     and the non-disclosing 404 are unchanged.'
-  version: 0.7.0
+  version: 0.8.0
   contact:
     name: Nebula Insurance Brain
 servers:
@@ -35,6 +35,8 @@ tags:
   description: FactSlots and bitemporal canonical fact versions (F0001-S0005)
 - name: Session
   description: Same-origin browser session through the BFF (F0021, ADR-0082)
+- name: Packages
+  description: Document packages and recorded completeness (F0014, ADR-0085)
 paths:
   /health:
     get:
@@ -104,6 +106,93 @@ paths:
       x-authorization-contract: 'F0002: trusted resource hydration, current complete grant slices, mandatory parent/classification/source/dependency
         constraints, bounded delegation and durable audit; no client-supplied trusted context.'
       x-f0004-status: Phase B design approved 2026-10-16; runtime implementation and proof pending.
+  /content/{artifactId}/profile:
+    get:
+      summary: Get an artifact's declared classification and profile selections
+      description: F0014-S0007 AC1. Recorded rows only; reading never reselects a profile.
+      operationId: getContentArtifactProfile
+      tags:
+      - Content
+      parameters:
+      - $ref: '#/components/parameters/ArtifactId'
+      responses:
+        '200':
+          description: Current declared classification, its supersession history and every recorded selection or refusal.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/document-profile-read-v1.schema.json
+        '400':
+          description: Malformed identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Missing or invalid verified credentials.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Absent, denied or cross-scope artifact; the same non-disclosing response for every case.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '503':
+          description: Authorization/audit unavailable. No payload is released.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+      x-authorization-contract: 'F0014 (ADR-0085 D6): the existing content-artifact read decision (tenant/KB, F0002 labels and ACLs) and its durable audit; no new role, resource type or grant.'
+  /packages/{packageId}:
+    get:
+      summary: Get the latest recorded completeness of a document package
+      description: F0014-S0007 AC2. Completeness is recorded metadata, never a fact; reading never recomputes.
+      operationId: getPackageCompleteness
+      tags:
+      - Packages
+      parameters:
+      - name: packageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Package identity, policy term, profile and the latest completeness result.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/package-completeness-v1.schema.json
+        '400':
+          description: Malformed identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Missing or invalid verified credentials.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Absent package, a denied or cross-scope member, or a package with no member to decide on (fail closed); the same non-disclosing response, naming no component, form or document.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '503':
+          description: Authorization/audit unavailable. No payload is released.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+      x-authorization-contract: 'F0014 (ADR-0085 D6, rework D8): the content-artifact read decision on every member; any denial or an empty member set is a 404 before any payload is built.'
   /reviews/{reviewItemId}:
     get:
       summary: Get a review item with its evidence locator and decision

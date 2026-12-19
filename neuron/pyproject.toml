@@ -13,7 +13,7 @@ constraint-dependencies = [
   "aiohttp>=3.14.4",
   "certifi>=2026.10.18",
   "docling-slim>=2.142.0",
-  "filelock>=4.2.1",
+  "filelock>=4.3.0",  # F0014 G2: pip-audit (30 advisories fixed in 4.3.0)
   "pillow>=13.0.0",
   "setuptools>=84.1.0",
 ]
@@ -38,6 +38,8 @@ dev = [
   "mypy>=1.13",
   "reportlab>=4.0",
   "pypdfium2>=4.0",
+  # F0014: neuron PostgreSQL proofs migrate their isolated database to head (dev only).
+  "alembic==1.19.1",  # the engine lock's version
 ]
 
 [tool.pytest.ini_options]

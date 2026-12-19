@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/package-completeness-v1.schema.json",
+  "title": "Package completeness v1",
+  "description": "F0014-S0007 AC2 (ADR-0085 D5/D6): the latest recorded completeness result of a document package. Completeness is recorded metadata, never a fact: a MISSING component reports an absent member, not a negative coverage fact. Reading never recomputes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "package_id",
+    "policy_identifier",
+    "term",
+    "package_profile_ref",
+    "package_profile_digest",
+    "result"
+  ],
+  "properties": {
+    "contract": {
+      "const": "package-completeness/v1"
+    },
+    "package_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "policy_identifier": {
+      "$ref": "#/$defs/identifier"
+    },
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date"
+        },
+        "end": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "package_profile_ref": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}@[1-9][0-9]{0,5}$"
+    },
+    "package_profile_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sequence",
+        "state",
+        "components",
+        "processing",
+        "source_freshness",
+        "cause",
+        "recorded_at"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "enum": [
+            "COMPLETE",
+            "INCOMPLETE",
+            "UNDETERMINED"
+          ]
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          }
+        },
+        "processing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/processing"
+          }
+        },
+        "source_freshness": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "date-time"
+            }
+          ]
+        },
+        "cause": {
+          "enum": [
+            "declared",
+            "member_added",
+            "run_imported",
+            "classification_corrected",
+            "recompute"
+          ]
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "scheme",
+        "identifier_type",
+        "value",
+        "normalized_value"
+      ],
+      "properties": {
+        "type": {
+          "const": "identifier"
+        },
+        "scheme": {
+          "type": "string",
+          "minLength": 1
+        },
+        "identifier_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "normalized_value": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "form": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scheme",
+        "identifier_type",
+        "value"
+      ],
+      "properties": {
+        "scheme": {
+          "type": "string",
+          "minLength": 1
+        },
+        "identifier_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "edition": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status",
+        "expected"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "RECEIVED",
+            "MISSING",
+            "UNDETERMINED"
+          ]
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "document_kind"
+          ],
+          "properties": {
+            "document_kind": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9][a-z0-9-]*)+$"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9][a-z0-9-]*)+$"
+                  }
+                }
+              ]
+            },
+            "form": {
+              "$ref": "#/$defs/form"
+            }
+          }
+        },
+        "received_by": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "reason": {
+          "enum": [
+            "SCHEDULE_NOT_PROCESSED",
+            "COVERAGE_TRIGGER_UNKNOWN",
+            "COVERAGE_TRIGGER_CONFLICT"
+          ]
+        }
+      }
+    },
+    "processing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "status"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "enum": [
+            "COMPLETE",
+            "PARTIAL",
+            "FAILED",
+            "NOT_PROCESSED",
+            "NOT_INTERPRETED"
+          ]
+        }
+      }
+    }
+  }
+}

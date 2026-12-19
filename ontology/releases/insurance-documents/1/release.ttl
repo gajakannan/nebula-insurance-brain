@@ -1,0 +1,1009 @@
+@prefix nebula: <urn:nebula:vocab:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<ontrel:sha256-3678955ce2ffd2a5aaa575c2b5301f5b71836734ab2204fbd3419f61ff5cf426> rdf:type owl:Ontology ;
+    owl:versionInfo "insurance-documents@1" .
+
+<urn:nebula:ont:foundation.account> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.role-scope> ;
+    skos:definition "The carrier's customer relationship with exactly one insured or prospective insured organization, with at most one designated parent account."@en-US ;
+    skos:prefLabel "Account"@en-US .
+
+<urn:nebula:ont:foundation.account-status> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "The lifecycle state of an account in the teaching vocabulary: CURRENT means not closed."@en-US ;
+    skos:prefLabel "Account status"@en-US .
+
+<urn:nebula:ont:foundation.account-status.closed> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.account-status> ;
+    skos:definition "Account status CLOSED in the teaching vocabulary (ADR-0070 section 2)."@en-US ;
+    skos:prefLabel "Closed"@en-US .
+
+<urn:nebula:ont:foundation.account-status.current> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.account-status> ;
+    skos:definition "Account status CURRENT in the teaching vocabulary (ADR-0070 section 2)."@en-US ;
+    skos:prefLabel "Current"@en-US .
+
+<urn:nebula:ont:foundation.account.organization> rdf:type owl:ObjectProperty ;
+    skos:definition "The one organization the account is the customer relationship with; the link never changes."@en-US ;
+    skos:prefLabel "Account organization"@en-US ;
+    nebula:predicateKey "fnd:accountOrganization@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.account> ;
+    nebula:validationRange <urn:nebula:ont:foundation.organization> .
+
+<urn:nebula:ont:foundation.account.parent-account> rdf:type owl:ObjectProperty ;
+    skos:definition "The account designated as this account's parent for roll-up; never computed from ownership."@en-US ;
+    skos:prefLabel "Parent account"@en-US ;
+    nebula:predicateKey "fnd:parentAccount@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.account> ;
+    nebula:validationRange <urn:nebula:ont:foundation.account> .
+
+<urn:nebula:ont:foundation.account.status> rdf:type owl:ObjectProperty ;
+    skos:definition "The account's lifecycle status at a valid and known time; unknown status is incomplete, not closed."@en-US ;
+    skos:prefLabel "Account status"@en-US ;
+    nebula:predicateKey "fnd:accountStatus@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.account> ;
+    nebula:validationRange <urn:nebula:ont:foundation.account-status> .
+
+<urn:nebula:ont:foundation.agreement> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "A binding arrangement between parties; insurance policies and programs are agreements defined by insurance modules."@en-US ;
+    skos:prefLabel "Agreement"@en-US .
+
+<urn:nebula:ont:foundation.amount> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "A quantity with a unit or currency; money is an amount with a currency and a basis."@en-US ;
+    skos:prefLabel "Amount"@en-US .
+
+<urn:nebula:ont:foundation.decision> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "An attributable choice made by a party or principal under stated authority."@en-US ;
+    skos:prefLabel "Decision"@en-US .
+
+<urn:nebula:ont:foundation.document> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "A source document whose versions are parsed once and retained as immutable evidence."@en-US ;
+    skos:prefLabel "Document"@en-US .
+
+<urn:nebula:ont:foundation.event> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "Something that happens at a point in time at its stated granularity."@en-US ;
+    skos:prefLabel "Event"@en-US .
+
+<urn:nebula:ont:foundation.identifier> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "A value that identifies a thing within a named issuing scheme."@en-US ;
+    skos:prefLabel "Identifier"@en-US .
+
+<urn:nebula:ont:foundation.measurement> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "An observed or reported quantity with its unit, method and observation time."@en-US ;
+    skos:prefLabel "Measurement"@en-US .
+
+<urn:nebula:ont:foundation.organization> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.party> ;
+    skos:definition "An identified organization. Broker, carrier, MGA and insured are roles it plays in a scope, not kinds of organization."@en-US ;
+    skos:prefLabel "Organization"@en-US .
+
+<urn:nebula:ont:foundation.organization.child-organization> rdf:type owl:ObjectProperty ;
+    owl:inverseOf <urn:nebula:ont:foundation.organization.parent-organization> ;
+    skos:definition "Inverse of parent organization; derived, never stored as a slot."@en-US ;
+    skos:prefLabel "Child organization"@en-US ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.organization> ;
+    nebula:validationRange <urn:nebula:ont:foundation.organization> .
+
+<urn:nebula:ont:foundation.organization.operates-at> rdf:type owl:ObjectProperty ;
+    skos:definition "A place at which the organization operates during the valid period."@en-US ;
+    skos:prefLabel "Operates at"@en-US ;
+    nebula:predicateKey "fnd:operatesAt@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.organization> ;
+    nebula:validationRange <urn:nebula:ont:foundation.place> .
+
+<urn:nebula:ont:foundation.organization.parent-organization> rdf:type owl:ObjectProperty ;
+    skos:definition "The organization directly above this one in its hierarchy; the hierarchy has no fixed depth."@en-US ;
+    skos:prefLabel "Parent organization"@en-US ;
+    nebula:predicateKey "fnd:parentOrganization@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.organization> ;
+    nebula:validationRange <urn:nebula:ont:foundation.organization> .
+
+<urn:nebula:ont:foundation.ownership-interest> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "A recorded ownership of one organization by a party with a percentage; majority is computed, never stored."@en-US ;
+    skos:prefLabel "Ownership interest"@en-US .
+
+<urn:nebula:ont:foundation.ownership-interest.owned-organization> rdf:type owl:ObjectProperty ;
+    skos:definition "The organization the ownership interest is in."@en-US ;
+    skos:prefLabel "Owned organization"@en-US ;
+    nebula:predicateKey "fnd:ownershipOwnedOrganization@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.ownership-interest> ;
+    nebula:validationRange <urn:nebula:ont:foundation.organization> .
+
+<urn:nebula:ont:foundation.ownership-interest.owner> rdf:type owl:ObjectProperty ;
+    skos:definition "The party holding the ownership interest."@en-US ;
+    skos:prefLabel "Owner"@en-US ;
+    nebula:predicateKey "fnd:ownershipOwner@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.ownership-interest> ;
+    nebula:validationRange <urn:nebula:ont:foundation.party> .
+
+<urn:nebula:ont:foundation.ownership-interest.percentage> rdf:type owl:DatatypeProperty ;
+    skos:definition "The recorded percentage of the owned organization held, greater than 0 and at most 100."@en-US ;
+    skos:prefLabel "Ownership percentage"@en-US ;
+    nebula:predicateKey "fnd:ownershipPercentage@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.ownership-interest> ;
+    nebula:validationRange xsd:decimal .
+
+<urn:nebula:ont:foundation.party> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "A person or an organization capable of participating in a scoped insurance relationship."@en-US ;
+    skos:prefLabel "Party"@en-US .
+
+<urn:nebula:ont:foundation.person> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.party> ;
+    skos:definition "An individual human party; a role played in insurance does not make the person an application principal."@en-US ;
+    skos:prefLabel "Person"@en-US .
+
+<urn:nebula:ont:foundation.person.employed-by> rdf:type owl:ObjectProperty ;
+    skos:definition "The organization or branch that employs the person; separate from any role the person plays."@en-US ;
+    skos:prefLabel "Employed by"@en-US ;
+    nebula:predicateKey "fnd:employedBy@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.person> ;
+    nebula:validationRange <urn:nebula:ont:foundation.organization> .
+
+<urn:nebula:ont:foundation.place> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "A location such as an office, premises or yard at which an organization operates; operating there does not make it insured property."@en-US ;
+    skos:prefLabel "Place"@en-US .
+
+<urn:nebula:ont:foundation.process> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "A sequence of activities with lifecycle states, defined in detail by later process modules."@en-US ;
+    skos:prefLabel "Process"@en-US .
+
+<urn:nebula:ont:foundation.role> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "A function a party performs within a scope; roles describe who does what and grant nothing by themselves."@en-US ;
+    skos:prefLabel "Role"@en-US .
+
+<urn:nebula:ont:foundation.role-assignment> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.role> ;
+    skos:definition "A party playing a role kind in a scope, optionally acting for an organization, valid over a period."@en-US ;
+    skos:prefLabel "Role assignment"@en-US .
+
+<urn:nebula:ont:foundation.role-assignment.acted-for> rdf:type owl:ObjectProperty ;
+    skos:definition "The organization or branch a person represents in this role."@en-US ;
+    skos:prefLabel "Acted for"@en-US ;
+    nebula:predicateKey "fnd:roleActedFor@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.role-assignment> ;
+    nebula:validationRange <urn:nebula:ont:foundation.organization> .
+
+<urn:nebula:ont:foundation.role-assignment.authoritative-source> rdf:type owl:DatatypeProperty ;
+    skos:definition "The trusted source that confirmed the assignment; data only, it grants nothing."@en-US ;
+    skos:prefLabel "Authoritative source"@en-US ;
+    nebula:predicateKey "fnd:roleAuthoritativeSource@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.role-assignment> ;
+    nebula:validationRange xsd:string .
+
+<urn:nebula:ont:foundation.role-assignment.coverage-part> rdf:type owl:ObjectProperty ;
+    skos:definition "A coverage part of a policy term that narrows a policy-term role; insurance modules narrow the range."@en-US ;
+    skos:prefLabel "Coverage part"@en-US ;
+    nebula:predicateKey "fnd:roleCoveragePart@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.role-assignment> ;
+    nebula:validationRange <urn:nebula:ont:foundation.thing> .
+
+<urn:nebula:ont:foundation.role-assignment.party> rdf:type owl:ObjectProperty ;
+    skos:definition "The party filling the role during the valid period."@en-US ;
+    skos:prefLabel "Party in role"@en-US ;
+    nebula:predicateKey "fnd:roleParty@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.role-assignment> ;
+    nebula:validationRange <urn:nebula:ont:foundation.party> .
+
+<urn:nebula:ont:foundation.role-assignment.role-kind> rdf:type owl:ObjectProperty ;
+    skos:definition "The kind of role assigned; fixed for the life of the assignment."@en-US ;
+    skos:prefLabel "Role kind"@en-US ;
+    nebula:predicateKey "fnd:roleKind@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.role-assignment> ;
+    nebula:validationRange <urn:nebula:ont:foundation.role-kind> .
+
+<urn:nebula:ont:foundation.role-assignment.scope> rdf:type owl:ObjectProperty ;
+    skos:definition "The account, policy term or submission the assignment applies to; fixed for the life of the assignment."@en-US ;
+    skos:prefLabel "Role scope"@en-US ;
+    nebula:predicateKey "fnd:roleScope@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.role-assignment> ;
+    nebula:validationRange <urn:nebula:ont:foundation.role-scope> .
+
+<urn:nebula:ont:foundation.role-kind> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "The open vocabulary of role kinds a role assignment can name."@en-US ;
+    skos:prefLabel "Role kind"@en-US .
+
+<urn:nebula:ont:foundation.role-kind.account-contact> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.role-kind> ;
+    skos:definition "The account contact role kind (ADR-0070 section 4); confers no access by itself."@en-US ;
+    skos:prefLabel "Account contact"@en-US ;
+    nebula:externalCode "PartyRoleTypeCode=ACCOUNT_CONTACT" ;
+    nebula:externalCode "PartyRoleTypeCode_status=proposed" .
+
+<urn:nebula:ont:foundation.role-kind.additional-insured> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.role-kind> ;
+    skos:definition "The additional insured role kind (ADR-0070 section 4); confers no access by itself."@en-US ;
+    skos:prefLabel "Additional insured"@en-US ;
+    nebula:externalCode "PartyRoleTypeCode=ADDITIONAL_INSURED" ;
+    nebula:externalCode "PartyRoleTypeCode_status=existing" .
+
+<urn:nebula:ont:foundation.role-kind.additional-named-insured> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.role-kind> ;
+    skos:definition "The additional named insured role kind (ADR-0070 section 4); confers no access by itself."@en-US ;
+    skos:prefLabel "Additional named insured"@en-US ;
+    nebula:externalCode "PartyRoleTypeCode=ADDITIONAL_NAMED_INSURED" ;
+    nebula:externalCode "PartyRoleTypeCode_status=proposed" .
+
+<urn:nebula:ont:foundation.role-kind.broker-contact> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.role-kind> ;
+    skos:definition "The broker contact role kind (ADR-0070 section 4); confers no access by itself."@en-US ;
+    skos:prefLabel "Broker contact"@en-US ;
+    nebula:externalCode "PartyRoleTypeCode=BROKER_CONTACT" ;
+    nebula:externalCode "PartyRoleTypeCode_status=proposed" .
+
+<urn:nebula:ont:foundation.role-kind.broker-of-record> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.role-kind> ;
+    skos:definition "The broker of record role kind (ADR-0070 section 4); confers no access by itself."@en-US ;
+    skos:prefLabel "Broker of record"@en-US ;
+    nebula:externalCode "PartyRoleTypeCode=BROKER_OF_RECORD" ;
+    nebula:externalCode "PartyRoleTypeCode_status=existing" .
+
+<urn:nebula:ont:foundation.role-kind.distribution-contact> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.role-kind> ;
+    skos:definition "The distribution contact role kind (ADR-0070 section 4); confers no access by itself."@en-US ;
+    skos:prefLabel "Distribution contact"@en-US ;
+    nebula:externalCode "PartyRoleTypeCode_status=unmapped" .
+
+<urn:nebula:ont:foundation.role-kind.first-named-insured> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.role-kind> ;
+    skos:definition "The first named insured role kind (ADR-0070 section 4); confers no access by itself."@en-US ;
+    skos:prefLabel "First named insured"@en-US ;
+    nebula:externalCode "PartyRoleTypeCode=FIRST_NAMED_INSURED" ;
+    nebula:externalCode "PartyRoleTypeCode_status=proposed" .
+
+<urn:nebula:ont:foundation.role-kind.marketing-representative> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.role-kind> ;
+    skos:definition "The marketing representative role kind (ADR-0070 section 4); confers no access by itself."@en-US ;
+    skos:prefLabel "Marketing representative"@en-US ;
+    nebula:externalCode "PartyRoleTypeCode_status=unmapped" .
+
+<urn:nebula:ont:foundation.role-kind.operations-contact> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.role-kind> ;
+    skos:definition "The operations contact role kind (ADR-0070 section 4); confers no access by itself."@en-US ;
+    skos:prefLabel "Operations contact"@en-US ;
+    nebula:externalCode "PartyRoleTypeCode_status=unmapped" .
+
+<urn:nebula:ont:foundation.role-kind.organization-contact> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.role-kind> ;
+    skos:definition "The organization contact role kind (ADR-0070 section 4); confers no access by itself."@en-US ;
+    skos:prefLabel "Organization contact"@en-US ;
+    nebula:externalCode "PartyRoleTypeCode_status=unmapped" .
+
+<urn:nebula:ont:foundation.role-kind.placement-broker> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.role-kind> ;
+    skos:definition "The placement broker role kind (ADR-0070 section 4); confers no access by itself."@en-US ;
+    skos:prefLabel "Placement broker"@en-US ;
+    nebula:externalCode "PartyRoleTypeCode=PLACEMENT_BROKER" ;
+    nebula:externalCode "PartyRoleTypeCode_status=proposed" .
+
+<urn:nebula:ont:foundation.role-kind.risk-manager> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.role-kind> ;
+    skos:definition "The risk manager role kind (ADR-0070 section 4); confers no access by itself."@en-US ;
+    skos:prefLabel "Risk manager"@en-US ;
+    nebula:externalCode "PartyRoleTypeCode=RISK_MANAGER" ;
+    nebula:externalCode "PartyRoleTypeCode_status=proposed" .
+
+<urn:nebula:ont:foundation.role-kind.underwriter> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.role-kind> ;
+    skos:definition "The underwriter role kind (ADR-0070 section 4); confers no access by itself."@en-US ;
+    skos:prefLabel "Underwriter"@en-US ;
+    nebula:externalCode "PartyRoleTypeCode=UNDERWRITER" ;
+    nebula:externalCode "PartyRoleTypeCode_status=proposed" .
+
+<urn:nebula:ont:foundation.role-kind.underwriting-assistant> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.role-kind> ;
+    skos:definition "The underwriting assistant role kind (ADR-0070 section 4); confers no access by itself."@en-US ;
+    skos:prefLabel "Underwriting assistant"@en-US ;
+    nebula:externalCode "PartyRoleTypeCode_status=unmapped" .
+
+<urn:nebula:ont:foundation.role-scope> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "The thing a role assignment applies to. Account is a role scope; insurance modules add policy-term and submission scopes."@en-US ;
+    skos:prefLabel "Role scope"@en-US .
+
+<urn:nebula:ont:foundation.thing> rdf:type owl:Class ;
+    skos:definition "The root of every foundation class; anything the Brain can describe with evidence."@en-US ;
+    skos:prefLabel "Thing"@en-US .
+
+<urn:nebula:ont:foundation.time-interval> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "A span of time with a start and an end bound at stated granularities."@en-US ;
+    skos:prefLabel "Time interval"@en-US .
+
+<urn:nebula:ont:insurance.binder> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.agreement> ;
+    skos:definition "A temporary agreement that provides coverage until a policy is issued. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics."@en-US ;
+    skos:prefLabel "Binder"@en-US .
+
+<urn:nebula:ont:insurance.broker> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.role> ;
+    skos:definition "A role played by an organization or person through a broker-of-record or placement-broker assignment; it never types the party."@en-US ;
+    skos:prefLabel "Broker"@en-US .
+
+<urn:nebula:ont:insurance.carrier> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.role> ;
+    skos:definition "A role played by an organization through an issuing-carrier assignment on a policy term; it never types the party."@en-US ;
+    skos:prefLabel "Carrier"@en-US .
+
+<urn:nebula:ont:insurance.claim> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.event> ;
+    skos:definition "A demand made under a policy for a loss. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the claims module owns its runtime semantics."@en-US ;
+    skos:prefLabel "Claim"@en-US .
+
+<urn:nebula:ont:insurance.coverage> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "A grant of insurance within one policy term, with its own form, trigger and monetary terms."@en-US ;
+    skos:prefLabel "Coverage"@en-US .
+
+<urn:nebula:ont:insurance.coverage-form> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.document> ;
+    skos:definition "A standard or manuscript form identified by issuer, form number and edition; its wording is never stored."@en-US ;
+    skos:prefLabel "Coverage form"@en-US .
+
+<urn:nebula:ont:insurance.coverage-form.coverage> rdf:type owl:ObjectProperty ;
+    owl:inverseOf <urn:nebula:ont:insurance.coverage.form> ;
+    skos:definition "A coverage written on this form; derived as the inverse of has form."@en-US ;
+    skos:prefLabel "Form of coverage"@en-US ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.coverage-form> ;
+    nebula:validationRange <urn:nebula:ont:insurance.coverage> .
+
+<urn:nebula:ont:insurance.coverage-form.edition> rdf:type owl:DatatypeProperty ;
+    skos:definition "The edition of the form as printed on it, kept verbatim."@en-US ;
+    skos:prefLabel "Form edition"@en-US ;
+    nebula:predicateKey "ins:formEdition@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.coverage-form> ;
+    nebula:validationRange xsd:string .
+
+<urn:nebula:ont:insurance.coverage-form.form-identifier> rdf:type owl:DatatypeProperty ;
+    skos:definition "The scoped identifier of a form: issuer scheme, form-number type and form number."@en-US ;
+    skos:prefLabel "Form identifier"@en-US ;
+    nebula:predicateKey "ins:formIdentifier@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.coverage-form> ;
+    nebula:validationRange xsd:string .
+
+<urn:nebula:ont:insurance.coverage-term> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "A monetary or conditional term of a coverage, such as a limit, deductible or retention."@en-US ;
+    skos:prefLabel "Coverage term"@en-US .
+
+<urn:nebula:ont:insurance.coverage-trigger> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "The event that brings a claim within a coverage's policy period, such as occurrence or claims-made."@en-US ;
+    skos:prefLabel "Coverage trigger"@en-US .
+
+<urn:nebula:ont:insurance.coverage-trigger.claims-made> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.coverage-trigger> ;
+    skos:definition "Coverage applies to claims first made during the policy period for injury or damage after the retroactive date."@en-US ;
+    skos:prefLabel "Claims-made"@en-US .
+
+<urn:nebula:ont:insurance.coverage-trigger.occurrence> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.coverage-trigger> ;
+    skos:definition "Coverage applies to injury or damage that happens during the policy period, whenever the claim is made."@en-US ;
+    skos:prefLabel "Occurrence"@en-US .
+
+<urn:nebula:ont:insurance.coverage.form> rdf:type owl:ObjectProperty ;
+    skos:definition "A coverage form this coverage is written on (hasForm)."@en-US ;
+    skos:prefLabel "Has form"@en-US ;
+    nebula:predicateKey "ins:coverageForm@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.coverage> ;
+    nebula:validationRange <urn:nebula:ont:insurance.coverage-form> .
+
+<urn:nebula:ont:insurance.coverage.policy-term> rdf:type owl:ObjectProperty ;
+    skos:definition "The policy term this coverage is granted in; a product's composition is the set of its terms' coverages."@en-US ;
+    skos:prefLabel "Coverage term"@en-US ;
+    nebula:predicateKey "ins:coveragePolicyTerm@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.coverage> ;
+    nebula:validationRange <urn:nebula:ont:insurance.policy-term> .
+
+<urn:nebula:ont:insurance.coverage.trigger> rdf:type owl:ObjectProperty ;
+    skos:definition "The trigger that brings a claim within this coverage (hasTrigger)."@en-US ;
+    skos:prefLabel "Has trigger"@en-US ;
+    nebula:predicateKey "ins:coverageTrigger@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.coverage> ;
+    nebula:validationRange <urn:nebula:ont:insurance.coverage-trigger> .
+
+<urn:nebula:ont:insurance.deductible> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:insurance.coverage-term> ;
+    skos:definition "An amount the insurer pays and then recovers from the insured, or subtracts from a loss, on a stated basis."@en-US ;
+    skos:prefLabel "Deductible"@en-US .
+
+<urn:nebula:ont:insurance.document-kind> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "The kind of insurance document a submitter declares at intake; document profiles select on it (ADR-0014)."@en-US ;
+    skos:prefLabel "Document kind"@en-US .
+
+<urn:nebula:ont:insurance.document-kind.coverage-form> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.document-kind> ;
+    skos:definition "A standard or manuscript coverage form identified by issuer, form number and edition."@en-US ;
+    skos:prefLabel "Coverage form"@en-US .
+
+<urn:nebula:ont:insurance.document-kind.declarations> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.document-kind> ;
+    skos:definition "A policy declarations page or section stating the insured, term, coverages and limits."@en-US ;
+    skos:prefLabel "Declarations"@en-US .
+
+<urn:nebula:ont:insurance.document-kind.endorsement> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.document-kind> ;
+    skos:definition "A form that adds, replaces, deletes or amends provisions of a policy term."@en-US ;
+    skos:prefLabel "Endorsement"@en-US .
+
+<urn:nebula:ont:insurance.document-kind.forms-schedule> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.document-kind> ;
+    skos:definition "A list of the forms and endorsements that make up a policy."@en-US ;
+    skos:prefLabel "Forms schedule"@en-US .
+
+<urn:nebula:ont:insurance.document-kind.loss-run> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.document-kind> ;
+    skos:definition "A report of claims and losses for an insured over a period."@en-US ;
+    skos:prefLabel "Loss run"@en-US .
+
+<urn:nebula:ont:insurance.endorsement> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.agreement> ;
+    skos:definition "A document that amends one policy term by adding, replacing, deleting or amending a specified provision, with its own effective date."@en-US ;
+    skos:prefLabel "Endorsement"@en-US .
+
+<urn:nebula:ont:insurance.endorsement-operation> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "The kind of change an endorsement makes to the provision it names."@en-US ;
+    skos:prefLabel "Endorsement operation"@en-US .
+
+<urn:nebula:ont:insurance.endorsement-operation.add> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.endorsement-operation> ;
+    skos:definition "The endorsement adds a provision, coverage, location or insured to the term."@en-US ;
+    skos:prefLabel "Add"@en-US .
+
+<urn:nebula:ont:insurance.endorsement-operation.amend> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.endorsement-operation> ;
+    skos:definition "The endorsement changes part of a named provision while the rest of it stays in force."@en-US ;
+    skos:prefLabel "Amend"@en-US .
+
+<urn:nebula:ont:insurance.endorsement-operation.delete> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.endorsement-operation> ;
+    skos:definition "The endorsement removes a named provision, coverage, location or insured from the term."@en-US ;
+    skos:prefLabel "Delete"@en-US .
+
+<urn:nebula:ont:insurance.endorsement-operation.replace> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.endorsement-operation> ;
+    skos:definition "The endorsement replaces a named provision of the term with new wording or values."@en-US ;
+    skos:prefLabel "Replace"@en-US .
+
+<urn:nebula:ont:insurance.endorsement.affected-coverage> rdf:type owl:ObjectProperty ;
+    skos:definition "A coverage whose provision this endorsement changes."@en-US ;
+    skos:prefLabel "Affected coverage"@en-US ;
+    nebula:predicateKey "ins:endorsementAffectedCoverage@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.endorsement> ;
+    nebula:validationRange <urn:nebula:ont:insurance.coverage> .
+
+<urn:nebula:ont:insurance.endorsement.affected-location> rdf:type owl:ObjectProperty ;
+    skos:definition "A scheduled location the endorsement's change is limited to; other locations keep their terms."@en-US ;
+    skos:prefLabel "Affected location"@en-US ;
+    nebula:predicateKey "ins:endorsementAffectedLocation@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.endorsement> ;
+    nebula:validationRange <urn:nebula:ont:insurance.location> .
+
+<urn:nebula:ont:insurance.endorsement.amends> rdf:type owl:ObjectProperty ;
+    skos:definition "The one policy term this endorsement amends; the term itself is never rewritten."@en-US ;
+    skos:prefLabel "Amends term"@en-US ;
+    nebula:predicateKey "ins:endorsementAmends@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.endorsement> ;
+    nebula:validationRange <urn:nebula:ont:insurance.policy-term> .
+
+<urn:nebula:ont:insurance.endorsement.effective-date> rdf:type owl:DatatypeProperty ;
+    skos:definition "The date from which the endorsement's change applies, read with the term's period convention."@en-US ;
+    skos:prefLabel "Endorsement effective date"@en-US ;
+    nebula:predicateKey "ins:endorsementEffectiveDate@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.endorsement> ;
+    nebula:validationRange xsd:date .
+
+<urn:nebula:ont:insurance.endorsement.operation> rdf:type owl:ObjectProperty ;
+    skos:definition "Whether the endorsement adds, replaces, deletes or amends the provision it names."@en-US ;
+    skos:prefLabel "Endorsement operation"@en-US ;
+    nebula:predicateKey "ins:endorsementOperation@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.endorsement> ;
+    nebula:validationRange <urn:nebula:ont:insurance.endorsement-operation> .
+
+<urn:nebula:ont:insurance.exposure> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.measurement> ;
+    skos:definition "A measured basis of risk, such as payroll, revenue or area, with its unit and period. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics."@en-US ;
+    skos:prefLabel "Exposure"@en-US .
+
+<urn:nebula:ont:insurance.gl.coverage> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:insurance.coverage> ;
+    skos:definition "General liability coverage for bodily injury, property damage and personal and advertising injury, whether standalone or a liability section of a package."@en-US ;
+    skos:prefLabel "Commercial general liability coverage"@en-US .
+
+<urn:nebula:ont:insurance.gl.coverage.deductible> rdf:type owl:DatatypeProperty ;
+    skos:definition "A deductible of this coverage. Its money value carries exact amount, ISO 4217 currency and basis; the basis qualifier selects the slot (ADR-0084 D3)."@en-US ;
+    skos:prefLabel "Deductible"@en-US ;
+    nebula:predicateKey "gl:deductible@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.gl.coverage> ;
+    nebula:validationRange xsd:string .
+
+<urn:nebula:ont:insurance.gl.coverage.limit> rdf:type owl:DatatypeProperty ;
+    skos:definition "A limit of this coverage (hasLimit). Its money value carries exact amount, ISO 4217 currency and basis; the basis qualifier selects the slot (ADR-0084 D3)."@en-US ;
+    skos:prefLabel "Has limit"@en-US ;
+    nebula:predicateKey "gl:limit@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.gl.coverage> ;
+    nebula:validationRange xsd:string .
+
+<urn:nebula:ont:insurance.gl.coverage.retention> rdf:type owl:DatatypeProperty ;
+    skos:definition "A self-insured retention of this coverage; never the same slot as a deductible. Its money value carries exact amount, ISO 4217 currency and basis; the basis qualifier selects the slot (ADR-0084 D3)."@en-US ;
+    skos:prefLabel "Retention"@en-US ;
+    nebula:predicateKey "gl:retention@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.gl.coverage> ;
+    nebula:validationRange xsd:string .
+
+<urn:nebula:ont:insurance.gl.coverage.retroactive-date> rdf:type owl:DatatypeProperty ;
+    skos:definition "The date before which injury or damage is not covered under a claims-made trigger."@en-US ;
+    skos:prefLabel "Retroactive date"@en-US ;
+    nebula:predicateKey "gl:retroactiveDate@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.gl.coverage> ;
+    nebula:validationRange xsd:date .
+
+<urn:nebula:ont:insurance.insured> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.role> ;
+    skos:definition "A role played by a party through a role assignment naming it an insured on a policy term; it never types the party."@en-US ;
+    skos:prefLabel "Insured"@en-US .
+
+<urn:nebula:ont:insurance.limit> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:insurance.coverage-term> ;
+    skos:definition "The most a coverage pays for a stated basis; recorded as a qualified money value with its basis and currency."@en-US ;
+    skos:prefLabel "Limit"@en-US .
+
+<urn:nebula:ont:insurance.limit-basis> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "What a limit, deductible or retention amount is measured against, such as each occurrence or general aggregate."@en-US ;
+    skos:prefLabel "Limit basis"@en-US .
+
+<urn:nebula:ont:insurance.limit-basis.aggregate> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.limit-basis> ;
+    skos:definition "The most paid in a policy term for all claims under a coverage without a more specific aggregate."@en-US ;
+    skos:prefLabel "Aggregate"@en-US .
+
+<urn:nebula:ont:insurance.limit-basis.damage-to-premises-rented> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.limit-basis> ;
+    skos:definition "The most paid for damage to premises rented to the insured; usual in commercial general liability."@en-US ;
+    skos:prefLabel "Damage to premises rented"@en-US .
+
+<urn:nebula:ont:insurance.limit-basis.each-occurrence> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.limit-basis> ;
+    skos:definition "The most paid for all damages from one occurrence; usual in commercial general liability."@en-US ;
+    skos:prefLabel "Each occurrence"@en-US .
+
+<urn:nebula:ont:insurance.limit-basis.general-aggregate> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.limit-basis> ;
+    skos:definition "The most paid in a policy term for all damages except those under a separate aggregate; usual in commercial general liability."@en-US ;
+    skos:prefLabel "General aggregate"@en-US .
+
+<urn:nebula:ont:insurance.limit-basis.medical-expense> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.limit-basis> ;
+    skos:definition "The most paid for medical expenses of any one person; usual in commercial general liability."@en-US ;
+    skos:prefLabel "Medical expense"@en-US .
+
+<urn:nebula:ont:insurance.limit-basis.per-accident> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.limit-basis> ;
+    skos:definition "The most paid for one accident; usual in auto coverages, declared for breadth."@en-US ;
+    skos:prefLabel "Per accident"@en-US .
+
+<urn:nebula:ont:insurance.limit-basis.per-claim> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.limit-basis> ;
+    skos:definition "The most paid, or the amount borne, for one claim; used by claims-made limits, deductibles and retentions."@en-US ;
+    skos:prefLabel "Per claim"@en-US .
+
+<urn:nebula:ont:insurance.limit-basis.per-person> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.limit-basis> ;
+    skos:definition "The most paid for one person's injury; usual in auto and medical coverages, declared for breadth."@en-US ;
+    skos:prefLabel "Per person"@en-US .
+
+<urn:nebula:ont:insurance.limit-basis.personal-advertising-injury> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.limit-basis> ;
+    skos:definition "The most paid for personal and advertising injury to any one person or organization; usual in commercial general liability."@en-US ;
+    skos:prefLabel "Personal and advertising injury"@en-US .
+
+<urn:nebula:ont:insurance.limit-basis.products-completed-operations-aggregate> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.limit-basis> ;
+    skos:definition "The most paid in a policy term for products-completed operations damages; usual in commercial general liability."@en-US ;
+    skos:prefLabel "Products-completed operations aggregate"@en-US .
+
+<urn:nebula:ont:insurance.line-of-business> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "The line of business a submitter declares for a document; document profiles select on it and key conditional modules on it."@en-US ;
+    skos:prefLabel "Line of business"@en-US .
+
+<urn:nebula:ont:insurance.line-of-business.general-liability> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.line-of-business> ;
+    skos:definition "Commercial general liability."@en-US ;
+    skos:prefLabel "General liability"@en-US .
+
+<urn:nebula:ont:insurance.line-of-business.property> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.line-of-business> ;
+    skos:definition "Commercial property."@en-US ;
+    skos:prefLabel "Property"@en-US .
+
+<urn:nebula:ont:insurance.line-of-business.workers-compensation> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.line-of-business> ;
+    skos:definition "Workers compensation and employers liability."@en-US ;
+    skos:prefLabel "Workers compensation"@en-US .
+
+<urn:nebula:ont:insurance.location> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.place> ;
+    skos:definition "A place named by a policy or schedule as a premises or operation location."@en-US ;
+    skos:prefLabel "Insured location"@en-US .
+
+<urn:nebula:ont:insurance.loss> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.event> ;
+    skos:definition "An event that causes damage or liability that may be claimed. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the claims module owns its runtime semantics."@en-US ;
+    skos:prefLabel "Loss"@en-US .
+
+<urn:nebula:ont:insurance.loss-run> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.document> ;
+    skos:definition "A report listing claims and losses for an insured over a period; the shared base of every loss-run profile (master blueprint section 8). Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Loss run document"@en-US .
+
+<urn:nebula:ont:insurance.loss-run.casualty.attorney> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "Representation of a claimant by an attorney, as reported on a casualty claim entry (master blueprint section 84). Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Attorney representation"@en-US .
+
+<urn:nebula:ont:insurance.loss-run.casualty.claimant> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.role> ;
+    skos:definition "The person or organization that makes a casualty claim (section 8 casualty extension). Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Claimant"@en-US .
+
+<urn:nebula:ont:insurance.loss-run.casualty.indemnity> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.amount> ;
+    skos:definition "Indemnity amounts paid or reserved for a casualty claim entry. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Indemnity"@en-US .
+
+<urn:nebula:ont:insurance.loss-run.casualty.injury> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:insurance.loss> ;
+    skos:definition "Bodily injury reported on a casualty claim entry. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Injury"@en-US .
+
+<urn:nebula:ont:insurance.loss-run.casualty.litigation> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.event> ;
+    skos:definition "A suit or legal proceeding reported for a casualty claim entry. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Litigation"@en-US .
+
+<urn:nebula:ont:insurance.loss-run.casualty.medical> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "Medical amounts or treatment reported for a casualty claim entry. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Medical"@en-US .
+
+<urn:nebula:ont:insurance.loss-run.claim-entry> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:insurance.claim> ;
+    skos:definition "One claim reported on a loss run. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Loss-run claim entry"@en-US .
+
+<urn:nebula:ont:insurance.loss-run.claim-financials> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.amount> ;
+    skos:definition "The paid, reserved and incurred amounts reported for a loss-run claim entry (section 8 base: financials). Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Claim financials"@en-US .
+
+<urn:nebula:ont:insurance.loss-run.claim-identity> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "The identifying details of a loss-run claim entry, such as its claim number and date of loss (section 8 base: identity). Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Claim identity"@en-US .
+
+<urn:nebula:ont:insurance.loss-run.claim-status> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "The reported status of a loss-run claim entry, such as open or closed (section 8 base: status). Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Claim status"@en-US .
+
+<urn:nebula:ont:insurance.loss-run.property.business-interruption> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:insurance.loss> ;
+    skos:definition "Loss of income from a covered interruption of operations reported on a property claim entry. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Business interruption"@en-US .
+
+<urn:nebula:ont:insurance.loss-run.property.cat-event> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.event> ;
+    skos:definition "A named or coded catastrophe event a property loss is attributed to. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Catastrophe event"@en-US .
+
+<urn:nebula:ont:insurance.loss-run.property.cause-of-loss> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "The peril or event that caused a property loss (section 8 property extension). Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Cause of loss"@en-US .
+
+<urn:nebula:ont:insurance.loss-run.property.contents> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "Business personal property damaged in a reported property loss. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Contents"@en-US .
+
+<urn:nebula:ont:insurance.loss-run.property.property-damage> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:insurance.loss> ;
+    skos:definition "Physical damage to insured property reported on a loss-run claim entry. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Property damage"@en-US .
+
+<urn:nebula:ont:insurance.loss-run.workers-comp.claim> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:insurance.loss-run.claim-entry> ;
+    skos:definition "A loss-run claim entry under workers compensation; loaded only when a casualty loss run declares that line of business (master blueprint section 83). Declared vocabulary only: F0014 assigns no predicate, constraint or projection."@en-US ;
+    skos:prefLabel "Workers compensation claim"@en-US .
+
+<urn:nebula:ont:insurance.mga> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.role> ;
+    skos:definition "A role played by an organization through a managing-general-agent assignment; it never types the party."@en-US ;
+    skos:prefLabel "Managing general agent"@en-US .
+
+<urn:nebula:ont:insurance.name> rdf:type owl:DatatypeProperty ;
+    skos:definition "A name fact of a party, program or other entity, served by the system name predicates and qualified by its name kind (ADR-0066); it never decides identity."@en-US ;
+    skos:prefLabel "Name"@en-US ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:foundation.thing> ;
+    nebula:validationRange xsd:string .
+
+<urn:nebula:ont:insurance.name-kind> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "The kind of a name fact, qualifying a system name predicate value (ADR-0066)."@en-US ;
+    skos:prefLabel "Name kind"@en-US .
+
+<urn:nebula:ont:insurance.name-kind.abbreviation> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.name-kind> ;
+    skos:definition "An abbreviated name, served by sys:knownAs@v1."@en-US ;
+    skos:prefLabel "Abbreviation"@en-US .
+
+<urn:nebula:ont:insurance.name-kind.former> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.name-kind> ;
+    skos:definition "A name that has ended, served by sys:hasFormerName@v1."@en-US ;
+    skos:prefLabel "Former name"@en-US .
+
+<urn:nebula:ont:insurance.name-kind.informal> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.name-kind> ;
+    skos:definition "An informal name, served by sys:knownAs@v1."@en-US ;
+    skos:prefLabel "Informal name"@en-US .
+
+<urn:nebula:ont:insurance.name-kind.legal> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.name-kind> ;
+    skos:definition "The legal name, served by sys:hasLegalName@v1; single-valued per valid time."@en-US ;
+    skos:prefLabel "Legal name"@en-US .
+
+<urn:nebula:ont:insurance.name-kind.trade> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.name-kind> ;
+    skos:definition "A doing-business-as name, served by sys:hasTradeName@v1."@en-US ;
+    skos:prefLabel "Trade name"@en-US .
+
+<urn:nebula:ont:insurance.policy> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.agreement> ;
+    skos:definition "A carrier-issued insurance contract with a stable identity across its terms; it belongs to exactly one account."@en-US ;
+    skos:prefLabel "Policy"@en-US .
+
+<urn:nebula:ont:insurance.policy-period-convention> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "The time-of-day and time-zone rule a document states for when its policy period starts and ends."@en-US ;
+    skos:prefLabel "Policy period convention"@en-US .
+
+<urn:nebula:ont:insurance.policy-period-convention.as-stated> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.policy-period-convention> ;
+    skos:definition "The document states an explicit time of day and time zone for the period; the stated values apply."@en-US ;
+    skos:prefLabel "Time and zone as stated"@en-US .
+
+<urn:nebula:ont:insurance.policy-period-convention.standard-time-at-insured-address> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.policy-period-convention> ;
+    skos:definition "The period starts and ends at 12:01 a.m. standard time at the address of the named insured, as the document states (ADR-0064)."@en-US ;
+    skos:prefLabel "12:01 a.m. standard time at the named insured's address"@en-US .
+
+<urn:nebula:ont:insurance.policy-term> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.agreement> ;
+    skos:definition "One period of a policy with its own effective and expiration dates, named insureds, product and coverages."@en-US ;
+    skos:prefLabel "Policy term"@en-US .
+
+<urn:nebula:ont:insurance.policy-term.effective-date> rdf:type owl:DatatypeProperty ;
+    skos:definition "The stated first date of the policy period, read with its period convention."@en-US ;
+    skos:prefLabel "Effective date"@en-US ;
+    nebula:predicateKey "ins:termEffectiveDate@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.policy-term> ;
+    nebula:validationRange xsd:date .
+
+<urn:nebula:ont:insurance.policy-term.expiration-date> rdf:type owl:DatatypeProperty ;
+    skos:definition "The stated last date of the policy period, read with its period convention."@en-US ;
+    skos:prefLabel "Expiration date"@en-US ;
+    nebula:predicateKey "ins:termExpirationDate@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.policy-term> ;
+    nebula:validationRange xsd:date .
+
+<urn:nebula:ont:insurance.policy-term.period-convention> rdf:type owl:ObjectProperty ;
+    skos:definition "The time-of-day and time-zone convention the document states for the policy period."@en-US ;
+    skos:prefLabel "Period convention"@en-US ;
+    nebula:predicateKey "ins:termPeriodConvention@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.policy-term> ;
+    nebula:validationRange <urn:nebula:ont:insurance.policy-period-convention> .
+
+<urn:nebula:ont:insurance.policy-term.policy> rdf:type owl:ObjectProperty ;
+    skos:definition "The policy this term is a period of; a term belongs to exactly one policy."@en-US ;
+    skos:prefLabel "Term of policy"@en-US ;
+    nebula:predicateKey "ins:termPolicy@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.policy-term> ;
+    nebula:validationRange <urn:nebula:ont:insurance.policy> .
+
+<urn:nebula:ont:insurance.policy-term.policy-number> rdf:type owl:DatatypeProperty ;
+    skos:definition "The scoped identifier (issuing carrier scheme, identifier type, value) of this term's policy number."@en-US ;
+    skos:prefLabel "Policy number"@en-US ;
+    nebula:predicateKey "ins:policyNumber@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.policy-term> ;
+    nebula:validationRange xsd:string .
+
+<urn:nebula:ont:insurance.policy-term.product> rdf:type owl:ObjectProperty ;
+    skos:definition "The product this policy term is issued as; it implies no coverage."@en-US ;
+    skos:prefLabel "Term product"@en-US ;
+    nebula:predicateKey "ins:termProduct@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.policy-term> ;
+    nebula:validationRange <urn:nebula:ont:insurance.product> .
+
+<urn:nebula:ont:insurance.policy.account> rdf:type owl:ObjectProperty ;
+    skos:definition "The one account a policy belongs to, normally the first named insured's (ADR-0070)."@en-US ;
+    skos:prefLabel "Policy account"@en-US ;
+    nebula:predicateKey "ins:policyAccount@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.policy> ;
+    nebula:validationRange <urn:nebula:ont:foundation.account> .
+
+<urn:nebula:ont:insurance.policy.program> rdf:type owl:ObjectProperty ;
+    skos:definition "The program this policy is linked to, at most one; the program never becomes the policy's account."@en-US ;
+    skos:prefLabel "Policy program"@en-US ;
+    nebula:predicateKey "ins:policyProgram@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.policy> ;
+    nebula:validationRange <urn:nebula:ont:insurance.program> .
+
+<urn:nebula:ont:insurance.policy.term> rdf:type owl:ObjectProperty ;
+    owl:inverseOf <urn:nebula:ont:insurance.policy-term.policy> ;
+    skos:definition "A term of this policy; derived as the inverse of the term's policy."@en-US ;
+    skos:prefLabel "Policy term"@en-US ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.policy> ;
+    nebula:validationRange <urn:nebula:ont:insurance.policy-term> .
+
+<urn:nebula:ont:insurance.premium> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.amount> ;
+    skos:definition "The amount charged for a policy term or coverage. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics."@en-US ;
+    skos:prefLabel "Premium"@en-US .
+
+<urn:nebula:ont:insurance.product> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "A marketed package or monoline offering, such as a businessowners policy or standalone general liability; a product label never implies a coverage."@en-US ;
+    skos:prefLabel "Insurance product"@en-US .
+
+<urn:nebula:ont:insurance.product.businessowners> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.product> ;
+    skos:definition "A package product combining property and liability sections in one policy term."@en-US ;
+    skos:prefLabel "Businessowners policy"@en-US .
+
+<urn:nebula:ont:insurance.product.monoline-general-liability> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:insurance.product> ;
+    skos:definition "A product whose policy term carries commercial general liability coverage only."@en-US ;
+    skos:prefLabel "Monoline general liability"@en-US .
+
+<urn:nebula:ont:insurance.program> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.agreement> ;
+    skos:definition "An arrangement that links a master policy and local policies; it belongs to one account and never owns its policies."@en-US ;
+    skos:prefLabel "Program"@en-US .
+
+<urn:nebula:ont:insurance.program.account> rdf:type owl:ObjectProperty ;
+    skos:definition "The one account a program belongs to."@en-US ;
+    skos:prefLabel "Program account"@en-US ;
+    nebula:predicateKey "ins:programAccount@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.program> ;
+    nebula:validationRange <urn:nebula:ont:foundation.account> .
+
+<urn:nebula:ont:insurance.quote> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.decision> ;
+    skos:definition "An offer of terms in response to a submission. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics."@en-US ;
+    skos:prefLabel "Quote"@en-US .
+
+<urn:nebula:ont:insurance.rate> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.measurement> ;
+    skos:definition "A price per unit of exposure used to compute premium. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics."@en-US ;
+    skos:prefLabel "Rate"@en-US .
+
+<urn:nebula:ont:insurance.renewal> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.event> ;
+    skos:definition "The event that links a policy term to the term that succeeds it. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics."@en-US ;
+    skos:prefLabel "Renewal"@en-US .
+
+<urn:nebula:ont:insurance.retention> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:insurance.coverage-term> ;
+    skos:definition "An amount the insured bears before the insurer's obligation begins, on a stated basis; distinct from a deductible."@en-US ;
+    skos:prefLabel "Retention"@en-US .
+
+<urn:nebula:ont:insurance.risk> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.thing> ;
+    skos:definition "A person, property or operation exposed to loss that a coverage may insure. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics."@en-US ;
+    skos:prefLabel "Risk"@en-US .
+
+<urn:nebula:ont:insurance.role-kind.issuing-carrier> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.role-kind> ;
+    skos:definition "The carrier that issues a policy term; confers no access by itself."@en-US ;
+    skos:prefLabel "Issuing carrier"@en-US ;
+    nebula:externalCode "PartyRoleTypeCode_status=unmapped" .
+
+<urn:nebula:ont:insurance.role-kind.managing-general-agent> rdf:type owl:NamedIndividual ;
+    rdf:type <urn:nebula:ont:foundation.role-kind> ;
+    skos:definition "An organization acting under carrier authority on submissions or terms; confers no access by itself."@en-US ;
+    skos:prefLabel "Managing general agent"@en-US ;
+    nebula:externalCode "PartyRoleTypeCode_status=unmapped" .
+
+<urn:nebula:ont:insurance.submission> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.process> ;
+    skos:definition "A request to a carrier or MGA for terms on an account's risks; requested terms are never issued terms."@en-US ;
+    skos:prefLabel "Submission"@en-US .
+
+<urn:nebula:ont:insurance.submission.account> rdf:type owl:ObjectProperty ;
+    skos:definition "The account a submission requests terms for."@en-US ;
+    skos:prefLabel "Submission account"@en-US ;
+    nebula:predicateKey "ins:submissionAccount@v1" ;
+    nebula:temporalKind "ETERNAL" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.submission> ;
+    nebula:validationRange <urn:nebula:ont:foundation.account> .
+
+<urn:nebula:ont:insurance.submission.requested-term> rdf:type owl:ObjectProperty ;
+    skos:definition "A policy term a submission requests; it does not make the term issued."@en-US ;
+    skos:prefLabel "Requested term"@en-US ;
+    nebula:predicateKey "ins:submissionRequestedTerm@v1" ;
+    nebula:temporalKind "STATE" ;
+    nebula:validationDomain <urn:nebula:ont:insurance.submission> ;
+    nebula:validationRange <urn:nebula:ont:insurance.policy-term> .
+
+<urn:nebula:ont:insurance.underwriter> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.role> ;
+    skos:definition "A role played by a person through an underwriter assignment scoped to an account, term or coverage; it never types the person."@en-US ;
+    skos:prefLabel "Underwriter role"@en-US .
+
+<urn:nebula:ont:insurance.underwriting-decision> rdf:type owl:Class ;
+    rdfs:subClassOf <urn:nebula:ont:foundation.decision> ;
+    skos:definition "An authorized decision on a submission, quote or term, with actor, authority and reason. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics."@en-US ;
+    skos:prefLabel "Underwriting decision"@en-US .

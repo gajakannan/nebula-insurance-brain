@@ -1,0 +1,131 @@
+[KG] engine/packages/brain-ontology/src/brain_ontology/impact.py -> capability:ontology-release-compatibility
+  Features: feature:F0012, feature:F0013, feature:F0015, feature:F0030, feature:F0062
+  Stories: story:F0012-S0006, story:F0013-S0006
+  Casbin: policy_rule:ontology-release-activate, policy_rule:ontology-release-read, policy_rule:ontology-release-review
+  Symbols: Analysis:L63, analyze:L245, assemble:L255, _classify:L82, _clean:L71, _constraint_entries:L150, _constraints:L190, _infer:L119, _record_class:L75, ReleaseSnapshot:L48 (+2 more)
+  Risk: capability:ontology-release-compatibility: bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 engine/packages/brain-ontology/src/brain_ontology/impact.py
+[KG] engine/packages/brain-ontology/src/brain_ontology/runtime.py -> capability:foundation-ontology-release
+  Features: feature:F0012, feature:F0013, feature:F0014
+  Stories: story:F0012-S0001, story:F0012-S0002, story:F0012-S0007, story:F0013-S0006, story:F0014-S0003
+  Casbin: policy_rule:ontology-release-activate, policy_rule:ontology-release-install, policy_rule:ontology-release-read
+  Symbols: compose:L56, _dispatch:L130, _find_upward:L38, _read_json:L101, run_command:L105, Runtime:L46
+  Risk: capability:foundation-ontology-release: bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 engine/packages/brain-ontology/src/brain_ontology/runtime.py
+[KG] engine/packages/brain-ontology/src/brain_ontology/cli.py -> capability:foundation-ontology-release
+  Features: feature:F0012, feature:F0013, feature:F0014
+  Stories: story:F0012-S0001, story:F0012-S0002, story:F0012-S0007, story:F0013-S0006, story:F0014-S0003
+  Casbin: policy_rule:ontology-release-activate, policy_rule:ontology-release-install, policy_rule:ontology-release-read
+  Symbols: build_parser:L85, cmd_compile:L39, cmd_validate:L32, _emit:L28, main:L127, _runtime:L79
+  Risk: capability:foundation-ontology-release: bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 engine/packages/brain-ontology/src/brain_ontology/cli.py
+[KG] engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py -> capability:foundation-ontology-release
+  Features: feature:F0012, feature:F0013, feature:F0014
+  Stories: story:F0012-S0001, story:F0012-S0002, story:F0012-S0007, story:F0013-S0006, story:F0014-S0003
+  Casbin: policy_rule:ontology-release-activate, policy_rule:ontology-release-install, policy_rule:ontology-release-read
+  Symbols: OntologyReleaseStore.append_selection:L652, OntologyReleaseStore.audit:L682, OntologyReleaseStore.constraints:L364, OntologyReleaseStore.head:L431, OntologyReleaseStore.history:L437, OntologyReleaseStore.__init__:L163, OntologyReleaseStore.install:L177, OntologyReleaseStore._lock_scope:L168, OntologyReleaseStore.predicates:L379, OntologyReleaseStore.reach:L481 (+18 more)
+  Risk: capability:foundation-ontology-release: bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py
+[KG] engine/packages/brain-persistence/src/brain_persistence/models.py -> capability:versioned-assertion-semantics, entity:assertion, entity:canonical-fact-version, entity:content-artifact
+  Features: feature:F0001, feature:F0003, feature:F0004, feature:F0005, feature:F0006, feature:F0007
+  Stories: story:F0001-S0003, story:F0001-S0005, story:F0003-S0003, story:F0003-S0004, story:F0004-S0001, story:F0006-S0001, story:F0006-S0002, story:F0006-S0003 (+15 more)
+  Symbols: Assertion:L150, AssertionEvidence:L194, AuditEventRow:L258, AuthenticationEventRow:L685, CanonicalCommitRow:L698, CanonicalFactChangeRow:L472, CanonicalFactVersionRow:L415, ContentArtifact:L81, DelegationRow:L633, DocumentVersion:L55 (+19 more)
+  Risk: capability:versioned-assertion-semantics: bus-factor ⚠ gajapathi.kannan@live.com; entity:assertion: bus-factor ⚠ gajapathi.kannan@live.com; entity:canonical-fact-version: bus-factor ⚠ gajapathi.kannan@live.com; entity:content-artifact: bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 engine/packages/brain-persistence/src/brain_persistence/models.py
+[KG] engine/packages/brain-jobs/src/brain_jobs/queue.py -> capability:parse-once-content-artifact
+  Features: feature:F0001, feature:F0004, feature:F0005, feature:F0014
+  Stories: story:F0001-S0003, story:F0004-S0001, story:F0005-S0001, story:F0005-S0002, story:F0005-S0003, story:F0005-S0004, story:F0005-S0005, story:F0014-S0005
+  Casbin: policy_rule:content-artifact-ingest, policy_rule:content-artifact-interpret
+  Symbols: DocumentJobQueue._admit:L198, DocumentJobQueue.cancel:L541, DocumentJobQueue.claim:L329, DocumentJobQueue.conversion_launches:L519, DocumentJobQueue.conversion_started:L509, DocumentJobQueue.depth:L188, DocumentJobQueue.enqueue:L254, DocumentJobQueue._event:L233, DocumentJobQueue.fail:L484, DocumentJobQueue._fail:L488 (+18 more)
+  Risk: capability:parse-once-content-artifact: hotspot ▲ rank 3, bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 engine/packages/brain-jobs/src/brain_jobs/queue.py
+[KG] neuron/packages/brain-ingestion/src/brain_ingestion/submission.py -> capability:parse-once-content-artifact, capability:versioned-content-contracts
+  Features: feature:F0001, feature:F0004, feature:F0005, feature:F0011, feature:F0014
+  Stories: story:F0001-S0003, story:F0004-S0001, story:F0004-S0002, story:F0004-S0004, story:F0005-S0001, story:F0005-S0002, story:F0005-S0003, story:F0005-S0004 (+2 more)
+  Casbin: policy_rule:content-artifact-ingest, policy_rule:content-artifact-interpret
+  Symbols: enqueue_document:L31
+  Risk: capability:parse-once-content-artifact: hotspot ▲ rank 3, bus-factor ⚠ gajapathi.kannan@live.com; capability:versioned-content-contracts: bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 neuron/packages/brain-ingestion/src/brain_ingestion/submission.py
+[KG] neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py -> capability:parse-once-content-artifact
+  Features: feature:F0001, feature:F0004, feature:F0005, feature:F0014
+  Stories: story:F0001-S0003, story:F0004-S0001, story:F0005-S0001, story:F0005-S0002, story:F0005-S0003, story:F0005-S0004, story:F0005-S0005, story:F0014-S0005
+  Casbin: policy_rule:content-artifact-ingest, policy_rule:content-artifact-interpret
+  Symbols: compose:L72, Composition:L63, conversion_limits:L102, main:L168, processing_worker:L114, reject_guard_override:L94
+  Risk: capability:parse-once-content-artifact: hotspot ▲ rank 3, bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py
+[KG] neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py -> capability:parse-once-content-artifact
+  Features: feature:F0001, feature:F0004, feature:F0005, feature:F0014
+  Stories: story:F0001-S0003, story:F0004-S0001, story:F0005-S0001, story:F0005-S0002, story:F0005-S0003, story:F0005-S0004, story:F0005-S0005, story:F0014-S0005
+  Casbin: policy_rule:content-artifact-ingest, policy_rule:content-artifact-interpret
+  Symbols: AttemptFailed.__init__:L100, DocumentTask.effective_pipeline:L95, AttemptFailed:L99, classify:L136, DocumentTask:L79, DocumentWorker:L158, DocumentWorker._execute:L266, guard_fault:L128, DocumentWorker.__init__:L159, model_failure_reason:L113 (+5 more)
+  Risk: capability:parse-once-content-artifact: hotspot ▲ rank 3, bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py
+[KG] neuron/packages/brain-ingestion/src/brain_ingestion/content_workflow.py -> capability:parse-once-content-artifact, capability:versioned-content-contracts
+  Features: feature:F0001, feature:F0004, feature:F0005, feature:F0011, feature:F0014
+  Stories: story:F0001-S0003, story:F0004-S0001, story:F0004-S0002, story:F0004-S0004, story:F0005-S0001, story:F0005-S0002, story:F0005-S0003, story:F0005-S0004 (+2 more)
+  Casbin: policy_rule:content-artifact-ingest, policy_rule:content-artifact-interpret
+  Symbols: ContentPublisher.__call__:L47, ContentPublisher:L46, load_or_convert_content:L58, PublicationFailed:L40
+  Risk: capability:parse-once-content-artifact: hotspot ▲ rank 3, bus-factor ⚠ gajapathi.kannan@live.com; capability:versioned-content-contracts: bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 neuron/packages/brain-ingestion/src/brain_ingestion/content_workflow.py
+[KG] engine/apps/worker/src/brain_worker/document_delivery.py -> capability:parse-once-content-artifact
+  Features: feature:F0001, feature:F0004, feature:F0005, feature:F0014
+  Stories: story:F0001-S0003, story:F0004-S0001, story:F0005-S0001, story:F0005-S0002, story:F0005-S0003, story:F0005-S0004, story:F0005-S0005, story:F0014-S0005
+  Casbin: policy_rule:content-artifact-ingest, policy_rule:content-artifact-interpret
+  Symbols: DocumentJobAuthorization:L55, DocumentResultImporter:L236, _register_artifact:L182, register_document_artifact:L226, DocumentJobAuthorization.decide:L82, DocumentJobAuthorization.for_job:L125, DocumentJobAuthorization.__init__:L70, DocumentResultImporter.__init__:L237, DocumentResultImporter.run_one:L247
+  Risk: capability:parse-once-content-artifact: hotspot ▲ rank 3, bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 engine/apps/worker/src/brain_worker/document_delivery.py
+[KG] engine/apps/worker/src/brain_worker/content_publication.py -> capability:versioned-content-contracts
+  Features: feature:F0004, feature:F0005, feature:F0011
+  Stories: story:F0004-S0001, story:F0004-S0002, story:F0004-S0004, story:F0005-S0005
+  Symbols: AuthorizedContentPublisher.__init__:L38, AuthorizedContentPublisher.publish:L75, AuthorizedContentPublisher.publish_manifest:L51, AuthorizedContentPublisher.publish_ready:L126, AuthorizedContentPublisher:L37
+  Risk: capability:versioned-content-contracts: bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 engine/apps/worker/src/brain_worker/content_publication.py
+[KG] engine/apps/api/src/brain_api/app.py -> capability:runtime-roots-and-toolchain
+  Features: feature:F0001
+  Stories: story:F0001-S0001
+  Symbols: create_app:L14
+  Risk: capability:runtime-roots-and-toolchain: bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 engine/apps/api/src/brain_api/app.py
+[KG] engine/apps/api/src/brain_api/routes/content.py -> endpoint:content-artifact-file-get, endpoint:content-artifact-get
+  Features: feature:F0001, feature:F0002, feature:F0004
+  Stories: story:F0001-S0006, story:F0002-S0006, story:F0004-S0004
+  Casbin: policy_rule:content-artifact-read
+  Symbols: _artifact:L28, get_content_artifact_file:L84, get_content_artifact_manifest:L59, _load_verified:L32
+  Risk: endpoint:content-artifact-file-get: bus-factor ⚠ gajapathi.kannan@live.com; endpoint:content-artifact-get: bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 engine/apps/api/src/brain_api/routes/content.py
+[KG] engine/migrations/versions -> capability:bitemporal-canonical-commit, capability:change-reason-governance, capability:parse-once-content-artifact, capability:structural-tenancy-and-entity-identity, capability:versioned-assertion-semantics, capability:versioned-content-contracts, entity:assertion-document-reference, entity:assertion-name-claim, entity:assertion-semantics, migration:f0004-content-contract, migration:f0005-job-event-reason, migration:f0007-factslot-identity, migration:f0007-identity-guard, migration:f0008-bitemporal-contract, migration:f0009-provenance-hooks, migration:f0012-ontology-releases, migration:f0021-browser-sessions
+  Features: feature:F0001, feature:F0002, feature:F0003, feature:F0004, feature:F0005, feature:F0006
+  Stories: story:F0001-S0003, story:F0001-S0005, story:F0002-S0001, story:F0003-S0002, story:F0003-S0003, story:F0004-S0001, story:F0004-S0002, story:F0004-S0004 (+22 more)
+  Casbin: policy_rule:content-artifact-ingest, policy_rule:content-artifact-interpret, policy_rule:fact-slot-commit
+  Risk: capability:bitemporal-canonical-commit: bus-factor ⚠ gajapathi.kannan@live.com; capability:change-reason-governance: bus-factor ⚠ gajapathi.kannan@live.com; capability:parse-once-content-artifact: hotspot ▲ rank 3, bus-factor ⚠ gajapathi.kannan@live.com; capability:structural-tenancy-and-entity-identity: bus-factor ⚠ gajapathi.kannan@live.com; capability:versioned-assertion-semantics: bus-factor ⚠ gajapathi.kannan@live.com; capability:versioned-content-contracts: bus-factor ⚠ gajapathi.kannan@live.com; entity:assertion-document-reference: bus-factor ⚠ gajapathi.kannan@live.com; entity:assertion-name-claim: bus-factor ⚠ gajapathi.kannan@live.com; entity:assertion-semantics: bus-factor ⚠ gajapathi.kannan@live.com; migration:f0004-content-contract: bus-factor ⚠ gajapathi.kannan@live.com; migration:f0005-job-event-reason: bus-factor ⚠ gajapathi.kannan@live.com; migration:f0007-factslot-identity: bus-factor ⚠ gajapathi.kannan@live.com; migration:f0007-identity-guard: bus-factor ⚠ gajapathi.kannan@live.com; migration:f0008-bitemporal-contract: bus-factor ⚠ gajapathi.kannan@live.com; migration:f0009-provenance-hooks: bus-factor ⚠ gajapathi.kannan@live.com; migration:f0012-ontology-releases: bus-factor ⚠ gajapathi.kannan@live.com; migration:f0021-browser-sessions: bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 engine/migrations/versions
+--- exit=0 planning-mds/api/brain-api.yaml
+--- exit=0 planning-mds/schemas/ontology-release-manifest-v1.schema.json
+[KG] scripts/contracts/sources.yaml -> capability:offline-contract-bundle
+  Features: feature:F0011, feature:F0012, feature:F0013
+  Stories: story:F0011-S0001, story:F0011-S0006, story:F0012-S0007, story:F0013-S0004, story:F0013-S0007
+  Risk: capability:offline-contract-bundle: hotspot ▲ rank 1, bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 scripts/contracts/sources.yaml
+[KG] scripts/validation/validate_semantic_examples.py -> capability:semantic-example-validation
+  Features: feature:F0013
+  Stories: story:F0013-S0007
+  Symbols: check_local_link:L50, check_timestamp:L28, main:L310, validate_commercial_example:L153, validate_examples:L134, validate_foundation_examples:L107, validate_records:L68
+  Risk: capability:semantic-example-validation: bus-factor ⚠ gajapathi.kannan@live.com
+  Tip: `python3 scripts/kg/blast.py --file <path>` for full blast radius
+--- exit=0 scripts/validation/validate_semantic_examples.py

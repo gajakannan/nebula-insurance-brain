@@ -179,7 +179,16 @@ def snapshot(database_url: str, content_root: Path) -> dict:
                 prefix = relative.removesuffix("manifest.json")
                 referenced.add(relative)
                 referenced.update(prefix + name for name in verified.files)
-            for run in session.scalars(select(SemanticInterpretationRun)):
+            # WHY: select only columns every revision has; a later additive column
+            # (0020 document_profile_selection_id) does not exist on older backups.
+            for run in session.execute(
+                select(
+                    SemanticInterpretationRun.id,
+                    SemanticInterpretationRun.artifact_id,
+                    SemanticInterpretationRun.tenant_id,
+                    SemanticInterpretationRun.knowledge_base_id,
+                )
+            ):
                 artifact = artifacts[run.artifact_id]
                 if owner(run) != owner(artifact) or run.id not in run_markers:
                     raise ValueError("retained run missing or has another owner")

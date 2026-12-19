@@ -42,7 +42,7 @@ from brain_domain.principal import PrincipalKind
 from brain_extraction.profiles import load_profile
 from brain_ingestion.conversion_process import SupervisedConverter
 from brain_ingestion.document_worker import WorkerStopped
-from brain_ingestion.submission import enqueue_document
+from brain_ingestion.submission import enqueue_extraction
 from brain_ingestion.worker_cli import Composition, compose, processing_worker
 from brain_ingestion.worker_guard import HostInferenceGuard
 from brain_interpretation.result import InterpretationResult
@@ -257,7 +257,7 @@ class Session_:
     timings: list[dict[str, Any]] = field(default_factory=list)
 
     def submit(self, pdf: Path, profile: str) -> UUID:
-        return enqueue_document(
+        return enqueue_extraction(
             self.env.engine,
             self.env.parts.queue,
             self.env.parts.store,

@@ -7,6 +7,7 @@ from brain_api.errors import install_problem_details_handlers
 from brain_api.health import router as health_router
 from brain_api.routes.content import router as content_router
 from brain_api.routes.facts import router as facts_router
+from brain_api.routes.packages import router as packages_router
 from brain_api.routes.reviews import router as reviews_router
 from brain_api.security_headers import CookieResponseMiddleware, SecurityHeadersMiddleware
 
@@ -24,6 +25,7 @@ def create_app(*, enable_bff: bool | None = None) -> FastAPI:
     app.include_router(reviews_router)
     app.include_router(content_router)
     app.include_router(facts_router)
+    app.include_router(packages_router)
     if enable_bff is None:
         from brain_api.deps import settings
 

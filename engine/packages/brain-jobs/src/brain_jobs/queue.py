@@ -126,6 +126,8 @@ FailureReason = Literal[
     "model_deadline_exceeded",
     "model_contract_fallback",
     "interpretation_failed",
+    # Migration 0020 (F0014 G0 R15): the queued profile selection no longer matches.
+    "profile_selection_changed",
 ]
 FAILURE_REASONS: frozenset[str] = frozenset(get_args(FailureReason))
 
@@ -260,71 +262,101 @@ class DocumentJobQueue:
         request_key: str,
         payload: dict[str, Any],
         max_attempts: int = 3,
+        connection: Connection | None = None,
     ) -> UUID:
+        """Insert one queued job, or return the existing job for the same request key.
+
+        `connection` (F0014 G0 R12) joins the caller's transaction, so a record that
+        names the job (the profile selection) commits or rolls back with it.
+        """
         if not request_key or len(request_key) > 128 or max_attempts <= 0:
             raise ValueError("invalid job identity or retry limit")
-        scope = dict(tenant_id=str(tenant_id), knowledge_base_id=str(knowledge_base_id))
+        if connection is not None:
+            return self._enqueue(
+                connection,
+                tenant_id,
+                knowledge_base_id,
+                artifact_id,
+                request_key,
+                payload,
+                max_attempts,
+            )
         with self.engine.begin() as conn:
-            try:
-                with conn.begin_nested():
-                    conn.execute(
-                        insert(leases).values(
-                            artifact_id=str(artifact_id),
-                            **scope,
-                            job_id=None,
-                            generation=0,
-                            leased_until=0,
-                        )
+            return self._enqueue(
+                conn, tenant_id, knowledge_base_id, artifact_id, request_key, payload, max_attempts
+            )
+
+    def _enqueue(
+        self,
+        conn: Connection,
+        tenant_id: UUID,
+        knowledge_base_id: UUID,
+        artifact_id: UUID,
+        request_key: str,
+        payload: dict[str, Any],
+        max_attempts: int,
+    ) -> UUID:
+        scope = dict(tenant_id=str(tenant_id), knowledge_base_id=str(knowledge_base_id))
+        try:
+            with conn.begin_nested():
+                conn.execute(
+                    insert(leases).values(
+                        artifact_id=str(artifact_id),
+                        **scope,
+                        job_id=None,
+                        generation=0,
+                        leased_until=0,
                     )
-            except IntegrityError:
-                pass
-            artifact = (
-                conn.execute(select(leases).where(leases.c.artifact_id == str(artifact_id)))
+                )
+        except IntegrityError:
+            pass
+        artifact = (
+            conn.execute(select(leases).where(leases.c.artifact_id == str(artifact_id)))
+            .mappings()
+            .one()
+        )
+        if any(artifact[k] != v for k, v in scope.items()):
+            raise PermissionError("artifact scope mismatch")
+        self._admit(conn, scope, request_key)
+        job_id = uuid4()
+        try:
+            with conn.begin_nested():
+                conn.execute(
+                    insert(jobs).values(
+                        id=str(job_id),
+                        **scope,
+                        artifact_id=str(artifact_id),
+                        request_key=request_key,
+                        payload=payload,
+                        state="queued",
+                        attempt=0,
+                        max_attempts=max_attempts,
+                        generation=0,
+                        available_at=self._now(conn),
+                        leased_until=0,
+                    )
+                )
+            self._event(conn, str(job_id), 0, "queued")
+            return job_id
+        except IntegrityError:
+            row = (
+                conn.execute(
+                    select(jobs).where(
+                        jobs.c.tenant_id == str(tenant_id),
+                        jobs.c.knowledge_base_id == str(knowledge_base_id),
+                        jobs.c.request_key == request_key,
+                    )
+                )
                 .mappings()
                 .one()
             )
-            if any(artifact[k] != v for k, v in scope.items()):
-                raise PermissionError("artifact scope mismatch")
-            self._admit(conn, scope, request_key)
-            job_id = uuid4()
-            try:
-                with conn.begin_nested():
-                    conn.execute(
-                        insert(jobs).values(
-                            id=str(job_id),
-                            **scope,
-                            artifact_id=str(artifact_id),
-                            request_key=request_key,
-                            payload=payload,
-                            state="queued",
-                            attempt=0,
-                            max_attempts=max_attempts,
-                            generation=0,
-                            available_at=self._now(conn),
-                            leased_until=0,
-                        )
-                    )
-                self._event(conn, str(job_id), 0, "queued")
-                return job_id
-            except IntegrityError:
-                row = (
-                    conn.execute(
-                        select(jobs).where(
-                            jobs.c.tenant_id == str(tenant_id),
-                            jobs.c.knowledge_base_id == str(knowledge_base_id),
-                            jobs.c.request_key == request_key,
-                        )
-                    )
-                    .mappings()
-                    .one()
-                )
-                if (
-                    row["artifact_id"] != str(artifact_id)
-                    or row["payload"] != payload
-                    or row["max_attempts"] != max_attempts
-                ):
-                    raise ValueError("idempotency key reused for a different request") from None
-                return UUID(row["id"])
+            if (
+                row["artifact_id"] != str(artifact_id)
+                or row["payload"] != payload
+                or row["max_attempts"] != max_attempts
+            ):
+                raise ValueError("idempotency key reused for a different request") from None
+            return UUID(row["id"])
 
     def claim(self) -> JobLease | None:
         with self.engine.begin() as conn:
@@ -453,7 +485,9 @@ class DocumentJobQueue:
             self._event(conn, str(lease.job_id), lease.generation, "checkpoint_published")
             return result
 
-    def finish(self, lease: JobLease, result_ref: str) -> None:
+    def finish(self, lease: JobLease, result_ref: str, *, deliver: bool = True) -> None:
+        """Complete the job. `deliver=False` (F0014 content-only jobs, G0 R12) writes no
+        outbox row: there is no run result for the importer to deliver."""
         with self.engine.begin() as conn:
             self._fence(conn, lease)
             conn.execute(
@@ -466,15 +500,16 @@ class DocumentJobQueue:
                 .where(leases.c.artifact_id == str(lease.artifact_id))
                 .values(leased_until=0)
             )
-            conn.execute(
-                insert(outbox).values(
-                    job_id=str(lease.job_id),
-                    tenant_id=str(lease.tenant_id),
-                    knowledge_base_id=str(lease.knowledge_base_id),
-                    result_ref=result_ref,
-                    created_at=self._now(conn),
+            if deliver:
+                conn.execute(
+                    insert(outbox).values(
+                        job_id=str(lease.job_id),
+                        tenant_id=str(lease.tenant_id),
+                        knowledge_base_id=str(lease.knowledge_base_id),
+                        result_ref=result_ref,
+                        created_at=self._now(conn),
+                    )
                 )
-            )
             self._event(conn, str(lease.job_id), lease.generation, "complete")
 
     def retry(self, lease: JobLease, *, reason: FailureReason, delay_seconds: float = 5) -> None:

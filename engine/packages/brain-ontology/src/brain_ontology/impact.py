@@ -51,6 +51,8 @@ class ReleaseSnapshot:
     terms: Sequence[Mapping[str, Any]]
     constraints: Sequence[Mapping[str, Any]] = ()
     change_records: Sequence[Mapping[str, Any]] = ()
+    # F0014-S0003 AC4: the manifest's `artifact_slots.profiles` rows ({ref, digest}).
+    profiles: Sequence[Mapping[str, Any]] = ()
 
     def ident(self) -> dict[str, str]:
         return {"release_ref": self.release_ref, "manifest_digest": self.manifest_digest}
@@ -66,6 +68,8 @@ class Analysis:
     constraints: list[dict[str, str]] = field(default_factory=list)
     unresolved: list[str] = field(default_factory=list)
     predicate_keys: set[str] = field(default_factory=set)
+    # None when neither release carries profiles, so older reports keep their shape.
+    profiles: list[dict[str, Any]] | None = None
 
 
 def _clean(term: Mapping[str, Any]) -> dict[str, Any]:
@@ -242,6 +246,41 @@ def _constraints(pred: ReleaseSnapshot | None, cand: ReleaseSnapshot, out: Analy
     out.changes.sort(key=lambda c: (c["term_iri"], c["class"]))
 
 
+def _profile_id(ref: str) -> str:
+    return ref.rpartition("@")[0]
+
+
+def _profiles(pred: ReleaseSnapshot | None, cand: ReleaseSnapshot, out: Analysis) -> None:
+    """F0014-S0003 AC4: added, changed and removed profiles by profile ID, with digests."""
+    before = {_profile_id(p["ref"]): p for p in (pred.profiles if pred else ())}
+    after = {_profile_id(p["ref"]): p for p in cand.profiles}
+    if not before and not after:
+        return
+    entries: list[dict[str, Any]] = []
+    for pid in sorted(set(before) | set(after)):
+        old, new = before.get(pid), after.get(pid)
+        if (
+            old is not None
+            and new is not None
+            and (old["ref"], old["digest"])
+            == (
+                new["ref"],
+                new["digest"],
+            )
+        ):
+            continue
+        change = "added" if old is None else "removed" if new is None else "changed"
+        entries.append(
+            {
+                "profile_id": pid,
+                "change": change,
+                "from": {"ref": old["ref"], "digest": old["digest"]} if old else None,
+                "to": {"ref": new["ref"], "digest": new["digest"]} if new else None,
+            }
+        )
+    out.profiles = entries
+
+
 def analyze(
     pred: ReleaseSnapshot | None, cand: ReleaseSnapshot, *, bound: int = DEFAULT_BOUND
 ) -> Analysis:
@@ -249,6 +288,7 @@ def analyze(
     _classify(pred, cand, out)
     _infer(pred, cand, out, bound)
     _constraints(pred, cand, out)
+    _profiles(pred, cand, out)
     return out
 
 
@@ -272,6 +312,8 @@ def assemble(
         "unexamined": [dict(u) for u in UNEXAMINED],
         "unresolved": sorted(analysis.unresolved),
     }
+    if analysis.profiles is not None:
+        report["profiles"] = analysis.profiles
     report["report_digest"] = report_digest(report)
     # Output guard before persistence (contract inventory, ontology-impact-report-v1).
     validate_contract(IMPACT_REF, report, profile="portable-json/v1")

@@ -6,11 +6,13 @@ from uuid import UUID
 from brain_content.object_store import ObjectNotFoundError
 from brain_content.store import ArtifactNotFound, ContentArtifactStore
 from brain_content.validation import ArtifactIntegrityError, VerifiedBundle
+from brain_documents import reads as document_reads
 from brain_domain.authx import Action, AuthorizationDecision, ResourceKey, ResourceType
 from brain_domain.principal import Principal
 from brain_persistence.content_repository import ContentArtifactRepository
 from brain_security.execution import AuthorizationExecution
 from fastapi import APIRouter, Depends, Response
+from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from brain_api.deps import (
@@ -76,6 +78,33 @@ async def get_content_artifact_manifest(
     return Response(
         content=body,
         media_type="application/json",
+        headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@router.get("/{artifact_id}/profile")
+async def get_content_artifact_profile(
+    artifact_id: UUID,
+    principal: Principal = Depends(current_principal),
+    execution: AuthorizationExecution = Depends(get_authorization_execution),
+    session: AsyncSession = Depends(get_db_session),
+) -> JSONResponse:
+    """F0014-S0007 AC1: the artifact's declared classification, its supersession
+    history and every recorded selection or refusal, under the same content-artifact
+    `read` decision as the manifest (ADR-0085 D6). Recorded rows only; no recompute."""
+
+    async def load(decision: AuthorizationDecision) -> dict:
+        scope = decision.scope
+        if scope is None:  # pragma: no cover - an allow always resolves an owner
+            raise NotFoundError()
+        owner = (scope.tenant_id, scope.knowledge_base_id)
+        return await session.run_sync(lambda s: document_reads.profile_view(s, owner, artifact_id))
+
+    body = await execution.read(
+        principal, _artifact(artifact_id), Action.READ, trace_id=new_trace_id(), load=load
+    )
+    return JSONResponse(
+        content=body,
         headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"},
     )
 

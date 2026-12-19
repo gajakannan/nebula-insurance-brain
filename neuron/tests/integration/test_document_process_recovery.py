@@ -131,8 +131,8 @@ def components(
             return result
 
     class CrashingQueue(DocumentJobQueue):
-        def finish(self, lease: JobLease, result_ref: str) -> None:
-            super().finish(lease, result_ref)
+        def finish(self, lease: JobLease, result_ref: str, *, deliver: bool = True) -> None:
+            super().finish(lease, result_ref, deliver=deliver)
             crash("completion")
 
     store = CrashingStore(

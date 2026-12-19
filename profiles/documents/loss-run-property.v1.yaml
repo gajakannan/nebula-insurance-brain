@@ -1,0 +1,25 @@
+# F0014 released document profile (ADR-0085 D1); from planning-mds/features/F0014-document-profile-model/document-profile-design.yaml.
+authoring_schema: document-profile-authoring/v1
+profile:
+  id: loss-run-property
+  version: 1
+  kind: document
+  label: Property loss run
+match:
+  document_kind:
+  - insurance.document-kind.loss-run
+  line_of_business:
+  - insurance.line-of-business.property
+modules:
+  base:
+  - foundation
+  - insurance-core
+  - insurance-documents
+  - loss-run
+  - loss-run-property
+sections:
+- id: claims
+  interpretation_route: TEMPLATE
+extraction: null
+sources:
+- planning-mds/architecture/master-blueprint.md

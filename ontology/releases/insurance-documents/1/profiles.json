@@ -1,0 +1,348 @@
+{
+  "contract": "document-profile-lock/v1",
+  "name": "insurance-documents",
+  "profiles": [
+    {
+      "digest": "a01aa6fc5a0ba29cdf2069a0d6c05c01409edb1b19be4de886efff28d81a9870",
+      "id": "gl-coverage-form",
+      "kind": "document",
+      "normalized": {
+        "authoring_schema": "document-profile-authoring/v1",
+        "extraction": null,
+        "match": {
+          "document_kind": [
+            "insurance.document-kind.coverage-form"
+          ],
+          "line_of_business": [
+            "insurance.line-of-business.general-liability"
+          ]
+        },
+        "modules": {
+          "base": [
+            "foundation",
+            "general-liability",
+            "insurance-core",
+            "insurance-documents"
+          ]
+        },
+        "profile": {
+          "id": "gl-coverage-form",
+          "kind": "document",
+          "label": "GL coverage form",
+          "version": 1
+        },
+        "sections": [
+          {
+            "id": "coverage-form",
+            "interpretation_route": "TEMPLATE"
+          }
+        ],
+        "sources": [
+          "planning-mds/features/F0014-document-profile-model/PRD.md"
+        ]
+      },
+      "ref": "gl-coverage-form@1",
+      "version": 1
+    },
+    {
+      "digest": "56ba5e7eca69780765cf3b335ab64ac59c0b2634be8522dd9cd149994253cc5b",
+      "id": "gl-declarations",
+      "kind": "document",
+      "normalized": {
+        "authoring_schema": "document-profile-authoring/v1",
+        "extraction": {
+          "profile_ref": "gl-limits-a@1",
+          "schema_sha256": "4782813dfa481a42b8ce5dbd4642593f797ae38483c0b429610bb5f71560ba95"
+        },
+        "match": {
+          "document_kind": [
+            "insurance.document-kind.declarations"
+          ],
+          "line_of_business": [
+            "insurance.line-of-business.general-liability"
+          ]
+        },
+        "modules": {
+          "base": [
+            "foundation",
+            "general-liability",
+            "insurance-core",
+            "insurance-documents"
+          ]
+        },
+        "profile": {
+          "id": "gl-declarations",
+          "kind": "document",
+          "label": "GL declarations",
+          "version": 1
+        },
+        "sections": [
+          {
+            "id": "declarations",
+            "interpretation_route": "TEMPLATE"
+          }
+        ],
+        "sources": [
+          "planning-mds/features/F0014-document-profile-model/PRD.md",
+          "profiles/extraction/gl-limits-a.yaml"
+        ]
+      },
+      "ref": "gl-declarations@1",
+      "version": 1
+    },
+    {
+      "digest": "08eb4e8e77cfeab9e97e6a2efaa6e43d4d394443d9d4f512c6bac9b461987b51",
+      "id": "gl-endorsement",
+      "kind": "document",
+      "normalized": {
+        "authoring_schema": "document-profile-authoring/v1",
+        "extraction": null,
+        "match": {
+          "document_kind": [
+            "insurance.document-kind.endorsement"
+          ],
+          "line_of_business": [
+            "insurance.line-of-business.general-liability"
+          ]
+        },
+        "modules": {
+          "base": [
+            "foundation",
+            "general-liability",
+            "insurance-core",
+            "insurance-documents"
+          ]
+        },
+        "profile": {
+          "id": "gl-endorsement",
+          "kind": "document",
+          "label": "GL endorsement",
+          "version": 1
+        },
+        "sections": [
+          {
+            "id": "endorsement",
+            "interpretation_route": "TEMPLATE"
+          }
+        ],
+        "sources": [
+          "planning-mds/features/F0014-document-profile-model/PRD.md"
+        ]
+      },
+      "ref": "gl-endorsement@1",
+      "version": 1
+    },
+    {
+      "digest": "c854dac889b211ca14368d840a26d4a50c5bc0845abc5e37be1d3c864be4d6cd",
+      "id": "gl-forms-schedule",
+      "kind": "document",
+      "normalized": {
+        "authoring_schema": "document-profile-authoring/v1",
+        "extraction": null,
+        "match": {
+          "document_kind": [
+            "insurance.document-kind.forms-schedule"
+          ],
+          "line_of_business": [
+            "insurance.line-of-business.general-liability"
+          ]
+        },
+        "modules": {
+          "base": [
+            "foundation",
+            "general-liability",
+            "insurance-core",
+            "insurance-documents"
+          ]
+        },
+        "profile": {
+          "id": "gl-forms-schedule",
+          "kind": "document",
+          "label": "GL forms schedule",
+          "version": 1
+        },
+        "sections": [
+          {
+            "id": "schedule",
+            "interpretation_route": "TEMPLATE"
+          }
+        ],
+        "sources": [
+          "planning-mds/features/F0014-document-profile-model/PRD.md"
+        ]
+      },
+      "ref": "gl-forms-schedule@1",
+      "version": 1
+    },
+    {
+      "digest": "c08498a8b981872f24deb7c8e64f192026912a45fa018637bdb10a54f5939cc5",
+      "id": "gl-policy-package",
+      "kind": "package",
+      "normalized": {
+        "absent_schedule_member": "expect declarations and the trigger-matched coverage form only (F0013 rule)",
+        "authoring_schema": "document-profile-authoring/v1",
+        "expected_components": [
+          {
+            "cardinality": "at-most-one",
+            "document_kind": "insurance.document-kind.declarations",
+            "id": "declarations",
+            "rule": "required"
+          },
+          {
+            "document_kind": "insurance.document-kind.coverage-form",
+            "forms": {
+              "insurance.coverage-trigger.claims-made": {
+                "identifier_type": "form-number",
+                "scheme": "iso",
+                "value": "CG 00 02"
+              },
+              "insurance.coverage-trigger.occurrence": {
+                "identifier_type": "form-number",
+                "scheme": "iso",
+                "value": "CG 00 01"
+              }
+            },
+            "id": "coverage-form",
+            "rule": "by-trigger",
+            "trigger_source": {
+              "conflict": "UNDETERMINED COVERAGE_TRIGGER_CONFLICT",
+              "empty": "UNDETERMINED COVERAGE_TRIGGER_UNKNOWN",
+              "member_kind": "insurance.document-kind.declarations",
+              "predicate": "ins:coverageTrigger@v1",
+              "value_set": "distinct current asserted-mode values over every member currently classified declarations"
+            }
+          },
+          {
+            "document_kind": [
+              "insurance.document-kind.coverage-form",
+              "insurance.document-kind.endorsement"
+            ],
+            "id": "scheduled-forms",
+            "rule": "from-schedule",
+            "schedule_source": {
+              "member_kind": "insurance.document-kind.forms-schedule",
+              "pairing": "same assertion subject",
+              "predicates": [
+                "ins:formIdentifier@v1",
+                "ins:formEdition@v1"
+              ],
+              "processed_when": "latest run of the forms-schedule member is COMPLETE"
+            }
+          }
+        ],
+        "package": {
+          "completeness_rule": "insurance.gl.constraint.expected-forms",
+          "subject": "policy-term"
+        },
+        "profile": {
+          "id": "gl-policy-package",
+          "kind": "package",
+          "label": "GL policy package",
+          "version": 1
+        },
+        "sources": [
+          "planning-mds/features/archive/F0013-insurance-core-gl-ontology/general-liability-module-design.yaml"
+        ]
+      },
+      "ref": "gl-policy-package@1",
+      "version": 1
+    },
+    {
+      "digest": "46adec47c96e93d10e0a0a4fee6f2bec32333229ef4da3cba5fc7a583ceb97ee",
+      "id": "loss-run-casualty",
+      "kind": "document",
+      "normalized": {
+        "authoring_schema": "document-profile-authoring/v1",
+        "extraction": null,
+        "match": {
+          "document_kind": [
+            "insurance.document-kind.loss-run"
+          ],
+          "line_of_business": [
+            "insurance.line-of-business.general-liability",
+            "insurance.line-of-business.workers-compensation"
+          ]
+        },
+        "modules": {
+          "base": [
+            "foundation",
+            "insurance-core",
+            "insurance-documents",
+            "loss-run",
+            "loss-run-casualty"
+          ],
+          "conditional": [
+            {
+              "key": "line_of_business",
+              "modules": [
+                "loss-run-workers-comp"
+              ],
+              "value": "insurance.line-of-business.workers-compensation"
+            }
+          ]
+        },
+        "profile": {
+          "id": "loss-run-casualty",
+          "kind": "document",
+          "label": "Casualty loss run",
+          "version": 1
+        },
+        "sections": [
+          {
+            "id": "claims",
+            "interpretation_route": "TEMPLATE"
+          }
+        ],
+        "sources": [
+          "planning-mds/architecture/master-blueprint.md"
+        ]
+      },
+      "ref": "loss-run-casualty@1",
+      "version": 1
+    },
+    {
+      "digest": "d53f6dd7ee726d9f13726cb8a38c896585dabd0fde6962b22aba946794fd1816",
+      "id": "loss-run-property",
+      "kind": "document",
+      "normalized": {
+        "authoring_schema": "document-profile-authoring/v1",
+        "extraction": null,
+        "match": {
+          "document_kind": [
+            "insurance.document-kind.loss-run"
+          ],
+          "line_of_business": [
+            "insurance.line-of-business.property"
+          ]
+        },
+        "modules": {
+          "base": [
+            "foundation",
+            "insurance-core",
+            "insurance-documents",
+            "loss-run",
+            "loss-run-property"
+          ]
+        },
+        "profile": {
+          "id": "loss-run-property",
+          "kind": "document",
+          "label": "Property loss run",
+          "version": 1
+        },
+        "sections": [
+          {
+            "id": "claims",
+            "interpretation_route": "TEMPLATE"
+          }
+        ],
+        "sources": [
+          "planning-mds/architecture/master-blueprint.md"
+        ]
+      },
+      "ref": "loss-run-property@1",
+      "version": 1
+    }
+  ],
+  "sequence": 1
+}

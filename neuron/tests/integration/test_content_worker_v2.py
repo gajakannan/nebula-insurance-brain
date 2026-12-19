@@ -23,7 +23,7 @@ from brain_content.validation import ArtifactIntegrityError, ArtifactKey
 from brain_extraction.vllm_graph_client import VllmGraphClient
 from brain_ingestion.docling_adapter import DoclingAdapter
 from brain_ingestion.document_worker import DocumentWorker
-from brain_ingestion.submission import enqueue_document
+from brain_ingestion.submission import enqueue_extraction
 from brain_interpretation.parsed_content import ParseResult
 from brain_jobs.queue import DocumentJobQueue, jobs
 from brain_persistence.content_models import content_block
@@ -85,7 +85,7 @@ def components(
         enabled: bool = True,
         classifications: list[str] | None = None,
     ) -> UUID:
-        return enqueue_document(
+        return enqueue_extraction(
             engine,
             queue,
             store,

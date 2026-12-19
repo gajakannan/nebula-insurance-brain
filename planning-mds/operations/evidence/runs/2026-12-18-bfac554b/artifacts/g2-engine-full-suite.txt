@@ -1,0 +1,567 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+....................................F................................... [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+...........................................................FF........... [ 76%]
+........................................................................ [ 79%]
+......................................................................F. [ 82%]
+........................................................................ [ 85%]
+....................F.......F..........F................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+______________ test_installed_bundle_resource_count_and_identity _______________
+
+    def test_installed_bundle_resource_count_and_identity():
+        bundle = ContractBundle.installed()
+        # F0011 shipped 21; F0009 adds provenance-query/result, the reservation and
+        # attempt carriers, and review-decision as their closed $ref dependency.
+        # F0012 adds the ontology module authoring, release manifest and impact report.
+>       assert (
+            len(bundle._manifest["resources"]) == 36
+        )  # F0010 adds lifecycle-event, history v1/v2 and change-reason-policy.
+E       AssertionError: assert 39 == 36
+E        +  where 39 = len([{'id': 'https://nebula.local/schemas/active-knowledge-base-update-v1.schema.json', 'path': 'active-knowledge-base-upd...ponse.schema.json', 'sha256': '87b28866039baeb3a08a11ef4eb8f3398fbc150c409128864ad9aea9f58d1b82', 'version': '1'}, ...])
+
+packages/brain-contracts/tests/test_schema_runtime.py:300: AssertionError
+__ test_dump_and_isolated_restore_preserve_bytes_indexes_and_date_lineage[1] ___
+
+date_services = (<function date_services.<locals>.service at 0x72ad8bc0b480>, Principal(id=UUID('5a9af274-83a2-4221-a0bf-97cdfb4d9c8a'...ocks=(), tables=(), layout=()), <brain_worker.content_publication.AuthorizedContentPublisher object at 0x72adab5357f0>)
+database = 'postgresql://brain:brain@localhost:5432/f0004_8a6cc79f_migration_97a789365bad'
+tmp_path = PosixPath('/tmp/pytest-of-app/pytest-0/test_dump_and_isolated_restore0')
+
+>   ???
+E   AssertionError: {"database_revision": "0020", "verified_artifacts": 1, "verified_runs": 1, "unreferenced_objects": 1, "status": "verified"}
+E     /app/brain/scripts/ops/backup.sh: line 27: docker: command not found
+E     
+E   assert 127 == 0
+E    +  where 127 = CompletedProcess(args=['bash', '/app/brain/scripts/ops/backup.sh'], returncode=127, stdout='{"database_revision": "002...objects": 1, "status": "verified"}\n', stderr='/app/brain/scripts/ops/backup.sh: line 27: docker: command not found\n').returncode
+
+/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/engine/tests/integration/test_content_restore_v2.py:135: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, content and interpretation
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, principals audit and review
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, fact slots and commits
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Fenced document jobs and a completion outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, F0002 tenancy and AuthX substrate — expand (ADR-0061/0062).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, F0002 tenancy and AuthX — validate and constrain (ADR-0061).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, F0002 database safeguards (BLUEPRINT §4.11; operator scope amendment at G4, 2026-09-28).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, F0004 additive content contracts, indexes and append-only date history.
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, F0005 expand-only failure reason on document job events.
+INFO  [alembic.runtime.migration] Running upgrade 0009 -> 0010, F0005 expand-only: four more job failure reasons (Code Review H1/M1, 2026-10-27).
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, F0006 additive versioned assertion semantics and immutable evidence.
+INFO  [alembic.runtime.migration] Running upgrade 0011 -> 0012, F0007 FactSlot identity: additive identity columns and qualifier rows (ADR-0077 D8).
+INFO  [alembic.runtime.migration] 0012 preflight: uq_fact_slot_owner present; 0 legacy fact_slot rows kept
+INFO  [alembic.runtime.migration] Running upgrade 0012 -> 0013, Require a complete legacy/v1 FactSlot identity shape (F0007 review FR-H2).
+INFO  [alembic.runtime.migration] 0013 identity guard installed; existing FactSlot rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0013 -> 0014, F0008 fact-temporal/v1 contract and close-only immutability (ADR-0078).
+INFO  [alembic.runtime.migration] 0014 fact-temporal/v1 contract installed; 0 existing versions kept legacy
+INFO  [alembic.runtime.migration] Running upgrade 0014 -> 0015, F0008 review remediation: split lineage stays within one slot (FR-ARCH-L2).
+INFO  [alembic.runtime.migration] 0015 split-lineage same-slot guard installed
+INFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, F0009 provenance hooks: learning reservations and refused review submissions.
+INFO  [alembic.runtime.migration] 0016 F0009 provenance hooks installed; existing decisions keep a NULL marker
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, F0012 ontology releases: immutable release records and append-only selection.
+INFO  [alembic.runtime.migration] 0017 F0012 ontology release tables installed; no existing row touched
+INFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, F0021 browser sessions: login attempts, sessions, session events and the rejection throttle.
+INFO  [alembic.runtime.migration] Running upgrade 0018 -> 0019, F0010 change reasons: a CHECK guards the stored vocabulary (Proposed ADR-0083 D6).
+INFO  [alembic.runtime.migration] 0019 change-reason CHECK installed; existing rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0019 -> 0020, F0014 document profiles, declared classification, selection and package completeness.
+INFO  [alembic.runtime.migration] 0020 F0014 document profile tables installed; no existing row touched
+__ test_dump_and_isolated_restore_preserve_bytes_indexes_and_date_lineage[2] ___
+
+date_services = (<function date_services.<locals>.service at 0x72ad9087d010>, Principal(id=UUID('6b5c648d-c41f-4b5d-9ded-71d1e4fdffd8'...], unavailable_reason=None),)), <brain_worker.content_publication.AuthorizedContentPublisher object at 0x72ad7e6222e0>)
+database = 'postgresql://brain:brain@localhost:5432/f0004_8a6cc79f_migration_234b1928462f'
+tmp_path = PosixPath('/tmp/pytest-of-app/pytest-0/test_dump_and_isolated_restore1')
+
+>   ???
+E   AssertionError: {"database_revision": "0020", "verified_artifacts": 1, "verified_runs": 1, "unreferenced_objects": 1, "status": "verified"}
+E     /app/brain/scripts/ops/backup.sh: line 27: docker: command not found
+E     
+E   assert 127 == 0
+E    +  where 127 = CompletedProcess(args=['bash', '/app/brain/scripts/ops/backup.sh'], returncode=127, stdout='{"database_revision": "002...objects": 1, "status": "verified"}\n', stderr='/app/brain/scripts/ops/backup.sh: line 27: docker: command not found\n').returncode
+
+/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/engine/tests/integration/test_content_restore_v2.py:135: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, content and interpretation
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, principals audit and review
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, fact slots and commits
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Fenced document jobs and a completion outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, F0002 tenancy and AuthX substrate — expand (ADR-0061/0062).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, F0002 tenancy and AuthX — validate and constrain (ADR-0061).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, F0002 database safeguards (BLUEPRINT §4.11; operator scope amendment at G4, 2026-09-28).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, F0004 additive content contracts, indexes and append-only date history.
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, F0005 expand-only failure reason on document job events.
+INFO  [alembic.runtime.migration] Running upgrade 0009 -> 0010, F0005 expand-only: four more job failure reasons (Code Review H1/M1, 2026-10-27).
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, F0006 additive versioned assertion semantics and immutable evidence.
+INFO  [alembic.runtime.migration] Running upgrade 0011 -> 0012, F0007 FactSlot identity: additive identity columns and qualifier rows (ADR-0077 D8).
+INFO  [alembic.runtime.migration] 0012 preflight: uq_fact_slot_owner present; 0 legacy fact_slot rows kept
+INFO  [alembic.runtime.migration] Running upgrade 0012 -> 0013, Require a complete legacy/v1 FactSlot identity shape (F0007 review FR-H2).
+INFO  [alembic.runtime.migration] 0013 identity guard installed; existing FactSlot rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0013 -> 0014, F0008 fact-temporal/v1 contract and close-only immutability (ADR-0078).
+INFO  [alembic.runtime.migration] 0014 fact-temporal/v1 contract installed; 0 existing versions kept legacy
+INFO  [alembic.runtime.migration] Running upgrade 0014 -> 0015, F0008 review remediation: split lineage stays within one slot (FR-ARCH-L2).
+INFO  [alembic.runtime.migration] 0015 split-lineage same-slot guard installed
+INFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, F0009 provenance hooks: learning reservations and refused review submissions.
+INFO  [alembic.runtime.migration] 0016 F0009 provenance hooks installed; existing decisions keep a NULL marker
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, F0012 ontology releases: immutable release records and append-only selection.
+INFO  [alembic.runtime.migration] 0017 F0012 ontology release tables installed; no existing row touched
+INFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, F0021 browser sessions: login attempts, sessions, session events and the rejection throttle.
+INFO  [alembic.runtime.migration] Running upgrade 0018 -> 0019, F0010 change reasons: a CHECK guards the stored vocabulary (Proposed ADR-0083 D6).
+INFO  [alembic.runtime.migration] 0019 change-reason CHECK installed; existing rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0019 -> 0020, F0014 document profiles, declared classification, selection and package completeness.
+INFO  [alembic.runtime.migration] 0020 F0014 document profile tables installed; no existing row touched
+__________________ test_s0007_ac4_unauthenticated_is_rejected __________________
+
+docs_world = <engine.tests.fixtures.documents.DocumentsWorld object at 0x72ad6f71c210>
+
+    async def test_s0007_ac4_unauthenticated_is_rejected(docs_world: Any) -> None:
+        import httpx2 as httpx
+    
+        from brain_api.app import create_app
+    
+        w = docs_world
+        app = create_app(enable_bff=False)
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client:
+>           assert (await client.get(f"/packages/{uuid4()}")).status_code == 401
+E           assert 503 == 401
+E            +  where 503 = <Response [503 Service Unavailable]>.status_code
+
+tests/integration/test_f0014_documents.py:696: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, content and interpretation
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, principals audit and review
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, fact slots and commits
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Fenced document jobs and a completion outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, F0002 tenancy and AuthX substrate — expand (ADR-0061/0062).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, F0002 tenancy and AuthX — validate and constrain (ADR-0061).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, F0002 database safeguards (BLUEPRINT §4.11; operator scope amendment at G4, 2026-09-28).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, F0004 additive content contracts, indexes and append-only date history.
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, F0005 expand-only failure reason on document job events.
+INFO  [alembic.runtime.migration] Running upgrade 0009 -> 0010, F0005 expand-only: four more job failure reasons (Code Review H1/M1, 2026-10-27).
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, F0006 additive versioned assertion semantics and immutable evidence.
+INFO  [alembic.runtime.migration] Running upgrade 0011 -> 0012, F0007 FactSlot identity: additive identity columns and qualifier rows (ADR-0077 D8).
+INFO  [alembic.runtime.migration] 0012 preflight: uq_fact_slot_owner present; 0 legacy fact_slot rows kept
+INFO  [alembic.runtime.migration] Running upgrade 0012 -> 0013, Require a complete legacy/v1 FactSlot identity shape (F0007 review FR-H2).
+INFO  [alembic.runtime.migration] 0013 identity guard installed; existing FactSlot rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0013 -> 0014, F0008 fact-temporal/v1 contract and close-only immutability (ADR-0078).
+INFO  [alembic.runtime.migration] 0014 fact-temporal/v1 contract installed; 0 existing versions kept legacy
+INFO  [alembic.runtime.migration] Running upgrade 0014 -> 0015, F0008 review remediation: split lineage stays within one slot (FR-ARCH-L2).
+INFO  [alembic.runtime.migration] 0015 split-lineage same-slot guard installed
+INFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, F0009 provenance hooks: learning reservations and refused review submissions.
+INFO  [alembic.runtime.migration] 0016 F0009 provenance hooks installed; existing decisions keep a NULL marker
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, F0012 ontology releases: immutable release records and append-only selection.
+INFO  [alembic.runtime.migration] 0017 F0012 ontology release tables installed; no existing row touched
+INFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, F0021 browser sessions: login attempts, sessions, session events and the rejection throttle.
+INFO  [alembic.runtime.migration] Running upgrade 0018 -> 0019, F0010 change reasons: a CHECK guards the stored vocabulary (Proposed ADR-0083 D6).
+INFO  [alembic.runtime.migration] 0019 change-reason CHECK installed; existing rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0019 -> 0020, F0014 document profiles, declared classification, selection and package completeness.
+INFO  [alembic.runtime.migration] 0020 F0014 document profile tables installed; no existing row touched
+----------------------------- Captured stderr call -----------------------------
+ERROR [sqlalchemy.pool.impl.AsyncAdaptedQueuePool] Exception terminating connection <AdaptedConnection <asyncpg.connection.Connection object at 0x72ad9368a3f0>>
+Traceback (most recent call last):
+  File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/pool/base.py", line 373, in _close_connection
+    self._dialect.do_terminate(connection)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 1131, in do_terminate
+    dbapi_connection.terminate()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/connectors/asyncio.py", line 402, in terminate
+    self.await_(asyncio.shield(self._terminate_graceful_close()))  # type: ignore[attr-defined] # noqa: E501
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 132, in await_only
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 196, in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+  File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 912, in _terminate_graceful_close
+    await self._connection.close(timeout=2)
+  File "/opt/venvs/engine/lib/python3.14/site-packages/asyncpg/connection.py", line 1513, in close
+    await self._protocol.close(timeout)
+  File "asyncpg/protocol/protocol.pyx", line 617, in close
+  File "asyncpg/protocol/protocol.pyx", line 650, in asyncpg.protocol.protocol.BaseProtocol._request_cancel
+    con._cancel_current_command(self.cancel_sent_waiter)
+  File "/opt/venvs/engine/lib/python3.14/site-packages/asyncpg/connection.py", line 1682, in _cancel_current_command
+    self._cancellations.add(self._loop.create_task(self._cancel(waiter)))
+                            ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 466, in create_task
+    self._check_closed()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 550, in _check_closed
+    raise RuntimeError('Event loop is closed')
+RuntimeError: Event loop is closed
+ERROR [brain_api.deps] credential_throttle_unavailable
+------------------------------ Captured log call -------------------------------
+ERROR    sqlalchemy.pool.impl.AsyncAdaptedQueuePool:base.py:377 Exception terminating connection <AdaptedConnection <asyncpg.connection.Connection object at 0x72ad9368a3f0>>
+Traceback (most recent call last):
+  File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/pool/base.py", line 373, in _close_connection
+    self._dialect.do_terminate(connection)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 1131, in do_terminate
+    dbapi_connection.terminate()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/connectors/asyncio.py", line 402, in terminate
+    self.await_(asyncio.shield(self._terminate_graceful_close()))  # type: ignore[attr-defined] # noqa: E501
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 132, in await_only
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 196, in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+  File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 912, in _terminate_graceful_close
+    await self._connection.close(timeout=2)
+  File "/opt/venvs/engine/lib/python3.14/site-packages/asyncpg/connection.py", line 1513, in close
+    await self._protocol.close(timeout)
+  File "asyncpg/protocol/protocol.pyx", line 617, in close
+  File "asyncpg/protocol/protocol.pyx", line 650, in asyncpg.protocol.protocol.BaseProtocol._request_cancel
+    con._cancel_current_command(self.cancel_sent_waiter)
+  File "/opt/venvs/engine/lib/python3.14/site-packages/asyncpg/connection.py", line 1682, in _cancel_current_command
+    self._cancellations.add(self._loop.create_task(self._cancel(waiter)))
+                            ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 466, in create_task
+    self._check_closed()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 550, in _check_closed
+    raise RuntimeError('Event loop is closed')
+RuntimeError: Event loop is closed
+ERROR    brain_api.deps:deps.py:229 credential_throttle_unavailable
+__________ test_queue_reasons_match_the_frozen_migration_enumeration ___________
+
+>   ???
+E   AssertionError: assert {'authorizati...xceeded', ...} == frozenset({'a...ceeded', ...})
+E     
+E     Extra items in the right set:
+E     'profile_selection_changed'
+E     Use -v to get more diff
+
+/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/engine/tests/integration/test_job_event_reason_migration.py:57: AssertionError
+_______ test_backup_and_isolated_restore_preserve_reason_column_and_rows _______
+
+database = 'postgresql://brain:brain@localhost:5432/f0004_8a6cc79f_migration_24da5705d9bb'
+tmp_path = PosixPath('/tmp/pytest-of-app/pytest-0/test_backup_and_isolated_resto0')
+
+>   ???
+E   AssertionError: Traceback (most recent call last):
+E       File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+E         self.dialect.do_execute(
+E         ~~~~~~~~~~~~~~~~~~~~~~~^
+E             cursor, str_statement, effective_parameters, context
+E             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         )
+E         ^
+E       File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/engine/default.py", line 952, in do_execute
+E         cursor.execute(statement, parameters)
+E         ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+E       File "/opt/venvs/engine/lib/python3.14/site-packages/psycopg/cursor.py", line 117, in execute
+E         raise ex.with_traceback(None)
+E     psycopg.errors.UndefinedColumn: column semantic_interpretation_run.document_profile_selection_id does not exist
+E     LINE 1: ..._base_id, semantic_interpretation_run.created_at, semantic_i...
+E                                                                  ^
+E     
+E     The above exception was the direct cause of the following exception:
+E     
+E     Traceback (most recent call last):
+E       File "/app/brain/scripts/ops/verify_content.py", line 261, in <module>
+E         raise SystemExit(main())
+E                          ~~~~^^
+E       File "/app/brain/scripts/ops/verify_content.py", line 241, in main
+E         result = snapshot(args.database_url, args.content_root)
+E       File "/app/brain/scripts/ops/verify_content.py", line 182, in snapshot
+E         for run in session.scalars(select(SemanticInterpretationRun)):
+E                    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 2481, in scalars
+E         return self._execute_internal(
+E                ~~~~~~~~~~~~~~~~~~~~~~^
+E             statement,
+E             ^^^^^^^^^^
+E         ...<4 lines>...
+E             **kw,
+E             ^^^^^
+E         ).scalars()
+E         ^
+E       File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 2271, in _execute_internal
+E         result: Result[Any] = compile_state_cls.orm_execute_statement(
+E                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+E             self,
+E             ^^^^^
+E         ...<4 lines>...
+E             conn,
+E             ^^^^^
+E         )
+E         ^
+E       File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/orm/context.py", line 306, in orm_execute_statement
+E         result = conn.execute(
+E             statement, params or {}, execution_options=execution_options
+E         )
+E       File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1421, in execute
+E         return meth(
+E             self,
+E             distilled_parameters,
+E             execution_options or NO_OPTIONS,
+E         )
+E       File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/sql/elements.py", line 526, in _execute_on_connection
+E         return connection._execute_clauseelement(
+E                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+E             self, distilled_params, execution_options
+E             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         )
+E         ^
+E       File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1643, in _execute_clauseelement
+E         ret = self._execute_context(
+E             dialect,
+E         ...<8 lines>...
+E             cache_hit=cache_hit,
+E         )
+E       File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1848, in _execute_context
+E         return self._exec_single_context(
+E                ~~~~~~~~~~~~~~~~~~~~~~~~~^
+E             dialect, context, statement, parameters
+E             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         )
+E         ^
+E       File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1988, in _exec_single_context
+E         self._handle_dbapi_exception(
+E         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+E             e, str_statement, effective_parameters, cursor, context
+E             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         )
+E         ^
+E       File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 2365, in _handle_dbapi_exception
+E         raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+E       File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+E         self.dialect.do_execute(
+E         ~~~~~~~~~~~~~~~~~~~~~~~^
+E             cursor, str_statement, effective_parameters, context
+E             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         )
+E         ^
+E       File "/opt/venvs/engine/lib/python3.14/site-packages/sqlalchemy/engine/default.py", line 952, in do_execute
+E         cursor.execute(statement, parameters)
+E         ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+E       File "/opt/venvs/engine/lib/python3.14/site-packages/psycopg/cursor.py", line 117, in execute
+E         raise ex.with_traceback(None)
+E     sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedColumn) column semantic_interpretation_run.document_profile_selection_id does not exist
+E     LINE 1: ..._base_id, semantic_interpretation_run.created_at, semantic_i...
+E                                                                  ^
+E     [SQL: SELECT semantic_interpretation_run.id, semantic_interpretation_run.artifact_id, semantic_interpretation_run.profile_id, semantic_interpretation_run.profile_version, semantic_interpretation_run.status, semantic_interpretation_run.counters, semantic_interpretation_run.run_configuration, semantic_interpretation_run.tenant_id, semantic_interpretation_run.knowledge_base_id, semantic_interpretation_run.created_at, semantic_interpretation_run.document_profile_selection_id 
+E     FROM semantic_interpretation_run]
+E     (Background on this error at: https://sqlalche.me/e/20/f405)
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['bash', '/app/brain/scripts/ops/backup.sh'], returncode=1, stdout='', stderr='Traceback (most r...file_selection_id \nFROM semantic_interpretation_run]\n(Background on this error at: https://sqlalche.me/e/20/f405)\n').returncode
+
+/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/engine/tests/integration/test_job_event_reason_migration.py:179: AssertionError
+----------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, content and interpretation
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, principals audit and review
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, fact slots and commits
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Fenced document jobs and a completion outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, F0002 tenancy and AuthX substrate — expand (ADR-0061/0062).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, F0002 tenancy and AuthX — validate and constrain (ADR-0061).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, F0002 database safeguards (BLUEPRINT §4.11; operator scope amendment at G4, 2026-09-28).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, F0004 additive content contracts, indexes and append-only date history.
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, F0005 expand-only failure reason on document job events.
+___________________ test_0017_preserves_f0007_to_f0009_data ____________________
+
+database = 'postgresql://brain:brain@localhost:5432/f0006_qe_f1901404a2ac'
+
+>   ???
+E   AssertionError: assert {'assertion':...f8427e'), ...} == {'assertion':...f8427e'), ...}
+E     
+E     Omitting 47 identical items, use -vv to show
+E     Left contains 6 more items:
+E     {'document_classification': (0, 'd41d8cd98f00b204e9800998ecf8427e'),
+E      'document_package': (0, 'd41d8cd98f00b204e9800998ecf8427e'),
+E      'document_package_member': (0, 'd41d8cd98f00b204e9800998ecf8427e'),
+E      'document_profile': (0, 'd41d8cd98f00b204e9800998ecf8427e'),...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show
+
+/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/engine/tests/integration/test_ontology_migration.py:110: AssertionError
+----------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, content and interpretation
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, principals audit and review
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, fact slots and commits
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Fenced document jobs and a completion outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, F0002 tenancy and AuthX substrate — expand (ADR-0061/0062).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, F0002 tenancy and AuthX — validate and constrain (ADR-0061).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, F0002 database safeguards (BLUEPRINT §4.11; operator scope amendment at G4, 2026-09-28).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, F0004 additive content contracts, indexes and append-only date history.
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, F0005 expand-only failure reason on document job events.
+INFO  [alembic.runtime.migration] Running upgrade 0009 -> 0010, F0005 expand-only: four more job failure reasons (Code Review H1/M1, 2026-10-27).
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, F0006 additive versioned assertion semantics and immutable evidence.
+INFO  [alembic.runtime.migration] Running upgrade 0011 -> 0012, F0007 FactSlot identity: additive identity columns and qualifier rows (ADR-0077 D8).
+INFO  [alembic.runtime.migration] 0012 preflight: uq_fact_slot_owner present; 0 legacy fact_slot rows kept
+INFO  [alembic.runtime.migration] Running upgrade 0012 -> 0013, Require a complete legacy/v1 FactSlot identity shape (F0007 review FR-H2).
+INFO  [alembic.runtime.migration] 0013 identity guard installed; existing FactSlot rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0013 -> 0014, F0008 fact-temporal/v1 contract and close-only immutability (ADR-0078).
+INFO  [alembic.runtime.migration] 0014 fact-temporal/v1 contract installed; 0 existing versions kept legacy
+INFO  [alembic.runtime.migration] Running upgrade 0014 -> 0015, F0008 review remediation: split lineage stays within one slot (FR-ARCH-L2).
+INFO  [alembic.runtime.migration] 0015 split-lineage same-slot guard installed
+INFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, F0009 provenance hooks: learning reservations and refused review submissions.
+INFO  [alembic.runtime.migration] 0016 F0009 provenance hooks installed; existing decisions keep a NULL marker
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, F0012 ontology releases: immutable release records and append-only selection.
+INFO  [alembic.runtime.migration] 0017 F0012 ontology release tables installed; no existing row touched
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0017 -> 0016, F0012 ontology releases: immutable release records and append-only selection.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, F0012 ontology releases: immutable release records and append-only selection.
+INFO  [alembic.runtime.migration] 0017 F0012 ontology release tables installed; no existing row touched
+INFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, F0021 browser sessions: login attempts, sessions, session events and the rejection throttle.
+INFO  [alembic.runtime.migration] Running upgrade 0018 -> 0019, F0010 change reasons: a CHECK guards the stored vocabulary (Proposed ADR-0083 D6).
+INFO  [alembic.runtime.migration] 0019 change-reason CHECK installed; existing rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0019 -> 0020, F0014 document profiles, declared classification, selection and package completeness.
+INFO  [alembic.runtime.migration] 0020 F0014 document profile tables installed; no existing row touched
+=============================== warnings summary ===============================
+packages/brain-security/tests/test_verification.py::test_symmetric_algorithm_confusion_is_rejected
+  /opt/venvs/engine/lib/python3.14/site-packages/jwt/api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 19 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+    return self._jws.encode(
+
+tests/integration/test_factslot_answers.py::test_s0003_ac6_unreadable_scope_is_denied_before_any_explanation
+  /opt/venvs/engine/lib/python3.14/site-packages/psycopg/connection.py:484: RuntimeWarning: coroutine 'Connection._cancel' was never awaited
+    return waiting.wait(gen, self.pgconn.socket, interval=interval)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Name                                                                         Stmts   Miss  Cover
+------------------------------------------------------------------------------------------------
+apps/api/src/brain_api/__init__.py                                               0      0   100%
+apps/api/src/brain_api/app.py                                                   31      0   100%
+apps/api/src/brain_api/bff.py                                                   36      6    83%
+apps/api/src/brain_api/bff_pages.py                                             19      0   100%
+apps/api/src/brain_api/config.py                                                83      0   100%
+apps/api/src/brain_api/contract_guards.py                                        8      0   100%
+apps/api/src/brain_api/contract_openapi.py                                      12      0   100%
+apps/api/src/brain_api/deps.py                                                 237     12    95%
+apps/api/src/brain_api/errors.py                                               140      0   100%
+apps/api/src/brain_api/experience.py                                            35      1    97%
+apps/api/src/brain_api/health.py                                                29      2    93%
+apps/api/src/brain_api/renewal.py                                               67      4    94%
+apps/api/src/brain_api/routes/__init__.py                                        0      0   100%
+apps/api/src/brain_api/routes/auth.py                                          175     18    90%
+apps/api/src/brain_api/routes/content.py                                        60      2    97%
+apps/api/src/brain_api/routes/facts.py                                         163      2    99%
+apps/api/src/brain_api/routes/packages.py                                       33      1    97%
+apps/api/src/brain_api/routes/reviews.py                                        94      1    99%
+apps/api/src/brain_api/routes/session.py                                        59      1    98%
+apps/api/src/brain_api/schemas/__init__.py                                       0      0   100%
+apps/api/src/brain_api/schemas/facts.py                                         87      1    99%
+apps/api/src/brain_api/schemas/review.py                                        80      0   100%
+apps/api/src/brain_api/security_headers.py                                      41      0   100%
+apps/api/src/brain_api/versions.py                                               5      0   100%
+apps/worker/src/brain_worker/__init__.py                                         0      0   100%
+apps/worker/src/brain_worker/content_access.py                                  67     67     0%
+apps/worker/src/brain_worker/content_publication.py                            116     17    85%
+apps/worker/src/brain_worker/content_submissions.py                             15     15     0%
+apps/worker/src/brain_worker/document_delivery.py                              189     97    49%
+apps/worker/src/brain_worker/outbox_projector.py                                28     28     0%
+apps/worker/src/brain_worker/publication_intent.py                              51      2    96%
+packages/brain-documents/src/brain_documents/__init__.py                         0      0   100%
+packages/brain-documents/src/brain_documents/audit.py                           15      0   100%
+packages/brain-documents/src/brain_documents/authority.py                       16      0   100%
+packages/brain-documents/src/brain_documents/classification.py                  85      9    89%
+packages/brain-documents/src/brain_documents/completeness.py                   158      1    99%
+packages/brain-documents/src/brain_documents/errors.py                          30      0   100%
+packages/brain-documents/src/brain_documents/packages.py                       146     17    88%
+packages/brain-documents/src/brain_documents/reads.py                           38      1    97%
+packages/brain-documents/src/brain_documents/selection.py                       53      4    92%
+packages/brain-documents/src/brain_documents/store.py                          143     14    90%
+packages/brain-jobs/src/brain_jobs/__init__.py                                   0      0   100%
+packages/brain-jobs/src/brain_jobs/queue.py                                    195     17    91%
+packages/brain-ontology/src/brain_ontology/__init__.py                           1      0   100%
+packages/brain-ontology/src/brain_ontology/authoring.py                        302     17    94%
+packages/brain-ontology/src/brain_ontology/cli.py                               93      0   100%
+packages/brain-ontology/src/brain_ontology/compiler.py                         364      7    98%
+packages/brain-ontology/src/brain_ontology/errors.py                            64      0   100%
+packages/brain-ontology/src/brain_ontology/impact.py                           155      1    99%
+packages/brain-ontology/src/brain_ontology/profiles.py                         253      7    97%
+packages/brain-ontology/src/brain_ontology/rdf_export.py                        97      0   100%
+packages/brain-ontology/src/brain_ontology/runtime.py                           99     21    79%
+packages/brain-ontology/src/brain_ontology/semantics.py                         58      0   100%
+packages/brain-ontology/src/brain_ontology/service.py                          154     12    92%
+packages/brain-persistence/src/brain_persistence/__init__.py                     0      0   100%
+packages/brain-persistence/src/brain_persistence/assertion_models.py            50      0   100%
+packages/brain-persistence/src/brain_persistence/assertions.py                 408     59    86%
+packages/brain-persistence/src/brain_persistence/authx.py                      123      5    96%
+packages/brain-persistence/src/brain_persistence/base.py                         8      0   100%
+packages/brain-persistence/src/brain_persistence/browser_session_models.py      68      0   100%
+packages/brain-persistence/src/brain_persistence/browser_sessions.py           319     18    94%
+packages/brain-persistence/src/brain_persistence/change_history.py              83      6    93%
+packages/brain-persistence/src/brain_persistence/content_models.py              22      0   100%
+packages/brain-persistence/src/brain_persistence/content_operations.py         190     20    89%
+packages/brain-persistence/src/brain_persistence/content_repository.py         170     22    87%
+packages/brain-persistence/src/brain_persistence/credential_throttle.py         55      1    98%
+packages/brain-persistence/src/brain_persistence/document_dates.py             163     15    91%
+packages/brain-persistence/src/brain_persistence/document_models.py            103      0   100%
+packages/brain-persistence/src/brain_persistence/fact_slot_models.py            17      0   100%
+packages/brain-persistence/src/brain_persistence/fact_slots.py                 101      2    98%
+packages/brain-persistence/src/brain_persistence/grants.py                      99      1    99%
+packages/brain-persistence/src/brain_persistence/identity.py                    95      3    97%
+packages/brain-persistence/src/brain_persistence/lineage_contracts.py           10      0   100%
+packages/brain-persistence/src/brain_persistence/models.py                     369      0   100%
+packages/brain-persistence/src/brain_persistence/ontology_models.py            108      0   100%
+packages/brain-persistence/src/brain_persistence/ontology_releases.py          249      8    97%
+packages/brain-persistence/src/brain_persistence/provenance.py                 414     32    92%
+packages/brain-persistence/src/brain_persistence/provenance_models.py           38      0   100%
+packages/brain-persistence/src/brain_persistence/repositories.py               319      8    97%
+packages/brain-persistence/src/brain_persistence/session.py                     17      0   100%
+packages/brain-persistence/src/brain_persistence/tenancy.py                    148      6    96%
+------------------------------------------------------------------------------------------------
+TOTAL                                                                         8225    611    93%
+Coverage JSON written to file /app/brain/planning-mds/operations/evidence/runs/2026-12-18-bfac554b/artifacts/coverage/engine-full.json
+=========================== short test summary info ============================
+FAILED packages/brain-contracts/tests/test_schema_runtime.py::test_installed_bundle_resource_count_and_identity
+FAILED tests/integration/test_content_restore_v2.py::test_dump_and_isolated_restore_preserve_bytes_indexes_and_date_lineage[1]
+FAILED tests/integration/test_content_restore_v2.py::test_dump_and_isolated_restore_preserve_bytes_indexes_and_date_lineage[2]
+FAILED tests/integration/test_f0014_documents.py::test_s0007_ac4_unauthenticated_is_rejected
+FAILED tests/integration/test_job_event_reason_migration.py::test_queue_reasons_match_the_frozen_migration_enumeration
+FAILED tests/integration/test_job_event_reason_migration.py::test_backup_and_isolated_restore_preserve_reason_column_and_rows
+FAILED tests/integration/test_ontology_migration.py::test_0017_preserves_f0007_to_f0009_data
+7 failed, 2521 passed, 2 warnings in 518.12s (0:08:38)
+exit=1
