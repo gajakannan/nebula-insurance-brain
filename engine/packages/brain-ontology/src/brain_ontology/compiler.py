@@ -636,7 +636,10 @@ def compile_release(request_path: Path, *, root: Path) -> CompiledRelease:
                 profiles.append(loaded_profile.profile)
                 issues.extend(check_against_release(loaded_profile.profile, view))
         issues += check_overlaps(profiles)
-        issues += check_version_conflicts(profiles, committed_profiles(root, exclude=output_dir))
+        # Every committed lock, this release's own included (ADR-0085 D1, S0003 AC3): a
+        # profile already locked at a version cannot change content in an in-place
+        # rebuild. An unchanged rebuild matches its own lock's digests (ARC-F14-01).
+        issues += check_version_conflicts(profiles, committed_profiles(root))
     if issues:
         raise CompileFailed(issues)
     profile_rows = [

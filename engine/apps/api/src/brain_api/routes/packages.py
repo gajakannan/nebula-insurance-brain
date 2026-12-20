@@ -5,6 +5,11 @@ existing content-artifact decision. Members are loaded server-side first, from
 metadata only; an empty member set is a 404 without any decision (fail closed),
 and any denial, unknown or cross-scope ID is the same non-disclosing 404. Reading
 never recomputes completeness (S0007 AC6).
+
+The read is pinned to one recorded result (SEC-FR14-01): discovery fixes the result
+sequence and authorizes the current members plus every artifact that result names,
+and the body is built from exactly that result. A member committed after discovery
+cannot appear in this response; the next read sees it and is denied.
 """
 
 from __future__ import annotations
@@ -41,17 +46,25 @@ async def get_package_completeness(
     execution: AuthorizationExecution = Depends(get_authorization_execution),
     session: AsyncSession = Depends(get_db_session),
 ) -> JSONResponse:
-    found = await session.run_sync(lambda s: reads.package_member_keys(s, package_id))
-    if found is None:
+    snapshot = await session.run_sync(lambda s: reads.package_read_snapshot(s, package_id))
+    if snapshot is None:
         raise NotFoundError()
-    scope, artifacts = found
     try:
-        keys = [ResourceKey(ResourceType.CONTENT_ARTIFACT, a) for a in require_keys(artifacts)]
+        require_keys(list(snapshot.members))
+        keys = [
+            ResourceKey(ResourceType.CONTENT_ARTIFACT, a)
+            for a in require_keys(list(snapshot.authorize))
+        ]
     except AuthorityDenied:
         raise NotFoundError() from None
+    authorized = frozenset(snapshot.authorize)
 
     async def load(_decision: AuthorizationDecision) -> dict[str, Any] | None:
-        return await session.run_sync(lambda s: reads.package_view(s, scope, package_id))
+        return await session.run_sync(
+            lambda s: reads.package_view(
+                s, snapshot.scope, package_id, sequence=snapshot.sequence, authorized=authorized
+            )
+        )
 
     async def others() -> list[ResourceKey]:
         return keys[1:]

@@ -128,6 +128,7 @@ Set by the Architect in Phase B (plan run `2026-12-17-0595a5ba`); see the [assem
 - Tests: engine full suite 2525 passed (3 docker-calling restore tests pass on the host, 13); neuron full suite 302 passed (36 opt-in live skips); S0008 case command pass; contract conformance 604 cases, 0 mismatches; changed-line coverage 92.8%.
 - Defects found and fixed in-run: `verify_content.py` reads on pre-0020 databases; four regression expectations (route set, bundle count, reason enumeration, 0017 fingerprint); neuron `filelock` advisories (floor raised).
 - Residual risks: CR-F14-01 (explicit-profile harness path, F0015); SEC-F14-01/02 (F0026); same-agent author and reviewer for the shared worker path, acknowledged by the operator at G4.
+- Independent review (run `2026-12-19-a3c50660`) found SEC-FR14-01 and ARC-F14-01 (high), ARC-F14-02, FR-DEV-01 and PM-FR14-01 (medium) and ARC-F14-03 (low); all six were fixed and re-proved on the feature branch (feature run README, Review remediation).
 - Scope delivered: S0001–S0008, 57/57 ACs; no screen, role, resource type or grant added. ADR-0085 Accepted 2026-12-19.
 
 ## Deferred Non-Blocking Follow-ups

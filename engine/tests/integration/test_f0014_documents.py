@@ -542,6 +542,26 @@ async def _get(w: Any, principal: Any, path: str) -> Any:
         return await client.get(path)
 
 
+def _limited_member(w: Any) -> Any:
+    """A tenant member cleared for `internal` only: denied on a restricted member."""
+    from brain_domain.principal import PrincipalKind
+    from brain_testing import fixtures
+
+    with Session(w.sync_engine) as session, session.begin():
+        limited = fixtures.seed_principal(
+            session, issuer="urn:f0014:test", subject=f"limited-{uuid4()}", kind=PrincipalKind.USER
+        )
+        fixtures.seed_grant(
+            session,
+            limited.id,
+            *w.a.scope,
+            "TenantMember",
+            classifications=["internal"],
+            source_acl_ids=[],
+        )
+    return limited
+
+
 async def test_s0007_profile_and_package_reads(docs_world: Any) -> None:
     w = docs_world
     await w.ready()
@@ -589,22 +609,7 @@ async def test_s0007_ac3_not_found_is_uniform(docs_world: Any) -> None:
     open_pkg = w.package([dec]).package_id
     mixed = w.package([dec, secret], policy="naic:policy-number:GL-2").package_id
     outsider = w.reader_b
-    from brain_domain.principal import PrincipalKind
-    from brain_testing import fixtures
-
-    with Session(w.sync_engine) as session, session.begin():
-        # A member cleared for `internal` only: denied on the restricted member.
-        limited = fixtures.seed_principal(
-            session, issuer="urn:f0014:test", subject=f"limited-{uuid4()}", kind=PrincipalKind.USER
-        )
-        fixtures.seed_grant(
-            session,
-            limited.id,
-            *w.a.scope,
-            "TenantMember",
-            classifications=["internal"],
-            source_acl_ids=[],
-        )
+    limited = _limited_member(w)
     assert (await _get(w, limited, f"/packages/{open_pkg}")).status_code == 200
     cases = [
         (outsider, f"/content/{dec}/profile"),
@@ -630,7 +635,62 @@ async def test_s0007_ac3_not_found_is_uniform(docs_world: Any) -> None:
     async with w.release_client(w.member) as client:
         assert (await client.post(f"/packages/{open_pkg}")).status_code == 405
         assert (await client.delete(f"/content/{dec}/profile")).status_code == 405
-        assert (await client.get("/packages/not-a-uuid")).status_code in (400, 422)
+    for path in ("/packages/not-a-uuid", "/content/not-a-uuid/profile"):
+        # ARC-F14-02: the documented sanitized 400, with no validation detail or echo.
+        async with w.release_client(w.member) as client:
+            malformed = await client.get(path)
+        assert malformed.status_code == 400, (path, malformed.text)
+        problem = malformed.json()
+        assert problem["code"] == "invalid_request" and problem.get("detail") is None
+        assert "not-a-uuid" not in malformed.text
+
+
+async def test_s0007_ac3_member_added_mid_read_never_leaks(
+    docs_world: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """SEC-FR14-01: a restricted member committed between member discovery and the body
+    load never appears in the response; the next read sees it and is denied."""
+    w = docs_world
+    await w.ready()
+    dec = w.artifact(w.a)
+    secret = w.artifact(w.a, classifications=["restricted"])
+    w.declare(dec, dx.DECLARATIONS, dx.GL)
+    w.declare(secret, dx.COVERAGE_FORM, dx.GL, form="iso:form-number:CG 00 01")
+    pkg = w.package([dec]).package_id
+    limited = _limited_member(w)
+    from brain_documents import reads
+
+    discover = reads.package_read_snapshot
+    added: list[Any] = []
+
+    def racing(session: Session, package_id: Any) -> Any:
+        snapshot = discover(session, package_id)
+        if not added:  # commit the restricted member before authorization and load
+            added.append(w.add_member(pkg, secret))
+        return snapshot
+
+    monkeypatch.setattr(reads, "package_read_snapshot", racing)
+    response = await _get(w, limited, f"/packages/{pkg}")
+    assert added, "the interleaving did not run"
+    assert response.status_code == 200, response.text
+    assert str(secret) not in response.text
+    body = response.json()
+    assert [p["artifact_id"] for p in body["result"]["processing"]] == [str(dec)]
+    assert body["result"]["sequence"] < w.results(pkg)[-1][0]  # the pinned, earlier result
+    monkeypatch.undo()
+    assert (await _get(w, limited, f"/packages/{pkg}")).status_code == 404
+    with Session(w.sync_engine) as session:
+        latest = w.results(pkg)[-1][0]
+        # The load-side guard: a result naming an unauthorized artifact is never built.
+        assert (
+            reads.package_view(
+                session, w.a.scope, pkg, sequence=latest, authorized=frozenset({dec})
+            )
+            is None
+        )
+        assert reads.package_view(
+            session, w.a.scope, pkg, sequence=latest, authorized=frozenset({dec, secret})
+        )
 
 
 async def test_s0007_ac3_empty_member_set_fails_closed(

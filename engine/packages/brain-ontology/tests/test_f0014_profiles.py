@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import copy
 import json
+import re
+import shutil
 import socket
 from pathlib import Path
 from typing import Any
@@ -359,6 +361,35 @@ def test_s0003_ac3_byte_identical_and_version_conflict(tmp_path: Path) -> None:
     second["profile"]["version"] = 2
     second["match"]["line_of_business"] = ["insurance.line-of-business.property"]
     assert "PROFILE_VERSION_CONFLICT" in compile_codes(tmp_path, [twice, second])
+
+
+def test_s0003_ac3_in_place_rebuild_refuses_changed_profile(tmp_path: Path) -> None:
+    """ARC-F14-01: rebuilding a release through its own request, in its own directory,
+    keeps that release's committed lock in the version history, so a changed profile at
+    the same version is refused, while an unchanged rebuild stays byte-identical."""
+    root = tmp_path / "repo"
+    for tree in ("ontology", "profiles"):
+        shutil.copytree(REPO / tree, root / tree)
+    cited: set[str] = set()
+    for source in [*(REPO / "ontology").rglob("*.yaml"), *PROFILES.glob("*.yaml")]:
+        cited.update(re.findall(r"planning-mds/[^\s'\"#)\]]+", source.read_text("utf-8")))
+    for ref in sorted(cited):
+        origin, target = REPO / ref, root / ref
+        if origin.is_dir():
+            shutil.copytree(origin, target, dirs_exist_ok=True)
+        elif origin.is_file():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(origin, target)
+    release = root / "ontology" / "releases" / "insurance-documents" / "1" / "release.yaml"
+    unchanged = compile_release(release, root=root)
+    assert check_release(unchanged, release.parent, file="insurance-documents") == []
+    profile = root / "profiles" / "documents" / "gl-coverage-form.v1.yaml"
+    data = yaml.safe_load(profile.read_text(encoding="utf-8"))
+    data["profile"]["label"] = "GL coverage form (edited)"
+    profile.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    with pytest.raises(CompileFailed) as failed:
+        compile_release(release, root=root)
+    assert [i.code for i in failed.value.issues] == ["PROFILE_VERSION_CONFLICT"]
 
 
 def test_s0003_ac3_same_sources_reorder_same_bytes(tmp_path: Path) -> None:

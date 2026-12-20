@@ -321,6 +321,7 @@ jobs:
         timeout-minutes: 10
         env:
           BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
+          BRAIN_REQUIRE_POSTGRES: "1"
         run: >
           engine/.venv/bin/python -m pytest
           engine/packages/brain-documents/tests
@@ -413,6 +414,21 @@ jobs:
           neuron/.venv/bin/python -m pytest
           neuron/tests/integration/test_content_worker_v2.py
           neuron/tests/integration/test_worker_cli_enqueue.py -q -rs
+      # F0014 submission (selection and its job in one transaction), content-only
+      # conversion and the S0008 package scenarios own their databases through
+      # BRAIN_MIGRATION_ADMIN_URL and skip without it (FR-DEV-01); REQUIRE turns a
+      # missing database into a failure, so this step can only pass by running them.
+      - name: Prove F0014 submission, content-only and package cases against PostgreSQL
+        timeout-minutes: 15
+        env:
+          BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
+          BRAIN_REQUIRE_POSTGRES: "1"
+          LITELLM_LOCAL_MODEL_COST_MAP: "True"
+          OMP_NUM_THREADS: "2"
+        run: >
+          neuron/.venv/bin/python -m pytest
+          neuron/tests/integration/test_f0014_submission.py
+          neuron/tests/integration/test_f0014_cases.py -q -rs
       # Server liveness does not imply that the worker has applied the custom blueprint,
       # and the worker can stall mid-queue while still healthy. The script restarts a
       # silent worker and applies the blueprint synchronously (at most twice).

@@ -44,6 +44,27 @@ PR #90 CI (`runtime-suites`, `contracts`) failed: the five F0014 modules and sev
 
 Lesson (DEV/Architect): authored ontology content should cite references that survive the archive move, so recompile checks belong after it as well.
 
+## Review remediation (2026-12-19, independent review run `2026-12-19-a3c50660`)
+
+An independent feature review of PR #90 (Codex, review run `2026-12-19-a3c50660`) returned CONDITIONALLY DONE with 2 high, 3 medium and 1 low finding. Each was confirmed against the code and fixed. Raw outputs are in `artifacts/fr-remediation/`.
+
+| Finding | Fix | Proof |
+|---|---|---|
+| SEC-FR14-01 (high): a member committed between member discovery and the body load appeared in an authorized package read | `GET /packages/{id}` is pinned to one result sequence. It authorizes the current members plus every artifact that result names, and `package_view` refuses to build a body naming any artifact outside the authorized set. | `test_s0007_ac3_member_added_mid_read_never_leaks` passes. The same interleaving on `b8cf066` returned the restricted member's ID (`unfixed-b8cf066-race-witness.txt`). |
+| ARC-F14-01 (high): rebuilding a release in place excluded its own lock from profile version history | The compiler checks every committed `profiles.json` lock, the release's own included (ADR-0085 D1 wording). An unchanged rebuild is still byte-identical. | `test_s0003_ac3_in_place_rebuild_refuses_changed_profile` passes. It fails on `b8cf066` (`unfixed-b8cf066-regressions.txt`). `compile --check` ×3 is byte-identical (`compile-check.txt`). |
+| ARC-F14-02 (medium): a malformed package ID returned 422 with validation detail | `/packages/` gets the documented sanitized 400, as `/content/` does | The uniform-404 test asserts 400 with no detail or echo for both routes; it fails on `b8cf066` |
+| FR-DEV-01 (medium): neuron F0014 PostgreSQL suites never ran in CI | A new runtime-stack step runs `test_f0014_submission.py` and `test_f0014_cases.py` with `BRAIN_MIGRATION_ADMIN_URL` and `BRAIN_REQUIRE_POSTGRES=1`. The engine F0014 step also requires PostgreSQL. | The PR #90 CI run |
+| PM-FR14-01 (medium): the archived AC checklist still read Not started | Each of the 57 rows now cites its proving tests (66 test names, all checked to exist). S0003 AC3, S0007 AC3 and S0008 AC3 are marked re-proved. | `acceptance-criteria-checklist.md` |
+| ARC-F14-03 (low): endpoint and authoring-schema nodes were orphaned | F0014 now links both endpoints (`affects`) and the three new schemas (`uses_schema`); S0001 and S0007 link the ones they use | `validate.py`: 0 orphan nodes |
+
+Verification after the fixes:
+
+- Engine full suite on PostgreSQL: 2527 passed. Its 3 docker-calling restore tests fail in the container (`docker: command not found`) and pass on the host (13 passed, `engine-restore-host.txt`).
+- Engine ruff, ruff format and mypy (CI targets): clean.
+- KG: scripts tests 234 passed; symbols, decisions, coverage, drift and `validate.py` all pass.
+
+Evidence drift recorded rather than rewritten: `security-review-report.md` (G3) described package authorization as complete, and SEC-F14-02 there covered only response timing on the same metadata-first read. The interleaving was missed. The G3 report stays as written; this section supersedes its authorization claim.
+
 ## Open Follow-ups
 
 - CR-F14-01 (medium): retire or fence `enqueue_extraction` when F0015 binds templates. Owner: AI Engineer.

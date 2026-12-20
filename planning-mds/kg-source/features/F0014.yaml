@@ -29,6 +29,8 @@ affects:
 - capability:semantic-interpretation-run
 - capability:parse-once-content-artifact
 - capability:authorization-enforcement
+- endpoint:content-artifact-profile-get
+- endpoint:package-completeness-get
 depends_on:
 - feature:F0004
 - feature:F0012
@@ -43,6 +45,9 @@ governed_by:
 - adr:0084
 - adr:0085
 uses_schema:
+- schema:document-profile-authoring-v1
+- schema:document-profile-read-v1
+- schema:package-completeness-v1
 - schema:ontology-release-manifest-v1
 - schema:ontology-module-authoring-v1
 - schema:ontology-impact-report-v1
@@ -84,6 +89,7 @@ story_mappings:
   - adr:0063
   - adr:0014
   uses_schema:
+  - schema:document-profile-authoring-v1
   - schema:ontology-module-authoring-v1
 - id: story:F0014-S0002
   path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0002-author-vocabulary-only-loss-run-modules.md
@@ -158,9 +164,14 @@ story_mappings:
   - capability:package-completeness
   - capability:document-profile-selection
   - capability:authorization-enforcement
+  - endpoint:content-artifact-profile-get
+  - endpoint:package-completeness-get
   governed_by:
   - adr:0085
   - adr:0039
+  uses_schema:
+  - schema:document-profile-read-v1
+  - schema:package-completeness-v1
 - id: story:F0014-S0008
   path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0008-prove-profile-cases-and-reproducible-delivery.md
   affects:

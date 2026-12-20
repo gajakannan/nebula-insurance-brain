@@ -411,6 +411,17 @@ def latest_result(session: Session, package_id: UUID) -> PackageCompletenessResu
     ).first()
 
 
+def result_at(
+    session: Session, package_id: UUID, sequence: int
+) -> PackageCompletenessResultRow | None:
+    return session.scalars(
+        select(PackageCompletenessResultRow).where(
+            PackageCompletenessResultRow.package_id == package_id,
+            PackageCompletenessResultRow.sequence == sequence,
+        )
+    ).first()
+
+
 def result_count(session: Session, package_id: UUID) -> int:
     return int(
         session.scalar(

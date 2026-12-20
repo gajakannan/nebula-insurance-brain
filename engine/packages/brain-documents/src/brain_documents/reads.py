@@ -2,11 +2,12 @@
 
 Reads never recompute completeness or reselect a profile (S0007 AC6): they return
 recorded rows only. Authorization happens in the route before any payload is
-built; `package_member_keys` is metadata-only and is used to decide it.
+built; `package_read_snapshot` is metadata-only and is used to decide it.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any
 from uuid import UUID
@@ -85,24 +86,62 @@ def profile_view(session: Session, scope: Scope, artifact_id: UUID) -> dict[str,
     }
 
 
-def package_member_keys(session: Session, package_id: UUID) -> tuple[Scope, list[UUID]] | None:
-    """The package's owner scope and member artifact IDs, or None when absent."""
+@dataclass(frozen=True)
+class PackageSnapshot:
+    """What one package read returns and must be authorized for (SEC-FR14-01).
+
+    `sequence` pins the completeness result the read returns. `members` are the current
+    member artifacts (empty fails closed before any decision). `authorize` is every artifact
+    the read needs `read` on: the current members plus every artifact the pinned result
+    names, so a member added after discovery can never appear in an authorized body.
+    """
+
+    scope: Scope
+    sequence: int
+    members: tuple[UUID, ...]
+    authorize: tuple[UUID, ...]
+
+
+def _result_artifacts(processing: list[dict[str, Any]]) -> set[UUID]:
+    # The evaluator writes one `processing` entry per member, and components only name
+    # members, so `processing` is the result's complete artifact set.
+    return {UUID(entry["artifact_id"]) for entry in processing}
+
+
+def package_read_snapshot(session: Session, package_id: UUID) -> PackageSnapshot | None:
+    """The package's owner scope, pinned result and authority set, or None when absent."""
     package = store.package_any_scope(session, package_id)
     if package is None:
         return None
-    members = store.members(session, package_id)
-    return (package.tenant_id, package.knowledge_base_id), sorted(
-        {m.artifact_id for m in members}, key=str
+    latest = store.latest_result(session, package_id)
+    if latest is None:
+        return None
+    members = {m.artifact_id for m in store.members(session, package_id)}
+    return PackageSnapshot(
+        scope=(package.tenant_id, package.knowledge_base_id),
+        sequence=latest.sequence,
+        members=tuple(sorted(members, key=str)),
+        authorize=tuple(sorted(members | _result_artifacts(latest.processing), key=str)),
     )
 
 
-def package_view(session: Session, scope: Scope, package_id: UUID) -> dict[str, Any] | None:
+def package_view(
+    session: Session,
+    scope: Scope,
+    package_id: UUID,
+    *,
+    sequence: int,
+    authorized: frozenset[UUID],
+) -> dict[str, Any] | None:
+    """The pinned result, or None when it names any artifact outside `authorized`."""
     package = store.package(session, scope, package_id)
     if package is None:
         return None
+    result = store.result_at(session, package_id, sequence)
+    if result is None or not _result_artifacts(result.processing) <= authorized:
+        return None
     profile = store.profile_by_row(session, scope, package.package_profile_row_id)
-    latest = store.latest_result(session, package_id)
-    assert profile is not None and latest is not None  # FK and declaration guarantee both
+    assert profile is not None  # FK guarantees it
     return {
         "contract": PACKAGE_READ_CONTRACT,
         "package_id": str(package.id),
@@ -111,13 +150,13 @@ def package_view(session: Session, scope: Scope, package_id: UUID) -> dict[str, 
         "package_profile_ref": profile.ref,
         "package_profile_digest": profile.digest,
         "result": {
-            "sequence": latest.sequence,
-            "state": latest.state,
-            "components": latest.components,
-            "processing": latest.processing,
-            "source_freshness": _iso(latest.source_freshness),
-            "cause": latest.cause,
-            "recorded_at": _iso(latest.recorded_at),
+            "sequence": result.sequence,
+            "state": result.state,
+            "components": result.components,
+            "processing": result.processing,
+            "source_freshness": _iso(result.source_freshness),
+            "cause": result.cause,
+            "recorded_at": _iso(result.recorded_at),
         },
     }
 
@@ -125,7 +164,8 @@ def package_view(session: Session, scope: Scope, package_id: UUID) -> dict[str, 
 __all__ = [
     "PACKAGE_READ_CONTRACT",
     "PROFILE_READ_CONTRACT",
-    "package_member_keys",
+    "PackageSnapshot",
+    "package_read_snapshot",
     "package_view",
     "profile_view",
 ]

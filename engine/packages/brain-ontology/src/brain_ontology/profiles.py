@@ -401,15 +401,14 @@ def check_overlaps(profiles: Sequence[Profile]) -> list[Issue]:
     return issues
 
 
-def committed_profiles(root: Path, *, exclude: Path | None = None) -> dict[str, dict[str, str]]:
-    """ref -> {digest: release name} for every committed `profiles.json` lock."""
+def committed_profiles(root: Path) -> dict[str, dict[str, str]]:
+    """ref -> {digest: release name} for every committed `profiles.json` lock, including
+    the lock of the release being rebuilt (ARC-F14-01)."""
     history: dict[str, dict[str, str]] = {}
     base = root / "ontology" / "releases"
     if not base.is_dir():
         return history
     for path in sorted(base.glob("*/*/profiles.json")):
-        if exclude is not None and path.parent.resolve() == exclude.resolve():
-            continue
         lock = json.loads(path.read_text(encoding="utf-8"))
         for row in lock["profiles"]:
             history.setdefault(row["ref"], {})[row["digest"]] = f"{lock['name']}@{lock['sequence']}"

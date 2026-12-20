@@ -995,6 +995,8 @@ features:
       - capability:package-completeness
       - capability:parse-once-content-artifact
       - capability:semantic-interpretation-run
+      - endpoint:content-artifact-profile-get
+      - endpoint:package-completeness-get
       - entity:content-artifact
       - entity:document-classification
       - entity:document-package
@@ -1047,10 +1049,13 @@ features:
         (approve-phase-a, approve-phase-b). ADR-0085 remains Proposed; a fresh plan-review precedes the
         feature action.'
     uses_schema:
+      - schema:document-profile-authoring-v1
+      - schema:document-profile-read-v1
       - schema:interpretation-result
       - schema:ontology-impact-report-v1
       - schema:ontology-module-authoring-v1
       - schema:ontology-release-manifest-v1
+      - schema:package-completeness-v1
       - schema:scoped-identifier-v1
   - status: planned
     id: feature:F0015
@@ -2325,6 +2330,7 @@ stories:
       - adr:0063
       - adr:0085
     uses_schema:
+      - schema:document-profile-authoring-v1
       - schema:ontology-module-authoring-v1
   - id: story:F0014-S0002
     feature: feature:F0014
@@ -2405,9 +2411,14 @@ stories:
       - capability:authorization-enforcement
       - capability:document-profile-selection
       - capability:package-completeness
+      - endpoint:content-artifact-profile-get
+      - endpoint:package-completeness-get
     governed_by:
       - adr:0039
       - adr:0085
+    uses_schema:
+      - schema:document-profile-read-v1
+      - schema:package-completeness-v1
   - id: story:F0014-S0008
     feature: feature:F0014
     path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0008-prove-profile-cases-and-reproducible-delivery.md
