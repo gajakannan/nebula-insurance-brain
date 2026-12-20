@@ -1,0 +1,368 @@
+# F0014 Phase B vocabulary module designs (ADR-0085 D2). Five vocabulary-only modules composed into
+# insurance-documents@1. The implementer copies each document to ontology/modules/<id>/module.yaml with an
+# empty changes.yaml. Trial-compiled on 2026-12-18 with the shipped F0012 compiler (scratch copy, profiles
+# not yet supported): pass, --check byte-identical, release_ref ontrel:sha256-b0b07dae5c0ce9e362057848bc6c07be4538a4b65f41630c31ed2247a02784bb
+# (changes once profiles are added). Log: plan run 2026-12-17-0595a5ba artifacts/test-results/phase-b-trial-compile.json.
+# Trial module digests: insurance-documents=6e8959fd5016, loss-run=76a5989277b4, loss-run-property=aa620b12c6ec, loss-run-casualty=793dfed002a6, loss-run-workers-comp=de25446e7fc8
+# insurance.location (insurance-core) is reused by the property extension; no second location term is declared.
+authoring_schema: ontology-module-authoring/v1
+module:
+  id: insurance-documents
+  version: 1
+  predicate_namespace: doc
+  dependencies:
+  - foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020
+  - insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5
+terms:
+- id: insurance.document-kind
+  kind: class
+  labels:
+    en-US: Document kind
+  definition: The kind of insurance document a submitter declares at intake; document profiles select on it (ADR-0014).
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.document-kind.declarations
+  kind: code_value
+  code_of: insurance.document-kind
+  labels:
+    en-US: Declarations
+  definition: A policy declarations page or section stating the insured, term, coverages and limits.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.document-kind.coverage-form
+  kind: code_value
+  code_of: insurance.document-kind
+  labels:
+    en-US: Coverage form
+  definition: A standard or manuscript coverage form identified by issuer, form number and edition.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.document-kind.forms-schedule
+  kind: code_value
+  code_of: insurance.document-kind
+  labels:
+    en-US: Forms schedule
+  definition: A list of the forms and endorsements that make up a policy.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.document-kind.endorsement
+  kind: code_value
+  code_of: insurance.document-kind
+  labels:
+    en-US: Endorsement
+  definition: A form that adds, replaces, deletes or amends provisions of a policy term.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.document-kind.loss-run
+  kind: code_value
+  code_of: insurance.document-kind
+  labels:
+    en-US: Loss run
+  definition: A report of claims and losses for an insured over a period.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.line-of-business
+  kind: class
+  labels:
+    en-US: Line of business
+  definition: The line of business a submitter declares for a document; document profiles select on it and key conditional
+    modules on it.
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.line-of-business.general-liability
+  kind: code_value
+  code_of: insurance.line-of-business
+  labels:
+    en-US: General liability
+  definition: Commercial general liability.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.line-of-business.property
+  kind: code_value
+  code_of: insurance.line-of-business
+  labels:
+    en-US: Property
+  definition: Commercial property.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.line-of-business.workers-compensation
+  kind: code_value
+  code_of: insurance.line-of-business
+  labels:
+    en-US: Workers compensation
+  definition: Workers compensation and employers liability.
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+---
+authoring_schema: ontology-module-authoring/v1
+module:
+  id: loss-run
+  version: 1
+  predicate_namespace: lr
+  dependencies:
+  - foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020
+  - insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5
+terms:
+- id: insurance.loss-run
+  kind: class
+  labels:
+    en-US: Loss run document
+  definition: 'A report listing claims and losses for an insured over a period; the shared base of every loss-run
+    profile (master blueprint section 8). Declared vocabulary only: F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.document
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.claim-entry
+  kind: class
+  labels:
+    en-US: Loss-run claim entry
+  definition: 'One claim reported on a loss run. Declared vocabulary only: F0014 assigns no predicate, constraint
+    or projection.'
+  parents:
+  - insurance.claim
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.claim-identity
+  kind: class
+  labels:
+    en-US: Claim identity
+  definition: 'The identifying details of a loss-run claim entry, such as its claim number and date of loss (section
+    8 base: identity). Declared vocabulary only: F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.claim-financials
+  kind: class
+  labels:
+    en-US: Claim financials
+  definition: 'The paid, reserved and incurred amounts reported for a loss-run claim entry (section 8 base: financials).
+    Declared vocabulary only: F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.amount
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.claim-status
+  kind: class
+  labels:
+    en-US: Claim status
+  definition: 'The reported status of a loss-run claim entry, such as open or closed (section 8 base: status). Declared
+    vocabulary only: F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+---
+authoring_schema: ontology-module-authoring/v1
+module:
+  id: loss-run-property
+  version: 1
+  predicate_namespace: lrp
+  dependencies:
+  - foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020
+  - insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5
+  - loss-run@1#sha256:76a5989277b4ff780341d6354e0ee4bee1370d0e21179e1f0c7fb9f881b687a1
+terms:
+- id: insurance.loss-run.property.cause-of-loss
+  kind: class
+  labels:
+    en-US: Cause of loss
+  definition: 'The peril or event that caused a property loss (section 8 property extension). Declared vocabulary
+    only: F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.property.property-damage
+  kind: class
+  labels:
+    en-US: Property damage
+  definition: 'Physical damage to insured property reported on a loss-run claim entry. Declared vocabulary only:
+    F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - insurance.loss
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.property.cat-event
+  kind: class
+  labels:
+    en-US: Catastrophe event
+  definition: 'A named or coded catastrophe event a property loss is attributed to. Declared vocabulary only: F0014
+    assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.event
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.property.business-interruption
+  kind: class
+  labels:
+    en-US: Business interruption
+  definition: 'Loss of income from a covered interruption of operations reported on a property claim entry. Declared
+    vocabulary only: F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - insurance.loss
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.property.contents
+  kind: class
+  labels:
+    en-US: Contents
+  definition: 'Business personal property damaged in a reported property loss. Declared vocabulary only: F0014 assigns
+    no predicate, constraint or projection.'
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+---
+authoring_schema: ontology-module-authoring/v1
+module:
+  id: loss-run-casualty
+  version: 1
+  predicate_namespace: lrc
+  dependencies:
+  - foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020
+  - insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5
+  - loss-run@1#sha256:76a5989277b4ff780341d6354e0ee4bee1370d0e21179e1f0c7fb9f881b687a1
+terms:
+- id: insurance.loss-run.casualty.claimant
+  kind: class
+  labels:
+    en-US: Claimant
+  definition: 'The person or organization that makes a casualty claim (section 8 casualty extension). Declared vocabulary
+    only: F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.role
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.casualty.injury
+  kind: class
+  labels:
+    en-US: Injury
+  definition: 'Bodily injury reported on a casualty claim entry. Declared vocabulary only: F0014 assigns no predicate,
+    constraint or projection.'
+  parents:
+  - insurance.loss
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.casualty.attorney
+  kind: class
+  labels:
+    en-US: Attorney representation
+  definition: 'Representation of a claimant by an attorney, as reported on a casualty claim entry (master blueprint
+    section 84). Declared vocabulary only: F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.casualty.litigation
+  kind: class
+  labels:
+    en-US: Litigation
+  definition: 'A suit or legal proceeding reported for a casualty claim entry. Declared vocabulary only: F0014 assigns
+    no predicate, constraint or projection.'
+  parents:
+  - foundation.event
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.casualty.medical
+  kind: class
+  labels:
+    en-US: Medical
+  definition: 'Medical amounts or treatment reported for a casualty claim entry. Declared vocabulary only: F0014
+    assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.casualty.indemnity
+  kind: class
+  labels:
+    en-US: Indemnity
+  definition: 'Indemnity amounts paid or reserved for a casualty claim entry. Declared vocabulary only: F0014 assigns
+    no predicate, constraint or projection.'
+  parents:
+  - foundation.amount
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+---
+authoring_schema: ontology-module-authoring/v1
+module:
+  id: loss-run-workers-comp
+  version: 1
+  predicate_namespace: lrw
+  dependencies:
+  - foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020
+  - insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5
+  - loss-run@1#sha256:76a5989277b4ff780341d6354e0ee4bee1370d0e21179e1f0c7fb9f881b687a1
+  - loss-run-casualty@1#sha256:793dfed002a69f7f49361fa0dcb1986cbd716c92a1c70389fdda386937818221
+terms:
+- id: insurance.loss-run.workers-comp.claim
+  kind: class
+  labels:
+    en-US: Workers compensation claim
+  definition: 'A loss-run claim entry under workers compensation; loaded only when a casualty loss run declares
+    that line of business (master blueprint section 83). Declared vocabulary only: F0014 assigns no predicate, constraint
+    or projection.'
+  parents:
+  - insurance.loss-run.claim-entry
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md

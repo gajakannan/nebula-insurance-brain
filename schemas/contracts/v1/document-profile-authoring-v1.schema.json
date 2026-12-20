@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/document-profile-authoring-v1.schema.json",
+  "title": "Document profile authoring v1",
+  "description": "Authored document or package profile (ADR-0085 D1; F0014-S0001). Structure only: kind rules, code values, module membership, overlap and route activation are checked by brain_ontology.profiles and the release compiler.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["authoring_schema", "profile", "sources"],
+  "properties": {
+    "authoring_schema": {"const": "document-profile-authoring/v1"},
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "kind", "label"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$"},
+        "version": {"type": "integer", "minimum": 1},
+        "kind": {"enum": ["document", "package"]},
+        "label": {"type": "string", "minLength": 1}
+      }
+    },
+    "match": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "document_kind",
+          "line_of_business",
+          "product",
+          "coverage_family",
+          "jurisdiction",
+          "purpose",
+          "business_process",
+          "language",
+          "source_system"
+        ]
+      },
+      "additionalProperties": {"$ref": "#/$defs/codeSet"}
+    },
+    "modules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base"],
+      "properties": {
+        "base": {"$ref": "#/$defs/moduleList"},
+        "conditional": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "value", "modules"],
+            "properties": {
+              "key": {"type": "string", "minLength": 1},
+              "value": {"$ref": "#/$defs/codeValue"},
+              "modules": {"$ref": "#/$defs/moduleList"}
+            }
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "interpretation_route"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$"},
+          "interpretation_route": {"enum": ["TEMPLATE", "OPEN", "TEMPLATE_AND_OPEN"]}
+        }
+      }
+    },
+    "extraction": {
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["profile_ref", "schema_sha256"],
+          "properties": {
+            "profile_ref": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}@[1-9][0-9]{0,5}$"},
+            "schema_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+          }
+        }
+      ]
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject", "completeness_rule"],
+      "properties": {
+        "subject": {"const": "policy-term"},
+        "completeness_rule": {"type": "string", "minLength": 1}
+      }
+    },
+    "expected_components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/component"}
+    },
+    "absent_schedule_member": {"type": "string"},
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    }
+  },
+  "$defs": {
+    "codeValue": {"type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9][a-z0-9-]*)+$"},
+    "codeSet": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/codeValue"}
+    },
+    "moduleList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$"}
+    },
+    "scopedForm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scheme", "identifier_type", "value"],
+      "properties": {
+        "scheme": {"type": "string", "minLength": 1},
+        "identifier_type": {"type": "string", "minLength": 1},
+        "value": {"type": "string", "minLength": 1},
+        "edition": {"type": "string", "minLength": 1}
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "rule", "document_kind"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$"},
+        "rule": {"enum": ["required", "by-trigger", "from-schedule"]},
+        "cardinality": {"enum": ["at-most-one"]},
+        "document_kind": {
+          "anyOf": [{"$ref": "#/$defs/codeValue"}, {"$ref": "#/$defs/codeSet"}]
+        },
+        "trigger_source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["member_kind", "predicate"],
+          "properties": {
+            "member_kind": {"$ref": "#/$defs/codeValue"},
+            "predicate": {"type": "string", "minLength": 1},
+            "value_set": {"type": "string"},
+            "empty": {"type": "string"},
+            "conflict": {"type": "string"}
+          }
+        },
+        "forms": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/codeValue"},
+          "additionalProperties": {"$ref": "#/$defs/scopedForm"}
+        },
+        "schedule_source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["member_kind", "predicates"],
+          "properties": {
+            "member_kind": {"$ref": "#/$defs/codeValue"},
+            "predicates": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {"type": "string", "minLength": 1}
+            },
+            "pairing": {"type": "string"},
+            "processed_when": {"type": "string"}
+          }
+        }
+      }
+    }
+  }
+}

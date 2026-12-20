@@ -20,7 +20,7 @@ Definitions: [requirement-ownership glossary](../domain/glossary.md#requirement-
 
 **Boundary:** The answer must not say "no exclusion" or "exclusion absent". If the user is not entitled to the schedule document itself, the answer reveals neither the schedule nor the missing form; access denial is handled by authorization, not by an information state.
 
-**Owners:** [F0014](../features/F0014-document-profile-model/README.md), [F0013](../features/archive/F0013-insurance-core-gl-ontology/README.md), [F0023](../features/F0023-minimal-entity-360/README.md); ADR-0039.
+**Owners:** [F0014](../features/archive/F0014-document-profile-model/README.md), [F0013](../features/archive/F0013-insurance-core-gl-ontology/README.md), [F0023](../features/F0023-minimal-entity-360/README.md); ADR-0039.
 
 ## EX-OWN-003 — Three kinds of "no value"
 

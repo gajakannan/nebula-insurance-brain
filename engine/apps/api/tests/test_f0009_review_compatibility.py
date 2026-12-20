@@ -35,6 +35,9 @@ SHIPPED = {
     ("/auth/end-session/return", "GET"),
     ("/session", "GET"),
     ("/session/active-knowledge-base", "PUT"),
+    # F0014 (ADR-0085 D6) added two read routes; F0009 added nothing.
+    ("/content/{artifactId}/profile", "GET"),
+    ("/packages/{packageId}", "GET"),
 }
 
 

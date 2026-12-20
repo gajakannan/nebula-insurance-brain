@@ -36,6 +36,20 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 0 if all(r.ok for r in results) else 1
 
 
+def cmd_validate_profile(args: argparse.Namespace) -> int:
+    """F0014-S0001 AC7: offline profile validation over files only; overlap across
+    the given set (AC5). Release-dependent checks run in `compile`."""
+    from brain_ontology.profiles import check_overlaps, load_profile_file
+
+    root = Path(args.root)
+    results = [load_profile_file(Path(p), repo_root=root) for p in args.profiles]
+    overlap = check_overlaps([r.profile for r in results if r.ok and r.profile is not None])
+    for result in results:
+        result.issues.extend(i for i in overlap if i.file == result.file)
+    _emit({"command": "validate-profile", "results": [r.summary() for r in results]})
+    return 0 if all(r.ok for r in results) else 1
+
+
 def cmd_compile(args: argparse.Namespace) -> int:
     root = Path(args.root)
     request = Path(args.request)
@@ -90,6 +104,10 @@ def build_parser() -> argparse.ArgumentParser:
     v = sub.add_parser("validate", help="validate module files (offline)")
     v.add_argument("modules", nargs="+")
     v.set_defaults(func=cmd_validate)
+
+    vp = sub.add_parser("validate-profile", help="validate document profile files (offline)")
+    vp.add_argument("profiles", nargs="+")
+    vp.set_defaults(func=cmd_validate_profile)
 
     c = sub.add_parser("compile", help="compile a release request (offline)")
     c.add_argument("request")

@@ -1,0 +1,144 @@
+# F0014 Phase B document-profile design (ADR-0085 D1, D2, D5).
+# Part 1 is the document-profile-authoring/v1 contract the implementer turns into
+# planning-mds/schemas/document-profile-authoring-v1.schema.json. Part 2 lists the seven profiles of
+# insurance-documents@1; each becomes profiles/documents/<id>.v<version>.yaml.
+# Code values resolve against insurance-documents@1 (vocabulary-module-design.yaml) and general-liability@1.
+
+contract:
+  authoring_schema: document-profile-authoring/v1
+  fields:
+    profile.id: {type: string, pattern: '^[a-z][a-z0-9-]{0,47}$', required: true}
+    profile.version: {type: integer, minimum: 1, required: true}
+    profile.kind: {enum: [document, package], required: true}
+    profile.label: {type: string, required: true}
+    match: {required_for: document, forbidden_for: package,
+      description: 'map of classification key -> non-empty sorted set of code-value IDs; document_kind is required'}
+    modules.base: {type: 'array of module IDs', min_items: 1, required_for: document}
+    modules.conditional: {type: 'array of {key, value, modules}', optional: true,
+      rule: key must be declared in match and value must be in that key's allowed set}
+    sections: {type: 'array of {id, interpretation_route}', min_items: 1, required_for: document,
+      interpretation_route: [TEMPLATE, OPEN, TEMPLATE_AND_OPEN]}
+    extraction: {type: '{profile_ref: <id>@<version>, schema_sha256} | null', required_for: document,
+      description: 'v0.1 binding to an existing hand-written extraction template; F0015 replaces it. null selects job mode CONTENT_ONLY (D7)'}
+    package.subject: {enum: [policy-term], required_for: package}
+    package.completeness_rule: {type: 'constraint ID in the release', required_for: package}
+    expected_components: {required_for: package, forbidden_for: document}
+    sources: {type: 'array of repository paths', min_items: 1, required: true}
+  classification_keys:
+    # A key is usable only when the release declares its code list. v0.1 releases declare the first two.
+    document_kind: insurance.document-kind
+    line_of_business: insurance.line-of-business
+    reserved: [product, coverage_family, jurisdiction, purpose, business_process, language, source_system]
+  matching:
+    profile_matches: every key the profile declares is declared by the classification with a value in the allowed set
+    overlap: two document profiles overlap when, for every key both declare, their allowed sets intersect
+    v0_1_supported_routes: [TEMPLATE]
+  reason_codes:
+    compile: [PROFILE_SCHEMA_INVALID, PROFILE_MODULE_UNKNOWN, PROFILE_CODE_UNKNOWN, PROFILE_KEY_UNSUPPORTED,
+      PROFILE_CONDITIONAL_INVALID, PROFILES_OVERLAP, ROUTE_NOT_ACTIVATED, PROFILE_KIND_FIELD_INVALID,
+      PROFILE_VERSION_CONFLICT, PROFILE_RULE_UNKNOWN]
+    # As built (feature run 2026-12-18-bfac554b, G7; CR-F14-04): PROFILE_SCHEMA_INVALID is split so S0001 AC2's five
+    # defects each have a distinct named reason, and package component shape has its own code.
+    compile_as_built_additions: [PROFILE_FIELD_UNKNOWN, PROFILE_VERSION_INVALID, PROFILE_DOCUMENT_KIND_REQUIRED,
+      PROFILE_ROUTE_REQUIRED, PROFILE_ROUTE_INVALID, PROFILE_COMPONENT_INVALID]
+    intake_as_built_additions: [FORM_IDENTIFIER_INVALID, CLASSIFICATION_CONFLICT, CLASSIFICATION_NOT_FOUND]
+    package_as_built_additions: [PACKAGE_NOT_FOUND, POLICY_IDENTIFIER_INVALID, POLICY_TERM_INVALID]
+    job_failure_as_built_additions: [profile_selection_changed]  # G0 R15
+    intake: [DOCUMENT_KIND_REQUIRED, CLASSIFICATION_CODE_UNKNOWN, CLASSIFICATION_KEY_UNSUPPORTED,
+      FORM_IDENTIFIER_REQUIRED, CHANGE_REASON_REQUIRED, NO_ACTIVE_RELEASE]
+    selection: [NO_ACTIVE_RELEASE, NO_PROFILE, AMBIGUOUS_PROFILE]  # EXTRACTION_PROFILE_UNBOUND retired by D7
+    package: [PACKAGE_PROFILE_UNKNOWN, PACKAGE_EXISTS, MEMBER_SCOPE_INVALID, MEMBER_KIND_INVALID,
+      PACKAGE_MEMBERS_REQUIRED, DECLARATIONS_MEMBER_DUPLICATE]
+    undetermined_component: [SCHEDULE_NOT_PROCESSED, COVERAGE_TRIGGER_UNKNOWN, COVERAGE_TRIGGER_CONFLICT]
+  job_modes:
+    INTERPRET: selected profile has an extraction binding; conversion, interpretation run and import as today
+    CONTENT_ONLY: selected profile has extraction null; supervised conversion and artifact registration only; no run, zero model calls; member processing NOT_INTERPRETED
+  package_rules:
+    members: at least one at declaration (PACKAGE_MEMBERS_REQUIRED); append-only, never removed
+    declarations_members: at most one currently classified declarations at declaration or add-member (DECLARATIONS_MEMBER_DUPLICATE); a correction may still create two, evaluated by trigger_source.conflict
+    recompute_causes: [declared, member_added, run_imported, classification_corrected, recompute]
+
+profiles:
+- profile: {id: gl-declarations, version: 1, kind: document, label: GL declarations}
+  match:
+    document_kind: [insurance.document-kind.declarations]
+    line_of_business: [insurance.line-of-business.general-liability]
+  modules: {base: [foundation, insurance-core, general-liability, insurance-documents]}
+  sections: [{id: declarations, interpretation_route: TEMPLATE}]
+  extraction: {profile_ref: gl-limits-a@1, schema_sha256: '<from brain_extraction.profiles.PROFILES at implementation>'}
+  sources: [planning-mds/features/archive/F0014-document-profile-model/PRD.md, profiles/extraction/gl-limits-a.yaml]
+- profile: {id: gl-coverage-form, version: 1, kind: document, label: GL coverage form}
+  match:
+    document_kind: [insurance.document-kind.coverage-form]
+    line_of_business: [insurance.line-of-business.general-liability]
+  modules: {base: [foundation, insurance-core, general-liability, insurance-documents]}
+  sections: [{id: coverage-form, interpretation_route: TEMPLATE}]
+  extraction: null
+  sources: [planning-mds/features/archive/F0014-document-profile-model/PRD.md]
+- profile: {id: gl-forms-schedule, version: 1, kind: document, label: GL forms schedule}
+  match:
+    document_kind: [insurance.document-kind.forms-schedule]
+    line_of_business: [insurance.line-of-business.general-liability]
+  modules: {base: [foundation, insurance-core, general-liability, insurance-documents]}
+  sections: [{id: schedule, interpretation_route: TEMPLATE}]
+  extraction: null
+  sources: [planning-mds/features/archive/F0014-document-profile-model/PRD.md]
+- profile: {id: gl-endorsement, version: 1, kind: document, label: GL endorsement}
+  match:
+    document_kind: [insurance.document-kind.endorsement]
+    line_of_business: [insurance.line-of-business.general-liability]
+  modules: {base: [foundation, insurance-core, general-liability, insurance-documents]}
+  sections: [{id: endorsement, interpretation_route: TEMPLATE}]
+  extraction: null
+  sources: [planning-mds/features/archive/F0014-document-profile-model/PRD.md]
+- profile: {id: loss-run-property, version: 1, kind: document, label: Property loss run}
+  match:
+    document_kind: [insurance.document-kind.loss-run]
+    line_of_business: [insurance.line-of-business.property]
+  modules: {base: [foundation, insurance-core, insurance-documents, loss-run, loss-run-property]}
+  sections: [{id: claims, interpretation_route: TEMPLATE}]
+  extraction: null
+  sources: [planning-mds/architecture/master-blueprint.md]
+- profile: {id: loss-run-casualty, version: 1, kind: document, label: Casualty loss run}
+  match:
+    document_kind: [insurance.document-kind.loss-run]
+    line_of_business: [insurance.line-of-business.general-liability, insurance.line-of-business.workers-compensation]
+  modules:
+    base: [foundation, insurance-core, insurance-documents, loss-run, loss-run-casualty]
+    conditional:
+    - {key: line_of_business, value: insurance.line-of-business.workers-compensation, modules: [loss-run-workers-comp]}
+  sections: [{id: claims, interpretation_route: TEMPLATE}]
+  extraction: null
+  sources: [planning-mds/architecture/master-blueprint.md]
+- profile: {id: gl-policy-package, version: 1, kind: package, label: GL policy package}
+  package:
+    subject: policy-term
+    completeness_rule: insurance.gl.constraint.expected-forms
+  expected_components:
+  - id: declarations
+    rule: required
+    cardinality: at-most-one
+    document_kind: insurance.document-kind.declarations
+  - id: coverage-form
+    rule: by-trigger
+    document_kind: insurance.document-kind.coverage-form
+    trigger_source:
+      member_kind: insurance.document-kind.declarations
+      predicate: 'ins:coverageTrigger@v1'
+      value_set: distinct current asserted-mode values over every member currently classified declarations
+      empty: UNDETERMINED COVERAGE_TRIGGER_UNKNOWN
+      conflict: UNDETERMINED COVERAGE_TRIGGER_CONFLICT  # more than one distinct value; no value chosen, neither form expected (D6)
+    forms:
+      insurance.coverage-trigger.occurrence: {scheme: iso, identifier_type: form-number, value: CG 00 01}
+      insurance.coverage-trigger.claims-made: {scheme: iso, identifier_type: form-number, value: CG 00 02}
+    # No edition is stated, so any edition of the trigger-matched form satisfies the component (R5).
+  - id: scheduled-forms
+    rule: from-schedule
+    document_kind: [insurance.document-kind.coverage-form, insurance.document-kind.endorsement]
+    schedule_source:
+      member_kind: insurance.document-kind.forms-schedule
+      predicates: ['ins:formIdentifier@v1', 'ins:formEdition@v1']
+      pairing: same assertion subject
+      processed_when: latest run of the forms-schedule member is COMPLETE  # else UNDETERMINED SCHEDULE_NOT_PROCESSED; a CONTENT_ONLY schedule has no run until F0016
+  absent_schedule_member: expect declarations and the trigger-matched coverage form only (F0013 rule)
+  sources: [planning-mds/features/archive/F0013-insurance-core-gl-ontology/general-liability-module-design.yaml]

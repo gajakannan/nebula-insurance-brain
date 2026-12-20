@@ -1,0 +1,200 @@
+Installed 7 packages in 2.00s
+[tester]	ERROR	Bandit internal error running: any_other_function_with_shell_equals_true on file ./engine/apps/api/src/brain_api/app.py at line 16: module 'ast' has no attribute 'Num'Traceback (most recent call last):
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/tester.py", line 51, in run_tests
+    result = test(context, test._config)
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/plugins/injection_shell.py", line 388, in any_other_function_with_shell_equals_true
+    if has_shell(context):
+       ~~~~~~~~~^^^^^^^^^
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/plugins/injection_shell.py", line 82, in has_shell
+    if "shell" in context.call_keywords:
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/context.py", line 95, in call_keywords
+    return_dict[li.arg] = self._get_literal_value(li.value)
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/context.py", line 181, in _get_literal_value
+    if isinstance(literal, ast.Num):
+                           ^^^^^^^
+AttributeError: module 'ast' has no attribute 'Num'
+
+[tester]	ERROR	Bandit internal error running: ssl_with_bad_version on file ./engine/apps/api/src/brain_api/app.py at line 16: module 'ast' has no attribute 'Num'Traceback (most recent call last):
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/tester.py", line 51, in run_tests
+    result = test(context, test._config)
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/plugins/insecure_ssl_tls.py", line 141, in ssl_with_bad_version
+    if context.check_call_arg_value(
+       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        "method", bad_ssl_versions
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ) or context.check_call_arg_value("ssl_version", bad_ssl_versions):
+    ^
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/context.py", line 244, in check_call_arg_value
+    arg_value = self.get_call_arg_value(argument_name)
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/context.py", line 231, in get_call_arg_value
+    kwd_values = self.call_keywords
+                 ^^^^^^^^^^^^^^^^^^
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/context.py", line 95, in call_keywords
+    return_dict[li.arg] = self._get_literal_value(li.value)
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/context.py", line 181, in _get_literal_value
+    if isinstance(literal, ast.Num):
+                           ^^^^^^^
+AttributeError: module 'ast' has no attribute 'Num'
+
+[manager]	ERROR	Exception occurred when executing tests against ./engine/apps/api/src/brain_api/app.py.
+[manager]	ERROR	Run "bandit --debug ./engine/apps/api/src/brain_api/app.py" to see the full traceback.
+[tester]	ERROR	Bandit internal error running: any_other_function_with_shell_equals_true on file ./engine/apps/api/src/brain_api/routes/content.py at line 27: module 'ast' has no attribute 'Num'Traceback (most recent call last):
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/tester.py", line 51, in run_tests
+    result = test(context, test._config)
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/plugins/injection_shell.py", line 388, in any_other_function_with_shell_equals_true
+    if has_shell(context):
+       ~~~~~~~~~^^^^^^^^^
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/plugins/injection_shell.py", line 82, in has_shell
+    if "shell" in context.call_keywords:
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/context.py", line 95, in call_keywords
+    return_dict[li.arg] = self._get_literal_value(li.value)
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/context.py", line 181, in _get_literal_value
+    if isinstance(literal, ast.Num):
+                           ^^^^^^^
+AttributeError: module 'ast' has no attribute 'Num'
+
+[tester]	ERROR	Bandit internal error running: ssl_with_bad_version on file ./engine/apps/api/src/brain_api/routes/content.py at line 27: module 'ast' has no attribute 'Num'Traceback (most recent call last):
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/tester.py", line 51, in run_tests
+    result = test(context, test._config)
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/plugins/insecure_ssl_tls.py", line 141, in ssl_with_bad_version
+    if context.check_call_arg_value(
+       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        "method", bad_ssl_versions
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ) or context.check_call_arg_value("ssl_version", bad_ssl_versions):
+    ^
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/context.py", line 244, in check_call_arg_value
+    arg_value = self.get_call_arg_value(argument_name)
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/context.py", line 231, in get_call_arg_value
+    kwd_values = self.call_keywords
+                 ^^^^^^^^^^^^^^^^^^
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/context.py", line 95, in call_keywords
+    return_dict[li.arg] = self._get_literal_value(li.value)
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/context.py", line 181, in _get_literal_value
+    if isinstance(literal, ast.Num):
+                           ^^^^^^^
+AttributeError: module 'ast' has no attribute 'Num'
+
+[manager]	ERROR	Exception occurred when executing tests against ./engine/apps/api/src/brain_api/routes/content.py.
+[manager]	ERROR	Run "bandit --debug ./engine/apps/api/src/brain_api/routes/content.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/apps/api/src/brain_api/routes/packages.py.
+[manager]	ERROR	Run "bandit --debug ./engine/apps/api/src/brain_api/routes/packages.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/apps/api/tests/test_f0009_review_compatibility.py.
+[manager]	ERROR	Run "bandit --debug ./engine/apps/api/tests/test_f0009_review_compatibility.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/apps/worker/src/brain_worker/content_publication.py.
+[manager]	ERROR	Run "bandit --debug ./engine/apps/worker/src/brain_worker/content_publication.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/apps/worker/src/brain_worker/document_delivery.py.
+[manager]	ERROR	Run "bandit --debug ./engine/apps/worker/src/brain_worker/document_delivery.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/migrations/versions/0020_f0014_document_profiles.py.
+[manager]	ERROR	Run "bandit --debug ./engine/migrations/versions/0020_f0014_document_profiles.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-contracts/tests/test_schema_runtime.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-contracts/tests/test_schema_runtime.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-documents/src/brain_documents/__init__.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-documents/src/brain_documents/__init__.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-documents/src/brain_documents/audit.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-documents/src/brain_documents/audit.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-documents/src/brain_documents/authority.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-documents/src/brain_documents/authority.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-documents/src/brain_documents/classification.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-documents/src/brain_documents/classification.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-documents/src/brain_documents/completeness.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-documents/src/brain_documents/completeness.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-documents/src/brain_documents/errors.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-documents/src/brain_documents/errors.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-documents/src/brain_documents/packages.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-documents/src/brain_documents/packages.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-documents/src/brain_documents/reads.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-documents/src/brain_documents/reads.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-documents/src/brain_documents/selection.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-documents/src/brain_documents/selection.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-documents/src/brain_documents/store.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-documents/src/brain_documents/store.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-documents/tests/test_f0014_completeness.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-documents/tests/test_f0014_completeness.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-jobs/src/brain_jobs/queue.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-jobs/src/brain_jobs/queue.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-ontology/src/brain_ontology/cli.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-ontology/src/brain_ontology/cli.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-ontology/src/brain_ontology/compiler.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-ontology/src/brain_ontology/compiler.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-ontology/src/brain_ontology/errors.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-ontology/src/brain_ontology/errors.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-ontology/src/brain_ontology/impact.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-ontology/src/brain_ontology/impact.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-ontology/src/brain_ontology/profiles.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-ontology/src/brain_ontology/profiles.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-ontology/src/brain_ontology/runtime.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-ontology/src/brain_ontology/runtime.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-ontology/src/brain_ontology/service.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-ontology/src/brain_ontology/service.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-ontology/tests/test_f0014_profiles.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-ontology/tests/test_f0014_profiles.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-persistence/src/brain_persistence/document_models.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-persistence/src/brain_persistence/document_models.py" to see the full traceback.
+[tester]	ERROR	Bandit internal error running: start_process_with_partial_path on file ./engine/packages/brain-persistence/src/brain_persistence/models.py at line 27: module 'ast' has no attribute 'Num'Traceback (most recent call last):
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/tester.py", line 51, in run_tests
+    result = test(context, test._config)
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/plugins/injection_shell.py", line 678, in start_process_with_partial_path
+    if config and len(context.call_args):
+                      ^^^^^^^^^^^^^^^^^
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/context.py", line 51, in call_args
+    args.append(self._get_literal_value(arg))
+                ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/tmp/cache/uv/archive-v0/N2nOiasB1KP72_Ko/lib/python3.14/site-packages/bandit/core/context.py", line 181, in _get_literal_value
+    if isinstance(literal, ast.Num):
+                           ^^^^^^^
+AttributeError: module 'ast' has no attribute 'Num'
+
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-persistence/src/brain_persistence/models.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-persistence/src/brain_persistence/models.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/packages/brain-testing/src/brain_testing/documents.py.
+[manager]	ERROR	Run "bandit --debug ./engine/packages/brain-testing/src/brain_testing/documents.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/tests/fixtures/documents.py.
+[manager]	ERROR	Run "bandit --debug ./engine/tests/fixtures/documents.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/tests/integration/test_f0014_contracts.py.
+[manager]	ERROR	Run "bandit --debug ./engine/tests/integration/test_f0014_contracts.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/tests/integration/test_f0014_delivery.py.
+[manager]	ERROR	Run "bandit --debug ./engine/tests/integration/test_f0014_delivery.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/tests/integration/test_f0014_documents.py.
+[manager]	ERROR	Run "bandit --debug ./engine/tests/integration/test_f0014_documents.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/tests/integration/test_job_event_reason_migration.py.
+[manager]	ERROR	Run "bandit --debug ./engine/tests/integration/test_job_event_reason_migration.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine/tests/integration/test_ontology_migration.py.
+[manager]	ERROR	Run "bandit --debug ./engine/tests/integration/test_ontology_migration.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./neuron/benchmarks/f0005_qualification.py.
+[manager]	ERROR	Run "bandit --debug ./neuron/benchmarks/f0005_qualification.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./neuron/packages/brain-ingestion/src/brain_ingestion/content_workflow.py.
+[manager]	ERROR	Run "bandit --debug ./neuron/packages/brain-ingestion/src/brain_ingestion/content_workflow.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py.
+[manager]	ERROR	Run "bandit --debug ./neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./neuron/packages/brain-ingestion/src/brain_ingestion/submission.py.
+[manager]	ERROR	Run "bandit --debug ./neuron/packages/brain-ingestion/src/brain_ingestion/submission.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py.
+[manager]	ERROR	Run "bandit --debug ./neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./neuron/packages/brain-ingestion/tests/test_f0014_worker.py.
+[manager]	ERROR	Run "bandit --debug ./neuron/packages/brain-ingestion/tests/test_f0014_worker.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./neuron/tests/integration/f0014_support.py.
+[manager]	ERROR	Run "bandit --debug ./neuron/tests/integration/f0014_support.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./neuron/tests/integration/test_content_worker_v2.py.
+[manager]	ERROR	Run "bandit --debug ./neuron/tests/integration/test_content_worker_v2.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./neuron/tests/integration/test_document_process_recovery.py.
+[manager]	ERROR	Run "bandit --debug ./neuron/tests/integration/test_document_process_recovery.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./neuron/tests/integration/test_f0014_cases.py.
+[manager]	ERROR	Run "bandit --debug ./neuron/tests/integration/test_f0014_cases.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./neuron/tests/integration/test_f0014_submission.py.
+[manager]	ERROR	Run "bandit --debug ./neuron/tests/integration/test_f0014_submission.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./neuron/tests/integration/test_worker_cli_enqueue.py.
+[manager]	ERROR	Run "bandit --debug ./neuron/tests/integration/test_worker_cli_enqueue.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./scripts/ops/verify_content.py.
+[manager]	ERROR	Run "bandit --debug ./scripts/ops/verify_content.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./scripts/validation/f0014_profile_cases.py.
+[manager]	ERROR	Run "bandit --debug ./scripts/validation/f0014_profile_cases.py" to see the full traceback.
+bandit_exit=0

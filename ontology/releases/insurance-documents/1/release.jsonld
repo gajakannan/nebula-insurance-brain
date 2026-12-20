@@ -1,0 +1,4895 @@
+[
+  {
+    "@id": "ontrel:sha256-a9c4dbba7f80338d2023eebce0b36d24bcd1daa113eefc6884686551f14a81f1",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Ontology"
+      }
+    ],
+    "http://www.w3.org/2002/07/owl#versionInfo": [
+      {
+        "@value": "insurance-documents@1"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.account",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.role-scope"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The carrier's customer relationship with exactly one insured or prospective insured organization, with at most one designated parent account."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Account"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.account-status",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The lifecycle state of an account in the teaching vocabulary: CURRENT means not closed."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Account status"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.account-status.closed",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.account-status"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Account status CLOSED in the teaching vocabulary (ADR-0070 section 2)."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Closed"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.account-status.current",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.account-status"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Account status CURRENT in the teaching vocabulary (ADR-0070 section 2)."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Current"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.account.organization",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The one organization the account is the customer relationship with; the link never changes."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Account organization"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "fnd:accountOrganization@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.account"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.organization"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.account.parent-account",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The account designated as this account's parent for roll-up; never computed from ownership."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Parent account"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "fnd:parentAccount@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.account"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.account"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.account.status",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The account's lifecycle status at a valid and known time; unknown status is incomplete, not closed."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Account status"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "fnd:accountStatus@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.account"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.account-status"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.agreement",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A binding arrangement between parties; insurance policies and programs are agreements defined by insurance modules."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Agreement"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.amount",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A quantity with a unit or currency; money is an amount with a currency and a basis."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Amount"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.decision",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "An attributable choice made by a party or principal under stated authority."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Decision"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.document",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A source document whose versions are parsed once and retained as immutable evidence."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Document"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.event",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Something that happens at a point in time at its stated granularity."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Event"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.identifier",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A value that identifies a thing within a named issuing scheme."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Identifier"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.measurement",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "An observed or reported quantity with its unit, method and observation time."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Measurement"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.organization",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.party"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "An identified organization. Broker, carrier, MGA and insured are roles it plays in a scope, not kinds of organization."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Organization"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.organization.child-organization",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2002/07/owl#inverseOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.organization.parent-organization"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Inverse of parent organization; derived, never stored as a slot."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Child organization"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.organization"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.organization"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.organization.operates-at",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A place at which the organization operates during the valid period."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Operates at"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "fnd:operatesAt@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.organization"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.place"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.organization.parent-organization",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The organization directly above this one in its hierarchy; the hierarchy has no fixed depth."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Parent organization"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "fnd:parentOrganization@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.organization"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.organization"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.ownership-interest",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A recorded ownership of one organization by a party with a percentage; majority is computed, never stored."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Ownership interest"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.ownership-interest.owned-organization",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The organization the ownership interest is in."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Owned organization"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "fnd:ownershipOwnedOrganization@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.ownership-interest"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.organization"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.ownership-interest.owner",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The party holding the ownership interest."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Owner"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "fnd:ownershipOwner@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.ownership-interest"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.party"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.ownership-interest.percentage",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#DatatypeProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The recorded percentage of the owned organization held, greater than 0 and at most 100."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Ownership percentage"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "fnd:ownershipPercentage@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.ownership-interest"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "http://www.w3.org/2001/XMLSchema#decimal"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.party",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A person or an organization capable of participating in a scoped insurance relationship."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Party"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.person",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.party"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "An individual human party; a role played in insurance does not make the person an application principal."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Person"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.person.employed-by",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The organization or branch that employs the person; separate from any role the person plays."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Employed by"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "fnd:employedBy@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.person"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.organization"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.place",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A location such as an office, premises or yard at which an organization operates; operating there does not make it insured property."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Place"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.process",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A sequence of activities with lifecycle states, defined in detail by later process modules."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Process"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A function a party performs within a scope; roles describe who does what and grant nothing by themselves."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Role"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-assignment",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.role"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A party playing a role kind in a scope, optionally acting for an organization, valid over a period."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Role assignment"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-assignment.acted-for",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The organization or branch a person represents in this role."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Acted for"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "fnd:roleActedFor@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.role-assignment"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.organization"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-assignment.authoritative-source",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#DatatypeProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The trusted source that confirmed the assignment; data only, it grants nothing."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Authoritative source"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "fnd:roleAuthoritativeSource@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.role-assignment"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "http://www.w3.org/2001/XMLSchema#string"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-assignment.coverage-part",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A coverage part of a policy term that narrows a policy-term role; insurance modules narrow the range."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Coverage part"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "fnd:roleCoveragePart@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.role-assignment"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-assignment.party",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The party filling the role during the valid period."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Party in role"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "fnd:roleParty@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.role-assignment"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.party"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-assignment.role-kind",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The kind of role assigned; fixed for the life of the assignment."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Role kind"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "fnd:roleKind@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.role-assignment"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-assignment.scope",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The account, policy term or submission the assignment applies to; fixed for the life of the assignment."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Role scope"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "fnd:roleScope@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.role-assignment"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.role-scope"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-kind",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The open vocabulary of role kinds a role assignment can name."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Role kind"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-kind.account-contact",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The account contact role kind (ADR-0070 section 4); confers no access by itself."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Account contact"
+      }
+    ],
+    "urn:nebula:vocab:externalCode": [
+      {
+        "@value": "PartyRoleTypeCode=ACCOUNT_CONTACT"
+      },
+      {
+        "@value": "PartyRoleTypeCode_status=proposed"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-kind.additional-insured",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The additional insured role kind (ADR-0070 section 4); confers no access by itself."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Additional insured"
+      }
+    ],
+    "urn:nebula:vocab:externalCode": [
+      {
+        "@value": "PartyRoleTypeCode=ADDITIONAL_INSURED"
+      },
+      {
+        "@value": "PartyRoleTypeCode_status=existing"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-kind.additional-named-insured",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The additional named insured role kind (ADR-0070 section 4); confers no access by itself."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Additional named insured"
+      }
+    ],
+    "urn:nebula:vocab:externalCode": [
+      {
+        "@value": "PartyRoleTypeCode=ADDITIONAL_NAMED_INSURED"
+      },
+      {
+        "@value": "PartyRoleTypeCode_status=proposed"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-kind.broker-contact",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The broker contact role kind (ADR-0070 section 4); confers no access by itself."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Broker contact"
+      }
+    ],
+    "urn:nebula:vocab:externalCode": [
+      {
+        "@value": "PartyRoleTypeCode=BROKER_CONTACT"
+      },
+      {
+        "@value": "PartyRoleTypeCode_status=proposed"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-kind.broker-of-record",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The broker of record role kind (ADR-0070 section 4); confers no access by itself."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Broker of record"
+      }
+    ],
+    "urn:nebula:vocab:externalCode": [
+      {
+        "@value": "PartyRoleTypeCode=BROKER_OF_RECORD"
+      },
+      {
+        "@value": "PartyRoleTypeCode_status=existing"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-kind.distribution-contact",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The distribution contact role kind (ADR-0070 section 4); confers no access by itself."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Distribution contact"
+      }
+    ],
+    "urn:nebula:vocab:externalCode": [
+      {
+        "@value": "PartyRoleTypeCode_status=unmapped"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-kind.first-named-insured",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The first named insured role kind (ADR-0070 section 4); confers no access by itself."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "First named insured"
+      }
+    ],
+    "urn:nebula:vocab:externalCode": [
+      {
+        "@value": "PartyRoleTypeCode=FIRST_NAMED_INSURED"
+      },
+      {
+        "@value": "PartyRoleTypeCode_status=proposed"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-kind.marketing-representative",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The marketing representative role kind (ADR-0070 section 4); confers no access by itself."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Marketing representative"
+      }
+    ],
+    "urn:nebula:vocab:externalCode": [
+      {
+        "@value": "PartyRoleTypeCode_status=unmapped"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-kind.operations-contact",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The operations contact role kind (ADR-0070 section 4); confers no access by itself."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Operations contact"
+      }
+    ],
+    "urn:nebula:vocab:externalCode": [
+      {
+        "@value": "PartyRoleTypeCode_status=unmapped"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-kind.organization-contact",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The organization contact role kind (ADR-0070 section 4); confers no access by itself."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Organization contact"
+      }
+    ],
+    "urn:nebula:vocab:externalCode": [
+      {
+        "@value": "PartyRoleTypeCode_status=unmapped"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-kind.placement-broker",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The placement broker role kind (ADR-0070 section 4); confers no access by itself."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Placement broker"
+      }
+    ],
+    "urn:nebula:vocab:externalCode": [
+      {
+        "@value": "PartyRoleTypeCode=PLACEMENT_BROKER"
+      },
+      {
+        "@value": "PartyRoleTypeCode_status=proposed"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-kind.risk-manager",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The risk manager role kind (ADR-0070 section 4); confers no access by itself."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Risk manager"
+      }
+    ],
+    "urn:nebula:vocab:externalCode": [
+      {
+        "@value": "PartyRoleTypeCode=RISK_MANAGER"
+      },
+      {
+        "@value": "PartyRoleTypeCode_status=proposed"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-kind.underwriter",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The underwriter role kind (ADR-0070 section 4); confers no access by itself."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Underwriter"
+      }
+    ],
+    "urn:nebula:vocab:externalCode": [
+      {
+        "@value": "PartyRoleTypeCode=UNDERWRITER"
+      },
+      {
+        "@value": "PartyRoleTypeCode_status=proposed"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-kind.underwriting-assistant",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The underwriting assistant role kind (ADR-0070 section 4); confers no access by itself."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Underwriting assistant"
+      }
+    ],
+    "urn:nebula:vocab:externalCode": [
+      {
+        "@value": "PartyRoleTypeCode_status=unmapped"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.role-scope",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The thing a role assignment applies to. Account is a role scope; insurance modules add policy-term and submission scopes."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Role scope"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.thing",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The root of every foundation class; anything the Brain can describe with evidence."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Thing"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:foundation.time-interval",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A span of time with a start and an end bound at stated granularities."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Time interval"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.binder",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.agreement"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A temporary agreement that provides coverage until a policy is issued. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Binder"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.broker",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.role"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A role played by an organization or person through a broker-of-record or placement-broker assignment; it never types the party."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Broker"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.carrier",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.role"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A role played by an organization through an issuing-carrier assignment on a policy term; it never types the party."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Carrier"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.claim",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.event"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A demand made under a policy for a loss. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the claims module owns its runtime semantics."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Claim"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.coverage",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A grant of insurance within one policy term, with its own form, trigger and monetary terms."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Coverage"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.coverage-form",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.document"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A standard or manuscript form identified by issuer, form number and edition; its wording is never stored."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Coverage form"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.coverage-form.coverage",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2002/07/owl#inverseOf": [
+      {
+        "@id": "urn:nebula:ont:insurance.coverage.form"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A coverage written on this form; derived as the inverse of has form."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Form of coverage"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.coverage-form"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:insurance.coverage"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.coverage-form.edition",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#DatatypeProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The edition of the form as printed on it, kept verbatim."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Form edition"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:formEdition@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.coverage-form"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "http://www.w3.org/2001/XMLSchema#string"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.coverage-form.form-identifier",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#DatatypeProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The scoped identifier of a form: issuer scheme, form-number type and form number."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Form identifier"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:formIdentifier@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.coverage-form"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "http://www.w3.org/2001/XMLSchema#string"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.coverage-term",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A monetary or conditional term of a coverage, such as a limit, deductible or retention."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Coverage term"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.coverage-trigger",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The event that brings a claim within a coverage's policy period, such as occurrence or claims-made."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Coverage trigger"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.coverage-trigger.claims-made",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.coverage-trigger"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Coverage applies to claims first made during the policy period for injury or damage after the retroactive date."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Claims-made"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.coverage-trigger.occurrence",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.coverage-trigger"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Coverage applies to injury or damage that happens during the policy period, whenever the claim is made."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Occurrence"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.coverage.form",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A coverage form this coverage is written on (hasForm)."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Has form"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:coverageForm@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.coverage"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:insurance.coverage-form"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.coverage.policy-term",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The policy term this coverage is granted in; a product's composition is the set of its terms' coverages."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Coverage term"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:coveragePolicyTerm@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.coverage"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:insurance.policy-term"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.coverage.trigger",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The trigger that brings a claim within this coverage (hasTrigger)."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Has trigger"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:coverageTrigger@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.coverage"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:insurance.coverage-trigger"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.deductible",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:insurance.coverage-term"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "An amount the insurer pays and then recovers from the insured, or subtracts from a loss, on a stated basis."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Deductible"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.document-kind",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The kind of insurance document a submitter declares at intake; document profiles select on it (ADR-0014)."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Document kind"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.document-kind.coverage-form",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.document-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A standard or manuscript coverage form identified by issuer, form number and edition."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Coverage form"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.document-kind.declarations",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.document-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A policy declarations page or section stating the insured, term, coverages and limits."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Declarations"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.document-kind.endorsement",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.document-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A form that adds, replaces, deletes or amends provisions of a policy term."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Endorsement"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.document-kind.forms-schedule",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.document-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A list of the forms and endorsements that make up a policy."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Forms schedule"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.document-kind.loss-run",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.document-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A report of claims and losses for an insured over a period."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Loss run"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.endorsement",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.agreement"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A document that amends one policy term by adding, replacing, deleting or amending a specified provision, with its own effective date."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Endorsement"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.endorsement-operation",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The kind of change an endorsement makes to the provision it names."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Endorsement operation"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.endorsement-operation.add",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.endorsement-operation"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The endorsement adds a provision, coverage, location or insured to the term."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Add"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.endorsement-operation.amend",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.endorsement-operation"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The endorsement changes part of a named provision while the rest of it stays in force."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Amend"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.endorsement-operation.delete",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.endorsement-operation"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The endorsement removes a named provision, coverage, location or insured from the term."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Delete"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.endorsement-operation.replace",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.endorsement-operation"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The endorsement replaces a named provision of the term with new wording or values."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Replace"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.endorsement.affected-coverage",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A coverage whose provision this endorsement changes."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Affected coverage"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:endorsementAffectedCoverage@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.endorsement"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:insurance.coverage"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.endorsement.affected-location",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A scheduled location the endorsement's change is limited to; other locations keep their terms."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Affected location"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:endorsementAffectedLocation@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.endorsement"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:insurance.location"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.endorsement.amends",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The one policy term this endorsement amends; the term itself is never rewritten."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Amends term"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:endorsementAmends@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.endorsement"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:insurance.policy-term"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.endorsement.effective-date",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#DatatypeProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The date from which the endorsement's change applies, read with the term's period convention."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Endorsement effective date"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:endorsementEffectiveDate@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.endorsement"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "http://www.w3.org/2001/XMLSchema#date"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.endorsement.operation",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Whether the endorsement adds, replaces, deletes or amends the provision it names."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Endorsement operation"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:endorsementOperation@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.endorsement"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:insurance.endorsement-operation"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.exposure",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.measurement"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A measured basis of risk, such as payroll, revenue or area, with its unit and period. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Exposure"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.gl.coverage",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:insurance.coverage"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "General liability coverage for bodily injury, property damage and personal and advertising injury, whether standalone or a liability section of a package."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Commercial general liability coverage"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.gl.coverage.deductible",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#DatatypeProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A deductible of this coverage. Its money value carries exact amount, ISO 4217 currency and basis; the basis qualifier selects the slot (ADR-0084 D3)."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Deductible"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "gl:deductible@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.gl.coverage"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "http://www.w3.org/2001/XMLSchema#string"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.gl.coverage.limit",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#DatatypeProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A limit of this coverage (hasLimit). Its money value carries exact amount, ISO 4217 currency and basis; the basis qualifier selects the slot (ADR-0084 D3)."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Has limit"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "gl:limit@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.gl.coverage"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "http://www.w3.org/2001/XMLSchema#string"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.gl.coverage.retention",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#DatatypeProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A self-insured retention of this coverage; never the same slot as a deductible. Its money value carries exact amount, ISO 4217 currency and basis; the basis qualifier selects the slot (ADR-0084 D3)."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Retention"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "gl:retention@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.gl.coverage"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "http://www.w3.org/2001/XMLSchema#string"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.gl.coverage.retroactive-date",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#DatatypeProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The date before which injury or damage is not covered under a claims-made trigger."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Retroactive date"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "gl:retroactiveDate@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.gl.coverage"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "http://www.w3.org/2001/XMLSchema#date"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.insured",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.role"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A role played by a party through a role assignment naming it an insured on a policy term; it never types the party."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Insured"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.limit",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:insurance.coverage-term"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The most a coverage pays for a stated basis; recorded as a qualified money value with its basis and currency."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Limit"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.limit-basis",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "What a limit, deductible or retention amount is measured against, such as each occurrence or general aggregate."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Limit basis"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.limit-basis.aggregate",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.limit-basis"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The most paid in a policy term for all claims under a coverage without a more specific aggregate."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Aggregate"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.limit-basis.damage-to-premises-rented",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.limit-basis"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The most paid for damage to premises rented to the insured; usual in commercial general liability."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Damage to premises rented"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.limit-basis.each-occurrence",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.limit-basis"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The most paid for all damages from one occurrence; usual in commercial general liability."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Each occurrence"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.limit-basis.general-aggregate",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.limit-basis"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The most paid in a policy term for all damages except those under a separate aggregate; usual in commercial general liability."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "General aggregate"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.limit-basis.medical-expense",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.limit-basis"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The most paid for medical expenses of any one person; usual in commercial general liability."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Medical expense"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.limit-basis.per-accident",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.limit-basis"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The most paid for one accident; usual in auto coverages, declared for breadth."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Per accident"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.limit-basis.per-claim",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.limit-basis"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The most paid, or the amount borne, for one claim; used by claims-made limits, deductibles and retentions."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Per claim"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.limit-basis.per-person",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.limit-basis"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The most paid for one person's injury; usual in auto and medical coverages, declared for breadth."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Per person"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.limit-basis.personal-advertising-injury",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.limit-basis"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The most paid for personal and advertising injury to any one person or organization; usual in commercial general liability."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Personal and advertising injury"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.limit-basis.products-completed-operations-aggregate",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.limit-basis"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The most paid in a policy term for products-completed operations damages; usual in commercial general liability."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Products-completed operations aggregate"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.line-of-business",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The line of business a submitter declares for a document; document profiles select on it and key conditional modules on it."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Line of business"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.line-of-business.general-liability",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.line-of-business"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Commercial general liability."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "General liability"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.line-of-business.property",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.line-of-business"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Commercial property."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Property"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.line-of-business.workers-compensation",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.line-of-business"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Workers compensation and employers liability."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Workers compensation"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.location",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.place"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A place named by a policy or schedule as a premises or operation location."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Insured location"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.event"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "An event that causes damage or liability that may be claimed. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the claims module owns its runtime semantics."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Loss"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.document"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A report listing claims and losses for an insured over a period; the shared base of every loss-run profile (master blueprint section 8). Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Loss run document"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run.casualty.attorney",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Representation of a claimant by an attorney, as reported on a casualty claim entry (master blueprint section 84). Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Attorney representation"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run.casualty.claimant",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.role"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The person or organization that makes a casualty claim (section 8 casualty extension). Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Claimant"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run.casualty.indemnity",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.amount"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Indemnity amounts paid or reserved for a casualty claim entry. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Indemnity"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run.casualty.injury",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:insurance.loss"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Bodily injury reported on a casualty claim entry. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Injury"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run.casualty.litigation",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.event"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A suit or legal proceeding reported for a casualty claim entry. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Litigation"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run.casualty.medical",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Medical amounts or treatment reported for a casualty claim entry. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Medical"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run.claim-entry",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:insurance.claim"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "One claim reported on a loss run. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Loss-run claim entry"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run.claim-financials",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.amount"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The paid, reserved and incurred amounts reported for a loss-run claim entry (section 8 base: financials). Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Claim financials"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run.claim-identity",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The identifying details of a loss-run claim entry, such as its claim number and date of loss (section 8 base: identity). Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Claim identity"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run.claim-status",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The reported status of a loss-run claim entry, such as open or closed (section 8 base: status). Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Claim status"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run.property.business-interruption",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:insurance.loss"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Loss of income from a covered interruption of operations reported on a property claim entry. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Business interruption"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run.property.cat-event",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.event"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A named or coded catastrophe event a property loss is attributed to. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Catastrophe event"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run.property.cause-of-loss",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The peril or event that caused a property loss (section 8 property extension). Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Cause of loss"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run.property.contents",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Business personal property damaged in a reported property loss. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Contents"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run.property.property-damage",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:insurance.loss"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "Physical damage to insured property reported on a loss-run claim entry. Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Property damage"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.loss-run.workers-comp.claim",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:insurance.loss-run.claim-entry"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A loss-run claim entry under workers compensation; loaded only when a casualty loss run declares that line of business (master blueprint section 83). Declared vocabulary only: F0014 assigns no predicate, constraint or projection."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Workers compensation claim"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.mga",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.role"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A role played by an organization through a managing-general-agent assignment; it never types the party."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Managing general agent"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.name",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#DatatypeProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A name fact of a party, program or other entity, served by the system name predicates and qualified by its name kind (ADR-0066); it never decides identity."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Name"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "http://www.w3.org/2001/XMLSchema#string"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.name-kind",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The kind of a name fact, qualifying a system name predicate value (ADR-0066)."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Name kind"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.name-kind.abbreviation",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.name-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "An abbreviated name, served by sys:knownAs@v1."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Abbreviation"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.name-kind.former",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.name-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A name that has ended, served by sys:hasFormerName@v1."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Former name"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.name-kind.informal",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.name-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "An informal name, served by sys:knownAs@v1."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Informal name"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.name-kind.legal",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.name-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The legal name, served by sys:hasLegalName@v1; single-valued per valid time."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Legal name"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.name-kind.trade",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.name-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A doing-business-as name, served by sys:hasTradeName@v1."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Trade name"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.policy",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.agreement"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A carrier-issued insurance contract with a stable identity across its terms; it belongs to exactly one account."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Policy"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.policy-period-convention",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The time-of-day and time-zone rule a document states for when its policy period starts and ends."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Policy period convention"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.policy-period-convention.as-stated",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.policy-period-convention"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The document states an explicit time of day and time zone for the period; the stated values apply."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Time and zone as stated"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.policy-period-convention.standard-time-at-insured-address",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.policy-period-convention"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The period starts and ends at 12:01 a.m. standard time at the address of the named insured, as the document states (ADR-0064)."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "12:01 a.m. standard time at the named insured's address"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.policy-term",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.agreement"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "One period of a policy with its own effective and expiration dates, named insureds, product and coverages."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Policy term"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.policy-term.effective-date",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#DatatypeProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The stated first date of the policy period, read with its period convention."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Effective date"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:termEffectiveDate@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.policy-term"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "http://www.w3.org/2001/XMLSchema#date"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.policy-term.expiration-date",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#DatatypeProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The stated last date of the policy period, read with its period convention."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Expiration date"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:termExpirationDate@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.policy-term"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "http://www.w3.org/2001/XMLSchema#date"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.policy-term.period-convention",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The time-of-day and time-zone convention the document states for the policy period."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Period convention"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:termPeriodConvention@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.policy-term"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:insurance.policy-period-convention"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.policy-term.policy",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The policy this term is a period of; a term belongs to exactly one policy."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Term of policy"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:termPolicy@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.policy-term"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:insurance.policy"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.policy-term.policy-number",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#DatatypeProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The scoped identifier (issuing carrier scheme, identifier type, value) of this term's policy number."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Policy number"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:policyNumber@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.policy-term"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "http://www.w3.org/2001/XMLSchema#string"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.policy-term.product",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The product this policy term is issued as; it implies no coverage."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Term product"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:termProduct@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.policy-term"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:insurance.product"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.policy.account",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The one account a policy belongs to, normally the first named insured's (ADR-0070)."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Policy account"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:policyAccount@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.policy"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.account"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.policy.program",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The program this policy is linked to, at most one; the program never becomes the policy's account."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Policy program"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:policyProgram@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.policy"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:insurance.program"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.policy.term",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2002/07/owl#inverseOf": [
+      {
+        "@id": "urn:nebula:ont:insurance.policy-term.policy"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A term of this policy; derived as the inverse of the term's policy."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Policy term"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.policy"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:insurance.policy-term"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.premium",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.amount"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The amount charged for a policy term or coverage. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Premium"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.product",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A marketed package or monoline offering, such as a businessowners policy or standalone general liability; a product label never implies a coverage."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Insurance product"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.product.businessowners",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.product"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A package product combining property and liability sections in one policy term."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Businessowners policy"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.product.monoline-general-liability",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:insurance.product"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A product whose policy term carries commercial general liability coverage only."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Monoline general liability"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.program",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.agreement"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "An arrangement that links a master policy and local policies; it belongs to one account and never owns its policies."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Program"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.program.account",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The one account a program belongs to."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Program account"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:programAccount@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.program"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.account"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.quote",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.decision"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "An offer of terms in response to a submission. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Quote"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.rate",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.measurement"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A price per unit of exposure used to compute premium. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Rate"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.renewal",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.event"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The event that links a policy term to the term that succeeds it. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Renewal"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.retention",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:insurance.coverage-term"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "An amount the insured bears before the insurer's obligation begins, on a stated basis; distinct from a deductible."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Retention"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.risk",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.thing"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A person, property or operation exposed to loss that a coverage may insure. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Risk"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.role-kind.issuing-carrier",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The carrier that issues a policy term; confers no access by itself."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Issuing carrier"
+      }
+    ],
+    "urn:nebula:vocab:externalCode": [
+      {
+        "@value": "PartyRoleTypeCode_status=unmapped"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.role-kind.managing-general-agent",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#NamedIndividual"
+      },
+      {
+        "@id": "urn:nebula:ont:foundation.role-kind"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "An organization acting under carrier authority on submissions or terms; confers no access by itself."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Managing general agent"
+      }
+    ],
+    "urn:nebula:vocab:externalCode": [
+      {
+        "@value": "PartyRoleTypeCode_status=unmapped"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.submission",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.process"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A request to a carrier or MGA for terms on an account's risks; requested terms are never issued terms."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Submission"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.submission.account",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "The account a submission requests terms for."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Submission account"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:submissionAccount@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "ETERNAL"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.submission"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:foundation.account"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.submission.requested-term",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#ObjectProperty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A policy term a submission requests; it does not make the term issued."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Requested term"
+      }
+    ],
+    "urn:nebula:vocab:predicateKey": [
+      {
+        "@value": "ins:submissionRequestedTerm@v1"
+      }
+    ],
+    "urn:nebula:vocab:temporalKind": [
+      {
+        "@value": "STATE"
+      }
+    ],
+    "urn:nebula:vocab:validationDomain": [
+      {
+        "@id": "urn:nebula:ont:insurance.submission"
+      }
+    ],
+    "urn:nebula:vocab:validationRange": [
+      {
+        "@id": "urn:nebula:ont:insurance.policy-term"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.underwriter",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.role"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "A role played by a person through an underwriter assignment scoped to an account, term or coverage; it never types the person."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Underwriter role"
+      }
+    ]
+  },
+  {
+    "@id": "urn:nebula:ont:insurance.underwriting-decision",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+      {
+        "@id": "http://www.w3.org/2002/07/owl#Class"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "urn:nebula:ont:foundation.decision"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@language": "en-US",
+        "@value": "An authorized decision on a submission, quote or term, with actor, authority and reason. Declared vocabulary only: F0013 assigns no predicate, constraint or projection; the underwriting module owns its runtime semantics."
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#prefLabel": [
+      {
+        "@language": "en-US",
+        "@value": "Underwriting decision"
+      }
+    ]
+  }
+]

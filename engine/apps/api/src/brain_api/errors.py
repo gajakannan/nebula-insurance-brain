@@ -343,10 +343,20 @@ def install_problem_details_handlers(app: FastAPI) -> None:
     async def _handle_validation_error(
         request: Request, exc: RequestValidationError
     ) -> JSONResponse:
+        # The content and F0014 package routes document a sanitized 400 for malformed
+        # input (brain-api.yaml): no validation detail and no echoed path (ARC-F14-02).
         if request.url.path.startswith("/content/"):
             return _problem_response(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 title="Invalid Content Request",
+                code="invalid_request",
+                detail=None,
+                instance=None,
+            )
+        if request.url.path.startswith("/packages/"):
+            return _problem_response(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                title="Invalid Package Request",
                 code="invalid_request",
                 detail=None,
                 instance=None,

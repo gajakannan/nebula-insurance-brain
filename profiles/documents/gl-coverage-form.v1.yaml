@@ -1,0 +1,24 @@
+# F0014 released document profile (ADR-0085 D1); from planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml.
+authoring_schema: document-profile-authoring/v1
+profile:
+  id: gl-coverage-form
+  version: 1
+  kind: document
+  label: GL coverage form
+match:
+  document_kind:
+  - insurance.document-kind.coverage-form
+  line_of_business:
+  - insurance.line-of-business.general-liability
+modules:
+  base:
+  - foundation
+  - insurance-core
+  - general-liability
+  - insurance-documents
+sections:
+- id: coverage-form
+  interpretation_route: TEMPLATE
+extraction: null
+sources:
+- planning-mds/features/archive/F0014-document-profile-model/PRD.md

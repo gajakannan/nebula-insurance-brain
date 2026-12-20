@@ -1,0 +1,71 @@
+# F0014 authored vocabulary-only module (ADR-0085 D2); from planning-mds/features/archive/F0014-document-profile-model/vocabulary-module-design.yaml.
+authoring_schema: ontology-module-authoring/v1
+module:
+  id: loss-run-property
+  version: 1
+  predicate_namespace: lrp
+  dependencies:
+  - foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020
+  - insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5
+  - loss-run@1#sha256:eff866050d96c2c66f6e1e4efb93a5f86ea7d7497347d6b06b5b69925db99ec0
+terms:
+- id: insurance.loss-run.property.cause-of-loss
+  kind: class
+  labels:
+    en-US: Cause of loss
+  definition: 'The peril or event that caused a property loss (section 8 property extension). Declared vocabulary
+    only: F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.property.property-damage
+  kind: class
+  labels:
+    en-US: Property damage
+  definition: 'Physical damage to insured property reported on a loss-run claim entry. Declared vocabulary only:
+    F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - insurance.loss
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.property.cat-event
+  kind: class
+  labels:
+    en-US: Catastrophe event
+  definition: 'A named or coded catastrophe event a property loss is attributed to. Declared vocabulary only: F0014
+    assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.event
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.property.business-interruption
+  kind: class
+  labels:
+    en-US: Business interruption
+  definition: 'Loss of income from a covered interruption of operations reported on a property claim entry. Declared
+    vocabulary only: F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - insurance.loss
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.property.contents
+  kind: class
+  labels:
+    en-US: Contents
+  definition: 'Business personal property damaged in a reported property loss. Declared vocabulary only: F0014 assigns
+    no predicate, constraint or projection.'
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md

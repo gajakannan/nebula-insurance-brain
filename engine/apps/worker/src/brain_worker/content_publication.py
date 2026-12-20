@@ -16,6 +16,7 @@ from brain_content.manifest import Manifest
 from brain_content.object_store import ObjectStore
 from brain_content.service import VerifiedContentStore
 from brain_content.validation import ArtifactConflict, ArtifactKey, VerifiedBundle, verify_bundle
+from brain_documents import store as document_store
 from brain_domain.authx import (
     AuthorizationDecision,
     OperationOutcome,
@@ -206,6 +207,15 @@ class AuthorizedContentPublisher:
             lock_content_identity(
                 session, key, manifest.document_id, manifest.version_id, manifest.source_sha256
             )
+            # F0014 G0 R14: both job modes publish here; a declared classification keyed
+            # by the queued artifact must name this version, before any object write.
+            if not document_store.classification_matches_artifact(
+                session,
+                (key.tenant_id, key.knowledge_base_id),
+                lease.artifact_id,
+                manifest.version_id,
+            ):
+                raise ArtifactConflict("classification identity mismatch")
             repository = ContentArtifactRepository(session)
             source = repository.find_source(
                 key.tenant_id, key.knowledge_base_id, manifest.source_sha256

@@ -18,6 +18,7 @@ from brain_jobs.queue import jobs, metadata
 from brain_persistence.base import Base
 from brain_persistence.models import AuditEventRow, ResourceAccessRow
 from brain_testing import fixtures
+from brain_testing.documents import DECLARATIONS, GL, seed_documents_release
 from sqlalchemy import create_engine, select, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
@@ -58,7 +59,13 @@ def _seed(engine: Engine) -> tuple[UUID, UUID, UUID]:
             session, issuer="local", subject="ingest-submitter", kind=PrincipalKind.SERVICE
         )
         fixtures.seed_grant(session, service.id, tenant, kb, "ServicePrincipal")
+        # F0014: submissions select a profile of the KB's active release.
+        seed_documents_release(session, tenant, kb, service.id)
     return tenant, kb, service.id
+
+
+# F0014 (ADR-0085 D3): the declared classification replaces `--profile`.
+DECLARED = ["--document-kind", DECLARATIONS, "--line-of-business", GL]
 
 
 def _run(
@@ -83,7 +90,7 @@ def test_enqueue_provisions_declared_restrictions_then_authorizes(
     tenant, kb, actor = _seed(engine)
     pdf = tmp_path / "policy.pdf"
     pdf.write_bytes(b"%PDF-1.4 synthetic")
-    args = ["--enqueue", str(pdf), "--tenant", str(tenant), "--knowledge-base", str(kb)]
+    args = ["--enqueue", str(pdf), "--tenant", str(tenant), "--knowledge-base", str(kb), *DECLARED]
 
     with pytest.raises(SystemExit):  # no default label: a classification is mandatory
         _run(monkeypatch, tmp_path, url, actor, args)
@@ -147,6 +154,7 @@ def test_enqueue_beyond_queue_depth_is_rejected_explicitly(
             str(kb),
             "--classification",
             "internal",
+            *DECLARED,
         ]
         outcomes.append(_run(monkeypatch, tmp_path, url, actor, args))
     assert outcomes == [0, 4]

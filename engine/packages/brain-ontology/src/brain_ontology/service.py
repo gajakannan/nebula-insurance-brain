@@ -143,6 +143,7 @@ class OntologyReleaseService:
         normalized: Mapping[str, Any],
         *,
         trace_id: str,
+        profiles: Mapping[str, Any] | None = None,
     ) -> InstallResult:
         payload = {
             "release_ref": str(manifest.get("release_ref")),
@@ -153,7 +154,12 @@ class OntologyReleaseService:
             decision: AuthorizationDecision,
         ) -> tuple[InstallResult, str, Mapping[str, Any]]:
             result = await self._store.install(
-                scope, manifest, normalized, actor_id=decision.actor_principal_id, at=self._clock()
+                scope,
+                manifest,
+                normalized,
+                actor_id=decision.actor_principal_id,
+                at=self._clock(),
+                profiles=profiles,
             )
             return (
                 result,
@@ -189,6 +195,7 @@ class OntologyReleaseService:
             terms=await self._store.terms(release.id),
             constraints=await self._store.constraints(release.id),
             change_records=release.manifest.get("change_records", []),
+            profiles=release.manifest.get("artifact_slots", {}).get("profiles", []),
         )
 
     async def report(

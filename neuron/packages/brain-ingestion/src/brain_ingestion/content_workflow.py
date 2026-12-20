@@ -66,16 +66,22 @@ def load_or_convert_content(
     converter: Callable[[Path], ParseResult[DoclingDocument]] | None,
     client_factory: Callable[[Event], VllmGraphClient],
     cancelled: Event,
-    profile: ExtractionProfile,
+    profile: ExtractionProfile | None,
     v2_writer_enabled: bool,
     supervisor: SupervisedConverter | None = None,
     attempt_id: str | None = None,
     before_conversion: Callable[[], None] | None = None,
+    interpret: bool = True,
 ) -> VerifiedBundle:
+    """`interpret=False` (F0014 content-only jobs, G0 R13) decides `ingest` only and
+    requires the supervised converter; every other path is unchanged."""
     accepted = load_accepted(lease) if load_accepted else None
     if accepted is not None:
         authorize(lease.tenant_id, lease.knowledge_base_id, accepted.key.artifact_id, "ingest")
-        authorize(lease.tenant_id, lease.knowledge_base_id, accepted.key.artifact_id, "interpret")
+        if interpret:
+            authorize(
+                lease.tenant_id, lease.knowledge_base_id, accepted.key.artifact_id, "interpret"
+            )
         return accepted
     preferred = ArtifactKey(
         lease.artifact_id, lease.tenant_id, lease.knowledge_base_id, task.content_contract_version
@@ -85,7 +91,8 @@ def load_or_convert_content(
         candidates.append(fallback_key(task.version_id, lease.tenant_id, lease.knowledge_base_id))
     for key in candidates:
         authorize(lease.tenant_id, lease.knowledge_base_id, key.artifact_id, "ingest")
-        authorize(lease.tenant_id, lease.knowledge_base_id, key.artifact_id, "interpret")
+        if interpret:
+            authorize(lease.tenant_id, lease.knowledge_base_id, key.artifact_id, "interpret")
         try:
             retained = store.load_verified(key)
         except ObjectNotFoundError:
@@ -198,6 +205,8 @@ def load_or_convert_content(
             raise RuntimeError("conversion did not publish a verified checkpoint")
         return published
 
+    if not interpret or profile is None:
+        raise RuntimeError("in-process conversion requires an interpret job and its template")
     if before_conversion is not None:
         before_conversion()
     client = client_factory(cancelled)

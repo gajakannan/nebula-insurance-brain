@@ -21,6 +21,8 @@ from brain_content.outputs import parse_run_manifest
 from brain_content.store import ArtifactNotFound
 from brain_content.validation import ArtifactKey, VerifiedBundle
 from brain_contracts.dispatch import parse_legacy_result
+from brain_documents import packages as document_packages
+from brain_documents import store as document_store
 from brain_domain.authx import (
     AuthorizationDecision,
     RequestedScope,
@@ -179,7 +181,48 @@ class DocumentJobAuthorization:
         return authorize
 
 
+def verify_classification(
+    session: Session, tenant_id: UUID, knowledge_base_id: UUID, artifact_id: UUID, version_id: UUID
+) -> None:
+    """F0014 G0 R14: the submitter keyed a classification by the minted artifact and
+    version IDs; publication fails closed when they disagree with the manifest."""
+    if not document_store.classification_matches_artifact(
+        session, (tenant_id, knowledge_base_id), artifact_id, version_id
+    ):
+        raise ArtifactIntegrityError("classification identity mismatch")
+
+
+def _selection_binding(session: Session, lease: JobLease, result: object) -> UUID | None:
+    """F0014-S0005 AC4 (ADR-0085 D4): a selected job's run must carry exactly the
+    selection's extraction binding. Legacy payloads have no selection and keep their
+    free-text profile pair (no backfill)."""
+    reference = lease.payload.get("profile_selection_id")
+    if reference is None:
+        return None
+    selection = document_store.selection(session, UUID(reference))
+    configuration = result.run_configuration  # type: ignore[attr-defined]
+    if (
+        selection is None
+        or (selection.tenant_id, selection.knowledge_base_id)
+        != (lease.tenant_id, lease.knowledge_base_id)
+        or selection.outcome != "SELECTED"
+        or selection.job_mode != "INTERPRET"
+        or selection.job_id != lease.job_id
+        or selection.extraction_ref != f"{configuration.profile_id}@{configuration.profile_version}"
+        or (selection.extraction_schema_sha256 or "").strip() != configuration.schema_hash
+    ):
+        raise ArtifactIntegrityError("interpretation profile mismatch")
+    return selection.id
+
+
 def _register_artifact(session: Session, manifest: ArtifactManifest) -> None:
+    verify_classification(
+        session,
+        manifest.tenant_id,
+        manifest.knowledge_base_id,
+        manifest.artifact_id,
+        manifest.version_id,
+    )
     source = session.get(SourceDocument, manifest.document_id)
     if source is None:
         source = SourceDocument(
@@ -362,6 +405,7 @@ class DocumentResultImporter:
                 # run with a pending outbox is not a retry of this transaction.
                 if session.get(SemanticInterpretationRun, run_id) is not None:
                     raise ArtifactIntegrityError("run already imported outside this outbox")
+                selection_id = _selection_binding(session, lease, result)
                 config = result.run_configuration.model_dump(mode="json")
                 config["graph_run"] = json.loads(files["metadata.json"])
                 session.add(
@@ -376,6 +420,7 @@ class DocumentResultImporter:
                         created_at=result.created_at,
                         tenant_id=manifest.tenant_id,
                         knowledge_base_id=manifest.knowledge_base_id,
+                        document_profile_selection_id=selection_id,
                     )
                 )
                 session.flush()
@@ -456,6 +501,11 @@ class DocumentResultImporter:
                             add_dependency_on_source=True,
                         )
                 session.flush()
+                # ADR-0085 D5: packages containing this version, after the run's rows,
+                # in this import transaction. A consequence of the authorized import.
+                document_packages.recompute_for_import(
+                    session, (manifest.tenant_id, manifest.knowledge_base_id), manifest.version_id
+                )
             conn.execute(
                 update(outbox)
                 .where(outbox.c.job_id == row["job_id"])

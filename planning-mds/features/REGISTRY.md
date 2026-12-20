@@ -30,7 +30,6 @@ Per §19 of the feature-evidence package contract. Retired features are registry
 <!-- generated:begin registry:planned -->
 | Feature ID | Name | Status | Phase | Folder |
 |------------|------|--------|-------|--------|
-| F0014 | Document Profile model | Planned | v0.1A | `F0014-document-profile-model/` |
 | F0015 | Extraction Profile compiler | Planned | v0.1A | `F0015-extraction-profile-compiler/` |
 | F0016 | Semantic interpretation runs | Planned | v0.1A | `F0016-semantic-interpretation-runs/` |
 | F0017 | Deterministic entity resolution | Planned | v0.1A | `F0017-deterministic-entity-resolution/` |
@@ -91,6 +90,7 @@ Per §19 of the feature-evidence package contract. Retired features are registry
 <!-- generated:begin registry:archived -->
 | Feature ID | Name | Archived Date | Evidence Reentry Date | Folder |
 |------------|------|---------------|-----------------------|--------|
+| F0014 | Document Profile model | 2026-12-19 |  | `archive/F0014-document-profile-model/` |
 | F0013 | Insurance Core GL ontology | 2026-12-12 |  | `archive/F0013-insurance-core-gl-ontology/` |
 | F0010 | Change/retraction semantics | 2026-11-30 |  | `archive/F0010-change-and-retraction-semantics/` |
 | F0021 | Native React semantic shell + OIDC/session contract and safe re-auth behavior | 2026-11-28 |  | `archive/F0021-native-react-semantic-shell-and-oidc-session/` |

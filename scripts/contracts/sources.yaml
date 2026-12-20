@@ -603,7 +603,7 @@ resources:
   version: '1'
   id: https://nebula.local/schemas/ontology-release-manifest-v1.schema.json
   source: planning-mds/schemas/ontology-release-manifest-v1.schema.json
-  source_sha256_at_design: cacc5ab8c5c145c056d03e4ffc1e0ea27b55ec0995ba8e84e54b9768918ea5e3
+  source_sha256_at_design: 3f16d71fc5a04eb53b22c1cb613f7cf315910678201109b6ab2e7cfb6623bdf8
   owner: ontology
   disposition: adopt
   consumer_entry_points:
@@ -626,7 +626,7 @@ resources:
   version: '1'
   id: https://nebula.local/schemas/ontology-impact-report-v1.schema.json
   source: planning-mds/schemas/ontology-impact-report-v1.schema.json
-  source_sha256_at_design: f52c5a82c554fc0bfa0b73ebc52b8d09931f7863dc9662b0ecf54ddd4ad94f51
+  source_sha256_at_design: aab7f5325e54605698693cb9439b73b65f4040aec57cb18633f56411847c29b1
   owner: ontology
   disposition: adopt
   consumer_entry_points:
@@ -785,6 +785,60 @@ resources:
   integration_notes: Positive and negative fixtures are in the feature's contract-examples.json (22 evaluation
     cases, 1 positive policy document). The policy function stays internal; the contract validates the
     table, the 14 refusal codes and the shared cases.
+- name: document-profile-authoring-v1
+  version: '1'
+  id: https://nebula.local/schemas/document-profile-authoring-v1.schema.json
+  source: planning-mds/schemas/document-profile-authoring-v1.schema.json
+  source_sha256_at_design: 3a4f190dedb7d21737ec6c9b825ff29cd7ccbd3206bb3f0107086e2b736cdb48
+  owner: ontology
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: brain_ontology.profiles.validate_profile
+    path: engine/packages/brain-ontology/src/brain_ontology/profiles.py
+    state: existing
+  compatibility_tests:
+  - path: engine/packages/brain-ontology/tests/test_f0014_profiles.py
+    state: existing
+  version_selector: authoring_schema is the constant document-profile-authoring/v1; any other value is
+    refused.
+  wire_profile: portable-json/v1
+  integration_notes: F0014 (ADR-0085 D1). Structure only; kind rules, conditional keys, code values,
+    module membership, overlap, route activation and version conflicts are checked in Python after
+    schema validation.
+- name: document-profile-read-v1
+  version: '1'
+  id: https://nebula.local/schemas/document-profile-read-v1.schema.json
+  source: planning-mds/schemas/document-profile-read-v1.schema.json
+  source_sha256_at_design: 242e76ce50f8eac3ff516d92ffb3392a271b532e4172771e013ffff3983ce9bc
+  owner: documents
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: brain_documents.reads.profile_view (GET /content/{artifactId}/profile)
+    path: engine/packages/brain-documents/src/brain_documents/reads.py
+    state: existing
+  compatibility_tests:
+  - path: engine/tests/integration/test_f0014_contracts.py
+    state: existing
+  version_selector: contract is the constant document-profile-read/v1.
+  wire_profile: portable-json/v1
+  integration_notes: F0014 (ADR-0085 D6). Observed route responses are validated against this resource.
+- name: package-completeness-v1
+  version: '1'
+  id: https://nebula.local/schemas/package-completeness-v1.schema.json
+  source: planning-mds/schemas/package-completeness-v1.schema.json
+  source_sha256_at_design: dbc4af4e44961cc2d399996e32e86b33c30a81e6515228b9fdcfc71599510bda
+  owner: documents
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: brain_documents.reads.package_view (GET /packages/{packageId})
+    path: engine/packages/brain-documents/src/brain_documents/reads.py
+    state: existing
+  compatibility_tests:
+  - path: engine/tests/integration/test_f0014_contracts.py
+    state: existing
+  version_selector: contract is the constant package-completeness/v1.
+  wire_profile: portable-json/v1
+  integration_notes: F0014 (ADR-0085 D5/D6). Observed route responses are validated against this resource.
 retained_boundaries:
 - name: authx-kernel
   reason: Internal F0002 server-derived identity/policy carrier, not public validation

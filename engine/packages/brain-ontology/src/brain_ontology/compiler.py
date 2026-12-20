@@ -5,7 +5,9 @@ files and, optionally, the predecessor lock directory. The compiler validates
 every module, resolves exact dependencies, checks identity against every
 committed lock, executes the `authoring`-stage constraints, builds the projection
 mapping and writes five files. The same sources give byte-identical output in
-any order on any machine.
+any order on any machine. A request with `profiles:` (F0014, ADR-0085 D1) also
+validates each document profile against the composed release and writes a sixth
+file, `profiles.json`; a request without it compiles exactly as before.
 """
 
 from __future__ import annotations
@@ -33,11 +35,21 @@ from brain_domain.ontology import (
 from brain_ontology import COMPILER_VERSION
 from brain_ontology.authoring import PROPERTY_KINDS, _Collector, load_yaml, validate_document
 from brain_ontology.errors import Code, CompileFailed, Issue
+from brain_ontology.profiles import (
+    Profile,
+    ReleaseView,
+    check_against_release,
+    check_overlaps,
+    check_version_conflicts,
+    committed_profiles,
+    load_profile_file,
+)
 from brain_ontology.rdf_export import to_jsonld, to_turtle, triples
 from brain_ontology.semantics import closure
 
 MANIFEST_REF = ContractRef("ontology-release-manifest-v1", "1")
 MAPPING_VERSION = "nebula-age-mapping/v1"
+PROFILES_CONTRACT = "document-profile-lock/v1"
 NORMALIZED_CONTRACT = "ontology-release-normalized/v1"
 REQUIRED_CONTEXT = (
     "tenant_id",
@@ -72,19 +84,24 @@ class CompiledRelease:
     projection: dict[str, Any]
     turtle: str
     jsonld: str
+    # F0014: present only when the request lists profiles; keeps older releases byte-identical.
+    profiles: dict[str, Any] | None = None
 
     @property
     def release_ref(self) -> str:
         return str(self.manifest["release_ref"])
 
     def files(self) -> dict[str, bytes]:
-        return {
+        files = {
             "manifest.json": dump_json(self.manifest),
             "normalized.json": dump_json(self.normalized),
             "projection-mapping.json": dump_json(self.projection),
             "release.ttl": self.turtle.encode("utf-8"),
             "release.jsonld": self.jsonld.encode("utf-8"),
         }
+        if self.profiles is not None:
+            files["profiles.json"] = dump_json(self.profiles)
+        return files
 
 
 def dump_json(value: Any) -> bytes:
@@ -408,6 +425,10 @@ def _request(path: Path, root: Path) -> tuple[dict[str, Any], list[Issue]]:
                 )
             )
         return {}, issues
+    if "profiles" in data and not isinstance(data["profiles"], list):
+        issues.append(
+            Issue(out.file, "$.profiles", Code.RELEASE_REQUEST_INVALID.value, "profiles is a list")
+        )
     for key, kind in (("name", str), ("sequence", int), ("modules", list)):
         if not isinstance(data.get(key), kind):
             issues.append(
@@ -598,8 +619,40 @@ def compile_release(request_path: Path, *, root: Path) -> CompiledRelease:
     issues += run_authoring_constraints(terms, constraints)
     projection, uncovered = build_projection(normalized, terms)
     issues += uncovered
+
+    # 4a. Document profiles against the composed release (F0014-S0003 AC2/AC3).
+    profiles: list[Profile] = []
+    if "profiles" in request:
+        view = ReleaseView(
+            modules=frozenset(n["module"]["id"] for _, n in normalized),
+            terms=terms,
+            constraints=frozenset(c["id"] for _, c in constraints),
+        )
+        for entry in request["profiles"]:
+            path = (base / entry).resolve() if not Path(entry).is_absolute() else Path(entry)
+            loaded_profile = load_profile_file(path, repo_root=root)
+            issues.extend(loaded_profile.issues)
+            if loaded_profile.ok and loaded_profile.profile is not None:
+                profiles.append(loaded_profile.profile)
+                issues.extend(check_against_release(loaded_profile.profile, view))
+        issues += check_overlaps(profiles)
+        # Every committed lock, this release's own included (ADR-0085 D1, S0003 AC3): a
+        # profile already locked at a version cannot change content in an in-place
+        # rebuild. An unchanged rebuild matches its own lock's digests (ARC-F14-01).
+        issues += check_version_conflicts(profiles, committed_profiles(root))
     if issues:
         raise CompileFailed(issues)
+    profile_rows = [
+        {
+            "ref": p.ref,
+            "id": p.id,
+            "version": p.version,
+            "kind": p.kind,
+            "digest": p.digest,
+            "normalized": p.normalized,
+        }
+        for p in sorted(profiles, key=lambda p: p.ref)
+    ]
 
     # 5. Manifest (S0004 AC3) and outputs.
     term_rows = [
@@ -652,8 +705,22 @@ def compile_release(request_path: Path, *, root: Path) -> CompiledRelease:
             "digest": sha256_jcs(projection),
             "required_context": list(REQUIRED_CONTEXT),
         },
-        "artifact_slots": {"profiles": [], "templates": [], "compiler": [], "validation": []},
+        "artifact_slots": {
+            "profiles": [{"ref": r["ref"], "digest": r["digest"]} for r in profile_rows],
+            "templates": [],
+            "compiler": [],
+            "validation": [],
+        },
     }
+    profiles_lock: dict[str, Any] | None = None
+    if "profiles" in request:
+        profiles_lock = {
+            "contract": PROFILES_CONTRACT,
+            "name": request["name"],
+            "sequence": request["sequence"],
+            "profiles": profile_rows,
+        }
+        manifest["profiles_digest"] = sha256_jcs(profile_rows)
     digest = manifest_digest(manifest)
     manifest["manifest_digest"] = digest
     manifest["release_ref"] = release_ref_for(digest)
@@ -699,6 +766,7 @@ def compile_release(request_path: Path, *, root: Path) -> CompiledRelease:
         projection=projection,
         turtle=to_turtle(rows),
         jsonld=to_jsonld(rows),
+        profiles=profiles_lock,
     )
 
 

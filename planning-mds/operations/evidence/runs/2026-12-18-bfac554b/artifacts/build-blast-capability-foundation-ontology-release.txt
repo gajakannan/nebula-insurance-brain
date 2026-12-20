@@ -1,0 +1,135 @@
+{
+  "query": {
+    "node": "capability:foundation-ontology-release"
+  },
+  "direct_nodes": [
+    "capability:foundation-ontology-release"
+  ],
+  "neighbor_nodes": [],
+  "impacted_by_type": {
+    "capability": [
+      "capability:foundation-ontology-release"
+    ]
+  },
+  "features": [
+    {
+      "id": "feature:F0012",
+      "path": "planning-mds/features/archive/F0012-foundation-ontology",
+      "status": "archived-done"
+    },
+    {
+      "id": "feature:F0013",
+      "path": "planning-mds/features/archive/F0013-insurance-core-gl-ontology",
+      "status": "archived-done"
+    },
+    {
+      "id": "feature:F0014",
+      "path": "planning-mds/features/F0014-document-profile-model",
+      "status": "planned"
+    }
+  ],
+  "stories": [
+    {
+      "id": "story:F0012-S0001",
+      "path": "planning-mds/features/archive/F0012-foundation-ontology/F0012-S0001-validate-foundation-module-authoring.md"
+    },
+    {
+      "id": "story:F0012-S0002",
+      "path": "planning-mds/features/archive/F0012-foundation-ontology/F0012-S0002-assign-stable-term-identities.md"
+    },
+    {
+      "id": "story:F0012-S0007",
+      "path": "planning-mds/features/archive/F0012-foundation-ontology/F0012-S0007-prove-reproducible-release-delivery.md"
+    },
+    {
+      "id": "story:F0013-S0006",
+      "path": "planning-mds/features/archive/F0013-insurance-core-gl-ontology/F0013-S0006-compile-install-and-activate-gl-release.md"
+    },
+    {
+      "id": "story:F0014-S0003",
+      "path": "planning-mds/features/F0014-document-profile-model/F0014-S0003-release-profiles-with-an-exact-ontology-release.md"
+    }
+  ],
+  "indirect_features": [],
+  "indirect_stories": [],
+  "policy_rules": [
+    "policy_rule:ontology-release-activate",
+    "policy_rule:ontology-release-install",
+    "policy_rule:ontology-release-read",
+    "policy_rule:ontology-release-review"
+  ],
+  "code_bindings": {
+    "capability:foundation-ontology-release": {
+      "backend": [
+        "engine/packages/brain-domain/src/brain_domain/ontology.py",
+        "engine/packages/brain-ontology/src/brain_ontology/__init__.py",
+        "engine/packages/brain-ontology/src/brain_ontology/authoring.py",
+        "engine/packages/brain-ontology/src/brain_ontology/cli.py",
+        "engine/packages/brain-ontology/src/brain_ontology/compiler.py",
+        "engine/packages/brain-ontology/src/brain_ontology/errors.py",
+        "engine/packages/brain-ontology/src/brain_ontology/rdf_export.py",
+        "engine/packages/brain-ontology/src/brain_ontology/runtime.py",
+        "engine/packages/brain-ontology/src/brain_ontology/service.py",
+        "engine/packages/brain-persistence/src/brain_persistence/ontology_models.py",
+        "engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py"
+      ],
+      "content": [
+        "ontology/modules/foundation/changes.yaml",
+        "ontology/modules/foundation/module.yaml",
+        "ontology/releases/foundation/1/manifest.json",
+        "ontology/releases/foundation/1/normalized.json",
+        "ontology/releases/foundation/1/projection-mapping.json",
+        "ontology/releases/foundation/1/release.jsonld",
+        "ontology/releases/foundation/1/release.ttl",
+        "ontology/releases/foundation/1/release.yaml"
+      ],
+      "tests": [
+        "engine/packages/brain-ontology/tests/test_authoring.py",
+        "engine/packages/brain-ontology/tests/test_cli.py",
+        "engine/packages/brain-ontology/tests/test_compiler.py",
+        "engine/tests/fixtures/ontology.py",
+        "engine/tests/integration/test_ontology_release_install.py"
+      ],
+      "validation": [
+        "scripts/validation/build_foundation_examples.py"
+      ]
+    }
+  },
+  "resolved_files": [
+    "engine/packages/brain-domain/src/brain_domain/ontology.py",
+    "engine/packages/brain-ontology/src/brain_ontology/__init__.py",
+    "engine/packages/brain-ontology/src/brain_ontology/authoring.py",
+    "engine/packages/brain-ontology/src/brain_ontology/cli.py",
+    "engine/packages/brain-ontology/src/brain_ontology/compiler.py",
+    "engine/packages/brain-ontology/src/brain_ontology/errors.py",
+    "engine/packages/brain-ontology/src/brain_ontology/rdf_export.py",
+    "engine/packages/brain-ontology/src/brain_ontology/runtime.py",
+    "engine/packages/brain-ontology/src/brain_ontology/service.py",
+    "engine/packages/brain-ontology/tests/test_authoring.py",
+    "engine/packages/brain-ontology/tests/test_cli.py",
+    "engine/packages/brain-ontology/tests/test_compiler.py",
+    "engine/packages/brain-persistence/src/brain_persistence/ontology_models.py",
+    "engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py",
+    "engine/tests/fixtures/ontology.py",
+    "engine/tests/integration/test_ontology_release_install.py",
+    "ontology/modules/foundation/changes.yaml",
+    "ontology/modules/foundation/module.yaml",
+    "ontology/releases/foundation/1/manifest.json",
+    "ontology/releases/foundation/1/normalized.json",
+    "ontology/releases/foundation/1/projection-mapping.json",
+    "ontology/releases/foundation/1/release.jsonld",
+    "ontology/releases/foundation/1/release.ttl",
+    "ontology/releases/foundation/1/release.yaml",
+    "scripts/validation/build_foundation_examples.py"
+  ],
+  "summary": {
+    "direct_node_count": 1,
+    "neighbor_node_count": 0,
+    "feature_count": 3,
+    "indirect_feature_count": 0,
+    "story_count": 5,
+    "indirect_story_count": 0,
+    "policy_rule_count": 4,
+    "resolved_file_count": 25
+  }
+}

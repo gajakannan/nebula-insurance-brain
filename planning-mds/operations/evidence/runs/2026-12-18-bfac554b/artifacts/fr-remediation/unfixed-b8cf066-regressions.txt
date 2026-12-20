@@ -1,0 +1,178 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+___________ test_s0003_ac3_in_place_rebuild_refuses_changed_profile ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-app/pytest-0/test_s0003_ac3_in_place_rebuil0')
+
+    def test_s0003_ac3_in_place_rebuild_refuses_changed_profile(tmp_path: Path) -> None:
+        """ARC-F14-01: rebuilding a release through its own request, in its own directory,
+        keeps that release's committed lock in the version history, so a changed profile at
+        the same version is refused, while an unchanged rebuild stays byte-identical."""
+        root = tmp_path / "repo"
+        for tree in ("ontology", "profiles"):
+            shutil.copytree(REPO / tree, root / tree)
+        cited: set[str] = set()
+        for source in [*(REPO / "ontology").rglob("*.yaml"), *PROFILES.glob("*.yaml")]:
+            cited.update(re.findall(r"planning-mds/[^\s'\"#)\]]+", source.read_text("utf-8")))
+        for ref in sorted(cited):
+            origin, target = REPO / ref, root / ref
+            if origin.is_dir():
+                shutil.copytree(origin, target, dirs_exist_ok=True)
+            elif origin.is_file():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(origin, target)
+        release = root / "ontology" / "releases" / "insurance-documents" / "1" / "release.yaml"
+        unchanged = compile_release(release, root=root)
+        assert check_release(unchanged, release.parent, file="insurance-documents") == []
+        profile = root / "profiles" / "documents" / "gl-coverage-form.v1.yaml"
+        data = yaml.safe_load(profile.read_text(encoding="utf-8"))
+        data["profile"]["label"] = "GL coverage form (edited)"
+        profile.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+>       with pytest.raises(CompileFailed) as failed:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CompileFailed
+
+packages/brain-ontology/tests/test_f0014_profiles.py:390: Failed
+_____________________ test_s0007_ac3_not_found_is_uniform ______________________
+
+docs_world = <engine.tests.fixtures.documents.DocumentsWorld object at 0x7fd88b17d6a0>
+
+    async def test_s0007_ac3_not_found_is_uniform(docs_world: Any) -> None:
+        w = docs_world
+        await w.ready()
+        dec = w.artifact(w.a)
+        secret = w.artifact(w.a, classifications=["restricted"])
+        w.declare(dec, dx.DECLARATIONS, dx.GL)
+        w.declare(secret, dx.COVERAGE_FORM, dx.GL, form="iso:form-number:CG 00 01")
+        open_pkg = w.package([dec]).package_id
+        mixed = w.package([dec, secret], policy="naic:policy-number:GL-2").package_id
+        outsider = w.reader_b
+        limited = _limited_member(w)
+        assert (await _get(w, limited, f"/packages/{open_pkg}")).status_code == 200
+        cases = [
+            (outsider, f"/content/{dec}/profile"),
+            (outsider, f"/packages/{open_pkg}"),
+            (limited, f"/packages/{mixed}"),  # one member is denied (R6)
+            (limited, f"/content/{secret}/profile"),
+            (w.member, f"/packages/{uuid4()}"),
+            (w.member, f"/content/{uuid4()}/profile"),
+            (w.steward_c, f"/packages/{open_pkg}"),
+        ]
+        bodies = []
+        for principal, path in cases:
+            response = await _get(w, principal, path)
+            assert response.status_code == 404, (path, response.text)
+            body = response.json()
+            body.pop("instance", None)
+            body.pop("traceId", None)  # per request by design
+            bodies.append(body)
+        assert all(b == bodies[0] for b in bodies), [sorted(b.items()) for b in bodies]
+        for text in ("CG 00 01", "coverage-form", "declarations", "EX-"):
+            assert all(text not in str(b) for b in bodies)
+        assert (await _get(w, w.member, f"/packages/{open_pkg}")).status_code == 200
+        async with w.release_client(w.member) as client:
+            assert (await client.post(f"/packages/{open_pkg}")).status_code == 405
+            assert (await client.delete(f"/content/{dec}/profile")).status_code == 405
+        for path in ("/packages/not-a-uuid", "/content/not-a-uuid/profile"):
+            # ARC-F14-02: the documented sanitized 400, with no validation detail or echo.
+            async with w.release_client(w.member) as client:
+                malformed = await client.get(path)
+>           assert malformed.status_code == 400, (path, malformed.text)
+E           AssertionError: ('/packages/not-a-uuid', '{"type":"about:blank","title":"Request Validation Failed","status":422,"detail":"[{\'type\':...1\'}}]","instance":"/packages/not-a-uuid","code":"validation_error","traceId":"27b00131-dedb-43eb-a065-67051c770cc7"}')
+E           assert 422 == 400
+E            +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/integration/test_f0014_documents.py:642: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, content and interpretation
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, principals audit and review
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, fact slots and commits
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Fenced document jobs and a completion outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, F0002 tenancy and AuthX substrate — expand (ADR-0061/0062).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, F0002 tenancy and AuthX — validate and constrain (ADR-0061).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, F0002 database safeguards (BLUEPRINT §4.11; operator scope amendment at G4, 2026-09-28).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, F0004 additive content contracts, indexes and append-only date history.
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, F0005 expand-only failure reason on document job events.
+INFO  [alembic.runtime.migration] Running upgrade 0009 -> 0010, F0005 expand-only: four more job failure reasons (Code Review H1/M1, 2026-10-27).
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, F0006 additive versioned assertion semantics and immutable evidence.
+INFO  [alembic.runtime.migration] Running upgrade 0011 -> 0012, F0007 FactSlot identity: additive identity columns and qualifier rows (ADR-0077 D8).
+INFO  [alembic.runtime.migration] 0012 preflight: uq_fact_slot_owner present; 0 legacy fact_slot rows kept
+INFO  [alembic.runtime.migration] Running upgrade 0012 -> 0013, Require a complete legacy/v1 FactSlot identity shape (F0007 review FR-H2).
+INFO  [alembic.runtime.migration] 0013 identity guard installed; existing FactSlot rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0013 -> 0014, F0008 fact-temporal/v1 contract and close-only immutability (ADR-0078).
+INFO  [alembic.runtime.migration] 0014 fact-temporal/v1 contract installed; 0 existing versions kept legacy
+INFO  [alembic.runtime.migration] Running upgrade 0014 -> 0015, F0008 review remediation: split lineage stays within one slot (FR-ARCH-L2).
+INFO  [alembic.runtime.migration] 0015 split-lineage same-slot guard installed
+INFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, F0009 provenance hooks: learning reservations and refused review submissions.
+INFO  [alembic.runtime.migration] 0016 F0009 provenance hooks installed; existing decisions keep a NULL marker
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, F0012 ontology releases: immutable release records and append-only selection.
+INFO  [alembic.runtime.migration] 0017 F0012 ontology release tables installed; no existing row touched
+INFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, F0021 browser sessions: login attempts, sessions, session events and the rejection throttle.
+INFO  [alembic.runtime.migration] Running upgrade 0018 -> 0019, F0010 change reasons: a CHECK guards the stored vocabulary (Proposed ADR-0083 D6).
+INFO  [alembic.runtime.migration] 0019 change-reason CHECK installed; existing rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0019 -> 0020, F0014 document profiles, declared classification, selection and package completeness.
+INFO  [alembic.runtime.migration] 0020 F0014 document profile tables installed; no existing row touched
+_______________ test_s0007_ac3_member_added_mid_read_never_leaks _______________
+
+docs_world = <engine.tests.fixtures.documents.DocumentsWorld object at 0x7fd889fc5450>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd88b1f5d00>
+
+    async def test_s0007_ac3_member_added_mid_read_never_leaks(
+        docs_world: Any, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """SEC-FR14-01: a restricted member committed between member discovery and the body
+        load never appears in the response; the next read sees it and is denied."""
+        w = docs_world
+        await w.ready()
+        dec = w.artifact(w.a)
+        secret = w.artifact(w.a, classifications=["restricted"])
+        w.declare(dec, dx.DECLARATIONS, dx.GL)
+        w.declare(secret, dx.COVERAGE_FORM, dx.GL, form="iso:form-number:CG 00 01")
+        pkg = w.package([dec]).package_id
+        limited = _limited_member(w)
+        from brain_documents import reads
+    
+>       discover = reads.package_read_snapshot
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'brain_documents.reads' has no attribute 'package_read_snapshot'
+
+tests/integration/test_f0014_documents.py:663: AttributeError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, content and interpretation
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, principals audit and review
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, fact slots and commits
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Fenced document jobs and a completion outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, F0002 tenancy and AuthX substrate — expand (ADR-0061/0062).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, F0002 tenancy and AuthX — validate and constrain (ADR-0061).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, F0002 database safeguards (BLUEPRINT §4.11; operator scope amendment at G4, 2026-09-28).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, F0004 additive content contracts, indexes and append-only date history.
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, F0005 expand-only failure reason on document job events.
+INFO  [alembic.runtime.migration] Running upgrade 0009 -> 0010, F0005 expand-only: four more job failure reasons (Code Review H1/M1, 2026-10-27).
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, F0006 additive versioned assertion semantics and immutable evidence.
+INFO  [alembic.runtime.migration] Running upgrade 0011 -> 0012, F0007 FactSlot identity: additive identity columns and qualifier rows (ADR-0077 D8).
+INFO  [alembic.runtime.migration] 0012 preflight: uq_fact_slot_owner present; 0 legacy fact_slot rows kept
+INFO  [alembic.runtime.migration] Running upgrade 0012 -> 0013, Require a complete legacy/v1 FactSlot identity shape (F0007 review FR-H2).
+INFO  [alembic.runtime.migration] 0013 identity guard installed; existing FactSlot rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0013 -> 0014, F0008 fact-temporal/v1 contract and close-only immutability (ADR-0078).
+INFO  [alembic.runtime.migration] 0014 fact-temporal/v1 contract installed; 0 existing versions kept legacy
+INFO  [alembic.runtime.migration] Running upgrade 0014 -> 0015, F0008 review remediation: split lineage stays within one slot (FR-ARCH-L2).
+INFO  [alembic.runtime.migration] 0015 split-lineage same-slot guard installed
+INFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, F0009 provenance hooks: learning reservations and refused review submissions.
+INFO  [alembic.runtime.migration] 0016 F0009 provenance hooks installed; existing decisions keep a NULL marker
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, F0012 ontology releases: immutable release records and append-only selection.
+INFO  [alembic.runtime.migration] 0017 F0012 ontology release tables installed; no existing row touched
+INFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, F0021 browser sessions: login attempts, sessions, session events and the rejection throttle.
+INFO  [alembic.runtime.migration] Running upgrade 0018 -> 0019, F0010 change reasons: a CHECK guards the stored vocabulary (Proposed ADR-0083 D6).
+INFO  [alembic.runtime.migration] 0019 change-reason CHECK installed; existing rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0019 -> 0020, F0014 document profiles, declared classification, selection and package completeness.
+INFO  [alembic.runtime.migration] 0020 F0014 document profile tables installed; no existing row touched
+=========================== short test summary info ============================
+FAILED packages/brain-ontology/tests/test_f0014_profiles.py::test_s0003_ac3_in_place_rebuild_refuses_changed_profile
+FAILED tests/integration/test_f0014_documents.py::test_s0007_ac3_not_found_is_uniform
+FAILED tests/integration/test_f0014_documents.py::test_s0007_ac3_member_added_mid_read_never_leaks
+3 failed, 59 deselected in 4.06s
+exit=1

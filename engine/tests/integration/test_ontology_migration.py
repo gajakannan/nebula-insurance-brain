@@ -42,6 +42,13 @@ LATER_TABLES = {
     "browser_session",
     "session_event",
     "credential_rejection_window",
+    # F0014 (migration 0020) tables.
+    "document_profile",
+    "document_classification",
+    "document_profile_selection",
+    "document_package",
+    "document_package_member",
+    "package_completeness_result",
 }
 
 
@@ -60,9 +67,12 @@ def checksums(url: str) -> dict[str, tuple[int, str]]:
             if table in ONTOLOGY or table in LATER_TABLES:
                 continue
             count, digest = connection.execute(
+                # 0018 adds display_name and 0020 a nullable run column; neither
+                # existing value changes, so both keys are excluded from the digest.
                 "SELECT count(*), md5(coalesce(string_agg("
-                "(to_jsonb(t) - 'display_name')::text, '|' "
-                "ORDER BY (to_jsonb(t) - 'display_name')::text), '')) "
+                "(to_jsonb(t) - 'display_name' - 'document_profile_selection_id')::text, '|' "
+                "ORDER BY (to_jsonb(t) - 'display_name' - 'document_profile_selection_id')::text"
+                "), '')) "
                 f"FROM {table} t"
             ).fetchone()
             out[table] = (count, digest)

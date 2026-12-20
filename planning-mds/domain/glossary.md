@@ -49,7 +49,15 @@ This glossary keeps the semantic kernel vocabulary and the insurance vocabulary 
 
 ### Document Profile
 **Type:** Entity
-**Definition:** Declares a document's type plus business context and selects which ontology modules and extraction profiles apply (7, ADR-0014)
+**Definition:** Declares a document's type plus business context and selects which ontology modules and extraction profiles apply (7, ADR-0014). F0014: a released, versioned artifact of an ontology release (`document` or `package` kind), selectable only while that release is active ([EX-DOCPROF-001](../examples/document-profiles.md#ex-docprof-001--document-profile); ADR-0085 D1).
+
+### Document Classification Assertion
+**Type:** Entity
+**Definition:** The trusted submitter's declared document kind, line of business and form identity for one document version (basis `DECLARED`); append-only, corrected only by a superseding record with change reason `corrected` ([EX-DOCPROF-002](../examples/document-profiles.md#ex-docprof-002--document-classification-assertion); F0014-S0004; ADR-0085 D3).
+
+### Profile Selection
+**Type:** Entity
+**Definition:** The one released profile chosen from a submission's classification, with its resolved modules and job mode (`INTERPRET` or `CONTENT_ONLY`), or a recorded refusal (`NO_PROFILE`, `AMBIGUOUS_PROFILE`); verified at lease, never reselected ([EX-DOCPROF-003](../examples/document-profiles.md#ex-docprof-003--profile-selection); F0014-S0005; ADR-0085 D4).
 
 ### Extraction Profile
 **Type:** Entity
@@ -453,7 +461,7 @@ The state of a FactSlot answer, kept separate from its value: `NOT_PROCESSED`, `
 
 ### Package completeness
 
-The comparison between the forms, pages and attachments a document profile expects and those actually received. A missing expected component makes the package `INCOMPLETE`; it never creates a negative fact (EX-OWN-002; ADR-0039; F0013/F0014/F0023).
+The comparison between the forms, pages and attachments a document profile expects and those actually received. A missing expected component makes the package `INCOMPLETE`; it never creates a negative fact (EX-OWN-002; ADR-0039; F0013/F0014/F0023). F0014 records it as append-only, sequenced metadata (`COMPLETE`, `INCOMPLETE`, `UNDETERMINED` with a named reason), recomputed on declaration, member addition, run import and classification correction, never on read ([EX-DOCPROF-004](../examples/document-profiles.md#ex-docprof-004--package-completeness); ADR-0085 D5).
 
 ### Qualified money
 

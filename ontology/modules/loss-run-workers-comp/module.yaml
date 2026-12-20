@@ -1,0 +1,25 @@
+# F0014 authored vocabulary-only module (ADR-0085 D2); from planning-mds/features/archive/F0014-document-profile-model/vocabulary-module-design.yaml.
+authoring_schema: ontology-module-authoring/v1
+module:
+  id: loss-run-workers-comp
+  version: 1
+  predicate_namespace: lrw
+  dependencies:
+  - foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020
+  - insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5
+  - loss-run@1#sha256:eff866050d96c2c66f6e1e4efb93a5f86ea7d7497347d6b06b5b69925db99ec0
+  - loss-run-casualty@1#sha256:8d4764eeee74d99ee62a035dfbff88514a719ba88f59423b4d7ac9a0b810d341
+terms:
+- id: insurance.loss-run.workers-comp.claim
+  kind: class
+  labels:
+    en-US: Workers compensation claim
+  definition: 'A loss-run claim entry under workers compensation; loaded only when a casualty loss run declares
+    that line of business (master blueprint section 83). Declared vocabulary only: F0014 assigns no predicate, constraint
+    or projection.'
+  parents:
+  - insurance.loss-run.claim-entry
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md

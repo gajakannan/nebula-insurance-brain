@@ -984,9 +984,9 @@ features:
       - schema:ontology-impact-report-v1
       - schema:ontology-module-authoring-v1
       - schema:ontology-release-manifest-v1
-  - status: planned
+  - status: archived-done
     id: feature:F0014
-    path: planning-mds/features/F0014-document-profile-model
+    path: planning-mds/features/archive/F0014-document-profile-model
     affects:
       - capability:authorization-enforcement
       - capability:document-profile-release
@@ -995,6 +995,8 @@ features:
       - capability:package-completeness
       - capability:parse-once-content-artifact
       - capability:semantic-interpretation-run
+      - endpoint:content-artifact-profile-get
+      - endpoint:package-completeness-get
       - entity:content-artifact
       - entity:document-classification
       - entity:document-package
@@ -1047,10 +1049,13 @@ features:
         (approve-phase-a, approve-phase-b). ADR-0085 remains Proposed; a fresh plan-review precedes the
         feature action.'
     uses_schema:
+      - schema:document-profile-authoring-v1
+      - schema:document-profile-read-v1
       - schema:interpretation-result
       - schema:ontology-impact-report-v1
       - schema:ontology-module-authoring-v1
       - schema:ontology-release-manifest-v1
+      - schema:package-completeness-v1
       - schema:scoped-identifier-v1
   - status: planned
     id: feature:F0015
@@ -2316,7 +2321,7 @@ stories:
       - schema:ontology-release-manifest-v1
   - id: story:F0014-S0001
     feature: feature:F0014
-    path: planning-mds/features/F0014-document-profile-model/F0014-S0001-author-and-validate-document-profiles.md
+    path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0001-author-and-validate-document-profiles.md
     affects:
       - capability:document-profile-release
       - entity:document-profile
@@ -2325,10 +2330,11 @@ stories:
       - adr:0063
       - adr:0085
     uses_schema:
+      - schema:document-profile-authoring-v1
       - schema:ontology-module-authoring-v1
   - id: story:F0014-S0002
     feature: feature:F0014
-    path: planning-mds/features/F0014-document-profile-model/F0014-S0002-author-vocabulary-only-loss-run-modules.md
+    path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0002-author-vocabulary-only-loss-run-modules.md
     affects:
       - capability:document-profile-release
       - entity:ontology-release
@@ -2340,7 +2346,7 @@ stories:
       - schema:ontology-module-authoring-v1
   - id: story:F0014-S0003
     feature: feature:F0014
-    path: planning-mds/features/F0014-document-profile-model/F0014-S0003-release-profiles-with-an-exact-ontology-release.md
+    path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0003-release-profiles-with-an-exact-ontology-release.md
     affects:
       - capability:document-profile-release
       - capability:foundation-ontology-release
@@ -2355,7 +2361,7 @@ stories:
       - schema:ontology-release-manifest-v1
   - id: story:F0014-S0004
     feature: feature:F0014
-    path: planning-mds/features/F0014-document-profile-model/F0014-S0004-declare-document-classification-at-intake.md
+    path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0004-declare-document-classification-at-intake.md
     affects:
       - capability:document-profile-selection
       - capability:package-completeness
@@ -2369,7 +2375,7 @@ stories:
       - schema:scoped-identifier-v1
   - id: story:F0014-S0005
     feature: feature:F0014
-    path: planning-mds/features/F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md
+    path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0005-select-one-released-profile-before-extraction.md
     affects:
       - capability:document-profile-selection
       - capability:parse-once-content-artifact
@@ -2385,7 +2391,7 @@ stories:
       - schema:interpretation-result
   - id: story:F0014-S0006
     feature: feature:F0014
-    path: planning-mds/features/F0014-document-profile-model/F0014-S0006-record-expected-versus-received-package-components.md
+    path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0006-record-expected-versus-received-package-components.md
     affects:
       - capability:authorization-enforcement
       - capability:package-completeness
@@ -2400,17 +2406,22 @@ stories:
       - schema:scoped-identifier-v1
   - id: story:F0014-S0007
     feature: feature:F0014
-    path: planning-mds/features/F0014-document-profile-model/F0014-S0007-read-profile-selection-and-package-completeness.md
+    path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0007-read-profile-selection-and-package-completeness.md
     affects:
       - capability:authorization-enforcement
       - capability:document-profile-selection
       - capability:package-completeness
+      - endpoint:content-artifact-profile-get
+      - endpoint:package-completeness-get
     governed_by:
       - adr:0039
       - adr:0085
+    uses_schema:
+      - schema:document-profile-read-v1
+      - schema:package-completeness-v1
   - id: story:F0014-S0008
     feature: feature:F0014
-    path: planning-mds/features/F0014-document-profile-model/F0014-S0008-prove-profile-cases-and-reproducible-delivery.md
+    path: planning-mds/features/archive/F0014-document-profile-model/F0014-S0008-prove-profile-cases-and-reproducible-delivery.md
     affects:
       - capability:document-profile-release
       - capability:document-profile-selection

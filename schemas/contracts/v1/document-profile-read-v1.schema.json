@@ -1,0 +1,358 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/document-profile-read-v1.schema.json",
+  "title": "Document profile read v1",
+  "description": "F0014-S0007 AC1 (ADR-0085 D6): an artifact's current declared classification, its supersession history (oldest first) and every recorded selection or refusal. Recorded rows only; reading never reselects.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "artifact_id",
+    "classification",
+    "classification_history",
+    "selections",
+    "package_ids"
+  ],
+  "properties": {
+    "contract": {
+      "const": "document-profile-read/v1"
+    },
+    "artifact_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "classification": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/classification"
+        }
+      ]
+    },
+    "classification_history": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/classification"
+      }
+    },
+    "selections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/selection"
+      }
+    },
+    "package_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "scheme",
+        "identifier_type",
+        "value",
+        "normalized_value"
+      ],
+      "properties": {
+        "type": {
+          "const": "identifier"
+        },
+        "scheme": {
+          "type": "string",
+          "minLength": 1
+        },
+        "identifier_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "normalized_value": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "document_version_id",
+        "document_kind",
+        "line_of_business",
+        "form_identifier",
+        "form_edition",
+        "basis",
+        "release_ref",
+        "declared_by",
+        "attributed_to",
+        "supersedes",
+        "superseded_by",
+        "change_reason",
+        "rationale",
+        "recorded_at"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "document_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "document_kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9][a-z0-9-]*)+$"
+        },
+        "line_of_business": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9][a-z0-9-]*)+$"
+            }
+          ]
+        },
+        "form_identifier": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/identifier"
+            }
+          ]
+        },
+        "form_edition": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "basis": {
+          "const": "DECLARED"
+        },
+        "release_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^ontrel:sha256-[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "declared_by": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "attributed_to": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "uuid"
+            }
+          ]
+        },
+        "supersedes": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "uuid"
+            }
+          ]
+        },
+        "superseded_by": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "uuid"
+            }
+          ]
+        },
+        "change_reason": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "const": "corrected"
+            }
+          ]
+        },
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "outcome",
+        "reason",
+        "profile_ref",
+        "profile_digest",
+        "release_ref",
+        "job_mode",
+        "resolved_modules",
+        "extraction_ref",
+        "classification_id",
+        "job_id",
+        "recorded_at"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "outcome": {
+          "enum": [
+            "SELECTED",
+            "REJECTED"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "NO_ACTIVE_RELEASE",
+                "NO_PROFILE",
+                "AMBIGUOUS_PROFILE"
+              ]
+            }
+          ]
+        },
+        "profile_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,47}@[1-9][0-9]{0,5}$"
+            }
+          ]
+        },
+        "profile_digest": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "release_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^ontrel:sha256-[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "job_mode": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "INTERPRET",
+                "CONTENT_ONLY"
+              ]
+            }
+          ]
+        },
+        "resolved_modules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,47}$"
+          }
+        },
+        "extraction_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,47}@[1-9][0-9]{0,5}$"
+            }
+          ]
+        },
+        "classification_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "job_id": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "uuid"
+            }
+          ]
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

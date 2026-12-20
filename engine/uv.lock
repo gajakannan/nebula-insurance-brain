@@ -17,6 +17,7 @@ members = [
     "brain-assertions",
     "brain-content",
     "brain-contracts",
+    "brain-documents",
     "brain-domain",
     "brain-engine-workspace",
     "brain-factslots",
@@ -233,6 +234,7 @@ source = { editable = "apps/api" }
 dependencies = [
     { name = "brain-assertions" },
     { name = "brain-content" },
+    { name = "brain-documents" },
     { name = "brain-domain" },
     { name = "brain-factslots" },
     { name = "brain-persistence" },
@@ -251,6 +253,7 @@ dependencies = [
 requires-dist = [
     { name = "brain-assertions", editable = "packages/brain-assertions" },
     { name = "brain-content", editable = "packages/brain-content" },
+    { name = "brain-documents", editable = "packages/brain-documents" },
     { name = "brain-domain", editable = "packages/brain-domain" },
     { name = "brain-factslots", editable = "packages/brain-factslots" },
     { name = "brain-persistence", editable = "packages/brain-persistence" },
@@ -337,6 +340,34 @@ requires-dist = [
 ]
 
 [[package]]
+name = "brain-documents"
+version = "0.1.0"
+source = { editable = "packages/brain-documents" }
+dependencies = [
+    { name = "brain-domain" },
+    { name = "brain-ontology" },
+    { name = "brain-persistence" },
+    { name = "sqlalchemy" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-cov" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "brain-domain", editable = "packages/brain-domain" },
+    { name = "brain-ontology", editable = "packages/brain-ontology" },
+    { name = "brain-persistence", editable = "packages/brain-persistence" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-cov", marker = "extra == 'test'", specifier = ">=5.0" },
+    { name = "sqlalchemy", specifier = ">=2.0.52" },
+]
+provides-extras = ["test"]
+
+[[package]]
 name = "brain-domain"
 version = "0.1.0"
 source = { editable = "packages/brain-domain" }
@@ -362,6 +393,7 @@ dependencies = [
     { name = "brain-api" },
     { name = "brain-assertions" },
     { name = "brain-content" },
+    { name = "brain-documents" },
     { name = "brain-domain" },
     { name = "brain-factslots" },
     { name = "brain-ontology" },
@@ -400,6 +432,7 @@ requires-dist = [
     { name = "brain-api", editable = "apps/api" },
     { name = "brain-assertions", editable = "packages/brain-assertions" },
     { name = "brain-content", editable = "packages/brain-content" },
+    { name = "brain-documents", editable = "packages/brain-documents" },
     { name = "brain-domain", editable = "packages/brain-domain" },
     { name = "brain-factslots", editable = "packages/brain-factslots" },
     { name = "brain-ontology", editable = "packages/brain-ontology" },
@@ -693,6 +726,7 @@ dependencies = [
     { name = "asyncpg" },
     { name = "brain-content" },
     { name = "brain-contracts" },
+    { name = "brain-documents" },
     { name = "brain-jobs" },
     { name = "brain-persistence" },
     { name = "brain-review" },
@@ -715,6 +749,7 @@ requires-dist = [
     { name = "asyncpg", specifier = ">=0.30" },
     { name = "brain-content", editable = "packages/brain-content" },
     { name = "brain-contracts", editable = "packages/brain-contracts" },
+    { name = "brain-documents", editable = "packages/brain-documents" },
     { name = "brain-jobs", editable = "packages/brain-jobs" },
     { name = "brain-persistence", editable = "packages/brain-persistence" },
     { name = "brain-review", editable = "packages/brain-review" },

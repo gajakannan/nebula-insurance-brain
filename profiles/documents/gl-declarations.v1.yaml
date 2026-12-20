@@ -1,0 +1,27 @@
+# F0014 released document profile (ADR-0085 D1); from planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml.
+authoring_schema: document-profile-authoring/v1
+profile:
+  id: gl-declarations
+  version: 1
+  kind: document
+  label: GL declarations
+match:
+  document_kind:
+  - insurance.document-kind.declarations
+  line_of_business:
+  - insurance.line-of-business.general-liability
+modules:
+  base:
+  - foundation
+  - insurance-core
+  - general-liability
+  - insurance-documents
+sections:
+- id: declarations
+  interpretation_route: TEMPLATE
+extraction:
+  profile_ref: gl-limits-a@1
+  schema_sha256: 4782813dfa481a42b8ce5dbd4642593f797ae38483c0b429610bb5f71560ba95
+sources:
+- planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- profiles/extraction/gl-limits-a.yaml

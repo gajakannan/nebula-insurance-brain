@@ -1,0 +1,83 @@
+# F0014 authored vocabulary-only module (ADR-0085 D2); from planning-mds/features/archive/F0014-document-profile-model/vocabulary-module-design.yaml.
+authoring_schema: ontology-module-authoring/v1
+module:
+  id: loss-run-casualty
+  version: 1
+  predicate_namespace: lrc
+  dependencies:
+  - foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020
+  - insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5
+  - loss-run@1#sha256:eff866050d96c2c66f6e1e4efb93a5f86ea7d7497347d6b06b5b69925db99ec0
+terms:
+- id: insurance.loss-run.casualty.claimant
+  kind: class
+  labels:
+    en-US: Claimant
+  definition: 'The person or organization that makes a casualty claim (section 8 casualty extension). Declared vocabulary
+    only: F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.role
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.casualty.injury
+  kind: class
+  labels:
+    en-US: Injury
+  definition: 'Bodily injury reported on a casualty claim entry. Declared vocabulary only: F0014 assigns no predicate,
+    constraint or projection.'
+  parents:
+  - insurance.loss
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.casualty.attorney
+  kind: class
+  labels:
+    en-US: Attorney representation
+  definition: 'Representation of a claimant by an attorney, as reported on a casualty claim entry (master blueprint
+    section 84). Declared vocabulary only: F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.casualty.litigation
+  kind: class
+  labels:
+    en-US: Litigation
+  definition: 'A suit or legal proceeding reported for a casualty claim entry. Declared vocabulary only: F0014 assigns
+    no predicate, constraint or projection.'
+  parents:
+  - foundation.event
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.casualty.medical
+  kind: class
+  labels:
+    en-US: Medical
+  definition: 'Medical amounts or treatment reported for a casualty claim entry. Declared vocabulary only: F0014
+    assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.casualty.indemnity
+  kind: class
+  labels:
+    en-US: Indemnity
+  definition: 'Indemnity amounts paid or reserved for a casualty claim entry. Declared vocabulary only: F0014 assigns
+    no predicate, constraint or projection.'
+  parents:
+  - foundation.amount
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md

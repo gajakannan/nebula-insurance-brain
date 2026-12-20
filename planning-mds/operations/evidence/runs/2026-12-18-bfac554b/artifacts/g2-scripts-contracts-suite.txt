@@ -1,0 +1,29 @@
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 40%]
+........................................................................ [ 50%]
+........................................................................ [ 60%]
+........................................................................ [ 70%]
+........................................................................ [ 80%]
+........................................................................ [ 90%]
+..............................F.....................................     [100%]
+=================================== FAILURES ===================================
+______________ test_installed_bundle_resource_count_and_identity _______________
+
+    def test_installed_bundle_resource_count_and_identity():
+        bundle = ContractBundle.installed()
+        # F0011 shipped 21; F0009 adds provenance-query/result, the reservation and
+        # attempt carriers, and review-decision as their closed $ref dependency.
+        # F0012 adds the ontology module authoring, release manifest and impact report.
+>       assert (
+            len(bundle._manifest["resources"]) == 36
+        )  # F0010 adds lifecycle-event, history v1/v2 and change-reason-policy.
+E       AssertionError: assert 39 == 36
+E        +  where 39 = len([{'id': 'https://nebula.local/schemas/active-knowledge-base-update-v1.schema.json', 'path': 'active-knowledge-base-upd...ponse.schema.json', 'sha256': '87b28866039baeb3a08a11ef4eb8f3398fbc150c409128864ad9aea9f58d1b82', 'version': '1'}, ...])
+
+engine/packages/brain-contracts/tests/test_schema_runtime.py:300: AssertionError
+=========================== short test summary info ============================
+FAILED engine/packages/brain-contracts/tests/test_schema_runtime.py::test_installed_bundle_resource_count_and_identity
+1 failed, 715 passed in 35.94s
+exit=1

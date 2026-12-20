@@ -1,0 +1,385 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 3.30kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for ghcr.io/astral-sh/uv:0.11.31@sha256:ecd4de2f060c64bea0ff8ecb182ddf46ba3fcccdc8a60cfdbaf20d1a047d7437
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/python:3.14.4-slim@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 349B done
+#4 DONE 0.0s
+
+#5 [neuron-validation 1/6] FROM docker.io/library/python:3.14.4-slim@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727
+#5 resolve docker.io/library/python:3.14.4-slim@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727 0.1s done
+#5 DONE 0.1s
+
+#6 [uv 1/1] FROM ghcr.io/astral-sh/uv:0.11.31@sha256:ecd4de2f060c64bea0ff8ecb182ddf46ba3fcccdc8a60cfdbaf20d1a047d7437
+#6 resolve ghcr.io/astral-sh/uv:0.11.31@sha256:ecd4de2f060c64bea0ff8ecb182ddf46ba3fcccdc8a60cfdbaf20d1a047d7437 0.1s done
+#6 DONE 0.1s
+
+#7 [internal] load build context
+#7 transferring context: 164.31kB 0.1s done
+#7 DONE 0.1s
+
+#8 [neuron-validation 2/6] COPY --from=uv /uv /uvx /usr/local/bin/
+#8 CACHED
+
+#9 [neuron-validation 3/6] RUN useradd --create-home --uid 1000 app     && mkdir -p /app/brain /opt/venvs     && chown app:app /app/brain /opt/venvs
+#9 CACHED
+
+#10 [neuron-validation 4/6] WORKDIR /app/brain
+#10 CACHED
+
+#11 [neuron-validation 5/6] COPY --chown=app:app . .
+#11 CACHED
+
+#12 [neuron-validation 6/6] RUN uv sync --project neuron --locked
+#12 0.382 Using CPython 3.14.4 interpreter at: /usr/local/bin/python3
+#12 0.382 Creating virtual environment at: /opt/venvs/neuron
+#12 0.402 Resolved 195 packages in 6ms
+#12 0.432    Building brain-extraction @ file:///app/brain/neuron/packages/brain-extraction
+#12 0.478    Building brain-testing @ file:///app/brain/engine/packages/brain-testing
+#12 0.478    Building brain-temporal @ file:///app/brain/engine/packages/brain-temporal
+#12 0.479    Building brain-review @ file:///app/brain/engine/packages/brain-review
+#12 0.479    Building brain-provenance @ file:///app/brain/engine/packages/brain-provenance
+#12 0.480    Building brain-assertions @ file:///app/brain/engine/packages/brain-assertions
+#12 0.481    Building brain-contracts @ file:///app/brain/engine/packages/brain-contracts
+#12 0.481    Building brain-worker @ file:///app/brain/engine/apps/worker
+#12 0.482    Building brain-jobs @ file:///app/brain/engine/packages/brain-jobs
+#12 0.482    Building brain-content @ file:///app/brain/engine/packages/brain-content
+#12 0.483    Building brain-security @ file:///app/brain/engine/packages/brain-security
+#12 0.487    Building brain-persistence @ file:///app/brain/engine/packages/brain-persistence
+#12 0.487    Building brain-factslots @ file:///app/brain/engine/packages/brain-factslots
+#12 0.488    Building brain-domain @ file:///app/brain/engine/packages/brain-domain
+#12 0.489    Building brain-interpretation @ file:///app/brain/neuron/packages/brain-interpretation
+#12 0.489    Building brain-ingestion @ file:///app/brain/neuron/packages/brain-ingestion
+#12 0.556 Downloading lxml (5.0MiB)
+#12 0.600 Downloading nvidia-nccl-cu13 (206.0MiB)
+#12 0.601 Downloading asyncpg (3.3MiB)
+#12 0.601 Downloading nvidia-cuda-runtime (2.1MiB)
+#12 0.602 Downloading openai (1.6MiB)
+#12 0.602 Downloading numpy (15.9MiB)
+#12 0.603 Downloading nvidia-nvshmem-cu13 (57.6MiB)
+#12 0.604 Downloading pypdfium2 (3.6MiB)
+#12 0.604 Downloading nvidia-curand (56.8MiB)
+#12 0.605 Downloading nvidia-cudnn-cu13 (527.5MiB)
+#12 0.605 Downloading nvidia-cuda-nvrtc (86.0MiB)
+#12 0.606 Downloading nvidia-cusparse (139.2MiB)
+#12 0.607 Downloading nvidia-cuda-cupti (10.2MiB)
+#12 0.607 Downloading nvidia-cufile (1.2MiB)
+#12 0.608 Downloading nvidia-cusparselt-cu13 (162.3MiB)
+#12 0.608 Downloading pydantic-core (2.0MiB)
+#12 0.609 Downloading pygments (1.2MiB)
+#12 0.610 Downloading cryptography (4.5MiB)
+#12 0.610 Downloading nvidia-cublas (403.5MiB)
+#12 0.611 Downloading tokenizers (3.2MiB)
+#12 0.613 Downloading pillow (6.8MiB)
+#12 0.614 Downloading sympy (6.0MiB)
+#12 0.617 Downloading scipy (33.7MiB)
+#12 0.618 Downloading networkx (2.0MiB)
+#12 0.619 Downloading tiktoken (1.1MiB)
+#12 0.619 Downloading docling-slim (1.1MiB)
+#12 0.620 Downloading reportlab (1.9MiB)
+#12 0.621 Downloading nvidia-cufft (204.2MiB)
+#12 0.621 Downloading nvidia-cusolver (191.6MiB)
+#12 0.622 Downloading opencv-python (70.4MiB)
+#12 0.622 Downloading hf-xet (4.3MiB)
+#12 0.623 Downloading litellm (23.0MiB)
+#12 0.624 Downloading faker (2.0MiB)
+#12 0.624 Downloading rapidocr (26.0MiB)
+#12 0.625 Downloading docling-parse (10.4MiB)
+#12 0.626 Downloading transformers (11.7MiB)
+#12 0.627 Downloading torchvision (7.1MiB)
+#12 0.628 Downloading ruff (9.8MiB)
+#12 0.630 Downloading cuda-bindings (6.2MiB)
+#12 0.631 Downloading psycopg-binary (5.0MiB)
+#12 0.632 Downloading triton (236.5MiB)
+#12 0.633 Downloading shapely (2.9MiB)
+#12 0.633 Downloading ast-serialize (1.3MiB)
+#12 0.635 Downloading nvidia-nvjitlink (40.5MiB)
+#12 0.636 Downloading torch (528.9MiB)
+#12 0.637 Downloading pandas (10.5MiB)
+#12 0.637 Downloading aiohttp (1.8MiB)
+#12 0.638 Downloading mypy (14.5MiB)
+#12 0.639 Downloading botocore (15.1MiB)
+#12 0.639 Downloading sqlalchemy (3.2MiB)
+#12 4.474  Downloaded docling-slim
+#12 4.623  Downloaded tiktoken
+#12 4.907  Downloaded pygments
+#12 4.933  Downloaded nvidia-cufile
+#12 4.993  Downloaded ast-serialize
+#12 6.554  Downloaded openai
+#12 7.165  Downloaded aiohttp
+#12 7.703  Downloaded networkx
+#12 7.705  Downloaded reportlab
+#12 7.739  Downloaded pydantic-core
+#12 7.965  Downloaded faker
+#12 8.342  Downloaded nvidia-cuda-runtime
+#12 11.21  Downloaded shapely
+#12 12.30  Downloaded sqlalchemy
+#12 12.71  Downloaded tokenizers
+#12 12.85  Downloaded asyncpg
+#12 13.23  Downloaded pypdfium2
+#12 15.40  Downloaded hf-xet
+#12 15.44    Building antlr4-python3-runtime==4.9.3
+#12 16.11  Downloaded cryptography
+#12 16.89  Downloaded lxml
+#12 17.19  Downloaded psycopg-binary
+#12 19.47  Downloaded sympy
+#12 19.84  Downloaded cuda-bindings
+#12 21.19       Built brain-persistence @ file:///app/brain/engine/packages/brain-persistence
+#12 21.19       Built brain-temporal @ file:///app/brain/engine/packages/brain-temporal
+#12 21.20       Built brain-jobs @ file:///app/brain/engine/packages/brain-jobs
+#12 21.24       Built antlr4-python3-runtime==4.9.3
+#12 21.28  Downloaded pillow
+#12 21.28       Built brain-interpretation @ file:///app/brain/neuron/packages/brain-interpretation
+#12 21.29       Built brain-testing @ file:///app/brain/engine/packages/brain-testing
+#12 21.32       Built brain-review @ file:///app/brain/engine/packages/brain-review
+#12 21.38       Built brain-security @ file:///app/brain/engine/packages/brain-security
+#12 21.39       Built brain-worker @ file:///app/brain/engine/apps/worker
+#12 21.40       Built brain-assertions @ file:///app/brain/engine/packages/brain-assertions
+#12 21.43       Built brain-contracts @ file:///app/brain/engine/packages/brain-contracts
+#12 21.46       Built brain-provenance @ file:///app/brain/engine/packages/brain-provenance
+#12 21.47       Built brain-domain @ file:///app/brain/engine/packages/brain-domain
+#12 21.56       Built brain-content @ file:///app/brain/engine/packages/brain-content
+#12 21.57       Built brain-factslots @ file:///app/brain/engine/packages/brain-factslots
+#12 21.70  Downloaded torchvision
+#12 21.89       Built brain-ingestion @ file:///app/brain/neuron/packages/brain-ingestion
+#12 21.92       Built brain-extraction @ file:///app/brain/neuron/packages/brain-extraction
+#12 26.83  Downloaded ruff
+#12 27.69  Downloaded nvidia-cuda-cupti
+#12 27.86  Downloaded docling-parse
+#12 27.98  Downloaded pandas
+#12 30.33  Downloaded transformers
+#12 34.93  Downloaded mypy
+#12 35.69  Downloaded botocore
+#12 36.82  Downloaded numpy
+#12 45.76  Downloaded litellm
+#12 48.97  Downloaded rapidocr
+#12 58.24  Downloaded scipy
+#12 64.52  Downloaded nvidia-nvjitlink
+#12 82.42  Downloaded nvidia-curand
+#12 82.69  Downloaded nvidia-nvshmem-cu13
+#12 93.81  Downloaded opencv-python
+#12 114.3  Downloaded nvidia-cuda-nvrtc
+#12 180.8  Downloaded nvidia-cusparse
+#12 201.1  Downloaded nvidia-cusparselt-cu13
+#12 222.3  Downloaded nvidia-cusolver
+#12 235.3  Downloaded nvidia-cufft
+#12 235.3  Downloaded nvidia-nccl-cu13
+#12 245.4  Downloaded triton
+#12 301.3  Downloaded nvidia-cublas
+#12 323.0  Downloaded torch
+#12 323.6  Downloaded nvidia-cudnn-cu13
+#12 323.6 Prepared 190 packages in 5m 23s
+#12 324.4 Installed 190 packages in 831ms
+#12 324.4  + accelerate==1.15.0
+#12 324.4  + aiofiles==25.1.0
+#12 324.4  + aiohappyeyeballs==2.7.1
+#12 324.4  + aiohttp==3.14.4
+#12 324.4  + aiosignal==1.4.0
+#12 324.4  + annotated-doc==0.0.5
+#12 324.4  + annotated-types==0.8.0
+#12 324.4  + antlr4-python3-runtime==4.9.3
+#12 324.4  + anyio==4.15.1
+#12 324.4  + ast-serialize==0.11.1
+#12 324.4  + asyncpg==0.31.0
+#12 324.4  + attrs==26.1.0
+#12 324.4  + beautifulsoup4==4.15.0
+#12 324.4  + boto3==1.43.91
+#12 324.4  + botocore==1.43.91
+#12 324.4  + brain-assertions==0.1.0 (from file:///app/brain/engine/packages/brain-assertions)
+#12 324.4  + brain-content==0.1.0 (from file:///app/brain/engine/packages/brain-content)
+#12 324.4  + brain-contracts==0.1.0 (from file:///app/brain/engine/packages/brain-contracts)
+#12 324.4  + brain-domain==0.1.0 (from file:///app/brain/engine/packages/brain-domain)
+#12 324.4  + brain-extraction==0.1.0 (from file:///app/brain/neuron/packages/brain-extraction)
+#12 324.4  + brain-factslots==0.1.0 (from file:///app/brain/engine/packages/brain-factslots)
+#12 324.4  + brain-ingestion==0.1.0 (from file:///app/brain/neuron/packages/brain-ingestion)
+#12 324.4  + brain-interpretation==0.1.0 (from file:///app/brain/neuron/packages/brain-interpretation)
+#12 324.4  + brain-jobs==0.1.0 (from file:///app/brain/engine/packages/brain-jobs)
+#12 324.4  + brain-persistence==0.1.0 (from file:///app/brain/engine/packages/brain-persistence)
+#12 324.4  + brain-provenance==0.1.0 (from file:///app/brain/engine/packages/brain-provenance)
+#12 324.4  + brain-review==0.1.0 (from file:///app/brain/engine/packages/brain-review)
+#12 324.4  + brain-security==0.1.0 (from file:///app/brain/engine/packages/brain-security)
+#12 324.4  + brain-temporal==0.1.0 (from file:///app/brain/engine/packages/brain-temporal)
+#12 324.4  + brain-testing==0.1.0 (from file:///app/brain/engine/packages/brain-testing)
+#12 324.4  + brain-worker==0.1.0 (from file:///app/brain/engine/apps/worker)
+#12 324.4  + casbin==1.43.0
+#12 324.4  + certifi==2026.10.18
+#12 324.4  + cffi==2.1.1
+#12 324.4  + charset-normalizer==3.5.1
+#12 324.4  + click==8.5.0
+#12 324.4  + colorlog==6.12.0
+#12 324.4  + coverage==7.16.0
+#12 324.4  + cryptography==50.0.1
+#12 324.4  + cuda-bindings==13.3.1
+#12 324.4  + cuda-pathfinder==1.8.1
+#12 324.4  + cuda-toolkit==13.0.3.0
+#12 324.4  + defusedxml==0.7.1
+#12 324.4  + dill==0.4.1
+#12 324.4  + distro==1.9.0
+#12 324.4  + doclang==0.9.0
+#12 324.4  + docling==2.142.0
+#12 324.4  + docling-core==2.106.0
+#12 324.4  + docling-graph==1.9.1
+#12 324.4  + docling-ibm-models==4.0.4
+#12 324.4  + docling-parse==7.24.2
+#12 324.4  + docling-slim==2.142.0
+#12 324.4  + et-xmlfile==2.0.0
+#12 324.4  + faker==40.38.0
+#12 324.4  + fastuuid==0.14.0
+#12 324.4  + filelock==4.2.1
+#12 324.4  + filetype==1.2.0
+#12 324.4  + frozenlist==1.8.0
+#12 324.4  + fsspec==2026.7.0
+#12 324.4  + greenlet==3.5.5
+#12 324.4  + h11==0.16.0
+#12 324.4  + hf-xet==1.6.0
+#12 324.4  + httpcore==1.0.9
+#12 324.4  + httpcore2==2.16.2
+#12 324.4  + httpx==0.28.1
+#12 324.4  + httpx2==2.16.2
+#12 324.4  + huggingface-hub==1.30.0
+#12 324.4  + idna==3.19
+#12 324.4  + importlib-metadata==8.9.0
+#12 324.4  + iniconfig==2.3.0
+#12 324.4  + jinja2==3.1.6
+#12 324.4  + jiter==0.16.0
+#12 324.4  + jmespath==1.1.0
+#12 324.4  + jsonref==1.1.0
+#12 324.4  + jsonschema==4.26.0
+#12 324.4  + jsonschema-specifications==2025.9.1
+#12 324.4  + langcodes==3.5.1
+#12 324.4  + latex2mathml==3.81.1
+#12 324.4  + librt==0.15.0
+#12 324.4  + litellm==1.100.4
+#12 324.4  + lxml==6.1.3
+#12 324.4  + mail-parser==4.6.4
+#12 324.4  + markdown-it-py==4.2.0
+#12 324.4  + marko==2.2.4
+#12 324.4  + markupsafe==3.0.3
+#12 324.4  + mdurl==0.1.2
+#12 324.4  + mpire==2.10.2
+#12 324.4  + mpmath==1.3.0
+#12 324.4  + multidict==6.9.1
+#12 324.4  + multiprocess==0.70.19
+#12 324.4  + mypy==2.3.1
+#12 324.4  + mypy-extensions==1.1.0
+#12 324.4  + networkx==3.6.1
+#12 324.4  + numpy==2.5.3
+#12 324.4  + nvidia-cublas==13.1.1.3
+#12 324.4  + nvidia-cuda-cupti==13.0.85
+#12 324.4  + nvidia-cuda-nvrtc==13.0.88
+#12 324.4  + nvidia-cuda-runtime==13.0.96
+#12 324.4  + nvidia-cudnn-cu13==9.24.0.43
+#12 324.4  + nvidia-cufft==12.0.0.61
+#12 324.4  + nvidia-cufile==1.15.1.6
+#12 324.4  + nvidia-curand==10.4.0.35
+#12 324.4  + nvidia-cusolver==12.0.4.66
+#12 324.4  + nvidia-cusparse==12.6.3.3
+#12 324.4  + nvidia-cusparselt-cu13==0.8.1
+#12 324.4  + nvidia-nccl-cu13==2.30.7
+#12 324.4  + nvidia-nvjitlink==13.4.52
+#12 324.4  + nvidia-nvshmem-cu13==3.4.5
+#12 324.4  + nvidia-nvtx==13.0.85
+#12 324.4  + olefile==0.47
+#12 324.4  + omegaconf==2.3.1
+#12 324.4  + openai==2.54.0
+#12 324.4  + opencv-python==5.0.0.93
+#12 324.4  + openpyxl==3.1.5
+#12 324.4  + packaging==26.3
+#12 324.4  + pandas==3.0.5
+#12 324.4  + pathspec==1.1.1
+#12 324.4  + pillow==13.0.0
+#12 324.4  + pluggy==1.6.0
+#12 324.4  + polyfactory==3.3.0
+#12 324.4  + propcache==0.5.2
+#12 324.4  + psutil==7.2.2
+#12 324.4  + psycopg==3.3.5
+#12 324.4  + psycopg-binary==3.3.5
+#12 324.4  + pyclipper==1.4.0
+#12 324.4  + pycparser==3.0
+#12 324.4  + pydantic==2.13.5
+#12 324.4  + pydantic-core==2.46.5
+#12 324.4  + pydantic-settings==2.15.0
+#12 324.4  + pygments==2.21.0
+#12 324.4  + pyjwt==2.15.0
+#12 324.4  + pylatexenc==2.11
+#12 324.4  + pypdf==6.21.4
+#12 324.4  + pypdfium2==5.13.0
+#12 324.4  + pytest==9.1.1
+#12 324.4  + pytest-asyncio==1.4.0
+#12 324.4  + pytest-cov==7.1.0
+#12 324.4  + python-dateutil==2.9.0.post0
+#12 324.4  + python-docx==1.2.0
+#12 324.4  + python-dotenv==1.2.3
+#12 324.4  + python-oxmsg==0.0.2
+#12 324.4  + python-pptx==1.0.2
+#12 324.4  + pyyaml==6.0.3
+#12 324.4  + rapidocr==3.9.2
+#12 324.4  + referencing==0.37.0
+#12 324.4  + regex==2026.9.10
+#12 324.4  + reportlab==5.0.1
+#12 324.4  + requests==2.34.2
+#12 324.4  + rfc3986-validator==0.1.1
+#12 324.4  + rfc8785==0.1.4
+#12 324.4  + rich==15.0.0
+#12 324.4  + rpds-py==2026.6.3
+#12 324.4  + rtree==1.4.1
+#12 324.4  + ruff==0.16.6
+#12 324.4  + s3transfer==0.19.2
+#12 324.4  + safetensors==0.8.0
+#12 324.4  + scipy==1.18.1
+#12 324.4  + semchunk==3.2.5
+#12 324.4  + setuptools==84.1.0
+#12 324.4  + shapely==2.1.2
+#12 324.4  + shellingham==1.5.4
+#12 324.4  + simpleeval==1.0.7
+#12 324.4  + six==1.17.0
+#12 324.4  + sniffio==1.3.1
+#12 324.4  + soupsieve==4.1.3
+#12 324.4  + sqlalchemy==2.0.52
+#12 324.4  + sympy==1.14.0
+#12 324.4  + tabulate==0.10.0
+#12 324.4  + tenacity==9.1.4
+#12 324.4  + tiktoken==0.12.0
+#12 324.4  + tokenizers==0.23.2
+#12 324.4  + torch==2.14.0
+#12 324.4  + torchvision==0.29.0
+#12 324.4  + tqdm==4.70.0
+#12 324.4  + transformers==5.17.0
+#12 324.4  + tree-sitter==0.26.0
+#12 324.4  + tree-sitter-c==0.24.2
+#12 324.4  + tree-sitter-javascript==0.25.0
+#12 324.4  + tree-sitter-python==0.25.0
+#12 324.4  + tree-sitter-typescript==0.23.2
+#12 324.4  + triton==3.8.0
+#12 324.4  + truststore==0.10.5
+#12 324.4  + typer==0.26.8
+#12 324.4  + typing-extensions==4.16.0
+#12 324.4  + typing-inspection==0.4.4
+#12 324.4  + urllib3==2.8.0
+#12 324.4  + websockets==16.1.1
+#12 324.4  + xlsxwriter==3.2.9
+#12 324.4  + yarl==1.25.1
+#12 324.4  + zipp==4.1.0
+#12 DONE 325.1s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 116.1s done
+#13 exporting manifest sha256:259bd8e1ea311339bdd65ee873455a211d15d3f3fe423c7dc5423382df8e206f 0.0s done
+#13 exporting config sha256:1e2f8a8732e9749f4083e087e70c2f730bcdda1a0048bcae5ef31870bebe034f 0.0s done
+#13 exporting attestation manifest sha256:ca696ed76c55bd04a9ff46a803987ed98a49c2766c330c571f4197ec58aadd3d 0.1s done
+#13 exporting manifest list sha256:a3a19f42c913db1f2a840d0c3651f2f622b2fed8684a446001d8fb04b9b89439
+#13 exporting manifest list sha256:a3a19f42c913db1f2a840d0c3651f2f622b2fed8684a446001d8fb04b9b89439 0.0s done
+#13 naming to docker.io/library/brain-f0014-neuron:2026-12-18-bfac554b done
+#13 unpacking to docker.io/library/brain-f0014-neuron:2026-12-18-bfac554b
+#13 unpacking to docker.io/library/brain-f0014-neuron:2026-12-18-bfac554b 40.0s done
+#13 DONE 156.4s
+exit=0

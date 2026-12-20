@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from contextlib import suppress
 from pathlib import Path
 from threading import Event, Thread
-from typing import Literal
+from typing import Any, Literal, Self
 from uuid import UUID, uuid5
 
 from brain_content.checkpoints import CheckpointStore
@@ -22,7 +22,7 @@ from brain_interpretation.result import InterpretationResult
 from brain_jobs.queue import DocumentJobQueue, FailureReason, JobLease, LeaseLost
 from brain_security.execution import AuthorizationDenied
 from docling_core.types.doc import DoclingDocument
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from brain_ingestion.content_workflow import (
     ContentPublisher,
@@ -51,6 +51,8 @@ _TERMINAL: frozenset[str] = frozenset(
         "authorization_denied",
         # The same saved JSON under the same budget is rejected the same way.
         "model_budget_exceeded",
+        # F0014 (G0 R15): a queued selection that no longer matches never matches again.
+        "profile_selection_changed",
     }
 )
 _MODEL_REASONS: dict[str, FailureReason] = {
@@ -76,20 +78,48 @@ _GUARD_FAULTS = frozenset(
 LEGACY_PIPELINE: Pipeline = "graph-direct"
 
 
+JobMode = Literal["interpret", "content-only"]
+
+
 class DocumentTask(BaseModel):
     model_config = ConfigDict(extra="forbid")
     document_id: UUID
     version_id: UUID
     source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     recipe_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
-    profile_id: str
-    profile_version: str
-    schema_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    # Required for `interpret`, forbidden for `content-only` (F0014 D7; validator below).
+    profile_id: str | None = None
+    profile_version: str | None = None
+    schema_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     actor_id: UUID
     correlation_id: UUID
     content_contract_version: Literal[1, 2] = 1
     # Pinned at submission; absent only on historical jobs (see LEGACY_PIPELINE).
     pipeline: Pipeline | None = None
+    # F0014 (ADR-0085 D4): absent on legacy payloads, whose bytes stay unchanged.
+    job_mode: JobMode = "interpret"
+    profile_selection_id: UUID | None = None
+    document_profile_ref: str | None = None
+    document_profile_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def _job_mode_fields(self) -> Self:
+        extraction = (self.profile_id, self.profile_version, self.schema_sha256)
+        selection = (
+            self.profile_selection_id,
+            self.document_profile_ref,
+            self.document_profile_digest,
+        )
+        if any(v is None for v in selection) and any(v is not None for v in selection):
+            raise ValueError("a profile selection needs its ID, profile ref and digest together")
+        if self.job_mode == "interpret":
+            if any(v is None for v in extraction):
+                raise ValueError("an interpret job requires its extraction profile and schema")
+        elif any(v is not None for v in extraction) or self.pipeline is not None:
+            raise ValueError("a content-only job carries no extraction profile or pipeline")
+        elif self.profile_selection_id is None:
+            raise ValueError("a content-only job requires its profile selection")
+        return self
 
     @property
     def effective_pipeline(self) -> Pipeline:
@@ -170,6 +200,7 @@ class DocumentWorker:
         supervisor: SupervisedConverter | None = None,
         guard: HostInferenceGuard | None = None,
         observe: Callable[[dict[str, object]], None] | None = None,
+        load_selection: Callable[[UUID], Mapping[str, Any] | None] | None = None,
     ) -> None:
         if converter is None and supervisor is None:
             raise ValueError("physical conversion requires the supervised converter")
@@ -182,6 +213,8 @@ class DocumentWorker:
         self.supervisor, self.guard = supervisor, guard
         # Qualification timing only: identities and monotonic times, never content.
         self.observe = observe
+        # F0014 (G0 R15): reloads a recorded selection by ID; the worker has no DB handle.
+        self.load_selection = load_selection
         self.last_reason: FailureReason | None = None
         # Set once this attempt holds a verified, ready bundle (F0005 M1).
         self._published = False
@@ -263,8 +296,80 @@ class DocumentWorker:
         else:
             self.queue.retry(lease, reason=reason)
 
+    def _verify_selection(self, lease: JobLease, task: DocumentTask) -> None:
+        """S0005 AC1/AC6/AC7 (D4): the worker verifies, never reselects. Any mismatch
+        is terminal before authorization, conversion or a model call."""
+        if task.profile_selection_id is None:
+            return
+        if self.load_selection is None:
+            raise AttemptFailed("profile_selection_changed")
+        recorded = self.load_selection(task.profile_selection_id)
+        expected_mode = "INTERPRET" if task.job_mode == "interpret" else "CONTENT_ONLY"
+        binding = (
+            f"{task.profile_id}@{task.profile_version}" if task.job_mode == "interpret" else None
+        )
+        if (
+            recorded is None
+            or (recorded["tenant_id"], recorded["knowledge_base_id"])
+            != (lease.tenant_id, lease.knowledge_base_id)
+            or recorded["artifact_id"] != lease.artifact_id
+            or recorded["outcome"] != "SELECTED"
+            or recorded["job_id"] != lease.job_id
+            or recorded["job_mode"] != expected_mode
+            or (recorded["profile_ref"], recorded["profile_digest"])
+            != (task.document_profile_ref, task.document_profile_digest)
+            or recorded["extraction_ref"] != binding
+            or recorded["extraction_schema_sha256"]
+            != (task.schema_sha256 if task.job_mode == "interpret" else None)
+        ):
+            raise AttemptFailed("profile_selection_changed")
+
+    def _content_only(self, lease: JobLease, task: DocumentTask, cancelled: Event) -> None:
+        """S0005 AC8 (D7): retain content under `ingest` only, through the supervised
+        converter; no client, run, result or import, and zero model calls."""
+        if self.supervisor is None:
+            # Terminal `unsupported_targeting`: the in-process path needs a model client.
+            raise NotImplementedError("content-only job requires the supervised converter")
+        authorize = self.authorize_for_job(lease)
+        authorize(lease.tenant_id, lease.knowledge_base_id, lease.artifact_id, "ingest")
+
+        def no_model(_: Event) -> VllmGraphClient:  # pragma: no cover - never reached
+            raise RuntimeError("content-only job requested a model client")
+
+        bundle = load_or_convert_content(
+            lease=lease,
+            task=task,
+            store=self.store,
+            authorize=authorize,
+            publisher=self.publish_content,
+            load_accepted=self.load_accepted,
+            converter=None,
+            client_factory=no_model,
+            cancelled=cancelled,
+            profile=None,
+            v2_writer_enabled=self.v2_writer_enabled,
+            supervisor=self.supervisor,
+            attempt_id=f"{lease.job_id}-{lease.generation}",
+            before_conversion=lambda: self._start_conversion(lease),
+            interpret=False,
+        )
+        self._published = True
+        if bundle.manifest.source_sha256 != task.source_sha256:
+            raise ValueError("accepted checkpoint belongs to a different source")
+        key = bundle.key
+        self.queue.finish(
+            lease,
+            f"content/{lease.tenant_id}/{lease.knowledge_base_id}/{key.artifact_id}/manifest.json",
+            deliver=False,
+        )
+
     def _execute(self, lease: JobLease, cancelled: Event) -> None:
         task = DocumentTask.model_validate(lease.payload)
+        self._verify_selection(lease, task)
+        if task.job_mode == "content-only":
+            self._content_only(lease, task, cancelled)
+            return
+        assert task.profile_id is not None  # interpret jobs carry their extraction pair
         profile = load_profile(task.profile_id)
         if (profile.profile_version, profile.schema_sha256) != (
             task.profile_version,

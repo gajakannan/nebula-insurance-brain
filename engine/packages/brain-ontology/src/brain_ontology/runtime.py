@@ -140,6 +140,10 @@ async def _dispatch(
                 _read_json(directory / "manifest.json"),
                 _read_json(directory / "normalized.json"),
                 trace_id=trace_id,
+                # F0014: a release with profiles carries its profiles.json lock.
+                profiles=_read_json(directory / "profiles.json")
+                if (directory / "profiles.json").is_file()
+                else None,
             )
             return {
                 "outcome": result.status,

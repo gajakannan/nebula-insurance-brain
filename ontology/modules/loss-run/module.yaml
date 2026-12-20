@@ -1,0 +1,70 @@
+# F0014 authored vocabulary-only module (ADR-0085 D2); from planning-mds/features/archive/F0014-document-profile-model/vocabulary-module-design.yaml.
+authoring_schema: ontology-module-authoring/v1
+module:
+  id: loss-run
+  version: 1
+  predicate_namespace: lr
+  dependencies:
+  - foundation@1#sha256:5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020
+  - insurance-core@1#sha256:c9ea5b8451501204933615c70df15a237f2b2e9fb5e6d74d6aa67821d33bf1f5
+terms:
+- id: insurance.loss-run
+  kind: class
+  labels:
+    en-US: Loss run document
+  definition: 'A report listing claims and losses for an insured over a period; the shared base of every loss-run
+    profile (master blueprint section 8). Declared vocabulary only: F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.document
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.claim-entry
+  kind: class
+  labels:
+    en-US: Loss-run claim entry
+  definition: 'One claim reported on a loss run. Declared vocabulary only: F0014 assigns no predicate, constraint
+    or projection.'
+  parents:
+  - insurance.claim
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.claim-identity
+  kind: class
+  labels:
+    en-US: Claim identity
+  definition: 'The identifying details of a loss-run claim entry, such as its claim number and date of loss (section
+    8 base: identity). Declared vocabulary only: F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.claim-financials
+  kind: class
+  labels:
+    en-US: Claim financials
+  definition: 'The paid, reserved and incurred amounts reported for a loss-run claim entry (section 8 base: financials).
+    Declared vocabulary only: F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.amount
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+- id: insurance.loss-run.claim-status
+  kind: class
+  labels:
+    en-US: Claim status
+  definition: 'The reported status of a loss-run claim entry, such as open or closed (section 8 base: status). Declared
+    vocabulary only: F0014 assigns no predicate, constraint or projection.'
+  parents:
+  - foundation.thing
+  examples:
+  - planning-mds/architecture/master-blueprint.md
+  regression_cases:
+  - planning-mds/features/archive/F0014-document-profile-model/PRD.md

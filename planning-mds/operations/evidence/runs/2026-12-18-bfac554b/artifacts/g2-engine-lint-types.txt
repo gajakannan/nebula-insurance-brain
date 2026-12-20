@@ -1,0 +1,27 @@
+I001 [*] Import block is un-sorted or un-formatted
+   --> tests/integration/test_f0014_documents.py:687:5
+    |
+686 |   async def test_s0007_ac4_unauthenticated_is_rejected(docs_world: Any) -> None:
+687 | /     import httpx2 as httpx
+688 | |
+689 | |     from brain_api.app import create_app
+690 | |     from brain_api.deps import get_db_session
+691 | |     from sqlalchemy.ext.asyncio import AsyncSession
+    | |___________________________________________________^
+692 |
+693 |       w = docs_world
+    |
+help: Organize imports
+    |
+687 |     import httpx2 as httpx
+688 +     from sqlalchemy.ext.asyncio import AsyncSession
+689 |
+690 |     from brain_api.app import create_app
+691 |     from brain_api.deps import get_db_session
+    -     from sqlalchemy.ext.asyncio import AsyncSession
+692 |
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.
+exit=1
