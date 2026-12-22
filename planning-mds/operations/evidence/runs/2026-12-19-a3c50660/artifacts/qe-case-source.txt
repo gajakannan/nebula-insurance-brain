@@ -1,0 +1,359 @@
+     1	"""F0014-S0008 AC1/AC2: the profile and package cases on PostgreSQL.
+     2	
+     3	Run through `scripts/validation/f0014_profile_cases.py`; each test is one named
+     4	case set and fails with the case name. Every package member is submitted fresh
+     5	through the trusted entry point. The declarations interpretation uses a recorded
+     6	model answer; schedule entries and coverage triggers are synthetic assertions
+     7	admitted through the F0006 admission service on a synthetic or imported run, in
+     8	this owned database only (A9). Nothing here is a holdout or a real document.
+     9	"""
+    10	
+    11	from __future__ import annotations
+    12	
+    13	import sys
+    14	from datetime import date
+    15	from pathlib import Path
+    16	from typing import Any
+    17	from uuid import uuid4
+    18	
+    19	import pytest
+    20	from brain_documents.authority import AuthorityDenied
+    21	from brain_documents.classification import Declared
+    22	from brain_documents.errors import DocumentReason, DocumentRefused
+    23	from brain_ingestion.submission import declare_package, recompute_package
+    24	from brain_persistence.document_models import DocumentProfileRow
+    25	from brain_testing import fixtures
+    26	from brain_testing.documents import (
+    27	    COVERAGE_FORM,
+    28	    DECLARATIONS,
+    29	    ENDORSEMENT,
+    30	    FORMS_SCHEDULE,
+    31	    GL,
+    32	    LOSS_RUN,
+    33	    PROPERTY,
+    34	    WORKERS_COMP,
+    35	    seed_documents_release,
+    36	)
+    37	from sqlalchemy import select
+    38	from sqlalchemy.orm import Session
+    39	
+    40	sys.path.insert(0, str(Path(__file__).parent))
+    41	from f0014_support import (  # type: ignore[import-not-found]  # noqa: E402,F401
+    42	    Env,
+    43	    database,
+    44	    make_env,
+    45	    pdf,
+    46	)
+    47	
+    48	FACT_TABLES = ("fact_slot", "canonical_fact_version", "canonical_commit", "canonical_fact_change")
+    49	OCCURRENCE = {"type": "code", "value": "insurance.coverage-trigger.occurrence"}
+    50	CLAIMS_MADE = {"type": "code", "value": "insurance.coverage-trigger.claims-made"}
+    51	
+    52	
+    53	def form(value: str, scheme: str = "iso") -> dict[str, str]:
+    54	    return {
+    55	        "type": "identifier",
+    56	        "scheme": scheme,
+    57	        "identifier_type": "form-number",
+    58	        "value": value,
+    59	    }
+    60	
+    61	
+    62	def counts(env: Env, tables: tuple[str, ...]) -> dict[str, int]:
+    63	    return {t: env.rows(f"SELECT count(*) FROM {t}")[0][0] for t in tables}
+    64	
+    65	
+    66	def audit_types(env: Env) -> list[str]:
+    67	    return [
+    68	        r[0]
+    69	        for r in env.rows(
+    70	            "SELECT event_type FROM audit_event WHERE event_type LIKE 'document_%%' ORDER BY occurred_at, id"
+    71	        )
+    72	    ]
+    73	
+    74	
+    75	def package(env: Env, members: list[Any], policy: str) -> Any:
+    76	    return declare_package(
+    77	        env.engine,
+    78	        env.authorization,
+    79	        tenant_id=env.tenant,
+    80	        knowledge_base_id=env.kb,
+    81	        actor_id=env.actor,
+    82	        package_profile="gl-policy-package",
+    83	        policy_identifier=f"naic:policy-number:{policy}",
+    84	        term_start=date(2026, 1, 1),
+    85	        term_end=date(2027, 1, 1),
+    86	        members=[m.artifact_id for m in members],
+    87	    )
+    88	
+    89	
+    90	def latest(env: Env, package_id: Any) -> tuple[str, list[dict[str, Any]], str]:
+    91	    ((state, components, cause),) = env.rows(
+    92	        "SELECT state, components, cause FROM package_completeness_result WHERE package_id = %s "
+    93	        "ORDER BY sequence DESC LIMIT 1",
+    94	        package_id,
+    95	    )
+    96	    return state, components, cause
+    97	
+    98	
+    99	@pytest.fixture
+   100	def v2env(database: Any, tmp_path: Path) -> Env:
+   101	    return make_env(database, tmp_path, v2=True)
+   102	
+   103	
+   104	def test_ac1_selection_cases(database: Any, tmp_path: Path) -> None:
+   105	    env = make_env(database, tmp_path)
+   106	    # GL declarations: INTERPRET under gl-limits-a.
+   107	    dec = env.submit(
+   108	        pdf(env.folder, "dec", "GL DECLARATIONS", "Each Occurrence Limit $1,000,000"),
+   109	        Declared(DECLARATIONS, GL),
+   110	    )
+   111	    assert (dec.outcome, dec.job_mode) == ("ENQUEUED", "INTERPRET"), (
+   112	        "case: gl-declarations-selection"
+   113	    )
+   114	    # Loss runs: property vs casualty (section 7) and casualty with workers comp (section 83).
+   115	    loss = {
+   116	        lob: env.submit(
+   117	            pdf(env.folder, f"lr-{n}", f"LOSS RUN {n}", "Claim 0001 closed"),
+   118	            Declared(LOSS_RUN, lob),
+   119	        )
+   120	        for n, lob in (("p", PROPERTY), ("c", GL), ("w", WORKERS_COMP))
+   121	    }
+   122	    modules = {
+   123	        lob: set(
+   124	            env.rows(
+   125	                "SELECT resolved_modules FROM document_profile_selection WHERE id = %s",
+   126	                r.selection_id,
+   127	            )[0][0]
+   128	        )
+   129	        for lob, r in loss.items()
+   130	    }
+   131	    assert {m for m in modules[PROPERTY] if m.startswith("loss-run")} == {
+   132	        "loss-run",
+   133	        "loss-run-property",
+   134	    }, "case: property-loss-run"
+   135	    assert {m for m in modules[GL] if m.startswith("loss-run")} == {
+   136	        "loss-run",
+   137	        "loss-run-casualty",
+   138	    }, "case: casualty-loss-run"
+   139	    assert {m for m in modules[WORKERS_COMP] if m.startswith("loss-run")} == {
+   140	        "loss-run",
+   141	        "loss-run-casualty",
+   142	        "loss-run-workers-comp",
+   143	    }, "case: casualty-workers-comp"
+   144	    env.drain()
+   145	    for lob, result in loss.items():
+   146	        assert result.job_mode == "CONTENT_ONLY" and env.run_for(result.artifact_id) is None, (
+   147	            f"case: loss-run-retained {lob}"
+   148	        )
+   149	        assert env.rows(
+   150	            "SELECT count(*) FROM content_artifact WHERE id = %s", result.artifact_id
+   151	        ) == [(1,)]
+   152	    run_id = env.run_for(dec.artifact_id)
+   153	    assert run_id is not None, "case: gl-declarations-interpreted"
+   154	    ((bound,),) = env.rows(
+   155	        "SELECT document_profile_selection_id FROM semantic_interpretation_run WHERE id = %s",
+   156	        run_id,
+   157	    )
+   158	    assert bound == dec.selection_id, "case: run-records-selection"
+   159	    assert len(env.model_calls) >= 1 and env.supervisor.conversions == 4
+   160	    # Refusals.
+   161	    no_profile = env.submit(
+   162	        pdf(env.folder, "pe", "PROPERTY ENDORSEMENT"),
+   163	        Declared(ENDORSEMENT, PROPERTY, "iso:form-number:CP 10 30"),
+   164	    )
+   165	    assert (no_profile.outcome, no_profile.reason) == ("REJECTED", "NO_PROFILE"), "case: no-profile"
+   166	    other, twin_kb = uuid4(), uuid4()
+   167	    with Session(env.engine) as session, session.begin():
+   168	        for kb in (other, twin_kb):
+   169	            fixtures.seed_scope(session, env.tenant, kb)
+   170	            fixtures.seed_grant(session, env.actor, env.tenant, kb, "ServicePrincipal")
+   171	        release = seed_documents_release(session, env.tenant, twin_kb, env.actor)
+   172	        gl_dec = session.scalars(
+   173	            select(DocumentProfileRow).where(
+   174	                DocumentProfileRow.knowledge_base_id == twin_kb,
+   175	                DocumentProfileRow.profile_id == "gl-declarations",
+   176	            )
+   177	        ).one()
+   178	        # Synthetic overlap the compiler refuses: only a direct seed can create it.
+   179	        session.add(
+   180	            DocumentProfileRow(
+   181	                id=uuid4(),
+   182	                tenant_id=env.tenant,
+   183	                knowledge_base_id=twin_kb,
+   184	                release_id=release,
+   185	                profile_id="gl-declarations-twin",
+   186	                version=1,
+   187	                kind="document",
+   188	                digest="0" * 64,
+   189	                normalized=gl_dec.normalized,
+   190	                created_at=gl_dec.created_at,
+   191	            )
+   192	        )
+   193	    none = env.submit(
+   194	        pdf(env.folder, "nar", "GL DECLARATIONS B"), Declared(DECLARATIONS, GL), kb=other
+   195	    )
+   196	    assert (none.outcome, none.reason) == ("REJECTED", "NO_ACTIVE_RELEASE"), (
+   197	        "case: no-active-release"
+   198	    )
+   199	    twin = env.submit(
+   200	        pdf(env.folder, "amb", "GL DECLARATIONS C"), Declared(DECLARATIONS, GL), kb=twin_kb
+   201	    )
+   202	    assert (twin.outcome, twin.reason) == ("REJECTED", "AMBIGUOUS_PROFILE"), (
+   203	        "case: ambiguous-profile"
+   204	    )
+   205	    # A correction leaves the earlier run's selection unchanged and enqueues nothing.
+   206	    jobs_before = env.rows("SELECT count(*) FROM document_job")[0][0]
+   207	    corrected = env.submit(
+   208	        env.folder / "dec.pdf",
+   209	        Declared(ENDORSEMENT, GL, "iso:form-number:CG 20 10"),
+   210	        correction=True,
+   211	        change_reason="corrected",
+   212	        rationale="synthetic misfile",
+   213	    )
+   214	    assert corrected.outcome == "CORRECTED", "case: correction"
+   215	    assert env.rows(
+   216	        "SELECT document_profile_selection_id FROM semantic_interpretation_run WHERE id = %s",
+   217	        run_id,
+   218	    ) == [(dec.selection_id,)], "case: correction-keeps-run-selection"
+   219	    assert env.rows("SELECT count(*) FROM document_job")[0][0] == jobs_before
+   220	    events = audit_types(env)
+   221	    assert (
+   222	        events.count("document_classification_declared") == 5 + 1
+   223	    )  # 4 accepted + NO_PROFILE + AMBIGUOUS
+   224	    assert (
+   225	        events.count("document_profile_selection") == 4 + 3
+   226	        and "document_classification_corrected" in events
+   227	    )
+   228	
+   229	
+   230	def test_ac2_package_cases(v2env: Env) -> None:
+   231	    env = v2env
+   232	    submit = env.submit
+   233	    dec = submit(
+   234	        pdf(env.folder, "dec", "GL DECLARATIONS", "Coverage trigger occurrence"),
+   235	        Declared(DECLARATIONS, GL),
+   236	    )
+   237	    dec2 = submit(
+   238	        pdf(
+   239	            env.folder,
+   240	            "dec2",
+   241	            "GL DECLARATIONS AMENDED",
+   242	            "Coverage trigger occurrence and claims made",
+   243	        ),
+   244	        Declared(DECLARATIONS, GL),
+   245	    )
+   246	    cg = submit(
+   247	        pdf(env.folder, "cg", "CG 00 01 COMMERCIAL GENERAL LIABILITY COVERAGE FORM"),
+   248	        Declared(COVERAGE_FORM, GL, "iso:form-number:CG 00 01"),
+   249	    )
+   250	    sched = submit(
+   251	        pdf(env.folder, "sched", "FORMS SCHEDULE", "CG 00 01", "EX-ERP-01 04 13"),
+   252	        Declared(FORMS_SCHEDULE, GL),
+   253	    )
+   254	    sched2 = submit(
+   255	        pdf(env.folder, "sched2", "FORMS SCHEDULE PENDING", "CG 00 01"),
+   256	        Declared(FORMS_SCHEDULE, GL),
+   257	    )
+   258	    erp = submit(
+   259	        pdf(env.folder, "erp", "EX-ERP-01 EXTENDED REPORTING ENDORSEMENT"),
+   260	        Declared(ENDORSEMENT, GL, "iso:form-number:EX-ERP-01", "04 13"),
+   261	    )
+   262	    assert [m.job_mode for m in (dec, dec2, cg, sched, sched2, erp)] == ["INTERPRET"] * 2 + [
+   263	        "CONTENT_ONLY"
+   264	    ] * 4
+   265	    env.drain()
+   266	    facts_before = counts(env, FACT_TABLES)
+   267	    ex_own = package(env, [dec, cg, sched], "EX-OWN-002")
+   268	    complete = package(env, [dec, cg, sched, erp], "COMPLETE-1")
+   269	    pending = package(env, [dec, cg, sched2], "UNDETERMINED-1")
+   270	    conflict = package(env, [dec2, cg], "CONFLICT-1")
+   271	    assert latest(env, ex_own.package_id)[0] == "UNDETERMINED", "case: before-schedule-processing"
+   272	    # Synthetic triggers on the imported declarations runs, and a synthetic COMPLETE
+   273	    # schedule run with its entries, all through the admission service (A9).
+   274	    env.admit(
+   275	        dec.artifact_id,
+   276	        env.run_for(dec.artifact_id),
+   277	        [[("ins:coverageTrigger@v1", OCCURRENCE, "Coverage trigger occurrence")]],
+   278	    )
+   279	    env.admit(
+   280	        dec2.artifact_id,
+   281	        env.run_for(dec2.artifact_id),
+   282	        [
+   283	            [("ins:coverageTrigger@v1", OCCURRENCE, "Coverage trigger occurrence")],
+   284	            [("ins:coverageTrigger@v1", CLAIMS_MADE, "claims made")],
+   285	        ],
+   286	    )
+   287	    schedule_run = env.synthetic_run(sched.artifact_id)
+   288	    env.admit(
+   289	        sched.artifact_id,
+   290	        schedule_run,
+   291	        [
+   292	            [("ins:formIdentifier@v1", form("CG 00 01"), "CG 00 01")],
+   293	            [
+   294	                ("ins:formIdentifier@v1", form("EX-ERP-01"), "EX-ERP-01"),
+   295	                ("ins:formEdition@v1", {"type": "text", "value": "04 13"}, "04 13"),
+   296	            ],
+   297	        ],
+   298	    )
+   299	    for recorded in (ex_own, complete, pending, conflict):
+   300	        recompute_package(
+   301	            env.engine,
+   302	            env.authorization,
+   303	            tenant_id=env.tenant,
+   304	            knowledge_base_id=env.kb,
+   305	            actor_id=env.actor,
+   306	            package_id=recorded.package_id,
+   307	        )
+   308	    state, components, _ = latest(env, ex_own.package_id)
+   309	    missing = [c for c in components if c["status"] == "MISSING"]
+   310	    assert state == "INCOMPLETE" and [c["expected"]["form"]["value"] for c in missing] == [
+   311	        "EX-ERP-01"
+   312	    ], "case: EX-OWN-002"
+   313	    assert latest(env, complete.package_id)[0] == "COMPLETE", "case: complete-package"
+   314	    state, components, _ = latest(env, pending.package_id)
+   315	    assert state == "UNDETERMINED" and any(
+   316	        c.get("reason") == "SCHEDULE_NOT_PROCESSED" for c in components
+   317	    ), "case: unprocessed-schedule"
+   318	    state, components, _ = latest(env, conflict.package_id)
+   319	    assert state == "UNDETERMINED" and any(
+   320	        c.get("reason") == "COVERAGE_TRIGGER_CONFLICT" for c in components
+   321	    ), "case: trigger-conflict"
+   322	    # D5: a correction turns COMPLETE into INCOMPLETE in its own transaction; history kept.
+   323	    corrected = submit(
+   324	        env.folder / "erp.pdf",
+   325	        Declared(LOSS_RUN, GL),
+   326	        correction=True,
+   327	        change_reason="corrected",
+   328	        rationale="synthetic: the endorsement was a loss run",
+   329	    )
+   330	    assert complete.package_id in corrected.recomputed_packages, "case: correction-recompute"
+   331	    state, _, cause = latest(env, complete.package_id)
+   332	    assert (state, cause) == ("INCOMPLETE", "classification_corrected"), (
+   333	        "case: complete-to-incomplete"
+   334	    )
+   335	    assert ("COMPLETE",) in env.rows(
+   336	        "SELECT state FROM package_completeness_result WHERE package_id = %s", complete.package_id
+   337	    )
+   338	    # D6, D8 refusals write nothing.
+   339	    packages_before = env.rows("SELECT count(*) FROM document_package")[0][0]
+   340	    with pytest.raises(DocumentRefused, match=DocumentReason.DECLARATIONS_MEMBER_DUPLICATE.value):
+   341	        package(env, [dec, dec2], "DUPLICATE-1")
+   342	    with pytest.raises(DocumentRefused, match=DocumentReason.PACKAGE_MEMBERS_REQUIRED.value):
+   343	        package(env, [], "EMPTY-1")
+   344	    with pytest.raises(AuthorityDenied):
+   345	        declare_package(
+   346	            env.engine,
+   347	            env.authorization,
+   348	            tenant_id=env.tenant,
+   349	            knowledge_base_id=env.kb,
+   350	            actor_id=env.actor,
+   351	            package_profile="gl-policy-package",
+   352	            policy_identifier="naic:policy-number:X",
+   353	            term_start=date(2026, 1, 1),
+   354	            term_end=date(2027, 1, 1),
+   355	            members=[uuid4()],
+   356	        )
+   357	    assert env.rows("SELECT count(*) FROM document_package")[0][0] == packages_before
+   358	    # A10: no FactSlot answer, canonical fact or negative fact from completeness.
+   359	    assert counts(env, FACT_TABLES) == facts_before, "case: no-negative-fact"

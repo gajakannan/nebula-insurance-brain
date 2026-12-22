@@ -1,0 +1,304 @@
+diff --git a/engine/apps/worker/src/brain_worker/content_publication.py b/engine/apps/worker/src/brain_worker/content_publication.py
+index d03f629..dac14b7 100644
+--- a/engine/apps/worker/src/brain_worker/content_publication.py
++++ b/engine/apps/worker/src/brain_worker/content_publication.py
+@@ -16,6 +16,7 @@ from brain_content.manifest import Manifest
+ from brain_content.object_store import ObjectStore
+ from brain_content.service import VerifiedContentStore
+ from brain_content.validation import ArtifactConflict, ArtifactKey, VerifiedBundle, verify_bundle
++from brain_documents import store as document_store
+ from brain_domain.authx import (
+     AuthorizationDecision,
+     OperationOutcome,
+@@ -206,6 +207,15 @@ class AuthorizedContentPublisher:
+             lock_content_identity(
+                 session, key, manifest.document_id, manifest.version_id, manifest.source_sha256
+             )
++            # F0014 G0 R14: both job modes publish here; a declared classification keyed
++            # by the queued artifact must name this version, before any object write.
++            if not document_store.classification_matches_artifact(
++                session,
++                (key.tenant_id, key.knowledge_base_id),
++                lease.artifact_id,
++                manifest.version_id,
++            ):
++                raise ArtifactConflict("classification identity mismatch")
+             repository = ContentArtifactRepository(session)
+             source = repository.find_source(
+                 key.tenant_id, key.knowledge_base_id, manifest.source_sha256
+diff --git a/engine/apps/worker/src/brain_worker/document_delivery.py b/engine/apps/worker/src/brain_worker/document_delivery.py
+index d0d8427..c580e3b 100644
+--- a/engine/apps/worker/src/brain_worker/document_delivery.py
++++ b/engine/apps/worker/src/brain_worker/document_delivery.py
+@@ -21,6 +21,8 @@ from brain_content.outputs import parse_run_manifest
+ from brain_content.store import ArtifactNotFound
+ from brain_content.validation import ArtifactKey, VerifiedBundle
+ from brain_contracts.dispatch import parse_legacy_result
++from brain_documents import packages as document_packages
++from brain_documents import store as document_store
+ from brain_domain.authx import (
+     AuthorizationDecision,
+     RequestedScope,
+@@ -179,7 +181,48 @@ class DocumentJobAuthorization:
+         return authorize
+ 
+ 
++def verify_classification(
++    session: Session, tenant_id: UUID, knowledge_base_id: UUID, artifact_id: UUID, version_id: UUID
++) -> None:
++    """F0014 G0 R14: the submitter keyed a classification by the minted artifact and
++    version IDs; publication fails closed when they disagree with the manifest."""
++    if not document_store.classification_matches_artifact(
++        session, (tenant_id, knowledge_base_id), artifact_id, version_id
++    ):
++        raise ArtifactIntegrityError("classification identity mismatch")
++
++
++def _selection_binding(session: Session, lease: JobLease, result: object) -> UUID | None:
++    """F0014-S0005 AC4 (ADR-0085 D4): a selected job's run must carry exactly the
++    selection's extraction binding. Legacy payloads have no selection and keep their
++    free-text profile pair (no backfill)."""
++    reference = lease.payload.get("profile_selection_id")
++    if reference is None:
++        return None
++    selection = document_store.selection(session, UUID(reference))
++    configuration = result.run_configuration  # type: ignore[attr-defined]
++    if (
++        selection is None
++        or (selection.tenant_id, selection.knowledge_base_id)
++        != (lease.tenant_id, lease.knowledge_base_id)
++        or selection.outcome != "SELECTED"
++        or selection.job_mode != "INTERPRET"
++        or selection.job_id != lease.job_id
++        or selection.extraction_ref != f"{configuration.profile_id}@{configuration.profile_version}"
++        or (selection.extraction_schema_sha256 or "").strip() != configuration.schema_hash
++    ):
++        raise ArtifactIntegrityError("interpretation profile mismatch")
++    return selection.id
++
++
+ def _register_artifact(session: Session, manifest: ArtifactManifest) -> None:
++    verify_classification(
++        session,
++        manifest.tenant_id,
++        manifest.knowledge_base_id,
++        manifest.artifact_id,
++        manifest.version_id,
++    )
+     source = session.get(SourceDocument, manifest.document_id)
+     if source is None:
+         source = SourceDocument(
+@@ -362,6 +405,7 @@ class DocumentResultImporter:
+                 # run with a pending outbox is not a retry of this transaction.
+                 if session.get(SemanticInterpretationRun, run_id) is not None:
+                     raise ArtifactIntegrityError("run already imported outside this outbox")
++                selection_id = _selection_binding(session, lease, result)
+                 config = result.run_configuration.model_dump(mode="json")
+                 config["graph_run"] = json.loads(files["metadata.json"])
+                 session.add(
+@@ -376,6 +420,7 @@ class DocumentResultImporter:
+                         created_at=result.created_at,
+                         tenant_id=manifest.tenant_id,
+                         knowledge_base_id=manifest.knowledge_base_id,
++                        document_profile_selection_id=selection_id,
+                     )
+                 )
+                 session.flush()
+@@ -456,6 +501,11 @@ class DocumentResultImporter:
+                             add_dependency_on_source=True,
+                         )
+                 session.flush()
++                # ADR-0085 D5: packages containing this version, after the run's rows,
++                # in this import transaction. A consequence of the authorized import.
++                document_packages.recompute_for_import(
++                    session, (manifest.tenant_id, manifest.knowledge_base_id), manifest.version_id
++                )
+             conn.execute(
+                 update(outbox)
+                 .where(outbox.c.job_id == row["job_id"])
+diff --git a/neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py b/neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py
+index 4584ba9..e1a6c04 100644
+--- a/neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py
++++ b/neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py
+@@ -3,11 +3,11 @@
+ from __future__ import annotations
+ 
+ import time
+-from collections.abc import Callable
++from collections.abc import Callable, Mapping
+ from contextlib import suppress
+ from pathlib import Path
+ from threading import Event, Thread
+-from typing import Literal
++from typing import Any, Literal, Self
+ from uuid import UUID, uuid5
+ 
+ from brain_content.checkpoints import CheckpointStore
+@@ -22,7 +22,7 @@ from brain_interpretation.result import InterpretationResult
+ from brain_jobs.queue import DocumentJobQueue, FailureReason, JobLease, LeaseLost
+ from brain_security.execution import AuthorizationDenied
+ from docling_core.types.doc import DoclingDocument
+-from pydantic import BaseModel, ConfigDict, Field
++from pydantic import BaseModel, ConfigDict, Field, model_validator
+ 
+ from brain_ingestion.content_workflow import (
+     ContentPublisher,
+@@ -51,6 +51,8 @@ _TERMINAL: frozenset[str] = frozenset(
+         "authorization_denied",
+         # The same saved JSON under the same budget is rejected the same way.
+         "model_budget_exceeded",
++        # F0014 (G0 R15): a queued selection that no longer matches never matches again.
++        "profile_selection_changed",
+     }
+ )
+ _MODEL_REASONS: dict[str, FailureReason] = {
+@@ -76,20 +78,48 @@ _GUARD_FAULTS = frozenset(
+ LEGACY_PIPELINE: Pipeline = "graph-direct"
+ 
+ 
++JobMode = Literal["interpret", "content-only"]
++
++
+ class DocumentTask(BaseModel):
+     model_config = ConfigDict(extra="forbid")
+     document_id: UUID
+     version_id: UUID
+     source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+     recipe_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+-    profile_id: str
+-    profile_version: str
+-    schema_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
++    # Required for `interpret`, forbidden for `content-only` (F0014 D7; validator below).
++    profile_id: str | None = None
++    profile_version: str | None = None
++    schema_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+     actor_id: UUID
+     correlation_id: UUID
+     content_contract_version: Literal[1, 2] = 1
+     # Pinned at submission; absent only on historical jobs (see LEGACY_PIPELINE).
+     pipeline: Pipeline | None = None
++    # F0014 (ADR-0085 D4): absent on legacy payloads, whose bytes stay unchanged.
++    job_mode: JobMode = "interpret"
++    profile_selection_id: UUID | None = None
++    document_profile_ref: str | None = None
++    document_profile_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
++
++    @model_validator(mode="after")
++    def _job_mode_fields(self) -> Self:
++        extraction = (self.profile_id, self.profile_version, self.schema_sha256)
++        selection = (
++            self.profile_selection_id,
++            self.document_profile_ref,
++            self.document_profile_digest,
++        )
++        if any(v is None for v in selection) and any(v is not None for v in selection):
++            raise ValueError("a profile selection needs its ID, profile ref and digest together")
++        if self.job_mode == "interpret":
++            if any(v is None for v in extraction):
++                raise ValueError("an interpret job requires its extraction profile and schema")
++        elif any(v is not None for v in extraction) or self.pipeline is not None:
++            raise ValueError("a content-only job carries no extraction profile or pipeline")
++        elif self.profile_selection_id is None:
++            raise ValueError("a content-only job requires its profile selection")
++        return self
+ 
+     @property
+     def effective_pipeline(self) -> Pipeline:
+@@ -170,6 +200,7 @@ class DocumentWorker:
+         supervisor: SupervisedConverter | None = None,
+         guard: HostInferenceGuard | None = None,
+         observe: Callable[[dict[str, object]], None] | None = None,
++        load_selection: Callable[[UUID], Mapping[str, Any] | None] | None = None,
+     ) -> None:
+         if converter is None and supervisor is None:
+             raise ValueError("physical conversion requires the supervised converter")
+@@ -182,6 +213,8 @@ class DocumentWorker:
+         self.supervisor, self.guard = supervisor, guard
+         # Qualification timing only: identities and monotonic times, never content.
+         self.observe = observe
++        # F0014 (G0 R15): reloads a recorded selection by ID; the worker has no DB handle.
++        self.load_selection = load_selection
+         self.last_reason: FailureReason | None = None
+         # Set once this attempt holds a verified, ready bundle (F0005 M1).
+         self._published = False
+@@ -263,8 +296,80 @@ class DocumentWorker:
+         else:
+             self.queue.retry(lease, reason=reason)
+ 
++    def _verify_selection(self, lease: JobLease, task: DocumentTask) -> None:
++        """S0005 AC1/AC6/AC7 (D4): the worker verifies, never reselects. Any mismatch
++        is terminal before authorization, conversion or a model call."""
++        if task.profile_selection_id is None:
++            return
++        if self.load_selection is None:
++            raise AttemptFailed("profile_selection_changed")
++        recorded = self.load_selection(task.profile_selection_id)
++        expected_mode = "INTERPRET" if task.job_mode == "interpret" else "CONTENT_ONLY"
++        binding = (
++            f"{task.profile_id}@{task.profile_version}" if task.job_mode == "interpret" else None
++        )
++        if (
++            recorded is None
++            or (recorded["tenant_id"], recorded["knowledge_base_id"])
++            != (lease.tenant_id, lease.knowledge_base_id)
++            or recorded["artifact_id"] != lease.artifact_id
++            or recorded["outcome"] != "SELECTED"
++            or recorded["job_id"] != lease.job_id
++            or recorded["job_mode"] != expected_mode
++            or (recorded["profile_ref"], recorded["profile_digest"])
++            != (task.document_profile_ref, task.document_profile_digest)
++            or recorded["extraction_ref"] != binding
++            or recorded["extraction_schema_sha256"]
++            != (task.schema_sha256 if task.job_mode == "interpret" else None)
++        ):
++            raise AttemptFailed("profile_selection_changed")
++
++    def _content_only(self, lease: JobLease, task: DocumentTask, cancelled: Event) -> None:
++        """S0005 AC8 (D7): retain content under `ingest` only, through the supervised
++        converter; no client, run, result or import, and zero model calls."""
++        if self.supervisor is None:
++            # Terminal `unsupported_targeting`: the in-process path needs a model client.
++            raise NotImplementedError("content-only job requires the supervised converter")
++        authorize = self.authorize_for_job(lease)
++        authorize(lease.tenant_id, lease.knowledge_base_id, lease.artifact_id, "ingest")
++
++        def no_model(_: Event) -> VllmGraphClient:  # pragma: no cover - never reached
++            raise RuntimeError("content-only job requested a model client")
++
++        bundle = load_or_convert_content(
++            lease=lease,
++            task=task,
++            store=self.store,
++            authorize=authorize,
++            publisher=self.publish_content,
++            load_accepted=self.load_accepted,
++            converter=None,
++            client_factory=no_model,
++            cancelled=cancelled,
++            profile=None,
++            v2_writer_enabled=self.v2_writer_enabled,
++            supervisor=self.supervisor,
++            attempt_id=f"{lease.job_id}-{lease.generation}",
++            before_conversion=lambda: self._start_conversion(lease),
++            interpret=False,
++        )
++        self._published = True
++        if bundle.manifest.source_sha256 != task.source_sha256:
++            raise ValueError("accepted checkpoint belongs to a different source")
++        key = bundle.key
++        self.queue.finish(
++            lease,
++            f"content/{lease.tenant_id}/{lease.knowledge_base_id}/{key.artifact_id}/manifest.json",
++            deliver=False,
++        )
++
+     def _execute(self, lease: JobLease, cancelled: Event) -> None:
+         task = DocumentTask.model_validate(lease.payload)
++        self._verify_selection(lease, task)
++        if task.job_mode == "content-only":
++            self._content_only(lease, task, cancelled)
++            return
++        assert task.profile_id is not None  # interpret jobs carry their extraction pair
+         profile = load_profile(task.profile_id)
+         if (profile.profile_version, profile.schema_sha256) != (
+             task.profile_version,

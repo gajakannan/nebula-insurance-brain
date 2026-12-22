@@ -1,0 +1,42 @@
+    package = store.package_any_scope(session, package_id)
+    if package is None:
+        return None
+    members = store.members(session, package_id)
+    return (package.tenant_id, package.knowledge_base_id), sorted(
+        {m.artifact_id for m in members}, key=str
+    )
+
+
+def package_view(session: Session, scope: Scope, package_id: UUID) -> dict[str, Any] | None:
+    package = store.package(session, scope, package_id)
+    if package is None:
+        return None
+    profile = store.profile_by_row(session, scope, package.package_profile_row_id)
+    latest = store.latest_result(session, package_id)
+    assert profile is not None and latest is not None  # FK and declaration guarantee both
+    return {
+        "contract": PACKAGE_READ_CONTRACT,
+        "package_id": str(package.id),
+        "policy_identifier": package.policy_identifier,
+        "term": {"start": _iso(package.term_start), "end": _iso(package.term_end)},
+        "package_profile_ref": profile.ref,
+        "package_profile_digest": profile.digest,
+        "result": {
+            "sequence": latest.sequence,
+            "state": latest.state,
+            "components": latest.components,
+            "processing": latest.processing,
+            "source_freshness": _iso(latest.source_freshness),
+            "cause": latest.cause,
+            "recorded_at": _iso(latest.recorded_at),
+        },
+    }
+
+
+__all__ = [
+    "PACKAGE_READ_CONTRACT",
+    "PROFILE_READ_CONTRACT",
+    "package_member_keys",
+    "package_view",
+    "profile_view",
+]

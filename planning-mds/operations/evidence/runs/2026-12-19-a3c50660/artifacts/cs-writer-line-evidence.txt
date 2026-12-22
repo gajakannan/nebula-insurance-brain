@@ -1,0 +1,44 @@
+   315	    if kind not in _allowed_kinds(profile):
+   316	        raise DocumentRefused(
+   317	            DocumentReason.MEMBER_KIND_INVALID,
+   318	            f"{kind or 'unclassified'} is not a member kind of {profile.ref}",
+   319	        )
+   320	    existing = _member_kinds(session, scope, [m.document_version_id for m in current])
+   321	    _check_declarations([kind], existing.count(DECLARATIONS))
+   322	    session.add(
+   323	        DocumentPackageMemberRow(
+   324	            package_id=package_id,
+   325	            tenant_id=scope[0],
+   326	            knowledge_base_id=scope[1],
+   327	            artifact_id=artifact_id,
+   328	            document_version_id=version_id,
+   329	            added_by=actor_id,
+   330	            added_at=at,
+   331	        )
+   332	    )
+   333	    session.flush()
+   334	    return Recorded(package_id, recompute(session, scope, package_id, cause="member_added", at=at))
+   335	
+   336	
+   337	def recompute_command(
+   338	    session: Session, scope: Scope, *, package_id: UUID, authorize: Authorize, at: datetime
+   339	) -> Recorded:
+   340	    """`--recompute-package`: `ingest` on every member through require_all, then recompute."""
+   341	    package = store.package(session, scope, package_id, for_update=True)
+   342	    if package is None:
+   343	        raise DocumentRefused(DocumentReason.PACKAGE_NOT_FOUND, "package not found")
+   344	    authorize([m.artifact_id for m in store.members(session, package_id)])
+   345	    return Recorded(package_id, recompute(session, scope, package_id, cause="recompute", at=at))
+   346	
+   347	
+   348	__all__ = [
+   349	    "CAUSES",
+   350	    "Recorded",
+   351	    "add_member",
+   352	    "declare",
+   353	    "identifier_key",
+   354	    "recompute",
+   355	    "recompute_command",
+   356	    "recompute_for_import",
+   357	    "recompute_for_version",
+   358	]

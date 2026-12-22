@@ -1,0 +1,18 @@
+9:- UPDATE, DELETE and TRUNCATE are refused on every new table (append-only);
+11:- `semantic_interpretation_run.document_profile_selection_id` (nullable; legacy runs
+59:    "storage_write_failed",
+60:    "conversion_failed",
+70:    "interpretation_failed",
+139:    outcome text NOT NULL CHECK (outcome IN ('SELECTED', 'REJECTED')),
+149:        (outcome = 'SELECTED' AND reason IS NULL AND profile_row_id IS NOT NULL
+234:ALTER TABLE semantic_interpretation_run ADD COLUMN document_profile_selection_id uuid
+255:    IF NOT EXISTS (SELECT 1 FROM public.document_package_member m WHERE m.package_id = NEW.id) THEN
+272:            f"CREATE TRIGGER trg_f0014_{table}_no_truncate BEFORE TRUNCATE ON {table} "
+307:def downgrade() -> None:
+309:        raise RuntimeError("F0014 downgrade requires an online retained-history check")
+316:    counts = {t: bind.execute(text(f"SELECT count(*) FROM {t}")).scalar_one() for t in TABLES}
+319:            "SELECT count(*) FROM semantic_interpretation_run "
+320:            "WHERE document_profile_selection_id IS NOT NULL"
+324:        text("SELECT count(*) FROM document_job_event WHERE reason = 'profile_selection_changed'")
+328:        raise RuntimeError(
+333:    op.execute("ALTER TABLE semantic_interpretation_run DROP COLUMN document_profile_selection_id")

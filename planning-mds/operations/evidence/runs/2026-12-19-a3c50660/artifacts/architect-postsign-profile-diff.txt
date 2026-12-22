@@ -1,0 +1,192 @@
+diff --git a/ontology/modules/insurance-documents/module.yaml b/ontology/modules/insurance-documents/module.yaml
+index dba983d..981a095 100644
+--- a/ontology/modules/insurance-documents/module.yaml
++++ b/ontology/modules/insurance-documents/module.yaml
+@@ -1,4 +1,4 @@
+-# F0014 authored vocabulary-only module (ADR-0085 D2); from planning-mds/features/F0014-document-profile-model/vocabulary-module-design.yaml.
++# F0014 authored vocabulary-only module (ADR-0085 D2); from planning-mds/features/archive/F0014-document-profile-model/vocabulary-module-design.yaml.
+ authoring_schema: ontology-module-authoring/v1
+ module:
+   id: insurance-documents
+@@ -18,7 +18,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.document-kind.declarations
+   kind: code_value
+   code_of: insurance.document-kind
+@@ -28,7 +28,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.document-kind.coverage-form
+   kind: code_value
+   code_of: insurance.document-kind
+@@ -38,7 +38,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.document-kind.forms-schedule
+   kind: code_value
+   code_of: insurance.document-kind
+@@ -48,7 +48,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.document-kind.endorsement
+   kind: code_value
+   code_of: insurance.document-kind
+@@ -58,7 +58,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.document-kind.loss-run
+   kind: code_value
+   code_of: insurance.document-kind
+@@ -68,7 +68,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.line-of-business
+   kind: class
+   labels:
+@@ -80,7 +80,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.line-of-business.general-liability
+   kind: code_value
+   code_of: insurance.line-of-business
+@@ -90,7 +90,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.line-of-business.property
+   kind: code_value
+   code_of: insurance.line-of-business
+@@ -100,7 +100,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.line-of-business.workers-compensation
+   kind: code_value
+   code_of: insurance.line-of-business
+@@ -110,4 +110,4 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+diff --git a/profiles/documents/gl-coverage-form.v1.yaml b/profiles/documents/gl-coverage-form.v1.yaml
+index 8638fea..dbb86bd 100644
+--- a/profiles/documents/gl-coverage-form.v1.yaml
++++ b/profiles/documents/gl-coverage-form.v1.yaml
+@@ -1,4 +1,4 @@
+-# F0014 released document profile (ADR-0085 D1); from planning-mds/features/F0014-document-profile-model/document-profile-design.yaml.
++# F0014 released document profile (ADR-0085 D1); from planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml.
+ authoring_schema: document-profile-authoring/v1
+ profile:
+   id: gl-coverage-form
+@@ -21,4 +21,4 @@ sections:
+   interpretation_route: TEMPLATE
+ extraction: null
+ sources:
+-- planning-mds/features/F0014-document-profile-model/PRD.md
++- planning-mds/features/archive/F0014-document-profile-model/PRD.md
+diff --git a/profiles/documents/gl-declarations.v1.yaml b/profiles/documents/gl-declarations.v1.yaml
+index fbc8150..18b846f 100644
+--- a/profiles/documents/gl-declarations.v1.yaml
++++ b/profiles/documents/gl-declarations.v1.yaml
+@@ -1,4 +1,4 @@
+-# F0014 released document profile (ADR-0085 D1); from planning-mds/features/F0014-document-profile-model/document-profile-design.yaml.
++# F0014 released document profile (ADR-0085 D1); from planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml.
+ authoring_schema: document-profile-authoring/v1
+ profile:
+   id: gl-declarations
+@@ -23,5 +23,5 @@ extraction:
+   profile_ref: gl-limits-a@1
+   schema_sha256: 4782813dfa481a42b8ce5dbd4642593f797ae38483c0b429610bb5f71560ba95
+ sources:
+-- planning-mds/features/F0014-document-profile-model/PRD.md
++- planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - profiles/extraction/gl-limits-a.yaml
+diff --git a/profiles/documents/gl-endorsement.v1.yaml b/profiles/documents/gl-endorsement.v1.yaml
+index 223353e..e426035 100644
+--- a/profiles/documents/gl-endorsement.v1.yaml
++++ b/profiles/documents/gl-endorsement.v1.yaml
+@@ -1,4 +1,4 @@
+-# F0014 released document profile (ADR-0085 D1); from planning-mds/features/F0014-document-profile-model/document-profile-design.yaml.
++# F0014 released document profile (ADR-0085 D1); from planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml.
+ authoring_schema: document-profile-authoring/v1
+ profile:
+   id: gl-endorsement
+@@ -21,4 +21,4 @@ sections:
+   interpretation_route: TEMPLATE
+ extraction: null
+ sources:
+-- planning-mds/features/F0014-document-profile-model/PRD.md
++- planning-mds/features/archive/F0014-document-profile-model/PRD.md
+diff --git a/profiles/documents/gl-forms-schedule.v1.yaml b/profiles/documents/gl-forms-schedule.v1.yaml
+index 3b2f615..d59daf1 100644
+--- a/profiles/documents/gl-forms-schedule.v1.yaml
++++ b/profiles/documents/gl-forms-schedule.v1.yaml
+@@ -1,4 +1,4 @@
+-# F0014 released document profile (ADR-0085 D1); from planning-mds/features/F0014-document-profile-model/document-profile-design.yaml.
++# F0014 released document profile (ADR-0085 D1); from planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml.
+ authoring_schema: document-profile-authoring/v1
+ profile:
+   id: gl-forms-schedule
+@@ -21,4 +21,4 @@ sections:
+   interpretation_route: TEMPLATE
+ extraction: null
+ sources:
+-- planning-mds/features/F0014-document-profile-model/PRD.md
++- planning-mds/features/archive/F0014-document-profile-model/PRD.md
+diff --git a/profiles/documents/gl-policy-package.v1.yaml b/profiles/documents/gl-policy-package.v1.yaml
+index 09cee1f..fba6847 100644
+--- a/profiles/documents/gl-policy-package.v1.yaml
++++ b/profiles/documents/gl-policy-package.v1.yaml
+@@ -1,4 +1,4 @@
+-# F0014 released document profile (ADR-0085 D1); from planning-mds/features/F0014-document-profile-model/document-profile-design.yaml.
++# F0014 released document profile (ADR-0085 D1); from planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml.
+ authoring_schema: document-profile-authoring/v1
+ profile:
+   id: gl-policy-package
+diff --git a/profiles/documents/loss-run-casualty.v1.yaml b/profiles/documents/loss-run-casualty.v1.yaml
+index ae04ecf..8325a89 100644
+--- a/profiles/documents/loss-run-casualty.v1.yaml
++++ b/profiles/documents/loss-run-casualty.v1.yaml
+@@ -1,4 +1,4 @@
+-# F0014 released document profile (ADR-0085 D1); from planning-mds/features/F0014-document-profile-model/document-profile-design.yaml.
++# F0014 released document profile (ADR-0085 D1); from planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml.
+ authoring_schema: document-profile-authoring/v1
+ profile:
+   id: loss-run-casualty
+diff --git a/profiles/documents/loss-run-property.v1.yaml b/profiles/documents/loss-run-property.v1.yaml
+index 5298024..4f64fc0 100644
+--- a/profiles/documents/loss-run-property.v1.yaml
++++ b/profiles/documents/loss-run-property.v1.yaml
+@@ -1,4 +1,4 @@
+-# F0014 released document profile (ADR-0085 D1); from planning-mds/features/F0014-document-profile-model/document-profile-design.yaml.
++# F0014 released document profile (ADR-0085 D1); from planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml.
+ authoring_schema: document-profile-authoring/v1
+ profile:
+   id: loss-run-property

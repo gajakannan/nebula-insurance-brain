@@ -1,0 +1,36 @@
+8:any order on any machine. A request with `profiles:` (F0014, ADR-0085 D1) also
+9:validates each document profile against the composed release and writes a sixth
+10:file, `profiles.json`; a request without it compiles exactly as before.
+38:from brain_ontology.profiles import (
+43:    check_version_conflicts,
+44:    committed_profiles,
+45:    load_profile_file,
+52:PROFILES_CONTRACT = "document-profile-lock/v1"
+87:    # F0014: present only when the request lists profiles; keeps older releases byte-identical.
+88:    profiles: dict[str, Any] | None = None
+102:        if self.profiles is not None:
+103:            files["profiles.json"] = dump_json(self.profiles)
+428:    if "profiles" in data and not isinstance(data["profiles"], list):
+430:            Issue(out.file, "$.profiles", Code.RELEASE_REQUEST_INVALID.value, "profiles is a list")
+598:    history = identity_history(root, exclude=output_dir)
+623:    # 4a. Document profiles against the composed release (F0014-S0003 AC2/AC3).
+624:    profiles: list[Profile] = []
+625:    if "profiles" in request:
+631:        for entry in request["profiles"]:
+633:            loaded_profile = load_profile_file(path, repo_root=root)
+634:            issues.extend(loaded_profile.issues)
+635:            if loaded_profile.ok and loaded_profile.profile is not None:
+636:                profiles.append(loaded_profile.profile)
+637:                issues.extend(check_against_release(loaded_profile.profile, view))
+638:        issues += check_overlaps(profiles)
+639:        issues += check_version_conflicts(profiles, committed_profiles(root, exclude=output_dir))
+642:    profile_rows = [
+651:        for p in sorted(profiles, key=lambda p: p.ref)
+706:            "profiles": [{"ref": r["ref"], "digest": r["digest"]} for r in profile_rows],
+712:    profiles_lock: dict[str, Any] | None = None
+713:    if "profiles" in request:
+714:        profiles_lock = {
+718:            "profiles": profile_rows,
+720:        manifest["profiles_digest"] = sha256_jcs(profile_rows)
+725:        validate_contract(MANIFEST_REF, manifest, profile="portable-json/v1")
+766:        profiles=profiles_lock,

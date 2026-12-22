@@ -1,0 +1,222 @@
+# Test Plan — F0014 Document Profile model
+
+- Run: `2026-12-18-bfac554b`
+- Reviewer: Claude / Quality Engineer
+- Date: 2026-12-19
+- Result: PASS
+
+## Strategy
+
+The proofs follow the assembly plan's AC map. Pure rules (profile validation, matching, completeness, authority) are proved offline. Everything that depends on the database runs on PostgreSQL in owned, migrated databases: append-only triggers, partial unique indexes, the deferred member trigger, row locks, authorization, audit and the routes. The trusted submitter and worker are proved end to end in the neuron runtime with real Docling conversion and a recorded model transport. The S0008 case command reproduces the story cases from fresh submissions. No test uses a holdout, a real document or a live model.
+
+## AC to proof map
+
+| Story | ACs | Proof (file :: test) |
+|---|---|---|
+| S0001 | AC1–AC7 | `engine/packages/brain-ontology/tests/test_f0014_profiles.py` :: `test_s0001_*` (stable digest; five distinct named reasons; conditional key/value; OPEN data vs `ROUTE_NOT_ACTIVATED`; overlap naming both IDs; kind rules; offline with sockets refused; CLI failure output) |
+| S0002 | AC1–AC6 | `test_f0014_profiles.py` :: `test_s0002_*` (exact deps; §8 concepts and location reuse; WC sourcing; Claim/Loss specialization and redeclaration refused; vocabulary-only fixture refuses a predicate; deterministic compile and IRI stable under relabel) |
+| S0003 | AC1–AC4 | `test_f0014_profiles.py` :: `test_s0003_*` (seven refs and module membership; compile refusals; byte-identical recompile of 3 releases; version conflict; impact profile diff) |
+| S0003 | AC5–AC7 | `engine/tests/integration/test_f0014_documents.py` :: `test_s0003_ac5_*`, `test_s0003_install_refuses_a_tampered_profiles_lock`, `test_s0003_ac6_ac7_*` |
+| S0004 | AC1–AC7 | `test_f0014_documents.py` :: `test_s0004_*` (recorded fields and audit; refusals write nothing; key unsupported; correction supersedes and recomputes in its transaction; concurrent corrections serialize; cross-scope refused); `neuron/tests/integration/test_f0014_submission.py` :: resubmission idempotency, change reason, correction enqueues nothing, refusals |
+| S0005 | AC1–AC8 | `test_f0014_documents.py` :: `test_s0005_*`; `neuron/packages/brain-ingestion/tests/test_f0014_worker.py` (job modes, lease verification terminal on every mismatch, content-only `ingest` only, zero model calls, unsupervised refusal); `test_f0014_submission.py` (INTERPRET payload/request key/decisions; loss-run module sets; content-only job with real Docling: artifact retained, no run, no outbox, no `interpret` decision); `engine/tests/integration/test_f0014_delivery.py` (importer binding equality) |
+| S0006 | AC1–AC11 | `engine/packages/brain-documents/tests/test_f0014_completeness.py` (pure: EX-OWN-002, COMPLETE, UNDETERMINED reasons, edition rule R5, correction effect, trigger set empty/one/conflict/same-value, processing statuses, require_all empty-deny); `test_f0014_documents.py` :: `test_s0006_*` (declaration refusals, digest gating, deferred member trigger, correction vs recompute serialize on the package lock, no fact rows) |
+| S0007 | AC1–AC6 | `test_f0014_documents.py` :: `test_s0007_*` (reads; uniform 404 incl. restricted member, revoked membership, empty member set without a decision; 405/422; 401); `engine/tests/integration/test_f0014_contracts.py` (bundle and OpenAPI publish; observed responses validate) |
+| S0008 | AC1–AC5 | `scripts/validation/f0014_profile_cases.py` → `neuron/tests/integration/test_f0014_cases.py` (AC1, AC2); CI recompile and validate-profile steps (AC3); `planning-mds/examples/document-profiles.md` + `validate_semantic_examples.py` (AC4); full engine and neuron suites and changed-line coverage (AC5) |
+
+## Regression scope
+
+The full engine suite (PostgreSQL), the full neuron suite (PostgreSQL, Docling runtime), contract conformance (Python, generated models and AJV), and the scripts validation, contracts and kg suites. Docker-calling restore suites run on the host.
+
+## Environments
+
+The validation images were built from the worktree in this run: `brain-f0014-{engine,neuron,node,semantic}-head`, plus `brain-f0014-docling-head`, which adds Docling's system libraries through `artifacts/runtime/Dockerfile`. They run against Compose PostgreSQL 18.6. Restore suites and kg tests run on the host, because they call `docker` and `git`.
+
+## Out of scope
+
+UI (none). OPEN routes (F0066). Schedule runs (F0016). Extraction templates (F0015). Process isolation of the converter (F0005's proof; here the supervisor is replaced by an in-process stand-in that calls the same adapter).
+# Test Execution Report — F0014 Document Profile model
+
+- Run: `2026-12-18-bfac554b`
+- Reviewer: Claude / Quality Engineer
+- Date: 2026-12-19
+- Result: PASS WITH RECOMMENDATIONS
+
+## Results (validation images built from the worktree in this run)
+
+| Suite | Runtime | Result | Evidence |
+|---|---|---|---|
+| Engine full suite (PostgreSQL, owned DBs) | `brain-f0014-engine-head` | 2525 passed, 3 failed (runtime-blocked: those tests call `docker`; see below) | `artifacts/g2-engine-full-suite-final2.txt` |
+| Docker-calling restore suites (`test_content_restore_v2.py`, `test_job_event_reason_migration.py`) | host engine venv | 13 passed | `artifacts/g2-engine-restore-host.txt` |
+| Neuron full suite (PostgreSQL, Docling runtime) | `brain-f0014-docling-head` (after the filelock relock) | 302 passed, 36 skipped (opt-in live vLLM/F0005 qualification proofs only) | `artifacts/g2-neuron-full-suite-final.txt` |
+| S0008 case command (AC1/AC2) | `brain-f0014-docling-head` | pass: `test_ac1_selection_cases`, `test_ac2_package_cases` | `artifacts/g2-f0014-cases-final.txt`, `artifacts/test-results/f0014-cases-receipt-final.json` |
+| Release recompile ×3 + validate-profile (S0008 AC3) | engine head | pass | `artifacts/g2-compile-check.txt` |
+| Contracts: generate --check; AJV + Python conformance join (604 cases, 1812 results, 0 mismatches); node contracts:test; contract unit/install tests | engine and node head | pass (716 contract-side tests) | `artifacts/g2-contracts-generate-check.txt`, `g2-node-ajv-check.txt`, `g2-conformance-join.txt`, `g2-node-contracts-test.txt`, `g2-scripts-contracts-suite-final.txt` |
+| Scripts validation suite + semantic examples (S0008 AC4) | semantic head | 128 passed; examples pass | `artifacts/g2-scripts-validation-suite.txt` |
+| Scripts kg suite | host (needs `git`) | 234 passed, 1 skipped | `artifacts/g2-scripts-kg-host.txt` |
+| Lint and types (ruff, format, mypy; engine with `brain-documents`, neuron) | engine and Docling head | pass | `artifacts/g2-engine-lint-types-final.txt`, `g2-neuron-lint-types-final.txt` |
+| Dynamic route probes (DAST class) | engine head | 7 passed | `artifacts/security/dast-routes-dynamic.txt` |
+
+## Frontend (feature-level)
+
+F0014's frontend scope is the regenerated contract delivery under `experience/src/generated/contracts/v1`; there is no UI. The three new schemas (`document-profile-authoring-v1`, `document-profile-read-v1`, `package-completeness-v1`), the extended `ontology-release-manifest-v1` and `ontology-impact-report-v1`, the OpenAPI snapshot and the manifest/UI metadata were all regenerated by `scripts/contracts/generate.py`.
+
+- `generate.py --check`: no drift (`g2-contracts-generate-check.txt`).
+- `corepack pnpm --dir experience contracts:test`: pass in the node runtime (`g2-node-contracts-test.txt`).
+- Strict AJV decoding of every portable case (`check.mjs`), joined with Python: 0 mismatches (`g2-node-ajv-check.txt`, `test-results/conformance.json`).
+
+No screen, component or style changed, so the UX audit and theme checks do not apply. The global frontend lane is not cited as a substitute.
+
+## Failed attempts (kept, not overwritten)
+
+`commands.log` keeps every attempt with its exit code.
+
+| Attempt | Cause | Classification | Resolution |
+|---|---|---|---|
+| `g2-engine-full-suite.txt` (7 failed) | Bundle count constant (36 → 39); reason enumeration now includes 0020; `verify_content.py` loaded full run rows on pre-0020 databases; 0017 preservation fingerprint counted new tables and column; unauthenticated test order dependence; docker-calling restores | Code/test defects fixed in this run (`verify_content.py` now selects only revision-stable columns); docker restores runtime-blocked | Re-run: `g2-engine-full-suite-final.txt` (4 failed) then `-final2` (3 runtime-blocked only); host restores pass |
+| `g2-scripts-suite-engine-image-runtime-blocked.txt`, `g2-scripts-suite-final.txt`, `g2-scripts-git-host.txt` | Missing `rdflib`/`git` in images; wrong pytest config for async contract tests | Runtime / invocation | Split per CI invocation; all pass |
+| Docling conversion (`libxcb.so.1`) | System library missing in `neuron-validation` | Runtime-blocked | Run-local layer `artifacts/runtime/Dockerfile`; re-run unchanged |
+| Image builds and scanner downloads | Intermittent DNS | Runtime-blocked | Retried with backoff |
+
+## Acceptance criteria
+
+All 57 ACs have an observed proof (`test-plan.md` AC map): S0001 7/7, S0002 6/6, S0003 7/7, S0004 7/7, S0005 8/8, S0006 11/11, S0007 6/6, S0008 5/5.
+
+## Recommendations
+
+Non-blocking; each is deferred with an owner and follow-up and needs the PM Acceptance Line in `pm-closeout.md`.
+
+- [low] QE-F14-01 CLI-level cases for the package commands in worker_cli main — owner: Quality Engineer; follow-up: next F0014-touching change or F0026; non-blocking
+- [low] QE-F14-02 converter stand-in replaces process isolation in F0014 proofs — owner: Quality Engineer; follow-up: informational; F0005 suite keeps isolation proof; non-blocking
+# Coverage Report — F0014 Document Profile model
+
+- Run: `2026-12-18-bfac554b`
+- Reviewer: Claude / Quality Engineer
+- Date: 2026-12-19
+- Result: PASS WITH RECOMMENDATIONS
+
+## Method
+
+Changed executable lines are measured against base `4a00a45` with `artifacts/coverage/compute-changed-coverage.py`. A line counts when it was added or modified in non-test, non-migration, non-generated Python under `engine/` and `neuron/`; every statement of a new file counts. The inputs are coverage.py JSON from the final container runs: `artifacts/coverage/engine-full-final2.json` (engine full suite) and `artifacts/coverage/neuron-full-final.json` (neuron full suite). The result is `artifacts/coverage/changed-lines.json`.
+
+## Result
+
+| Scope | Covered / changed statements | % |
+|---|---|---|
+| All changed executable code | 1466 / 1580 | **92.8** |
+| `brain_documents` (new package) | 638 / 684 | 93.3 |
+| `brain_ontology` (profiles, compiler, impact, cli) | 319 / 327 | 97.6 |
+| Engine API/worker/jobs/persistence seams | 212 / 219 | 96.8 |
+| Neuron `brain_ingestion` (submission, worker, content workflow, CLI) | 297 / 350 | 84.9 |
+
+The floor is the contract's `coverage_min_pct`. The F0014 total and every listed scope are above it. CI adds an 80% `brain_documents` gate over the F0014 PostgreSQL suites.
+
+## Gaps
+
+- `worker_cli.py`: 35/70 (the package command branches in `main()`; QE-F14-01).
+- `scripts/validation/f0014_profile_cases.py` and `scripts/ops/verify_content.py` run out of process. They are proved by the case receipt and the host restore suites, not measured.
+
+## Recommendations
+
+Non-blocking; each is deferred with an owner and follow-up and needs the PM Acceptance Line in `pm-closeout.md`.
+
+- [low] QE-F14-01 CLI-level cases for the package commands in worker_cli main — owner: Quality Engineer; follow-up: next F0014-touching change or F0026; non-blocking
+# Deployability Check — F0014 Document Profile model
+
+- Run: `2026-12-18-bfac554b`
+- Reviewer: Claude / DevOps
+- Date: 2026-12-19
+- Result: PASS WITH RECOMMENDATIONS
+
+## Runtime changes
+
+| Change | Effect | Evidence |
+|---|---|---|
+| Migration 0020 (six append-only tables, one deferred trigger, one nullable run column, one added job-failure reason) | Additive. Upgrades from base to head cleanly in every owned database. The downgrade refuses while F0014 rows exist. Existing rows are untouched (0017 preservation and 0009 reason restore tests) | `g2-engine-full-suite-final2.txt`, `g2-engine-restore-host.txt` |
+| New workspace member `brain-documents` (engine), used by the API, worker and neuron submitter | The lock changes are additions only. No new service, container, port, environment variable or secret | `build-uv-lock-engine.txt`, `build-uv-lock-neuron.txt` |
+| Neuron dev group gains `alembic==1.19.1` (the engine lock's version) | Validation-only; not a runtime dependency | `build-uv-lock-neuron-alembic.txt` |
+| Neuron `filelock` floor raised to `>=4.3.0` (now 4.7.0; 30 advisories fixed) | SEC-01 rule after a lock change | `g2-uv-lock-neuron-filelock.txt`, `security/dependency-python-neuron*.txt` |
+| CI: three-release `compile --check`, `validate-profile`, mypy over `brain-documents`, an F0014 PostgreSQL step with an 80% `brain_documents` coverage gate | `.github/workflows/ci-gates.yml` parses | `.github/workflows/ci-gates.yml` |
+| Operator CLI: `--profile` replaced by declared-classification flags; package commands | Documented in the feature `GETTING-STARTED.md` | — |
+
+## Container build and smoke
+
+| Image | Build | Use |
+|---|---|---|
+| `brain-f0014-engine-head` | `g2-image-engine.txt`, rebuilt `g2-image-engine-rebuild.txt` | engine suites, compile checks, contracts |
+| `brain-f0014-neuron-head` | `g2-image-neuron-final.txt` (after the filelock relock) | neuron suites |
+| `brain-f0014-docling-head` | `g2-image-docling-final.txt` | Docling system libraries for in-container conversion (run-local, `artifacts/runtime/Dockerfile`) |
+| `brain-f0014-node-head`, `brain-f0014-semantic-head` | `g2-image-node.txt`, `g2-image-semantic.txt` | AJV conformance and contract tests; RDF-backed validation tests |
+
+Compose services stayed healthy throughout and were not recreated (`g1-*`).
+
+## Runtime-blocked events (classified, restored, re-run unchanged)
+
+- The neuron-validation image lacks `libxcb`, so Docling conversion failed. Restored with the run-local Docling layer and re-run unchanged.
+- The restore suites call `docker` and the kg tests call `git`; neither binary is in the images. Both were re-run on the host.
+- DNS was intermittent during image builds and scanner downloads. Each was retried with backoff, and every attempt is logged in `commands.log`.
+
+## Recommendations
+
+Non-blocking; each is deferred with an owner and follow-up and needs the PM Acceptance Line in `pm-closeout.md`.
+
+- [low] DEV-F14-01 add Docling system libraries to the committed neuron-validation stage — owner: DevOps; follow-up: next conversion-touching feature; non-blocking
+- [low] DEV-F14-02 apply migration 0020 before deploying the new worker CLI — owner: DevOps; follow-up: deployment runbook at release; non-blocking
+# Runtime Preflight — F0014 document-profile-model (clean)
+
+## Feature
+
+- Feature ID: F0014
+- Run ID: 2026-12-18-bfac554b
+- Date: 2026-12-18
+- Reviewer: Claude / DevOps
+- NEBULA_PRODUCT_ROOT: `/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain`
+
+## Runtime Services / Containers / Jobs
+
+F0014 is runtime-bearing. It touches `engine/` (compiler, migration 0020, services, routes) and `neuron/` (submitter, worker), so it needs both validation jobs and real PostgreSQL. No service, port, environment variable or secret is added. Migration 0020 is applied to the Compose database at G2.
+
+The validation images were built in this run from `docker/contracts/Dockerfile`, with the product root bind-mounted at `/app/brain`:
+
+- `brain-f0014-engine:2026-12-18-bfac554b` (target `engine-validation`, Python 3.14.4, locked engine workspace)
+- `brain-f0014-neuron:2026-12-18-bfac554b` (target `neuron-validation`, locked neuron workspace including Docling)
+
+The new `brain-documents` workspace member changes both lock files. G2 therefore rebuilds both images from the committed head, so the final proof runs on cold images of `head_ref`.
+
+## Command Evidence
+
+| Command / purpose | Exit | Evidence |
+|---|---:|---|
+| `docker compose ps` | 0 | `artifacts/g1-compose-ps.txt` |
+| Container health; PostgreSQL version, extensions, `SELECT 1`, `alembic_version` | 0 | `artifacts/g1-postgres-readiness.txt` |
+| Build `engine-validation` image | 0 | `artifacts/g1-engine-image-build.txt` |
+| Engine live-source imports (ontology, persistence, worker, jobs, api, security, psycopg, jsonschema, pytest, pytest-cov) | 0 | `artifacts/g1-engine-imports.txt` |
+| Engine container to PostgreSQL (`--network host`) | 0 | `artifacts/g1-engine-postgres.txt` |
+| Build `neuron-validation` image | 0 | `artifacts/g1-neuron-image-build.txt` |
+| Neuron live-source imports (ingestion, extraction, interpretation, worker, jobs, persistence, content, docling, pytest) | 0 | `artifacts/g1-neuron-imports.txt` |
+| Neuron container to PostgreSQL | 0 | `artifacts/g1-neuron-postgres.txt` |
+
+The first readiness probe exited 2 because the database has no `postgres` role. It was re-run as the `brain` role and passed. Both attempts are in `commands.log`. No feature test or lint ran before these probes.
+
+## Health Status
+
+| Service / job | Status | Notes |
+|---|---|---|
+| brain-postgres | healthy | PostgreSQL 18.6; age 1.8.0, vector 0.8.6, btree_gist 1.8; Alembic head `0019` |
+| brain-authentik-server | healthy | Up 7 days; not recreated |
+| brain-authentik-worker | healthy | Up 7 days; not recreated |
+| F0014 engine-validation job | ready | imports pass |
+| F0014 neuron-validation job | ready | imports pass |
+| Container-to-PostgreSQL network | ready | `[(1,)]` from both images |
+
+## Validation Entry Points
+
+```text
+docker run --rm --network host --mount type=bind,src={NEBULA_PRODUCT_ROOT},target=/app/brain brain-f0014-engine:2026-12-18-bfac554b uv run --no-sync --project engine python -m pytest -c engine/pyproject.toml <tests>
+docker run --rm --network host --mount type=bind,src={NEBULA_PRODUCT_ROOT},target=/app/brain brain-f0014-neuron:2026-12-18-bfac554b uv run --no-sync --project neuron python -m pytest -c neuron/pyproject.toml <tests>
+```
+
+Compose warns that `AUTHENTIK_SECRET_KEY` and `AUTHENTIK_BOOTSTRAP_PASSWORD` are unset in this shell. The healthy containers were reused and not recreated, so no secret was needed or logged.
+
+## Result
+
+**PASS**: both application validation runtimes and PostgreSQL are ready.

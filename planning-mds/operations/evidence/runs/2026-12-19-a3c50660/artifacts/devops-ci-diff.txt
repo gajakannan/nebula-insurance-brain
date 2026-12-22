@@ -1,0 +1,72 @@
+diff --git a/.github/workflows/ci-gates.yml b/.github/workflows/ci-gates.yml
+index 951db11..3d32be3 100644
+--- a/.github/workflows/ci-gates.yml
++++ b/.github/workflows/ci-gates.yml
+@@ -44,16 +44,18 @@ jobs:
+           chmod 0777 artifacts/contracts
+       - name: Refuse stale source, model, metadata, manifest and OpenAPI artifacts
+         run: docker run --rm brain-contracts-engine:ci
+-      # F0012/F0013: both committed ontology releases must reproduce in the
+-      # application validation runtime, including foundation digest stability.
+-      - name: Prove foundation and insurance-GL release locks recompile byte-identically
++      # F0012/F0013/F0014: every committed ontology release must reproduce in the
++      # application validation runtime, including foundation digest stability; a
++      # changed profile without a new version fails the documents release (S0008 AC3).
++      - name: Prove foundation, insurance-GL and insurance-documents release locks recompile byte-identically
+         run: |
+-          docker run --rm brain-contracts-engine:ci \
+-            uv run --no-sync --project engine --group contract-build python -m brain_ontology.cli \
+-            --root /app/brain compile --check ontology/releases/foundation/1/release.yaml
+-          docker run --rm brain-contracts-engine:ci \
+-            uv run --no-sync --project engine --group contract-build python -m brain_ontology.cli \
+-            --root /app/brain compile --check ontology/releases/insurance-gl/1/release.yaml
++          for release in foundation insurance-gl insurance-documents; do
++            docker run --rm brain-contracts-engine:ci \
++              uv run --no-sync --project engine --group contract-build python -m brain_ontology.cli \
++              --root /app/brain compile --check "ontology/releases/$release/1/release.yaml"
++          done
++          docker run --rm brain-contracts-engine:ci sh -c \
++            'uv run --no-sync --project engine --group contract-build python -m brain_ontology.cli --root /app/brain validate-profile profiles/documents/*.yaml'
+       - name: Prove F0013 production module, RDF and example delivery in the semantic runtime
+         run: >
+           docker run --rm brain-contracts-semantic:ci
+@@ -150,7 +152,7 @@ jobs:
+           packages/brain-persistence/src packages/brain-domain/src packages/brain-security/src
+           packages/brain-review/src packages/brain-temporal/src packages/brain-testing/src
+           packages/brain-jobs/src packages/brain-contracts/src packages/brain-factslots/src
+-          packages/brain-provenance/src packages/brain-ontology/src
++          packages/brain-provenance/src packages/brain-ontology/src packages/brain-documents/src
+       # F0013 RM-06: keep the byte-identical recompile proven on the host's minimum
+       # interpreter (Python 3.13) as well as in the 3.14.4 contracts container.
+       - name: engine/ — ontology release locks recompile byte-identically (host Python)
+@@ -159,7 +161,7 @@ jobs:
+           UV_PROJECT_ENVIRONMENT: .venv-py313
+         run: |
+           uv run --locked --python 3.13 python --version
+-          for release in foundation insurance-gl; do
++          for release in foundation insurance-gl insurance-documents; do
+             uv run --locked --python 3.13 python -m brain_ontology.cli --root .. \
+               compile --check "../ontology/releases/$release/1/release.yaml"
+           done
+@@ -312,6 +314,21 @@ jobs:
+           engine/tests/integration/test_ontology_migration.py
+           --cov=brain_persistence --cov-fail-under=80
+           --cov-report=term-missing --cov-report=xml:engine/coverage/persistence.xml -q
++      # F0014 document profiles (ADR-0085): migration 0020, profile install/activation,
++      # declared classification, selection, packages, the read routes and the delivery
++      # seams are the only exercise of brain_documents' persistence paths.
++      - name: Prove F0014 document profiles, selection, packages and reads (>=80% brain_documents)
++        timeout-minutes: 10
++        env:
++          BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
++        run: >
++          engine/.venv/bin/python -m pytest
++          engine/packages/brain-documents/tests
++          engine/tests/integration/test_f0014_documents.py
++          engine/tests/integration/test_f0014_contracts.py
++          engine/tests/integration/test_f0014_delivery.py
++          --cov=brain_documents --cov-fail-under=80
++          --cov-report=term-missing --cov-report=xml:engine/coverage/documents.xml -q
+       # F0007 FactSlot identity (ADR-0077): owned databases per test, real concurrency,
+       # ownership keys/triggers, migrations 0012/0013 on deterministic pilot rows,
+       # and the answer carrier through POST /facts/{id}/commits.

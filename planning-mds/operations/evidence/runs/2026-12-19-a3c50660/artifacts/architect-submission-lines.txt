@@ -1,0 +1,81 @@
+   470	                    },
+   471	                    at=datetime.now(UTC),
+   472	                )
+   473	            return Submission(
+   474	                "REJECTED", key.artifact_id, reason=DocumentReason.NO_ACTIVE_RELEASE.value
+   475	            )
+   476	        classification.check_codes(declared, codes, profiles)
+   477	        choice = None if correction else selection.choose(release, profiles, declared.keys())
+   478	        plan = (
+   479	            _plan_job(choice, identity, source_sha=source_sha, actor_id=actor_id, pipeline=pipeline)
+   480	            if choice is not None and choice.outcome == "SELECTED"
+   481	            else None
+   482	        )
+   483	        # Refuse new work beyond the queue bound before storing source bytes; the
+   484	        # queue's locked check stays authoritative; duplicates remain idempotent.
+   485	        if plan is not None and queue.max_depth is not None and queue.depth() >= queue.max_depth:
+   486	            with engine.connect() as conn:
+   487	                if _existing_job(conn, tenant_id, knowledge_base_id, plan.request_key) is None:
+   488	                    raise QueueFull()
+   489	        if not correction:
+   490	            _store_source(store, tenant_id, knowledge_base_id, source_sha, source_bytes)
+   491	        with engine.begin() as conn, Session(bind=conn) as session:
+   492	            now = documents.now(session)
+   493	            recorded = classification.record(
+   494	                session,
+   495	                scope,
+   496	                artifact_id=key.artifact_id,
+   497	                version_id=identity.version_id,
+   498	                declared=declared,
+   499	                form_identifier=form,
+   500	                release_id=release.release_id,
+   501	                actor_id=actor_id,
+   502	                attributed_to=attributed_to,
+   503	                change_reason=change_reason,
+   504	                rationale=rationale,
+   505	                at=now,
+   506	                correction=correction,
+   507	            )
+   508	            row = recorded.row
+   509	            recomputed: list[UUID] = []
+   510	            if recorded.created:
+   511	                audit.record(
+   512	                    session,
+   513	                    ingest,
+   514	                    event_type="document_classification_corrected"
+   515	                    if recorded.corrected
+   516	                    else "document_classification_declared",
+   517	                    resource_type="content_artifact",
+   518	                    resource_id=key.artifact_id,
+   519	                    outcome="recorded",
+   520	                    payload={
+   521	                        "classification_id": str(row.id),
+   522	                        "document_version_id": str(row.document_version_id),
+   523	                        "supersedes": str(row.supersedes) if row.supersedes else None,
+   524	                        "attributed_to": str(attributed_to) if attributed_to else None,
+   525	                        "document_kind": row.document_kind,
+   526	                        "line_of_business": row.line_of_business,
+   527	                    },
+   528	                    at=now,
+   529	                )
+   530	            if recorded.corrected:
+   531	                # D5: in the correction's transaction; reads recorded rows only.
+   532	                recomputed = [
+   533	                    r.package_id
+   534	                    for r in packages.recompute_for_version(
+   535	                        session, scope, identity.version_id, cause_classification_id=row.id, at=now
+   536	                    )
+   537	                ]
+   538	            if correction:
+   539	                # A5: a correction alone selects nothing and enqueues nothing.
+   540	                return Submission(
+   541	                    "CORRECTED" if recorded.created else "UNCHANGED",
+   542	                    key.artifact_id,
+   543	                    classification_id=row.id,
+   544	                    recomputed_packages=tuple(recomputed),
+   545	                )
+   546	            assert choice is not None
+   547	            if choice.outcome == "REJECTED":
+   548	                rejected = selection.record(
+   549	                    session,
+   550	                    scope,

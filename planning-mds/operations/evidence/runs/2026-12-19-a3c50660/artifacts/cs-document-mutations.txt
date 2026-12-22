@@ -1,0 +1,596 @@
+"""Declared document classification (ADR-0085 D3; F0014-S0004).
+
+A classification is an append-only record of what the trusted submitter declares
+about one document version, keyed by the minted artifact and version IDs. A
+correction is a new row that supersedes the current one, with change reason
+`corrected` (ADR-0083 vocabulary) and a rationale. Identical resubmission records
+nothing. Nothing here proposes or infers a classification.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
+from uuid import UUID, uuid4
+
+from brain_domain.fact_values import ValueRejected, canonical_identifier
+from brain_ontology.profiles import CLASSIFICATION_KEYS
+from brain_persistence.document_models import DocumentClassificationRow
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from brain_documents import store
+from brain_documents.errors import DocumentReason, DocumentRefused
+from brain_documents.store import ProfileRecord, Scope
+
+# R4: coverage forms and endorsements need a form identifier, which A8 matching uses.
+FORM_KINDS = frozenset(
+    {"insurance.document-kind.coverage-form", "insurance.document-kind.endorsement"}
+)
+CORRECTED = "corrected"
+
+
+@dataclass(frozen=True, slots=True)
+class Declared:
+    document_kind: str | None
+    line_of_business: str | None = None
+    form_identifier: str | None = None
+    form_edition: str | None = None
+
+    def keys(self) -> dict[str, str | None]:
+        """Classification key -> declared value (the profile matching input)."""
+        return {"document_kind": self.document_kind, "line_of_business": self.line_of_business}
+
+
+def parse_scoped(raw: str, *, reason: DocumentReason) -> dict[str, Any]:
+    """`scheme:identifier_type:value` -> the ADR-0039 D5 identifier JSON."""
+    scheme, sep1, rest = raw.partition(":")
+    id_type, sep2, value = rest.partition(":")
+    if not (sep1 and sep2 and value.strip()):
+        raise DocumentRefused(reason, "expected scheme:identifier_type:value")
+    try:
+        return canonical_identifier(
+            {"type": "identifier", "scheme": scheme, "identifier_type": id_type, "value": value}
+        ).to_json()
+    except ValueRejected as exc:
+        raise DocumentRefused(reason, "identifier is not a valid scoped identifier") from exc
+
+
+def validate_declared(declared: Declared) -> dict[str, Any] | None:
+    """S0004 AC2: refusals that need no database (nothing is written on failure)."""
+    if not declared.document_kind:
+        raise DocumentRefused(DocumentReason.DOCUMENT_KIND_REQUIRED, "document kind is required")
+    if declared.document_kind in FORM_KINDS and not declared.form_identifier:
+        raise DocumentRefused(
+            DocumentReason.FORM_IDENTIFIER_REQUIRED,
+            f"{declared.document_kind} requires a form identifier",
+        )
+    if declared.form_identifier is None:
+        return None
+    return parse_scoped(declared.form_identifier, reason=DocumentReason.FORM_IDENTIFIER_INVALID)
+
+
+def check_codes(
+    declared: Declared, codes: Mapping[str, set[str]], profiles: Sequence[ProfileRecord]
+) -> None:
+    """S0004 AC3: every declared value is a term of the active release, and every
+    declared key is one some released document profile matches on."""
+    matched_keys = {
+        k for p in profiles if p.kind == "document" for k in p.normalized.get("match", {})
+    }
+    for key, value in declared.keys().items():
+        if value is None:
+            continue
+        class_id = CLASSIFICATION_KEYS.get(key)
+        if class_id is None or class_id not in codes or key not in matched_keys:
+            raise DocumentRefused(
+                DocumentReason.CLASSIFICATION_KEY_UNSUPPORTED, f"no released profile declares {key}"
+            )
+        if value not in codes[class_id]:
+            raise DocumentRefused(
+                DocumentReason.CLASSIFICATION_CODE_UNKNOWN,
+                f"{key}={value} is not a term of the active release",
+            )
+
+
+@dataclass(frozen=True, slots=True)
+class Outcome:
+    row: DocumentClassificationRow
+    created: bool
+    corrected: bool
+
+
+def _values(row: DocumentClassificationRow) -> tuple[Any, ...]:
+    return (row.document_kind, row.line_of_business, row.form_identifier, row.form_edition)
+
+
+def record(
+    session: Session,
+    scope: Scope,
+    *,
+    artifact_id: UUID,
+    version_id: UUID,
+    declared: Declared,
+    form_identifier: dict[str, Any] | None,
+    release_id: UUID,
+    actor_id: UUID,
+    attributed_to: UUID | None,
+    change_reason: str | None,
+    rationale: str | None,
+    at: datetime,
+    correction: bool,
+) -> Outcome:
+    """Insert a first classification or a correction; an identical resubmission is a no-op.
+
+    Concurrent writers serialize on the first-row and successor unique indexes: the
+    loser reloads the current row once and either finds its values already there or
+    supersedes the new current row; a second collision is a named conflict.
+    """
+    values = (
+        declared.document_kind,
+        declared.line_of_business,
+        form_identifier,
+        declared.form_edition,
+    )
+    for attempt in (1, 2):
+        current = store.current_classification(session, scope, version_id)
+        if current is not None and _values(current) == values:
+            return Outcome(current, created=False, corrected=False)
+        if current is None and correction:
+            raise DocumentRefused(
+                DocumentReason.CLASSIFICATION_NOT_FOUND, "no classification to correct"
+            )
+        if current is not None and (change_reason != CORRECTED or not (rationale or "").strip()):
+            raise DocumentRefused(
+                DocumentReason.CHANGE_REASON_REQUIRED,
+                "a different classification is a correction: it needs change reason "
+                "corrected and a rationale",
+            )
+        row = DocumentClassificationRow(
+            id=uuid4(),
+            tenant_id=scope[0],
+            knowledge_base_id=scope[1],
+            artifact_id=current.artifact_id if current is not None else artifact_id,
+            document_version_id=version_id,
+            document_kind=declared.document_kind,
+            line_of_business=declared.line_of_business,
+            form_identifier=form_identifier,
+            form_edition=declared.form_edition,
+            basis="DECLARED",
+            release_id=release_id,
+            declared_by=actor_id,
+            attributed_to=attributed_to,
+            supersedes=current.id if current is not None else None,
+            change_reason=CORRECTED if current is not None else None,
+            rationale=rationale.strip() if current is not None and rationale else None,
+            recorded_at=at,
+        )
+        try:
+            with session.begin_nested():
+                session.add(row)
+                session.flush()
+        except IntegrityError:
+            if attempt == 2:
+                raise DocumentRefused(
+                    DocumentReason.CLASSIFICATION_CONFLICT, "a concurrent classification won; retry"
+                ) from None
+            session.expire_all()
+            continue
+        return Outcome(row, created=True, corrected=current is not None)
+    raise AssertionError("unreachable")  # pragma: no cover
+
+
+def history(session: Session, scope: Scope, artifact_id: UUID) -> list[DocumentClassificationRow]:
+    rows: list[DocumentClassificationRow] = []
+    for version_id in store.versions_for_artifact(session, scope, artifact_id):
+        rows.extend(store.classification_chain(session, scope, version_id))
+    return rows
+
+
+__all__ = [
+    "CORRECTED",
+    "FORM_KINDS",
+    "Declared",
+    "Outcome",
+    "check_codes",
+    "history",
+    "parse_scoped",
+    "record",
+    "validate_declared",
+]
+"""Document packages and completeness results (ADR-0085 D5; F0014-S0006).
+
+A package names a policy and term, a package profile of the active release and at
+least one member document version (D8). Members are append-only. Every recompute
+locks the package row first, then reads the latest sequence, so recomputes in the
+importer, correction and command transactions serialize per package. A result is
+written only when its inputs digest differs from the latest result.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from datetime import date, datetime
+from typing import Any
+from uuid import UUID, uuid4
+
+from brain_persistence.document_models import (
+    DocumentPackageMemberRow,
+    DocumentPackageRow,
+    PackageCompletenessResultRow,
+)
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from brain_documents import store
+from brain_documents.classification import parse_scoped
+from brain_documents.completeness import (
+    DECLARATIONS,
+    EDITION_PREDICATE,
+    FORM_PREDICATE,
+    TRIGGER_PREDICATE,
+    Member,
+    evaluate,
+)
+from brain_documents.errors import DocumentReason, DocumentRefused
+from brain_documents.store import ProfileRecord, Scope
+
+CAUSES = frozenset(
+    {"declared", "member_added", "run_imported", "classification_corrected", "recompute"}
+)
+# `authorize(artifact_ids)` raises unless every artifact is allowed (authority.require_all).
+Authorize = Callable[[Sequence[UUID]], None]
+
+
+@dataclass(frozen=True, slots=True)
+class Recorded:
+    package_id: UUID
+    result: PackageCompletenessResultRow | None
+
+
+def identifier_key(identifier: dict[str, Any]) -> str:
+    return "|".join(
+        (identifier["scheme"], identifier["identifier_type"], identifier["normalized_value"])
+    )
+
+
+def _allowed_kinds(profile: ProfileRecord) -> set[str]:
+    kinds: set[str] = set()
+    for component in profile.normalized["expected_components"]:
+        value = component["document_kind"]
+        kinds.update([value] if isinstance(value, str) else value)
+        for source in ("trigger_source", "schedule_source"):
+            if source in component:
+                kinds.add(component[source]["member_kind"])
+    return kinds
+
+
+def _resolve_member(session: Session, scope: Scope, artifact_id: UUID) -> UUID:
+    versions = store.versions_for_artifact(session, scope, artifact_id)
+    if len(versions) != 1:
+        # Not declared in this tenant/KB (or ambiguous): never reveal which.
+        raise DocumentRefused(
+            DocumentReason.MEMBER_SCOPE_INVALID,
+            "member is not a declared document of this knowledge base",
+        )
+    return versions[0]
+
+
+def _member_kinds(session: Session, scope: Scope, versions: Sequence[UUID]) -> list[str]:
+    kinds = []
+    for version_id in versions:
+        current = store.current_classification(session, scope, version_id)
+        kinds.append(current.document_kind if current is not None else "")
+    return kinds
+
+
+def _members(session: Session, scope: Scope, package_id: UUID) -> list[Member]:
+    out = []
+    for row in store.members(session, package_id):
+        out.append(
+            Member(
+                artifact_id=row.artifact_id,
+                document_version_id=row.document_version_id,
+                classification=store.member_classification(session, scope, row.document_version_id),
+                latest_run_status=store.latest_run_status(session, scope, row.document_version_id),
+                job_mode=store.latest_job_mode(session, scope, row.document_version_id),
+            )
+        )
+    return out
+
+
+def recompute(
+    session: Session,
+    scope: Scope,
+    package_id: UUID,
+    *,
+    cause: str,
+    cause_classification_id: UUID | None = None,
+    at: datetime | None = None,
+) -> PackageCompletenessResultRow | None:
+    """Evaluate and append a result when the inputs changed; returns the new row or None."""
+    if cause not in CAUSES:
+        raise ValueError("unknown completeness cause")
+    package = store.package(session, scope, package_id, for_update=True)
+    if package is None:
+        raise DocumentRefused(DocumentReason.PACKAGE_NOT_FOUND, "package not found")
+    profile = store.profile_by_row(session, scope, package.package_profile_row_id)
+    assert profile is not None  # FK-guaranteed
+    members = _members(session, scope, package_id)
+    assertions = store.typed_assertions(
+        session,
+        scope,
+        [m.document_version_id for m in members],
+        (TRIGGER_PREDICATE, FORM_PREDICATE, EDITION_PREDICATE),
+    )
+    result = evaluate(profile.normalized, members, assertions, profile_digest=profile.digest)
+    latest = store.latest_result(session, package_id)
+    if latest is not None and latest.inputs_digest.strip() == result.inputs_digest:
+        return None
+    row = PackageCompletenessResultRow(
+        id=uuid4(),
+        package_id=package_id,
+        tenant_id=scope[0],
+        knowledge_base_id=scope[1],
+        sequence=(latest.sequence if latest is not None else 0) + 1,
+        state=result.state,
+        components=result.components,
+        processing=result.processing,
+        source_freshness=result.source_freshness,
+        inputs_digest=result.inputs_digest,
+        cause=cause,
+        cause_classification_id=cause_classification_id,
+        recorded_at=at or store.now(session),
+    )
+    session.add(row)
+    session.flush()
+    return row
+
+
+def recompute_for_version(
+    session: Session, scope: Scope, version_id: UUID, *, cause_classification_id: UUID, at: datetime
+) -> list[PackageCompletenessResultRow]:
+    """D5 correction hook: every package containing the version, locked in package-ID order."""
+    rows = []
+    for package_id in store.packages_for_version(session, scope, version_id):
+        row = recompute(
+            session,
+            scope,
+            package_id,
+            cause="classification_corrected",
+            cause_classification_id=cause_classification_id,
+            at=at,
+        )
+        if row is not None:
+            rows.append(row)
+    return rows
+
+
+def recompute_for_import(
+    session: Session, scope: Scope, version_id: UUID
+) -> list[PackageCompletenessResultRow]:
+    """Importer hook, after the run's assertions are flushed in the same transaction."""
+    rows = []
+    for package_id in store.packages_for_version(session, scope, version_id):
+        row = recompute(session, scope, package_id, cause="run_imported")
+        if row is not None:
+            rows.append(row)
+    return rows
+
+
+def _check_declarations(kinds: Sequence[str], existing: int = 0) -> None:
+    if kinds.count(DECLARATIONS) + existing > 1:
+        raise DocumentRefused(
+            DocumentReason.DECLARATIONS_MEMBER_DUPLICATE,
+            "a package has at most one declarations member",
+        )
+
+
+def declare(
+    session: Session,
+    scope: Scope,
+    *,
+    package_profile: str,
+    policy_identifier: str,
+    term_start: date,
+    term_end: date,
+    member_artifacts: Sequence[UUID],
+    authorize: Authorize,
+    actor_id: UUID,
+    attributed_to: UUID | None,
+    at: datetime,
+) -> Recorded:
+    """S0006 AC1/AC7/AC9/AC11. Refusals write nothing; the caller rolls back."""
+    if not member_artifacts:
+        raise DocumentRefused(
+            DocumentReason.PACKAGE_MEMBERS_REQUIRED, "declare at least one member"
+        )
+    identifier = parse_scoped(policy_identifier, reason=DocumentReason.POLICY_IDENTIFIER_INVALID)
+    if term_end <= term_start:
+        raise DocumentRefused(DocumentReason.POLICY_TERM_INVALID, "term end must follow term start")
+    unique = list(dict.fromkeys(member_artifacts))
+    authorize(unique)
+    release = store.active_release(session, scope)
+    if release is None:
+        raise DocumentRefused(DocumentReason.NO_ACTIVE_RELEASE, "no active release")
+    profiles = [
+        p
+        for p in store.release_profiles(session, scope, release.release_id, kind="package")
+        if p.profile_id == package_profile
+    ]
+    if not profiles:
+        raise DocumentRefused(
+            DocumentReason.PACKAGE_PROFILE_UNKNOWN,
+            f"{package_profile} is not a package profile of the active release",
+        )
+    (profile,) = profiles
+    versions = [_resolve_member(session, scope, a) for a in unique]
+    kinds = _member_kinds(session, scope, versions)
+    allowed = _allowed_kinds(profile)
+    for kind in kinds:
+        if kind not in allowed:
+            raise DocumentRefused(
+                DocumentReason.MEMBER_KIND_INVALID,
+                f"{kind or 'unclassified'} is not a member kind of {profile.ref}",
+            )
+    _check_declarations(kinds)
+    key = identifier_key(identifier)
+    existing = session.scalars(
+        select(DocumentPackageRow.id).where(
+            DocumentPackageRow.tenant_id == scope[0],
+            DocumentPackageRow.knowledge_base_id == scope[1],
+            DocumentPackageRow.policy_identifier_key == key,
+            DocumentPackageRow.term_start == term_start,
+            DocumentPackageRow.term_end == term_end,
+        )
+    ).first()
+    if existing is not None:
+        raise DocumentRefused(
+            DocumentReason.PACKAGE_EXISTS, f"package {existing} already covers this policy and term"
+        )
+    package_id = uuid4()
+    try:
+        with session.begin_nested():
+            session.add(
+                DocumentPackageRow(
+                    id=package_id,
+                    tenant_id=scope[0],
+                    knowledge_base_id=scope[1],
+                    package_profile_row_id=profile.row_id,
+                    policy_identifier=identifier,
+                    policy_identifier_key=key,
+                    term_start=term_start,
+                    term_end=term_end,
+                    declared_by=actor_id,
+                    attributed_to=attributed_to,
+                    created_at=at,
+                )
+            )
+            session.flush()
+            for artifact_id, version_id in zip(unique, versions, strict=True):
+                session.add(
+                    DocumentPackageMemberRow(
+                        package_id=package_id,
+                        tenant_id=scope[0],
+                        knowledge_base_id=scope[1],
+                        artifact_id=artifact_id,
+                        document_version_id=version_id,
+                        added_by=actor_id,
+                        added_at=at,
+                    )
+                )
+            session.flush()
+    except IntegrityError:
+        raise DocumentRefused(
+            DocumentReason.PACKAGE_EXISTS, "a package already covers this policy and term"
+        ) from None
+    return Recorded(package_id, recompute(session, scope, package_id, cause="declared", at=at))
+
+
+def add_member(
+    session: Session,
+    scope: Scope,
+    *,
+    package_id: UUID,
+    artifact_id: UUID,
+    authorize: Authorize,
+    actor_id: UUID,
+    at: datetime,
+) -> Recorded:
+    """S0006 AC5/AC9: a duplicate document version is a no-op; a second declarations
+    member is refused under the package lock."""
+    package = store.package(session, scope, package_id, for_update=True)
+    if package is None:
+        raise DocumentRefused(DocumentReason.PACKAGE_NOT_FOUND, "package not found")
+    current = store.members(session, package_id)
+    authorize([*dict.fromkeys([*(m.artifact_id for m in current), artifact_id])])
+    version_id = _resolve_member(session, scope, artifact_id)
+    if any(m.document_version_id == version_id for m in current):
+        return Recorded(package_id, None)
+    profile = store.profile_by_row(session, scope, package.package_profile_row_id)
+    assert profile is not None
+    (kind,) = _member_kinds(session, scope, [version_id])
+    if kind not in _allowed_kinds(profile):
+        raise DocumentRefused(
+            DocumentReason.MEMBER_KIND_INVALID,
+            f"{kind or 'unclassified'} is not a member kind of {profile.ref}",
+        )
+    existing = _member_kinds(session, scope, [m.document_version_id for m in current])
+    _check_declarations([kind], existing.count(DECLARATIONS))
+    session.add(
+        DocumentPackageMemberRow(
+            package_id=package_id,
+            tenant_id=scope[0],
+            knowledge_base_id=scope[1],
+            artifact_id=artifact_id,
+            document_version_id=version_id,
+            added_by=actor_id,
+            added_at=at,
+        )
+    )
+    session.flush()
+    return Recorded(package_id, recompute(session, scope, package_id, cause="member_added", at=at))
+
+
+def recompute_command(
+    session: Session, scope: Scope, *, package_id: UUID, authorize: Authorize, at: datetime
+) -> Recorded:
+    """`--recompute-package`: `ingest` on every member through require_all, then recompute."""
+    package = store.package(session, scope, package_id, for_update=True)
+    if package is None:
+        raise DocumentRefused(DocumentReason.PACKAGE_NOT_FOUND, "package not found")
+    authorize([m.artifact_id for m in store.members(session, package_id)])
+    return Recorded(package_id, recompute(session, scope, package_id, cause="recompute", at=at))
+
+
+__all__ = [
+    "CAUSES",
+    "Recorded",
+    "add_member",
+    "declare",
+    "identifier_key",
+    "recompute",
+    "recompute_command",
+    "recompute_for_import",
+    "recompute_for_version",
+]
+"""Fail-closed multi-artifact authority (ADR-0085 D6, rework D8; S0006 AC7, S0007 AC3)."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from uuid import UUID
+
+
+class AuthorityDenied(PermissionError):
+    """At least one key was denied, or there was nothing to decide on."""
+
+
+def require_all(decide: Callable[[Sequence[UUID]], Sequence[bool]], keys: Sequence[UUID]) -> None:
+    """Allow only when every key is decided and allowed.
+
+    An empty key list is denied before `decide` is called: with no decision at all,
+    "every decision allowed" would be vacuously true (D8). A decision list of the
+    wrong length is a denial, never a partial allow.
+    """
+    if not keys:
+        raise AuthorityDenied("no member to decide authority on")
+    unique = list(dict.fromkeys(keys))
+    decisions = list(decide(unique))
+    if len(decisions) != len(unique) or not all(decisions):
+        raise AuthorityDenied("authority denied for at least one member")
+
+
+def require_keys(keys: Sequence[UUID]) -> list[UUID]:
+    """The route-side half of the same rule: an empty key set is denied before any
+    decision is requested (D8), and duplicates are decided once."""
+    if not keys:
+        raise AuthorityDenied("no member to decide authority on")
+    return list(dict.fromkeys(keys))
+
+
+__all__ = ["AuthorityDenied", "require_all", "require_keys"]

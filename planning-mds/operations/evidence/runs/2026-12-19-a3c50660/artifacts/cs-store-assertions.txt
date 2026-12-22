@@ -1,0 +1,91 @@
+        .where(
+            SemanticInterpretationRun.tenant_id == tenant_id,
+            SemanticInterpretationRun.knowledge_base_id == kb_id,
+            ContentArtifact.document_version_id == version_id,
+        )
+        .order_by(SemanticInterpretationRun.created_at.desc(), SemanticInterpretationRun.id.desc())
+        .limit(1)
+    ).first()
+    return status.upper() if isinstance(status, str) else None
+
+
+def typed_assertions(
+    session: Session, scope: Scope, version_ids: Sequence[UUID], predicates: Sequence[str]
+) -> list[TypedAssertion]:
+    """Current asserted-mode typed assertions: not superseded by a correction (ADR-0037)."""
+    if not version_ids:
+        return []
+    tenant_id, kb_id = scope
+    corrected = select(Assertion.original_assertion_id).where(
+        Assertion.original_assertion_id.is_not(None),
+        Assertion.tenant_id == tenant_id,
+        Assertion.knowledge_base_id == kb_id,
+    )
+    rows = session.execute(
+        select(
+            AssertionSemantics.assertion_id,
+            AssertionSemantics.document_version_id,
+            AssertionSemantics.predicate_id,
+            AssertionSemantics.subject_ref,
+            AssertionSemantics.record,
+        ).where(
+            AssertionSemantics.tenant_id == tenant_id,
+            AssertionSemantics.knowledge_base_id == kb_id,
+            AssertionSemantics.document_version_id.in_(list(version_ids)),
+            AssertionSemantics.assertion_kind == "TYPED_ASSERTION",
+            AssertionSemantics.fact_mode == "ASSERTED",
+            AssertionSemantics.predicate_id.in_(list(predicates)),
+            AssertionSemantics.assertion_id.not_in(corrected),
+        )
+    )
+    out = []
+    for assertion_id, version_id, predicate_id, subject_ref, record in rows:
+        obj = record.get("object") or {}
+        out.append(
+            TypedAssertion(assertion_id, version_id, predicate_id, subject_ref, obj.get("value"))
+        )
+    return sorted(out, key=lambda a: str(a.assertion_id))
+
+
+# --- packages ------------------------------------------------------------------------
+
+
+def package(
+    session: Session, scope: Scope, package_id: UUID, *, for_update: bool = False
+) -> DocumentPackageRow | None:
+    tenant_id, kb_id = scope
+    query = select(DocumentPackageRow).where(
+        DocumentPackageRow.id == package_id,
+        DocumentPackageRow.tenant_id == tenant_id,
+        DocumentPackageRow.knowledge_base_id == kb_id,
+    )
+    if for_update:
+        # A read lock on an append-only row: it serializes recomputes, updates nothing.
+        query = query.with_for_update()
+    return session.scalars(query).first()
+
+
+def package_any_scope(session: Session, package_id: UUID) -> DocumentPackageRow | None:
+    return session.get(DocumentPackageRow, package_id)
+
+
+def members(session: Session, package_id: UUID) -> list[DocumentPackageMemberRow]:
+    return list(
+        session.scalars(
+            select(DocumentPackageMemberRow)
+            .where(DocumentPackageMemberRow.package_id == package_id)
+            .order_by(
+                DocumentPackageMemberRow.added_at, DocumentPackageMemberRow.document_version_id
+            )
+        )
+    )
+
+
+def packages_for_version(session: Session, scope: Scope, version_id: UUID) -> list[UUID]:
+    tenant_id, kb_id = scope
+    return sorted(
+        set(
+            session.scalars(
+                select(DocumentPackageMemberRow.package_id).where(
+                    DocumentPackageMemberRow.tenant_id == tenant_id,
+                    DocumentPackageMemberRow.knowledge_base_id == kb_id,

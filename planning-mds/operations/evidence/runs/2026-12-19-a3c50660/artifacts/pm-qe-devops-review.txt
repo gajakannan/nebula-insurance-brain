@@ -1,0 +1,61 @@
+# Quality Engineer — F0014 completion audit
+
+Reviewer: Codex / quality-engineer, 2026-12-19. Product root: `/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain`. Review run `2026-12-19-a3c50660`; selected run `2026-12-18-bfac554b`; head `b8cf066`. Read-only; no feature repairs.
+
+## Decision
+
+Test evidence and coverage PASS WITH RECOMMENDATIONS. No new critical/high QE findings. The new CI omission is owned by DevOps as FR-DEV-01; it does not erase the observed feature-scoped execution evidence.
+
+## Completion checks
+
+All 57 ACs have concrete tests or scoped artifact proof. S0001 (7): `engine/packages/brain-ontology/tests/test_f0014_profiles.py:76` through `:238` exercise digest, five refusal reasons, conditionals, OPEN rejection, overlap, kind, offline CLI. S0002 (6): same file `:424` through `:520` exercises exact dependencies, required terms, WC source, core specialization, vocabulary-only and deterministic identity. S0003 (7): same file `:284` through `:375`, plus `engine/tests/integration/test_f0014_documents.py:40`, `:86`, `:116` cover compile/install/activation. S0004 (7): integration file `:145` through `:291` covers durable/audited declaration, refusal, correction and concurrency. S0005 (8): integration file `:321`, `:362`, `:378`; `neuron/packages/brain-ingestion/tests/test_f0014_worker.py:178`, `:219`, `:239`; `neuron/tests/integration/test_f0014_submission.py:65`, `:204`; `engine/tests/integration/test_f0014_delivery.py:32` cover selections/modules, lease mismatch, no-model content-only and importer equality. S0006 (11): `engine/packages/brain-documents/tests/test_f0014_completeness.py:92` through `:242`, integration file `:397`, `:434`, `:468`, `:493`, `:723` cover package states/edition/digest/correction/trigger conflicts/cardinality/concurrency. S0007 (6): integration file `:545` through `:686` and `test_f0014_contracts.py:25`, `:37` cover reads, uniform denial, revoked membership, empty set, method/auth/input and observed schema. S0008 (5): `neuron/tests/integration/test_f0014_cases.py:104`, `:230` implement the selection/package scenarios; `:272` explicitly labels seeded schedule assertions synthetic; `:358` checks unchanged fact counts. CI release checks are `.github/workflows/ci-gates.yml:50` and `:158`; raw semantic example/contract evidence was read from manifest-cited role reports and raw case/compile receipts.
+
+Raw execution checked under selected run `planning-mds/operations/evidence/runs/2026-12-18-bfac554b/`:
+
+- `artifacts/postclose-engine-f0014.txt:1`: 250 passed, no skipped tests; `artifacts/postclose-neuron-f0014.txt:1`: 27 passed, no skipped tests. `commands.log:130` and `:131` bind those results to PostgreSQL container invocations after closeout.
+- `artifacts/g2-engine-full-suite-final2.txt` ends with 2525 passed / 3 failed; failures name Docker-calling restores. `artifacts/g2-engine-restore-host.txt:1` shows 13 passing host restore proofs. This was not silently converted into a passing container full suite.
+- `artifacts/g2-neuron-full-suite-final.txt:1` shows 302 passed / 36 skipped; report explicitly scopes skips to opt-in live vLLM/F0005 qualification. F0014's scoped rerun has zero skips.
+- `artifacts/g2-f0014-cases-final.txt:1` and `artifacts/test-results/f0014-cases-receipt-final.json:1` record both scenario sets passing. `artifacts/g2-compile-check.txt:1` records three byte-identical releases and seven valid profiles.
+
+The G2 compile receipt describes the pre-archive `3678955c...` release. The final commit `b8cf066` repoints sources to archived feature docs and changes module/profile digests. The selected run README's Post-closeout CI fix explicitly records this delta; `artifacts/postclose-compile-check.txt:1` names current `ontrel:sha256-a9c4dbba7f80338d2023eebce0b36d24bcd1daa113eefc6884686551f14a81f1`. Scoped postclose suites were recorded at 17:55:37 before the fix commit at 17:55:54, consistent with a worktree run. Independently reran `engine/.venv/bin/python -m brain_ontology.cli --root . compile --check ontology/releases/insurance-documents/1/release.yaml` during this audit: PASS with that current digest (`artifacts/qe-current-release-check.txt` in the review run). Thus the pre-closeout G2 compile receipt alone is not used as current-release proof. Manifest `scm.head_ref` still names `a6e1746`; metadata drift is routed to PM/Architect rather than duplicated as a QE finding.
+
+## Coverage
+
+Re-ran the cited `artifacts/coverage/compute-changed-coverage.py` at reviewed HEAD using exact cited raw JSON inputs, writing only `artifacts/coverage-recomputed.json` in this review run. Result matches canonical raw `artifacts/coverage/changed-lines.json:2`: 1466 / 1580 changed executable statements = 92.8%, above the 80% floor. No unmeasured row was emitted. Brain documents 638/684, ontology 319/327, seams 212/219, neuron 297/350 match the role report. Method explicitly excludes tests, migrations, generated code, fixtures and benchmarks (`compute-changed-coverage.py:32`); scripts run as separate processes and are not counted. The low worker CLI coverage is already accepted as QE-F14-01 (`pm-closeout.md:66`).
+
+## Skips and limitations
+
+No fresh full-suite execution was needed for this evidence audit: checked raw artifacts and independently recomputed coverage. UI/component/a11y/visual layers are inapplicable because frontend changes deliver generated contracts only. Live model behavior is explicitly outside F0014. Process isolation is not demonstrated by these case fixtures: `neuron/tests/integration/f0014_support.py:97` is an in-process supervisor stand-in, accepted as QE-F14-02 in `pm-closeout.md:67`; this report makes no fresh isolation claim. No load/performance claim is made. A CI regression wiring gap is recorded in the independently owned DevOps lane, not duplicated here.
+
+## FR3 self-review
+
+Verified that test/coverage conclusions cite raw tests, machine-readable coverage and execution artifacts, not prior role verdicts. Source test entry points and scenario assertions were inspected; scoped runtime failures/retries were distinguished from code failures. Prior recommendations are described as existing acceptances, not adopted as proof of behavior. Every skipped layer has a reason above. Counts: critical 0, high 0, medium 0, low 0 new QE findings.
+# DevOps — F0014 completion audit
+
+Reviewer: Codex / devops, 2026-12-19. Product root `/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain`; review run `2026-12-19-a3c50660`; selected run `2026-12-18-bfac554b`; HEAD `b8cf066`. RUN_DEVOPS=yes. No repairs performed.
+
+## Decision
+
+Deployability PASS WITH RECOMMENDATIONS: one new medium CI regression gap; zero critical/high DevOps findings.
+
+## Findings by severity
+
+### FR-DEV-01 — medium — New PostgreSQL submission/package cases are never selected with a database in CI
+
+Owner: devops. Evidence: `.github/workflows/ci-gates.yml:215` invokes the generic neuron suite without `BRAIN_MIGRATION_ADMIN_URL`. The new harness `neuron/tests/integration/f0014_support.py:69` reads only that variable and skips at `:73` unless present (or fails only when the independently unset `BRAIN_REQUIRE_POSTGRES=1`). The PostgreSQL runtime-stack neuron steps at `.github/workflows/ci-gates.yml:393` and `:406` explicitly select only `test_document_process_recovery.py`, `test_content_worker_v2.py` and `test_worker_cli_enqueue.py`, using the older `BRAIN_TEST_POSTGRES_URL`. Neither `test_f0014_submission.py` nor `test_f0014_cases.py` is selected there. Thus fresh selection, content-only conversion and package scenario proofs can regress while this workflow stays green.
+
+Impact: missing continuous regression protection for the newly shipped submission/worker/package composition. The locally recorded container proof is real (250 engine and 27 neuron scoped passes), so this is medium rather than an unproved required AC or a release blocker. Rework route: DevOps targeted CI change in the feature lifecycle; select both new neuron integration files in a PostgreSQL-enabled step with `BRAIN_MIGRATION_ADMIN_URL` and `BRAIN_REQUIRE_POSTGRES=1`, then retain a zero-skip result. No target date or operator acceptance is invented by this audit.
+
+## Completion checks / raw evidence
+
+Runtime preflight precedes G2 testing: selected-run `artifacts/g1-postgres-readiness.txt:1` shows healthy PostgreSQL and Authentik containers, PostgreSQL 18.6 and extensions, `SELECT 1`, Alembic 0019. `artifacts/g1-engine-postgres.txt:1` and `artifacts/g1-neuron-postgres.txt:1` show container connectivity. Subsequent F0014 owned databases migrate to head via `neuron/tests/integration/f0014_support.py:83` and the engine test harness; scoped result artifacts show 250 and 27 passes. Full engine's three Docker restore failures have 13 passing host proofs in `artifacts/g2-engine-restore-host.txt:1`.
+
+Migration is additive and retained-history aware: `engine/migrations/versions/0020_f0014_document_profiles.py:234` adds the nullable legacy-compatible run column; `:255` enforces a nonempty package at commit; `:272` installs append-only truncation guards; `:307` checks retained history before downgrade and `:328` refuses populated rollback. Runbook `planning-mds/features/archive/F0014-document-profile-model/GETTING-STARTED.md:9` requires migration before use, and explains changed CLI flags/content-only limitations.
+
+CI new release reproducibility and profile validation are concretely wired at `.github/workflows/ci-gates.yml:50`; host minimum Python check at `:158`; `brain_documents` mypy at `:155` and PostgreSQL coverage gate at `:320` enforce 80%. No new service/port/env/secret is introduced by F0014's CI diff or runbook. Changes add the workspace package and locked dependencies. Prior feature evidence records images built and rerun after locks changed; this audit does not claim to rebuild/deploy images itself.
+
+Docling validation image limitation is explicit: selected-run `artifacts/runtime/Dockerfile:1` adds libgl1/libglib2.0-0/libgomp1/libxcb1 over the validation image. This run-local image supplied the passing conversion evidence. The committed validation stage still needs those libraries for self-contained conversion. Existing DEV-F14-01 / CR-F14-05 acceptances in `pm-closeout.md:61` and `:68` retain DevOps ownership and next-conversion-feature follow-up; no additional duplicate finding is counted. Migration ordering is likewise accepted DEV-F14-02 (`pm-closeout.md:69`).
+
+## Skips and FR3 self-review
+
+No live deployment, dependency reinstall, image rebuild, service restart or database write was performed: audit uses exact manifest/report-cited raw artifacts and the current CI/migration/runbook source. New secrets/services are inapplicable. Original deployment limitations are preserved, not silently repaired. FR-DEV-01 has concrete selecting/skipping code and exact line citations; it is a deterministic wiring gap without needing CI access. Counts: critical 0, high 0, medium 1, low 0 new findings.

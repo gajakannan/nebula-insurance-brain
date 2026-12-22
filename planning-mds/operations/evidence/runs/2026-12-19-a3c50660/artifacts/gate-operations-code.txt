@@ -1,0 +1,128 @@
+def run_stage(*, spec_dir: Path, action: str, stage: str, product_root: Path, feature_id: str,
+              slug: str, run_id: str, run_folder: Path, dry_run: bool = False,
+              from_op: str | None = None, force: bool = False,
+              lock_timeout: float = DEFAULT_LOCK_TIMEOUT, plan_scope: str = "feature",
+              target: str | None = None) -> dict[str, Any]:
+    policy, spec = _load_spec(spec_dir, action)
+    contract_version = str(policy.contract.get("active_version"))
+    gate = _find_gate(spec, stage)
+    variables = build_variables(product_root=product_root, feature_id=feature_id, slug=slug,
+                                run_id=run_id, run_folder=run_folder, stage=stage)
+    variables[str(spec.get("run_id", {}).get("var", "RUN_ID"))] = run_id
+    variables.update(PLAN_SCOPE=plan_scope, TARGET=target or feature_id)
+    ops = gate.get("operations", []) or []
+    context, checks = pc.prepare(product_root.resolve(), action, plan_scope=plan_scope,
+                                 target=target or feature_id or "", spec_dir=spec_dir)
+    stage_checks = [c for c in checks if c["stage"] == stage]
+    if context["checks"]:
+        if plan_scope == "feature" and feature_id and target and feature_id != target:
+            raise ProjectError("conflicting_target", "--feature and --target must identify the same feature.")
+        if plan_scope == "feature":
+            variables["FEATURE_ID"] = context["scope"]["features"][0]["id"]
+            variables["FEATURE_PATH"] = context["scope"]["features"][0]["path"]
+        elif action == "plan-review" and stage == "PR2":
+            scoped_ops = []
+            for op in ops:
+                if op.get("run", {}).get("id") == "pr2-validate-stories":
+                    for feature in context["scope"]["features"]:
+                        scoped_ops.append({"run": {**op["run"], "id": f"pr2-validate-stories-{feature['id']}",
+                                                   "argv": [x.replace("{FEATURE_PATH}", feature["path"]) for x in op["run"]["argv"]]}})
+                else:
+                    scoped_ops.append(op)
+            ops = scoped_ops
+    if dry_run:
+        return {"stage": stage, "status": "dry-run", "operations": ops,
+                "project_checks": stage_checks, "instructions": context["instructions"],
+                "completed_operations": [], "log_refs": []}
+    lock = run_folder / LOCK_NAME
+    acquire_lock(lock, lock_timeout)
+    try:
+        journal = load_journal(run_folder, run_id=run_id, action=action, contract_version=contract_version)
+        stage_state = _stage_state(journal, stage)
+
+        try:
+            pc.bind_context(journal, context)
+            _atomic_write_json(run_folder / JOURNAL_NAME, journal)
+            pc.require_prior_checks(journal, spec, stage, checks, run_folder)
+        except ProjectError:
+            stage_state["status"] = "failed"
+            _atomic_write_json(run_folder / JOURNAL_NAME, journal)
+            raise
+        records = stage_state.setdefault("project_checks", {})
+        if stage_checks and any(not pc.passed(records.get(c["id"]), c, run_folder) for c in stage_checks):
+            stage_state.update(status="pending", completed_operations=[])
+        if force:
+            records.clear()
+        if force:
+            stage_state.update(status="pending", completed_operations=[], pending_checkpoint=None)
+        elif stage_state["status"] == "completed":
+            return {"stage": stage, "status": "completed",
+                    "note": "idempotent: stage already completed", "log_refs": []}
+
+        start_index = 0
+        if from_op:
+            indices = [i for i, op in enumerate(ops) if op_id(op, i) == from_op]
+            if not indices:
+                raise GateDriverError("unknown_op", f"no operation {from_op!r} in {stage}")
+            start_index = indices[0]
+            for j in range(start_index):
+                kind, body = op_kind(ops[j])
+                if stage_checks and op_id(ops[j], j) not in stage_state["completed_operations"]:
+                    raise GateDriverError("cannot_skip_required_operation",
+                                          f"--from would skip required framework operation {op_id(ops[j], j)!r}")
+                if kind == "checkpoint" and not _verify_attested(stage_state, body.get("id"), run_folder):
+                    raise GateDriverError("cannot_skip_unattested_checkpoint",
+                                          f"--from would skip unattested checkpoint {body.get('id')!r}")
+
+        completed = set(stage_state["completed_operations"])
+        stage_state["status"] = "in-progress"
+        log_refs: list[str] = []
+
+        for i, op in enumerate(ops):
+            oid = op_id(op, i)
+            kind, body = op_kind(op)
+            if i < start_index:
+                continue
+            if oid in completed:
+                # Re-verify an already-attested checkpoint on resume so tampered or
+                # deleted evidence is caught even though the op is marked complete.
+                if kind == "checkpoint":
+                    _verify_attested(stage_state, body.get("id"), run_folder)
+                continue
+
+            if kind == "run":
+                check_constraints(gate, [str(t) for t in body.get("argv", [])], stage)
+                if dry_run:
+                    log_refs.append(f"would-run:{oid}")
+                    continue
+                argv = [gr._expand(str(t), variables) for t in body.get("argv", [])]
+                variables["ACTION"] = action
+                mode = os.environ.get("NEBULA_MODE") or next((i.get("default") for i in spec.get("inputs", {}).get("optional", []) if i.get("name") == "MODE"), None)
+                if mode is not None:
+                    variables["MODE"] = str(mode)
+                execute = lambda: gr.run_operation(op, product_root=product_root, variables=variables,
+                    run_folder=run_folder, log_path=run_folder / "commands.log")
+                if contract_version >= "2026-12-05":
+                    from kg_generation_receipts import run_compile
+                    result = run_compile(op, root=product_root, run_folder=run_folder,
+                        stage=stage, run_id=run_id, argv=argv, execute=execute)
+                else:
+                    result = execute()
+                _append_lifecycle_log(run_folder, stage, argv, result)
+                if not result["ok"]:
+                    stage_state["status"] = "failed"
+                    _atomic_write_json(run_folder / JOURNAL_NAME, journal)
+                    return {"stage": stage, "status": "fail", "failed_step": oid,
+                            "exit_code": result["exit_code"], "timed_out": result["timed_out"],
+                            "log_refs": log_refs + ["commands.log", "lifecycle-gates.log"]}
+                stage_state["completed_operations"].append(oid)
+                _atomic_write_json(run_folder / JOURNAL_NAME, journal)
+
+            elif kind == "checkpoint":
+                cid = body.get("id")
+                if _find_attestation(stage_state, cid) and _verify_attested(stage_state, cid, run_folder):
+                    if oid not in stage_state["completed_operations"]:
+                        stage_state["completed_operations"].append(oid)
+                        _atomic_write_json(run_folder / JOURNAL_NAME, journal)
+                    continue
+                stage_state["pending_checkpoint"] = {

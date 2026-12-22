@@ -1,0 +1,348 @@
+# F0014 — Document Profile model — Status
+
+**Overall Status:** Done / Archived 2026-12-19 — feature run `2026-12-18-bfac554b` (clean; G0–G8 passed; operator G4 approve 2026-12-19). Planned in `2026-12-17-0595a5ba`, reworked in `2026-12-17-7291e063`
+**Last Updated:** 2026-12-19
+**Plan Run:** `2026-12-17-0595a5ba` (A+B, new); rework `2026-12-17-7291e063` (A+B, existing) after plan review `2026-12-17-dc5ddcff`
+**Phase A:** Approved 2026-12-18 — operator token `approve-phase-a`; re-approved 2026-12-18 in rework run `2026-12-17-7291e063` (decisions D5–D8; 57 ACs)
+**Phase B:** Approved 2026-12-18 — operator token `approve-phase-b` (ADR-0085 Proposed; story amendments R1–R6 confirmed); re-approved 2026-12-18 with rework reconciliation R7–R10 (operator token `approve-phase-b`, run `2026-12-17-7291e063`)
+
+## Story Checklist
+
+| Story | Title | Status |
+|---|---|---|
+| [F0014-S0001](F0014-S0001-author-and-validate-document-profiles.md) | Author and validate document profiles | Done |
+| [F0014-S0002](F0014-S0002-author-vocabulary-only-loss-run-modules.md) | Author vocabulary-only loss-run modules | Done |
+| [F0014-S0003](F0014-S0003-release-profiles-with-an-exact-ontology-release.md) | Release profiles with an exact ontology release | Done |
+| [F0014-S0004](F0014-S0004-declare-document-classification-at-intake.md) | Declare document classification at intake | Done |
+| [F0014-S0005](F0014-S0005-select-one-released-profile-before-extraction.md) | Select one released profile before extraction | Done |
+| [F0014-S0006](F0014-S0006-record-expected-versus-received-package-components.md) | Record expected versus received package components | Done |
+| [F0014-S0007](F0014-S0007-read-profile-selection-and-package-completeness.md) | Read profile selection and package completeness | Done |
+| [F0014-S0008](F0014-S0008-prove-profile-cases-and-reproducible-delivery.md) | Prove profile cases and reproducible delivery | Done |
+
+## Planning Deliverables
+
+Phase A: PRD, personas, eight story files (57 ACs after rework run `2026-12-17-7291e063`; 52 originally) and the acceptance checklist. Phase B (approved 2026-12-18; re-approved 2026-12-18 in rework run `2026-12-17-7291e063`): [feature assembly plan](feature-assembly-plan.md), [document-profile design](document-profile-design.yaml), [vocabulary module design](vocabulary-module-design.yaml), proposed [ADR-0085](../../../architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md), story amendments R1–R6, rework reconciliation R7–R10 (run `2026-12-17-7291e063`) and kg-source bindings. Contracts and schemas are specified in the plan and authored in the feature action.
+
+## Story × Role Progress
+
+Feature run `2026-12-18-bfac554b`. Implementation cells reflect built slices with passing development proofs. QA and DevOps flip at G2 on the committed head, and Code Review and Security resolve at G3. Frontend is the regenerated contract delivery (no UI), so it is in scope only for S0007.
+
+| Story | Backend | Frontend | AI | QA | DevOps | Code Review | Security | Overall |
+|---|---|---|---|---|---|---|---|---|
+| F0014-S0001 | done | not-in-scope | not-in-scope | done | done | PASS | PASS | done |
+| F0014-S0002 | done | not-in-scope | not-in-scope | done | done | PASS | PASS | done |
+| F0014-S0003 | done | not-in-scope | not-in-scope | done | done | PASS | PASS | done |
+| F0014-S0004 | done | not-in-scope | done | done | done | PASS | PASS | done |
+| F0014-S0005 | done | not-in-scope | done | done | done | PASS | PASS | done |
+| F0014-S0006 | done | not-in-scope | done | done | done | PASS | PASS | done |
+| F0014-S0007 | done | done | not-in-scope | done | done | PASS | PASS | done |
+| F0014-S0008 | done | not-in-scope | done | done | done | PASS | PASS | done |
+
+## Required Role Matrix
+
+Set by the Architect in Phase B (plan run `2026-12-17-0595a5ba`); see the [assembly plan](feature-assembly-plan.md#required-role-matrix).
+
+| Role | Required | Why Required | Set By | Date |
+|---|---|---|---|---|
+| Backend Developer | Yes | Compiler, migration 0020, `brain_documents` services, routes | Architect (Phase B) | 2026-12-18 |
+| AI Engineer | Yes | Neuron submitter, worker lease and content-only job branch (no model or prompt change) | Architect (Phase B; rework) | 2026-12-18 |
+| Quality Engineer | Yes | Selection, completeness and refusal cases on PostgreSQL | Architect (Phase B) | 2026-12-18 |
+| Code Reviewer | Yes | Contract, runtime and migration review | Architect (Phase B) | 2026-12-18 |
+| Security Reviewer | Yes | New read routes, multi-artifact authorization, empty-member fail-closed and ingest-only content jobs | Architect (Phase B; rework) | 2026-12-18 |
+| DevOps | Yes | CI release checks and migration in the Compose stack | Architect (Phase B) | 2026-12-18 |
+| Frontend Developer | Yes | Generated contract delivery only; no UI | Architect (Phase B) | 2026-12-18 |
+| Architect | Yes | G0 reconciliation and ADR-0085 proof | Architect (Phase B) | 2026-12-18 |
+
+## Story Signoff Provenance
+
+| Story | Role | Reviewer | Verdict | Evidence | Date | Notes |
+|---|---|---|---|---|---|---|
+| F0014-S0001 | Backend Developer | Claude / Backend Developer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0001 | AI Engineer | Claude / AI Engineer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0001 | Frontend Developer | Claude / Frontend Developer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0001 | Quality Engineer | Claude / Quality Engineer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/test-execution-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0001 | Code Reviewer | Claude / Code Reviewer | APPROVED WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/code-review-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0001 | Security Reviewer | Claude / Security Reviewer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/security-review-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0001 | DevOps | Claude / DevOps | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/deployability-check.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0001 | Architect | Claude / Architect | PASS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g0-assembly-plan-validation.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0002 | Backend Developer | Claude / Backend Developer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0002 | AI Engineer | Claude / AI Engineer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0002 | Frontend Developer | Claude / Frontend Developer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0002 | Quality Engineer | Claude / Quality Engineer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/test-execution-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0002 | Code Reviewer | Claude / Code Reviewer | APPROVED WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/code-review-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0002 | Security Reviewer | Claude / Security Reviewer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/security-review-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0002 | DevOps | Claude / DevOps | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/deployability-check.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0002 | Architect | Claude / Architect | PASS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g0-assembly-plan-validation.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0003 | Backend Developer | Claude / Backend Developer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0003 | AI Engineer | Claude / AI Engineer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0003 | Frontend Developer | Claude / Frontend Developer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0003 | Quality Engineer | Claude / Quality Engineer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/test-execution-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0003 | Code Reviewer | Claude / Code Reviewer | APPROVED WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/code-review-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0003 | Security Reviewer | Claude / Security Reviewer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/security-review-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0003 | DevOps | Claude / DevOps | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/deployability-check.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0003 | Architect | Claude / Architect | PASS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g0-assembly-plan-validation.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0004 | Backend Developer | Claude / Backend Developer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0004 | AI Engineer | Claude / AI Engineer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0004 | Frontend Developer | Claude / Frontend Developer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0004 | Quality Engineer | Claude / Quality Engineer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/test-execution-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0004 | Code Reviewer | Claude / Code Reviewer | APPROVED WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/code-review-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0004 | Security Reviewer | Claude / Security Reviewer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/security-review-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0004 | DevOps | Claude / DevOps | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/deployability-check.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0004 | Architect | Claude / Architect | PASS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g0-assembly-plan-validation.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0005 | Backend Developer | Claude / Backend Developer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0005 | AI Engineer | Claude / AI Engineer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0005 | Frontend Developer | Claude / Frontend Developer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0005 | Quality Engineer | Claude / Quality Engineer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/test-execution-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0005 | Code Reviewer | Claude / Code Reviewer | APPROVED WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/code-review-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0005 | Security Reviewer | Claude / Security Reviewer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/security-review-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0005 | DevOps | Claude / DevOps | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/deployability-check.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0005 | Architect | Claude / Architect | PASS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g0-assembly-plan-validation.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0006 | Backend Developer | Claude / Backend Developer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0006 | AI Engineer | Claude / AI Engineer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0006 | Frontend Developer | Claude / Frontend Developer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0006 | Quality Engineer | Claude / Quality Engineer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/test-execution-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0006 | Code Reviewer | Claude / Code Reviewer | APPROVED WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/code-review-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0006 | Security Reviewer | Claude / Security Reviewer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/security-review-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0006 | DevOps | Claude / DevOps | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/deployability-check.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0006 | Architect | Claude / Architect | PASS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g0-assembly-plan-validation.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0007 | Backend Developer | Claude / Backend Developer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0007 | AI Engineer | Claude / AI Engineer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0007 | Frontend Developer | Claude / Frontend Developer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0007 | Quality Engineer | Claude / Quality Engineer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/test-execution-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0007 | Code Reviewer | Claude / Code Reviewer | APPROVED WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/code-review-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0007 | Security Reviewer | Claude / Security Reviewer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/security-review-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0007 | DevOps | Claude / DevOps | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/deployability-check.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0007 | Architect | Claude / Architect | PASS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g0-assembly-plan-validation.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0008 | Backend Developer | Claude / Backend Developer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0008 | AI Engineer | Claude / AI Engineer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0008 | Frontend Developer | Claude / Frontend Developer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g2-self-review.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0008 | Quality Engineer | Claude / Quality Engineer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/test-execution-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0008 | Code Reviewer | Claude / Code Reviewer | APPROVED WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/code-review-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0008 | Security Reviewer | Claude / Security Reviewer | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/security-review-report.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0008 | DevOps | Claude / DevOps | PASS WITH RECOMMENDATIONS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/deployability-check.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+| F0014-S0008 | Architect | Claude / Architect | PASS | planning-mds/operations/evidence/runs/2026-12-18-bfac554b/g0-assembly-plan-validation.md | 2026-12-19 | feature run 2026-12-18-bfac554b; G4 approved |
+
+## Closeout Summary
+
+- Implemented 2026-12-18/19 in feature run `2026-12-18-bfac554b` (head `a6e1746` plus closeout); archived 2026-12-19.
+- Tests: engine full suite 2525 passed (3 docker-calling restore tests pass on the host, 13); neuron full suite 302 passed (36 opt-in live skips); S0008 case command pass; contract conformance 604 cases, 0 mismatches; changed-line coverage 92.8%.
+- Defects found and fixed in-run: `verify_content.py` reads on pre-0020 databases; four regression expectations (route set, bundle count, reason enumeration, 0017 fingerprint); neuron `filelock` advisories (floor raised).
+- Residual risks: CR-F14-01 (explicit-profile harness path, F0015); SEC-F14-01/02 (F0026); same-agent author and reviewer for the shared worker path, acknowledged by the operator at G4.
+- Scope delivered: S0001–S0008, 57/57 ACs; no screen, role, resource type or grant added. ADR-0085 Accepted 2026-12-19.
+
+## Deferred Non-Blocking Follow-ups
+
+| Follow-up | Why deferred | Tracking link | Owner |
+|---|---|---|---|
+| `OPEN` / `TEMPLATE_AND_OPEN` route activation | Requires F0066's parity gate (ADR-0063, scope guard) | [F0066](../../F0066-open-statement-extraction-and-signature-alignment/README.md) | Architect |
+| Producing forms-schedule entries from documents | Interpretation runs own extraction | [F0016](../../F0016-semantic-interpretation-runs/README.md) | Backend |
+| Display of selections and incomplete packages | Screens are out of scope | [F0022](../../F0022-document-360-and-native-evidence-review/README.md), [F0023](../../F0023-minimal-entity-360/README.md) | Frontend |
+| Profile editing workbench | No UI in v0.1 | [F0031](../../F0031-document-and-extraction-profile-workbench/README.md) | Product Manager |
+| Loss-run predicates and claims semantics | Vocabulary only in F0014 (D3a) | No owner yet — PM to assign at roadmap review | Product Manager |
+| CR-F14-01 fence or retire `enqueue_extraction` | Harness-only explicit-profile path | [F0015](../../F0015-extraction-profile-compiler/README.md) | AI Engineer |
+| SEC-F14-01/02 provisioning order and package read timing | Pre-existing F0002 pattern; accepted for v0.1 | [F0026](../../F0026-v0-1-hardening-golden-corpus-and-authx-tests/README.md) | Security |
+| QE-F14-01 CLI-level package command tests | Functions behind `main()` are proved | [F0026](../../F0026-v0-1-hardening-golden-corpus-and-authx-tests/README.md) | Quality Engineer |
+| DEV-F14-01 Docling libraries in `neuron-validation` | Run-local layer used in this run | Next conversion-touching feature | DevOps |
+
+## Tracker Sync Checklist
+
+- [x] Feature shard notes and dependencies updated; registry/roadmap compiled.
+- [x] Story index regenerated and story validation passes.
+- [x] Tracker validation passes.
+- [x] Required signoff matrix set by the Architect in Phase B.
+# Signoff Ledger — F0014-document-profile-model run 2026-12-18-bfac554b
+
+- Reviewer: Claude / Product Manager
+- Date: 2026-12-19
+- Result: PASS
+
+## Required Role Matrix
+
+| Role | Required | Set by |
+|---|---|---|
+| Backend Developer | Yes | Architect (Phase B; STATUS.md) |
+| AI Engineer | Yes | Architect (Phase B; STATUS.md) |
+| Frontend Developer | Yes | Architect (Phase B; STATUS.md) |
+| Quality Engineer | Yes | Architect (Phase B; STATUS.md) |
+| Code Reviewer | Yes | Architect (Phase B; STATUS.md) |
+| Security Reviewer | Yes | Architect (Phase B; STATUS.md) |
+| DevOps | Yes | Architect (Phase B; STATUS.md) |
+| Architect | Yes | Architect (Phase B; STATUS.md) |
+
+## Current Signoff State
+
+| Story | Role | Reviewer | Verdict | Evidence | Date | Notes |
+|---|---|---|---|---|---|---|
+| F0014-S0001 | Backend Developer | Claude / Backend Developer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0001 | AI Engineer | Claude / AI Engineer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0001 | Frontend Developer | Claude / Frontend Developer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0001 | Quality Engineer | Claude / Quality Engineer | PASS WITH RECOMMENDATIONS | test-execution-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0001 | Code Reviewer | Claude / Code Reviewer | APPROVED WITH RECOMMENDATIONS | code-review-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746; same-agent author and reviewer for the shared worker path, acknowledged by the operator (primary owner) at G4 |
+| F0014-S0001 | Security Reviewer | Claude / Security Reviewer | PASS WITH RECOMMENDATIONS | security-review-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0001 | DevOps | Claude / DevOps | PASS WITH RECOMMENDATIONS | deployability-check.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0001 | Architect | Claude / Architect | PASS | g0-assembly-plan-validation.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0002 | Backend Developer | Claude / Backend Developer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0002 | AI Engineer | Claude / AI Engineer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0002 | Frontend Developer | Claude / Frontend Developer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0002 | Quality Engineer | Claude / Quality Engineer | PASS WITH RECOMMENDATIONS | test-execution-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0002 | Code Reviewer | Claude / Code Reviewer | APPROVED WITH RECOMMENDATIONS | code-review-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746; same-agent author and reviewer for the shared worker path, acknowledged by the operator (primary owner) at G4 |
+| F0014-S0002 | Security Reviewer | Claude / Security Reviewer | PASS WITH RECOMMENDATIONS | security-review-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0002 | DevOps | Claude / DevOps | PASS WITH RECOMMENDATIONS | deployability-check.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0002 | Architect | Claude / Architect | PASS | g0-assembly-plan-validation.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0003 | Backend Developer | Claude / Backend Developer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0003 | AI Engineer | Claude / AI Engineer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0003 | Frontend Developer | Claude / Frontend Developer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0003 | Quality Engineer | Claude / Quality Engineer | PASS WITH RECOMMENDATIONS | test-execution-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0003 | Code Reviewer | Claude / Code Reviewer | APPROVED WITH RECOMMENDATIONS | code-review-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746; same-agent author and reviewer for the shared worker path, acknowledged by the operator (primary owner) at G4 |
+| F0014-S0003 | Security Reviewer | Claude / Security Reviewer | PASS WITH RECOMMENDATIONS | security-review-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0003 | DevOps | Claude / DevOps | PASS WITH RECOMMENDATIONS | deployability-check.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0003 | Architect | Claude / Architect | PASS | g0-assembly-plan-validation.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0004 | Backend Developer | Claude / Backend Developer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0004 | AI Engineer | Claude / AI Engineer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0004 | Frontend Developer | Claude / Frontend Developer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0004 | Quality Engineer | Claude / Quality Engineer | PASS WITH RECOMMENDATIONS | test-execution-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0004 | Code Reviewer | Claude / Code Reviewer | APPROVED WITH RECOMMENDATIONS | code-review-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746; same-agent author and reviewer for the shared worker path, acknowledged by the operator (primary owner) at G4 |
+| F0014-S0004 | Security Reviewer | Claude / Security Reviewer | PASS WITH RECOMMENDATIONS | security-review-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0004 | DevOps | Claude / DevOps | PASS WITH RECOMMENDATIONS | deployability-check.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0004 | Architect | Claude / Architect | PASS | g0-assembly-plan-validation.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0005 | Backend Developer | Claude / Backend Developer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0005 | AI Engineer | Claude / AI Engineer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0005 | Frontend Developer | Claude / Frontend Developer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0005 | Quality Engineer | Claude / Quality Engineer | PASS WITH RECOMMENDATIONS | test-execution-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0005 | Code Reviewer | Claude / Code Reviewer | APPROVED WITH RECOMMENDATIONS | code-review-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746; same-agent author and reviewer for the shared worker path, acknowledged by the operator (primary owner) at G4 |
+| F0014-S0005 | Security Reviewer | Claude / Security Reviewer | PASS WITH RECOMMENDATIONS | security-review-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0005 | DevOps | Claude / DevOps | PASS WITH RECOMMENDATIONS | deployability-check.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0005 | Architect | Claude / Architect | PASS | g0-assembly-plan-validation.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0006 | Backend Developer | Claude / Backend Developer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0006 | AI Engineer | Claude / AI Engineer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0006 | Frontend Developer | Claude / Frontend Developer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0006 | Quality Engineer | Claude / Quality Engineer | PASS WITH RECOMMENDATIONS | test-execution-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0006 | Code Reviewer | Claude / Code Reviewer | APPROVED WITH RECOMMENDATIONS | code-review-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746; same-agent author and reviewer for the shared worker path, acknowledged by the operator (primary owner) at G4 |
+| F0014-S0006 | Security Reviewer | Claude / Security Reviewer | PASS WITH RECOMMENDATIONS | security-review-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0006 | DevOps | Claude / DevOps | PASS WITH RECOMMENDATIONS | deployability-check.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0006 | Architect | Claude / Architect | PASS | g0-assembly-plan-validation.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0007 | Backend Developer | Claude / Backend Developer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0007 | AI Engineer | Claude / AI Engineer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0007 | Frontend Developer | Claude / Frontend Developer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0007 | Quality Engineer | Claude / Quality Engineer | PASS WITH RECOMMENDATIONS | test-execution-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0007 | Code Reviewer | Claude / Code Reviewer | APPROVED WITH RECOMMENDATIONS | code-review-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746; same-agent author and reviewer for the shared worker path, acknowledged by the operator (primary owner) at G4 |
+| F0014-S0007 | Security Reviewer | Claude / Security Reviewer | PASS WITH RECOMMENDATIONS | security-review-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0007 | DevOps | Claude / DevOps | PASS WITH RECOMMENDATIONS | deployability-check.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0007 | Architect | Claude / Architect | PASS | g0-assembly-plan-validation.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0008 | Backend Developer | Claude / Backend Developer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0008 | AI Engineer | Claude / AI Engineer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0008 | Frontend Developer | Claude / Frontend Developer | PASS WITH RECOMMENDATIONS | g2-self-review.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0008 | Quality Engineer | Claude / Quality Engineer | PASS WITH RECOMMENDATIONS | test-execution-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0008 | Code Reviewer | Claude / Code Reviewer | APPROVED WITH RECOMMENDATIONS | code-review-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746; same-agent author and reviewer for the shared worker path, acknowledged by the operator (primary owner) at G4 |
+| F0014-S0008 | Security Reviewer | Claude / Security Reviewer | PASS WITH RECOMMENDATIONS | security-review-report.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0008 | DevOps | Claude / DevOps | PASS WITH RECOMMENDATIONS | deployability-check.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+| F0014-S0008 | Architect | Claude / Architect | PASS | g0-assembly-plan-validation.md | 2026-12-19 | G4 approved 2026-12-19; head a6e1746 |
+
+## Recommendation Acceptances
+
+Every `WITH RECOMMENDATIONS` verdict above rests on non-blocking, deferred recommendations. Each has a severity (one medium, the rest low; none high or critical), an owner and a follow-up, and the role reports use no blocking language. Their PM Acceptance Lines are recorded in `pm-closeout.md`. This ledger itself raises none.
+
+## Waivers And Omissions
+
+- No waivers. No required artifact omitted.
+- Reviewer-independence condition (plan review `2026-12-17-dc5ddcff` buildability note): not met by a separate reviewer. Operator acknowledgment at G4 (`gate-decisions.md`) is recorded instead; it is not a framework waiver.
+# PM Closeout — F0014 Document Profile model
+
+- Run: `2026-12-18-bfac554b`
+- Reviewer: Claude / Product Manager
+- Date: 2026-12-19
+- Result: APPROVED
+
+## Final Story Status
+
+All eight stories are Done, and each has 8 required-role signoffs (`signoff-ledger.md`, feature `STATUS.md` Story Signoff Provenance):
+
+- F0014-S0001
+- F0014-S0002
+- F0014-S0003
+- F0014-S0004
+- F0014-S0005
+- F0014-S0006
+- F0014-S0007
+- F0014-S0008
+
+57/57 ACs are proved. The Story × Role Progress matrix is complete and consistent: every required cell is done or PASS, and every not-in-scope cell follows the scope booleans. No orphaned story.
+
+## Archive Decision
+
+Archived 2026-12-19. The folder moved from `planning-mds/features/F0014-document-profile-model/` to `planning-mds/features/archive/F0014-document-profile-model/` with `git mv`.
+
+Links updated:
+- inside the folder (one level deeper);
+- in BLUEPRINT, ADR-0085, the umbrella assembly index, and the examples (`document-profiles.md`, `README.md`, `source-authority-and-information-state.md`).
+
+The kg-source feature shard now has `path` set to the archive path, `status: archived-done`, `registry_section: Archived`, `roadmap_section: Completed` and `archived_date: 2026-12-19`. The archive move needs no doc-ref repoint, because logical `F0014/` refs resolve through the shard path.
+
+## Deferred Follow-ups
+
+| Item | Severity | Owner | Follow-up |
+|---|---|---|---|
+| CR-F14-01 fence or retire the explicit-profile enqueue_extraction path | medium | AI Engineer | F0015 when templates are bound; non-blocking |
+| CR-F14-02 batch release and profile lookups in profile_view | low | Backend Developer | F0022 Document 360 reads; non-blocking |
+| CR-F14-03 PM acceptance of the empty-schedule UNDETERMINED reading | low | Product Manager | accepted in pm-closeout.md at G8; non-blocking |
+| CR-F14-04 record the added profile reason codes as built | low | Architect | G7 of this run; non-blocking |
+| CR-F14-05 fold Docling system libraries into neuron-validation | low | DevOps | next conversion-touching feature; non-blocking |
+| SEC-F14-01 provisioning precedes the ingest decision for new artifacts (pre-existing F0002) | low | Security Reviewer | F0026 AuthX negative tests; non-blocking |
+| SEC-F14-02 package read timing between unknown and denied IDs | low | Security Reviewer | F0026; non-blocking |
+| SEC-F14-03 operator guidance that correction rationales carry no sensitive content | low | Product Manager | GETTING-STARTED update at G8; non-blocking |
+| SEC-F14-04 pre-existing moderate semver ReDoS in the experience toolchain | low | Frontend Developer | next frontend dependency refresh; non-blocking |
+| QE-F14-01 CLI-level cases for the package commands in worker_cli main | low | Quality Engineer | next F0014-touching change or F0026; non-blocking |
+| QE-F14-02 converter stand-in replaces process isolation in F0014 proofs | low | Quality Engineer | informational; F0005 suite keeps isolation proof; non-blocking |
+| DEV-F14-01 add Docling system libraries to the committed neuron-validation stage | low | DevOps | next conversion-touching feature; non-blocking |
+| DEV-F14-02 apply migration 0020 before deploying the new worker CLI | low | DevOps | deployment runbook at release; non-blocking |
+| Reviewer independence for the shared worker path | n/a (process) | Operator / Code Reviewer | Operator acknowledged at G4; a human review before merge remains advisable |
+| Loss-run predicates and claims semantics (D3a) | n/a (scope) | Product Manager | Assign at the next roadmap review |
+
+## Recommendation Acceptances
+
+Every recommendation is non-blocking and deferred, with a severity, owner and follow-up. None is high or critical, so no mitigation token is required.
+
+- Accepted: CR-F14-01 fence or retire the explicit-profile enqueue_extraction path — medium, non-blocking; owner AI Engineer; follow-up F0015 when templates are bound; non-blocking; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: CR-F14-02 batch release and profile lookups in profile_view — low, non-blocking; owner Backend Developer; follow-up F0022 Document 360 reads; non-blocking; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: CR-F14-03 PM acceptance of the empty-schedule UNDETERMINED reading — low, non-blocking; owner Product Manager; follow-up accepted in pm-closeout.md at G8; non-blocking; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: CR-F14-04 record the added profile reason codes as built — low, non-blocking; owner Architect; follow-up G7 of this run; non-blocking; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: CR-F14-05 fold Docling system libraries into neuron-validation — low, non-blocking; owner DevOps; follow-up next conversion-touching feature; non-blocking; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: SEC-F14-01 provisioning precedes the ingest decision for new artifacts (pre-existing F0002) — low, non-blocking; owner Security Reviewer; follow-up F0026 AuthX negative tests; non-blocking; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: SEC-F14-02 package read timing between unknown and denied IDs — low, non-blocking; owner Security Reviewer; follow-up F0026; non-blocking; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: SEC-F14-03 operator guidance that correction rationales carry no sensitive content — low, non-blocking; owner Product Manager; follow-up GETTING-STARTED update at G8; non-blocking; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: SEC-F14-04 pre-existing moderate semver ReDoS in the experience toolchain — low, non-blocking; owner Frontend Developer; follow-up next frontend dependency refresh; non-blocking; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: QE-F14-01 CLI-level cases for the package commands in worker_cli main — low, non-blocking; owner Quality Engineer; follow-up next F0014-touching change or F0026; non-blocking; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: QE-F14-02 converter stand-in replaces process isolation in F0014 proofs — low, non-blocking; owner Quality Engineer; follow-up informational; F0005 suite keeps isolation proof; non-blocking; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: DEV-F14-01 add Docling system libraries to the committed neuron-validation stage — low, non-blocking; owner DevOps; follow-up next conversion-touching feature; non-blocking; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: DEV-F14-02 apply migration 0020 before deploying the new worker CLI — low, non-blocking; owner DevOps; follow-up deployment runbook at release; non-blocking; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+
+Per-story signoff acceptances (STATUS.md Story Signoff Provenance):
+
+- Accepted: F0014-S0001 role signoffs WITH RECOMMENDATIONS (Backend, AI Engineer, Frontend, Quality Engineer, Code Reviewer, Security Reviewer, DevOps) — the underlying recommendations are the non-blocking items accepted above; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: F0014-S0002 role signoffs WITH RECOMMENDATIONS (Backend, AI Engineer, Frontend, Quality Engineer, Code Reviewer, Security Reviewer, DevOps) — the underlying recommendations are the non-blocking items accepted above; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: F0014-S0003 role signoffs WITH RECOMMENDATIONS (Backend, AI Engineer, Frontend, Quality Engineer, Code Reviewer, Security Reviewer, DevOps) — the underlying recommendations are the non-blocking items accepted above; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: F0014-S0004 role signoffs WITH RECOMMENDATIONS (Backend, AI Engineer, Frontend, Quality Engineer, Code Reviewer, Security Reviewer, DevOps) — the underlying recommendations are the non-blocking items accepted above; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: F0014-S0005 role signoffs WITH RECOMMENDATIONS (Backend, AI Engineer, Frontend, Quality Engineer, Code Reviewer, Security Reviewer, DevOps) — the underlying recommendations are the non-blocking items accepted above; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: F0014-S0006 role signoffs WITH RECOMMENDATIONS (Backend, AI Engineer, Frontend, Quality Engineer, Code Reviewer, Security Reviewer, DevOps) — the underlying recommendations are the non-blocking items accepted above; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: F0014-S0007 role signoffs WITH RECOMMENDATIONS (Backend, AI Engineer, Frontend, Quality Engineer, Code Reviewer, Security Reviewer, DevOps) — the underlying recommendations are the non-blocking items accepted above; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+- Accepted: F0014-S0008 role signoffs WITH RECOMMENDATIONS (Backend, AI Engineer, Frontend, Quality Engineer, Code Reviewer, Security Reviewer, DevOps) — the underlying recommendations are the non-blocking items accepted above; accepted by Claude / Product Manager on 2026-12-19 under the operator's G4 approval.
+
+## Tracker Updates
+
+- Feature shard `planning-mds/kg-source/features/F0014.yaml`: path, status, sections, rationale, validation gate, archived date and completion state. Compiled into `REGISTRY.md` (Archived) and `ROADMAP.md` (Completed).
+- `ROADMAP.md`: a Review History line for 2026-12-19.
+- `BLUEPRINT.md`: F0014 entries, story statuses, §4.22 heading and as-built paragraph, the v0.1A "remaining" line, the Now-lane note.
+- `architecture/feature-assembly-plan.md`: F0014 row Done / Archived.
+- ADR-0085: Accepted 2026-12-19 (operator, G4); KG `adr:0085` notes updated.
+- Feature `STATUS.md`, `README.md` (Archived), story files (Done), `GETTING-STARTED.md` (SEC-F14-03 guidance).
+- `STORY-INDEX.md`: regenerated.
+- `knowledge-graph/feature-mappings.yaml`: regenerated by `compile.py` from the shard.
+
+## Validator Results
+
+| Command | Exit | Evidence |
+|---|---:|---|
+| `compile.py` (archive move) | 0 | `artifacts/g8-kg-compile-archive.txt` |
+| `generate-story-index.py` | 0 | `artifacts/g8-story-index.txt` |
+| `validate-stories.py` (F0014) | 0 | `artifacts/g8-validate-stories.txt` |
+| G8 operations: `compile.py`, `patch-prior-manifest.py`, `latest-run.json`, `validate.py --write-coverage-report`, `--check-drift`, `capture-run-telemetry.py`, `validate-feature-evidence.py --stage closeout`, `validate-trackers.py`, `validate.py` | see `lifecycle-gates.log` | run through `run-gate.py --stage G8` |

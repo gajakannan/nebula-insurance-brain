@@ -1,0 +1,44 @@
+7:    the Casbin adapter, and audits the decision. Denials are reported as 404 so resource existence is never disclosed
+14:    token on the existing routes. A request that carries both is refused (400 ambiguous_credentials); state-changing
+17:    and the non-disclosing 404 are unchanged.'
+39:  description: Document packages and recorded completeness (F0014, ADR-0085)
+72:        '400':
+84:        '404':
+109:  /content/{artifactId}/profile:
+111:      summary: Get an artifact's declared classification and profile selections
+112:      description: F0014-S0007 AC1. Recorded rows only; reading never reselects a profile.
+124:                $ref: ../schemas/document-profile-read-v1.schema.json
+125:        '400':
+137:        '404':
+150:  /packages/{packageId}:
+152:      summary: Get the latest recorded completeness of a document package
+158:      - name: packageId
+166:          description: Package identity, policy term, profile and the latest completeness result.
+170:                $ref: ../schemas/package-completeness-v1.schema.json
+171:        '400':
+183:        '404':
+184:          description: Absent package, a denied or cross-scope member, or a package with no member to decide on (fail closed); the same non-disclosing response, naming no component, form or document.
+195:      x-authorization-contract: 'F0014 (ADR-0085 D6, rework D8): the content-artifact read decision on every member; any denial or an empty member set is a 404 before any payload is built.'
+216:        '400':
+221:          description: Reserved by the shared error catalog. These resource operations return 404 for authorization
+227:        '404':
+265:        '400':
+270:          description: Reserved by the shared error catalog. These resource operations return 404 for authorization
+276:        '404':
+317:            404; HTTP exposure of NOT_PROCESSED remains with F0020.
+324:        '400':
+329:          description: Reserved by the shared error catalog. These resource operations return 404 for authorization
+335:        '404':
+395:        '400':
+400:          description: Reserved by the shared error catalog. These resource operations return 404 for authorization
+406:        '404':
+465:        '400':
+477:        '404':
+534:        '400':
+591:        '400':
+629:        '400':
+655:        '400':
+712:      description: Reserved for webhook mapping failures; user denials are reported as 404
+791:          minimum: 400
+992:  denial: 404 for inaccessible resources; 401 for invalid credentials
+996:  profile: nebula-json-schema/1

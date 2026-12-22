@@ -1,0 +1,11 @@
+31:from brain_persistence.session import make_engine, make_session_factory
+50:from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+68:_session_factory = make_session_factory(_engine)
+80:_bff = build_bff(settings, _session_factory)
+134:    async with _session_factory() as session:
+138:def get_session_factory() -> async_sessionmaker[AsyncSession]:
+139:    return _session_factory
+180:    session_factory: async_sessionmaker[AsyncSession] = Depends(get_session_factory),
+182:    return SqlAlchemyAuthenticationEventSink(session_factory)
+193:    session_factory: async_sessionmaker[AsyncSession] = Depends(get_session_factory),
+196:        session_factory,

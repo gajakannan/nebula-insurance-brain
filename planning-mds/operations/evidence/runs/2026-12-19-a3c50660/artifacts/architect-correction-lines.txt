@@ -1,0 +1,117 @@
+   105	    session: Session,
+   106	    scope: Scope,
+   107	    package_id: UUID,
+   108	    *,
+   109	    cause: str,
+   110	    cause_classification_id: UUID | None = None,
+   111	    at: datetime | None = None,
+   112	) -> PackageCompletenessResultRow | None:
+   113	    """Evaluate and append a result when the inputs changed; returns the new row or None."""
+   114	    if cause not in CAUSES:
+   115	        raise ValueError("unknown completeness cause")
+   116	    package = store.package(session, scope, package_id, for_update=True)
+   117	    if package is None:
+   118	        raise DocumentRefused(DocumentReason.PACKAGE_NOT_FOUND, "package not found")
+   119	    profile = store.profile_by_row(session, scope, package.package_profile_row_id)
+   120	    assert profile is not None  # FK-guaranteed
+   121	    members = _members(session, scope, package_id)
+   122	    assertions = store.typed_assertions(
+   123	        session,
+   124	        scope,
+   125	        [m.document_version_id for m in members],
+   126	        (TRIGGER_PREDICATE, FORM_PREDICATE, EDITION_PREDICATE),
+   127	    )
+   128	    result = evaluate(profile.normalized, members, assertions, profile_digest=profile.digest)
+   129	    latest = store.latest_result(session, package_id)
+   130	    if latest is not None and latest.inputs_digest.strip() == result.inputs_digest:
+   131	        return None
+   132	    row = PackageCompletenessResultRow(
+   133	        id=uuid4(),
+   134	        package_id=package_id,
+   135	        tenant_id=scope[0],
+   136	        knowledge_base_id=scope[1],
+   137	        sequence=(latest.sequence if latest is not None else 0) + 1,
+   138	        state=result.state,
+   139	        components=result.components,
+   140	        processing=result.processing,
+   141	        source_freshness=result.source_freshness,
+   142	        inputs_digest=result.inputs_digest,
+   143	        cause=cause,
+   144	        cause_classification_id=cause_classification_id,
+   145	        recorded_at=at or store.now(session),
+   146	    )
+   147	    session.add(row)
+   148	    session.flush()
+   149	    return row
+   150	
+   151	
+   152	def recompute_for_version(
+   153	    session: Session, scope: Scope, version_id: UUID, *, cause_classification_id: UUID, at: datetime
+   154	) -> list[PackageCompletenessResultRow]:
+   155	    """D5 correction hook: every package containing the version, locked in package-ID order."""
+   156	    rows = []
+   157	    for package_id in store.packages_for_version(session, scope, version_id):
+   158	        row = recompute(
+   159	            session,
+   160	            scope,
+   161	            package_id,
+   162	            cause="classification_corrected",
+   163	            cause_classification_id=cause_classification_id,
+   164	            at=at,
+   165	        )
+   166	        if row is not None:
+   167	            rows.append(row)
+   168	    return rows
+   169	
+   170	
+   171	def recompute_for_import(
+   172	    session: Session, scope: Scope, version_id: UUID
+   173	) -> list[PackageCompletenessResultRow]:
+   174	    """Importer hook, after the run's assertions are flushed in the same transaction."""
+   175	    rows = []
+   176	    for package_id in store.packages_for_version(session, scope, version_id):
+   177	        row = recompute(session, scope, package_id, cause="run_imported")
+   178	        if row is not None:
+   179	            rows.append(row)
+   180	    return rows
+   290	
+   291	
+   292	def add_member(
+   293	    session: Session,
+   294	    scope: Scope,
+   295	    *,
+   296	    package_id: UUID,
+   297	    artifact_id: UUID,
+   298	    authorize: Authorize,
+   299	    actor_id: UUID,
+   300	    at: datetime,
+   301	) -> Recorded:
+   302	    """S0006 AC5/AC9: a duplicate document version is a no-op; a second declarations
+   303	    member is refused under the package lock."""
+   304	    package = store.package(session, scope, package_id, for_update=True)
+   305	    if package is None:
+   306	        raise DocumentRefused(DocumentReason.PACKAGE_NOT_FOUND, "package not found")
+   307	    current = store.members(session, package_id)
+   308	    authorize([*dict.fromkeys([*(m.artifact_id for m in current), artifact_id])])
+   309	    version_id = _resolve_member(session, scope, artifact_id)
+   310	    if any(m.document_version_id == version_id for m in current):
+   311	        return Recorded(package_id, None)
+   312	    profile = store.profile_by_row(session, scope, package.package_profile_row_id)
+   313	    assert profile is not None
+   314	    (kind,) = _member_kinds(session, scope, [version_id])
+   315	    if kind not in _allowed_kinds(profile):
+   316	        raise DocumentRefused(
+   317	            DocumentReason.MEMBER_KIND_INVALID,
+   318	            f"{kind or 'unclassified'} is not a member kind of {profile.ref}",
+   319	        )
+   320	    existing = _member_kinds(session, scope, [m.document_version_id for m in current])
+   321	    _check_declarations([kind], existing.count(DECLARATIONS))
+   322	    session.add(
+   323	        DocumentPackageMemberRow(
+   324	            package_id=package_id,
+   325	            tenant_id=scope[0],
+   326	            knowledge_base_id=scope[1],
+   327	            artifact_id=artifact_id,
+   328	            document_version_id=version_id,
+   329	            added_by=actor_id,
+   330	            added_at=at,

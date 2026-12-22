@@ -1,0 +1,994 @@
+{
+  "target": {
+    "status": "archived-done",
+    "id": "feature:F0014",
+    "path": "planning-mds/features/archive/F0014-document-profile-model",
+    "affects": [
+      "capability:authorization-enforcement",
+      "capability:document-profile-release",
+      "capability:document-profile-selection",
+      "capability:foundation-ontology-release",
+      "capability:package-completeness",
+      "capability:parse-once-content-artifact",
+      "capability:semantic-interpretation-run",
+      "entity:content-artifact",
+      "entity:document-classification",
+      "entity:document-package",
+      "entity:document-profile",
+      "entity:document-profile-selection",
+      "entity:ontology-release",
+      "entity:package-completeness-result",
+      "entity:semantic-interpretation-run"
+    ],
+    "depends_on": [
+      "feature:F0004",
+      "feature:F0012",
+      "feature:F0013"
+    ],
+    "governed_by": [
+      "adr:0014",
+      "adr:0039",
+      "adr:0045",
+      "adr:0063",
+      "adr:0074",
+      "adr:0081",
+      "adr:0084",
+      "adr:0085"
+    ],
+    "notes": [
+      "Phase A draft 2026-12-17 - eight stories, 52 ACs, PM assumptions A1-A13 in the PRD; F0013 (expected-forms rule, insurance-core Claim/Loss) added as a direct dependency. Architect completes bindings at Phase B.",
+      "Phase B approved 2026-12-18 (operator token approve-phase-b; story amendments R1-R6 confirmed). ADR-0085 remains Proposed. No implementation or feature evidence index; plan-review precedes the feature action.",
+      "Phase B draft 2026-12-18 (plan run 2026-12-17-0595a5ba): ADR-0085 (Proposed); insurance-documents@1 with five vocabulary-only modules and seven profiles (trial compile pass); selection at submission, verified at lease; package completeness as metadata; read routes on content_artifact read; migration 0020; story amendments R1-R6. Code bindings and endpoint/schema nodes are added at feature G7.",
+      "Plan run 2026-12-17-0595a5ba G1 operator decisions D1-D4: runtime selection, records and a read-only route (no UI); classification declared at intake (basis DECLARED, corrections supersede); GL policy-package profiles plus vocabulary-only loss-run modules and profiles for property, casualty and a workers-comp conditional module; declared package for one policy term, UNDETERMINED until forms-schedule entries exist, INCOMPLETE never a negative fact.",
+      "Requirement-ownership amendment 2026-11-08 - ADR-0060 was Rejected by the operator on 2026-11-08 (the reopen decision this feature previously recorded). Plan against the direct-baseline pipeline (ADR-0055) and the ADR-0074 execution controls.",
+      "Requirement-ownership amendment 2026-11-08 - Carry master blueprint 107.4 and ADR-0039 rule 6: a profile declares expected forms, pages and attachments; each package records expected versus received and is INCOMPLETE when a component is missing.",
+      "Rework plan run 2026-12-17-7291e063 (A+B, existing) after plan review 2026-12-17-dc5ddcff (CONDITIONALLY READY, four High). Operator decisions D5-D8: a classification correction recomputes containing packages in its transaction; at most one declarations member, conflicting triggers UNDETERMINED (COVERAGE_TRIGGER_CONFLICT); unbound profiles run CONTENT_ONLY jobs (EXTRACTION_PROFILE_UNBOUND retired); at least one member (PACKAGE_MEMBERS_REQUIRED), empty member set fails closed. 57 ACs (S0005 AC8, S0006 AC8-AC11 new); reconciliation R7-R10. Phase A and Phase B re-approved 2026-12-18 (approve-phase-a, approve-phase-b). ADR-0085 remains Proposed; a fresh plan-review precedes the feature action."
+    ],
+    "uses_schema": [
+      "schema:interpretation-result",
+      "schema:ontology-impact-report-v1",
+      "schema:ontology-module-authoring-v1",
+      "schema:ontology-release-manifest-v1",
+      "schema:scoped-identifier-v1"
+    ],
+    "_kind": "feature"
+  },
+  "source_precedence": [
+    "target feature folder and feature-assembly-plan.md for feature-local implementation intent",
+    "planning-mds/architecture/decisions/** for architectural decisions",
+    "planning-mds/api/*.yaml and planning-mds/schemas/*.json for interface and payload contracts",
+    "planning-mds/architecture/data-model.md and planning-mds/domain/glossary.md for domain definitions",
+    "planning-mds/knowledge-graph/*.yaml for compressed retrieval and routing"
+  ],
+  "affects": [
+    {
+      "id": "capability:authorization-enforcement",
+      "label": "Authorization enforcement",
+      "notes": "F0002 replaced the F0001 snapshot authorizer with the pure conjunctive evaluator (brain_security/evaluation.py) over complete current grant slices and server-hydrated resource envelopes (parent, classification, source, evidence dependencies, delegation ceiling); the unchanged Casbin pilot policy evaluates role/resource/action; denials never disclose existence.",
+      "related_nodes": [
+        "adr:0050",
+        "adr:0062",
+        "entity:audit-event",
+        "policy_rule:content-artifact-read",
+        "policy_rule:fact-slot-commit",
+        "policy_rule:fact-slot-read",
+        "policy_rule:review-task-annotate",
+        "policy_rule:review-task-read"
+      ],
+      "source_docs": [
+        "planning-mds/features/archive/F0001-repository-and-engineering-foundation/F0001-S0006-proof-access-boundaries-extension-build-and-restore.md",
+        "planning-mds/features/archive/F0001-repository-and-engineering-foundation/PRD.md",
+        "planning-mds/features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/feature-assembly-plan.md"
+      ],
+      "_kind": "capability",
+      "code_paths": {
+        "backend": [
+          "engine/packages/brain-domain/src/brain_domain/authx.py",
+          "engine/packages/brain-security/src/brain_security/casbin_adapter.py",
+          "engine/packages/brain-security/src/brain_security/evaluation.py"
+        ],
+        "infra": [
+          "planning-mds/security/policies/**"
+        ]
+      }
+    },
+    {
+      "id": "capability:document-profile-release",
+      "label": "Document profiles released with an exact ontology release",
+      "notes": "Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the operator 2026-12-19). Designed (F0014 Phase B, plan run 2026-12-17-0595a5ba; ADR-0085 Proposed). Profiles are document-profile-authoring/v1 files compiled into the artifact_slots.profiles slot of insurance-documents@1 (predecessor insurance-gl@1) with five vocabulary-only modules; overlap, unknown module/code and non-TEMPLATE routes are compile rejections.",
+      "rationale": [
+        {
+          "adr": "adr:0085",
+          "section": "D1",
+          "summary": "Profiles are digest-pinned release artifacts validated against the composed release."
+        }
+      ],
+      "related_entities": [
+        "entity:document-profile",
+        "entity:ontology-release"
+      ],
+      "related_nodes": [
+        "adr:0014",
+        "adr:0045",
+        "adr:0081",
+        "adr:0085",
+        "capability:foundation-ontology-release",
+        "capability:insurance-gl-ontology-release",
+        "schema:ontology-module-authoring-v1",
+        "schema:ontology-release-manifest-v1"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md",
+        "planning-mds/features/archive/F0014-document-profile-model/PRD.md",
+        "planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml",
+        "planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md",
+        "planning-mds/features/archive/F0014-document-profile-model/vocabulary-module-design.yaml"
+      ],
+      "_kind": "capability",
+      "code_paths": {
+        "backend": [
+          "engine/packages/brain-ontology/src/brain_ontology/cli.py",
+          "engine/packages/brain-ontology/src/brain_ontology/compiler.py",
+          "engine/packages/brain-ontology/src/brain_ontology/impact.py",
+          "engine/packages/brain-ontology/src/brain_ontology/profiles.py",
+          "engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py"
+        ],
+        "content": [
+          "ontology/modules/insurance-documents/changes.yaml",
+          "ontology/modules/insurance-documents/module.yaml",
+          "ontology/modules/loss-run-casualty/changes.yaml",
+          "ontology/modules/loss-run-casualty/module.yaml",
+          "ontology/modules/loss-run-property/changes.yaml",
+          "ontology/modules/loss-run-property/module.yaml",
+          "ontology/modules/loss-run-workers-comp/changes.yaml",
+          "ontology/modules/loss-run-workers-comp/module.yaml",
+          "ontology/modules/loss-run/changes.yaml",
+          "ontology/modules/loss-run/module.yaml",
+          "ontology/releases/insurance-documents/1/manifest.json",
+          "ontology/releases/insurance-documents/1/normalized.json",
+          "ontology/releases/insurance-documents/1/profiles.json",
+          "ontology/releases/insurance-documents/1/projection-mapping.json",
+          "ontology/releases/insurance-documents/1/release.jsonld",
+          "ontology/releases/insurance-documents/1/release.ttl",
+          "ontology/releases/insurance-documents/1/release.yaml",
+          "profiles/documents/gl-coverage-form.v1.yaml",
+          "profiles/documents/gl-declarations.v1.yaml",
+          "profiles/documents/gl-endorsement.v1.yaml",
+          "profiles/documents/gl-forms-schedule.v1.yaml",
+          "profiles/documents/gl-policy-package.v1.yaml",
+          "profiles/documents/loss-run-casualty.v1.yaml",
+          "profiles/documents/loss-run-property.v1.yaml"
+        ],
+        "tests": [
+          "engine/packages/brain-ontology/tests/test_f0014_profiles.py"
+        ]
+      }
+    },
+    {
+      "id": "capability:document-profile-selection",
+      "label": "Declared document classification and deterministic profile selection",
+      "notes": "Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the operator 2026-12-19). Designed (F0014). The trusted submitter records an append-only DECLARED classification and selects exactly one active profile in the same transaction (NO_ACTIVE_RELEASE, NO_PROFILE, AMBIGUOUS_PROFILE); a profile with an extraction binding gets job mode INTERPRET, one without gets CONTENT_ONLY (supervised conversion and artifact registration, no run, zero model calls; rework D7). The neuron worker verifies the selection at lease and the importer binds the run to it. A correction recomputes the completeness of packages containing the version (rework D5). The submitter --classification flag stays the F0002 security-label input.",
+      "rationale": [
+        {
+          "adr": "adr:0085",
+          "section": "D3, D4",
+          "summary": "Selection is made once at submission, pinned for retries, never defaults, and fixes the job mode."
+        }
+      ],
+      "related_entities": [
+        "entity:content-artifact",
+        "entity:document-classification",
+        "entity:document-profile",
+        "entity:document-profile-selection",
+        "entity:semantic-interpretation-run"
+      ],
+      "related_nodes": [
+        "adr:0074",
+        "adr:0085",
+        "capability:authorization-enforcement",
+        "capability:package-completeness",
+        "capability:parse-once-content-artifact",
+        "capability:semantic-interpretation-run"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md",
+        "planning-mds/features/archive/F0014-document-profile-model/PRD.md",
+        "planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md"
+      ],
+      "_kind": "capability",
+      "code_paths": {
+        "ai": [
+          "neuron/packages/brain-ingestion/src/brain_ingestion/content_workflow.py",
+          "neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py",
+          "neuron/packages/brain-ingestion/src/brain_ingestion/submission.py",
+          "neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py"
+        ],
+        "backend": [
+          "engine/apps/api/src/brain_api/routes/content.py",
+          "engine/apps/worker/src/brain_worker/content_publication.py",
+          "engine/apps/worker/src/brain_worker/document_delivery.py",
+          "engine/packages/brain-documents/src/brain_documents/__init__.py",
+          "engine/packages/brain-documents/src/brain_documents/audit.py",
+          "engine/packages/brain-documents/src/brain_documents/classification.py",
+          "engine/packages/brain-documents/src/brain_documents/errors.py",
+          "engine/packages/brain-documents/src/brain_documents/selection.py",
+          "engine/packages/brain-documents/src/brain_documents/store.py",
+          "engine/packages/brain-jobs/src/brain_jobs/queue.py"
+        ],
+        "tests": [
+          "engine/packages/brain-testing/src/brain_testing/documents.py",
+          "engine/tests/fixtures/documents.py",
+          "engine/tests/integration/test_f0014_delivery.py",
+          "engine/tests/integration/test_f0014_documents.py",
+          "neuron/packages/brain-ingestion/tests/test_f0014_worker.py",
+          "neuron/tests/integration/f0014_support.py",
+          "neuron/tests/integration/test_f0014_submission.py",
+          "neuron/tests/integration/test_worker_cli_enqueue.py"
+        ]
+      }
+    },
+    {
+      "id": "capability:foundation-ontology-release",
+      "label": "Foundation ontology authoring, compile and immutable release install",
+      "notes": "Implemented in F0012 feature run 2026-11-26-54387a08 (ADR-0081 Proposed). Offline validation of ontology-module-authoring/v1 files, urn:nebula:ont identities, deterministic content-addressed compile with exact locks and projection mapping (foundation@1 committed under ontology/releases), and atomic append-only install per tenant/KB under ontology_release:install with a required trusted resource_access row.",
+      "rationale": [
+        {
+          "adr": "adr:0081",
+          "section": "Decision",
+          "summary": "Authoring files compile to content-addressed immutable releases installed as normalized append-only rows."
+        }
+      ],
+      "related_nodes": [
+        "adr:0012",
+        "adr:0045",
+        "adr:0081",
+        "entity:ontology-module-version",
+        "entity:ontology-release",
+        "entity:ontology-release-module",
+        "glossary_term:stable-term-iri",
+        "schema:ontology-module-authoring-v1",
+        "schema:ontology-release-manifest-v1"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/decisions/ADR-0081-foundation-ontology-authoring-and-release-runtime.md",
+        "planning-mds/features/archive/F0012-foundation-ontology/PRD.md",
+        "planning-mds/features/archive/F0012-foundation-ontology/feature-assembly-plan.md",
+        "planning-mds/features/archive/F0012-foundation-ontology/foundation-module-design.yaml",
+        "planning-mds/features/archive/F0012-foundation-ontology/migration-design.sql"
+      ],
+      "_kind": "capability",
+      "code_paths": {
+        "backend": [
+          "engine/packages/brain-domain/src/brain_domain/ontology.py",
+          "engine/packages/brain-ontology/src/brain_ontology/__init__.py",
+          "engine/packages/brain-ontology/src/brain_ontology/authoring.py",
+          "engine/packages/brain-ontology/src/brain_ontology/cli.py",
+          "engine/packages/brain-ontology/src/brain_ontology/compiler.py",
+          "engine/packages/brain-ontology/src/brain_ontology/errors.py",
+          "engine/packages/brain-ontology/src/brain_ontology/rdf_export.py",
+          "engine/packages/brain-ontology/src/brain_ontology/runtime.py",
+          "engine/packages/brain-ontology/src/brain_ontology/service.py",
+          "engine/packages/brain-persistence/src/brain_persistence/ontology_models.py",
+          "engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py"
+        ],
+        "content": [
+          "ontology/modules/foundation/changes.yaml",
+          "ontology/modules/foundation/module.yaml",
+          "ontology/releases/foundation/1/manifest.json",
+          "ontology/releases/foundation/1/normalized.json",
+          "ontology/releases/foundation/1/projection-mapping.json",
+          "ontology/releases/foundation/1/release.jsonld",
+          "ontology/releases/foundation/1/release.ttl",
+          "ontology/releases/foundation/1/release.yaml"
+        ],
+        "tests": [
+          "engine/packages/brain-ontology/tests/test_authoring.py",
+          "engine/packages/brain-ontology/tests/test_cli.py",
+          "engine/packages/brain-ontology/tests/test_compiler.py",
+          "engine/tests/fixtures/ontology.py",
+          "engine/tests/integration/test_ontology_release_install.py"
+        ],
+        "validation": [
+          "scripts/validation/build_foundation_examples.py"
+        ]
+      }
+    },
+    {
+      "id": "capability:package-completeness",
+      "label": "Package completeness: expected versus received components",
+      "notes": "Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the operator 2026-12-19). Designed (F0014; ADR-0039 decision 6). A declared package for one policy term records COMPLETE, INCOMPLETE or UNDETERMINED results from the gl-policy-package profile (executes insurance.gl.constraint.expected-forms), member classifications and asserted-mode schedule/trigger assertions; recomputed under a package row lock on declaration, member addition, run import and classification correction (rework D5). At least one member and at most one declarations member (rework D6, D8); conflicting trigger values leave the coverage form UNDETERMINED (COVERAGE_TRIGGER_CONFLICT). Never a fact. Read via GET /packages/{packageId} only when every member artifact is readable; an empty member set fails closed.",
+      "rationale": [
+        {
+          "adr": "adr:0085",
+          "section": "D5, D6",
+          "summary": "Completeness is recorded metadata and never reveals a restricted member."
+        }
+      ],
+      "related_entities": [
+        "entity:document-classification",
+        "entity:document-package",
+        "entity:package-completeness-result",
+        "entity:policy-term"
+      ],
+      "related_nodes": [
+        "adr:0039",
+        "adr:0084",
+        "adr:0085",
+        "capability:authorization-enforcement",
+        "capability:document-profile-selection",
+        "capability:insurance-gl-ontology-release",
+        "schema:information-state-v1",
+        "schema:scoped-identifier-v1"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md",
+        "planning-mds/features/archive/F0014-document-profile-model/PRD.md",
+        "planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml",
+        "planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md"
+      ],
+      "_kind": "capability",
+      "code_paths": {
+        "backend": [
+          "engine/apps/api/src/brain_api/routes/packages.py",
+          "engine/packages/brain-documents/src/brain_documents/authority.py",
+          "engine/packages/brain-documents/src/brain_documents/completeness.py",
+          "engine/packages/brain-documents/src/brain_documents/packages.py",
+          "engine/packages/brain-documents/src/brain_documents/reads.py"
+        ],
+        "tests": [
+          "engine/packages/brain-documents/tests/test_f0014_completeness.py",
+          "engine/tests/integration/test_f0014_contracts.py",
+          "neuron/tests/integration/test_f0014_cases.py"
+        ],
+        "validation": [
+          "scripts/validation/f0014_profile_cases.py"
+        ]
+      }
+    },
+    {
+      "id": "capability:parse-once-content-artifact",
+      "label": "Parse-once content artifact",
+      "notes": "As built (F0005, 2026-10-28): Docling converts in a supervised conversion-only child with a 300 s parent deadline; Nebula publishes the immutable native bundle (with observed OCR quality) before extraction and reuses it on restart. The direct-baseline client stays the default; Graph dense was rejected and ADR-0060 was Rejected on 2026-11-08. Execution controls: ADR-0074.",
+      "related_nodes": [
+        "adr:0003",
+        "adr:0004",
+        "adr:0060",
+        "adr:0074",
+        "capability:versioned-content-contracts",
+        "entity:content-artifact",
+        "schema:content-artifact-manifest",
+        "workflow:ingestion-interpretation"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/decisions/ADR-0060-docling-graph-document-pipeline-orchestration.md",
+        "planning-mds/features/archive/F0001-repository-and-engineering-foundation/F0001-S0003-proof-parse-once-reinterpret-evidence.md",
+        "planning-mds/features/archive/F0001-repository-and-engineering-foundation/PRD.md",
+        "planning-mds/features/archive/F0004-content-artifact-model/feature-assembly-plan.md"
+      ],
+      "_kind": "capability",
+      "code_paths": {
+        "ai": [
+          "neuron/packages/brain-ingestion/src/**"
+        ],
+        "backend": [
+          "engine/apps/worker/src/brain_worker/document_delivery.py",
+          "engine/migrations/versions/0009_f0005_job_event_reason.py",
+          "engine/migrations/versions/0010_f0005_job_event_reason_expand.py",
+          "engine/packages/brain-content/src/**",
+          "engine/packages/brain-jobs/src/**"
+        ],
+        "infra": [
+          "config/local.yaml",
+          "docker/local-inference-runbook.md"
+        ],
+        "tests": [
+          "engine/tests/integration/test_job_event_reason_migration.py",
+          "neuron/benchmarks/f0005_qualification.py",
+          "neuron/fixtures/qualification/CORPUS-HASHES.txt",
+          "neuron/fixtures/qualification/README.md",
+          "neuron/fixtures/qualification/build_corpus.py",
+          "neuron/fixtures/qualification/corpus.yaml",
+          "neuron/fixtures/qualification/documents",
+          "neuron/fixtures/qualification/expectations",
+          "neuron/packages/brain-ingestion/tests/**",
+          "neuron/tests/integration/f0005_live_support.py",
+          "neuron/tests/integration/test_content_*.py",
+          "neuron/tests/integration/test_document_*.py",
+          "neuron/tests/integration/test_fault_injection_qualification.py",
+          "neuron/tests/integration/test_live_conversion_qualification.py",
+          "neuron/tests/support/fault_proxy.py",
+          "neuron/tests/support/relationship_probe.py"
+        ]
+      }
+    },
+    {
+      "id": "capability:semantic-interpretation-run",
+      "label": "Semantic interpretation run",
+      "notes": "Target: interpretation runs extract from saved native content through the direct-baseline pipeline (ADR-0055) behind a pipeline-neutral port, producing a provider-neutral InterpretationResult with honest evidence precision and recorded pipeline identity. ADR-0060 (Docling-Graph) was Rejected on 2026-11-08.",
+      "related_nodes": [
+        "adr:0016",
+        "adr:0035",
+        "adr:0060",
+        "entity:assertion",
+        "entity:semantic-interpretation-run",
+        "schema:interpretation-result",
+        "workflow:ingestion-interpretation"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/decisions/ADR-0060-docling-graph-document-pipeline-orchestration.md",
+        "planning-mds/features/archive/F0001-repository-and-engineering-foundation/F0001-S0003-proof-parse-once-reinterpret-evidence.md",
+        "planning-mds/features/archive/F0001-repository-and-engineering-foundation/PRD.md"
+      ],
+      "_kind": "capability",
+      "code_paths": {
+        "ai": [
+          "neuron/benchmarks/docling_graph_comparison.py",
+          "neuron/packages/brain-extraction/src/**",
+          "neuron/packages/brain-interpretation/src/**"
+        ],
+        "backend": [
+          "engine/packages/brain-contracts/src/**"
+        ],
+        "tests": [
+          "engine/packages/brain-assertions/tests/test_contracts.py",
+          "neuron/benchmarks/f0005_qualification.py",
+          "neuron/tests/integration/test_interpretation_rejections.py",
+          "neuron/tests/integration/test_live_reinterpretation_qualification.py",
+          "neuron/tests/integration/test_pipeline_selection.py"
+        ]
+      }
+    },
+    {
+      "id": "entity:content-artifact",
+      "label": "Content artifact",
+      "notes": "Immutable parse-once bundle for one document version: docling-document.json, normalized.md, blocks.jsonl, tables.jsonl, layout.jsonl, manifest.json with per-file sha256 and execution record. Implemented F0004 permits governed artifact versions per retained source version, with preserved legacy identities and separate append-only document-date metadata. Multiple-artifact global uniqueness reconciliation remains an explicit quiesced operator gate; a fallback retains its source version and original lease fence.",
+      "related_entities": [
+        "entity:semantic-interpretation-run"
+      ],
+      "related_nodes": [
+        "adr:0073",
+        "capability:document-date-provenance",
+        "capability:parse-once-content-artifact",
+        "capability:versioned-content-contracts",
+        "schema:content-artifact-manifest",
+        "schema:content-artifact-manifest-v2"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/master-blueprint.md",
+        "planning-mds/features/archive/F0001-repository-and-engineering-foundation/F0001-S0003-proof-parse-once-reinterpret-evidence.md",
+        "planning-mds/features/archive/F0004-content-artifact-model/feature-assembly-plan.md"
+      ],
+      "_kind": "entity",
+      "code_paths": {
+        "backend": [
+          "engine/packages/brain-content/src/brain_content/manifest.py",
+          "engine/packages/brain-content/src/brain_content/validation.py",
+          "engine/packages/brain-persistence/src/brain_persistence/content_repository.py",
+          "engine/packages/brain-persistence/src/brain_persistence/models.py"
+        ]
+      }
+    },
+    {
+      "id": "entity:document-classification",
+      "label": "Document classification",
+      "notes": "Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the operator 2026-12-19). Designed (F0014 Phase B; migration 0020 design). Append-only DECLARED classification of a document version (document kind, line of business, form identifier/edition), keyed by the minted artifact and version IDs; corrections supersede with reason corrected.",
+      "related_entities": [
+        "entity:content-artifact",
+        "entity:principal"
+      ],
+      "related_nodes": [
+        "adr:0085"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md",
+        "planning-mds/features/archive/F0014-document-profile-model/PRD.md",
+        "planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md"
+      ],
+      "_kind": "entity"
+    },
+    {
+      "id": "entity:document-package",
+      "label": "Document package",
+      "notes": "Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the operator 2026-12-19). Designed (F0014 Phase B; migration 0020 design). Declared set of document versions for one policy term (scoped policy identifier, term start/end) and its package profile.",
+      "related_entities": [
+        "entity:document-profile",
+        "entity:policy-term"
+      ],
+      "related_nodes": [
+        "adr:0085"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md",
+        "planning-mds/features/archive/F0014-document-profile-model/PRD.md",
+        "planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md"
+      ],
+      "_kind": "entity"
+    },
+    {
+      "id": "entity:document-profile",
+      "label": "Document profile",
+      "notes": "Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the operator 2026-12-19). Designed (F0014 Phase B; migration 0020 design). Installed immutable profile row (tenant/KB, release, profile ID, version, kind, digest, normalized) written when a release with profiles is installed.",
+      "related_entities": [
+        "entity:ontology-release"
+      ],
+      "related_nodes": [
+        "adr:0085"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md",
+        "planning-mds/features/archive/F0014-document-profile-model/PRD.md",
+        "planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md"
+      ],
+      "_kind": "entity",
+      "code_paths": {
+        "backend": [
+          "engine/packages/brain-persistence/src/brain_persistence/document_models.py"
+        ]
+      }
+    },
+    {
+      "id": "entity:document-profile-selection",
+      "label": "Document profile selection",
+      "notes": "Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the operator 2026-12-19). Designed (F0014 Phase B; migration 0020 design). Outcome of selecting one released profile for a submission: SELECTED with resolved modules and extraction binding, or REJECTED with a reason; referenced by the job payload and the interpretation run.",
+      "related_entities": [
+        "entity:document-classification",
+        "entity:document-profile",
+        "entity:semantic-interpretation-run"
+      ],
+      "related_nodes": [
+        "adr:0085"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md",
+        "planning-mds/features/archive/F0014-document-profile-model/PRD.md",
+        "planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md"
+      ],
+      "_kind": "entity"
+    },
+    {
+      "id": "entity:ontology-release",
+      "label": "Ontology release",
+      "notes": "Proposed immutable composition of exact module versions with dependency locks and associated profile/template/compiler/validation/projection-mapping artifact references. PostgreSQL remains authoritative. Historical runs and assessments retain their original release; activation and rollback govern future processing. Stable term identity alone does not freeze meaning. Phase B schema and ADR-0045 acceptance remain pending. F0012 Phase B (ADR-0081, Proposed) settles the physical design in migration-design.sql (0017); not implemented.",
+      "rationale": [
+        {
+          "adr": "adr:0045",
+          "section": "Identity and release records",
+          "summary": "Proposed composed-release identity preserves exact interpretation and assessment context."
+        }
+      ],
+      "related_entities": [
+        "entity:assessment-record",
+        "entity:guideline-rule-version",
+        "entity:ontology-module-version",
+        "entity:ontology-release-module",
+        "entity:semantic-interpretation-run"
+      ],
+      "related_nodes": [
+        "adr:0002",
+        "adr:0045",
+        "adr:0081",
+        "capability:ontology-release-compatibility",
+        "glossary_term:ontology-projection-mapping",
+        "glossary_term:stable-term-iri"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/data-model.md",
+        "planning-mds/architecture/ontology-planning-handoff.md",
+        "planning-mds/features/F0015-extraction-profile-compiler/README.md",
+        "planning-mds/features/F0065-grounded-gl-guideline-assessment/assessment-contract.md",
+        "planning-mds/features/archive/F0012-foundation-ontology/README.md",
+        "planning-mds/features/archive/F0012-foundation-ontology/migration-design.sql",
+        "planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md"
+      ],
+      "_kind": "entity",
+      "code_paths": {
+        "architecture": [
+          "planning-mds/architecture/data-model.md"
+        ]
+      }
+    },
+    {
+      "id": "entity:package-completeness-result",
+      "label": "Package completeness result",
+      "notes": "Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the operator 2026-12-19). Designed (F0014 Phase B; migration 0020 design). Sequenced append-only result (COMPLETE, INCOMPLETE, UNDETERMINED) with expected/received/missing/undetermined components, member processing state and source freshness; never a fact.",
+      "related_entities": [
+        "entity:assertion",
+        "entity:document-package"
+      ],
+      "related_nodes": [
+        "adr:0085"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md",
+        "planning-mds/features/archive/F0014-document-profile-model/PRD.md",
+        "planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md"
+      ],
+      "_kind": "entity"
+    },
+    {
+      "id": "entity:semantic-interpretation-run",
+      "label": "Semantic interpretation run",
+      "notes": "Versioned execution of an extraction profile over a content artifact; records run configuration, counters, status (complete, partial, failed), and the external provenance ledger.",
+      "related_entities": [
+        "entity:assertion",
+        "entity:content-artifact",
+        "entity:ontology-release"
+      ],
+      "related_nodes": [
+        "capability:semantic-interpretation-run",
+        "schema:interpretation-result"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/master-blueprint.md",
+        "planning-mds/features/archive/F0001-repository-and-engineering-foundation/F0001-S0003-proof-parse-once-reinterpret-evidence.md"
+      ],
+      "_kind": "entity"
+    }
+  ],
+  "governed_by": [
+    {
+      "id": "adr:0014",
+      "label": "Document Profiles Drive Interpretation",
+      "path": "planning-mds/architecture/decisions/ADR-0014-document-profiles-drive-interpretation.md",
+      "_kind": "adr"
+    },
+    {
+      "id": "adr:0039",
+      "label": "Typed Insurance Values and Completeness",
+      "path": "planning-mds/architecture/decisions/ADR-0039-typed-insurance-values-and-completeness.md",
+      "_kind": "adr"
+    },
+    {
+      "id": "adr:0045",
+      "label": "Ontology Release Compatibility",
+      "path": "planning-mds/architecture/decisions/ADR-0045-ontology-release-compatibility.md",
+      "notes": "Proposed contract; architecture prerequisites and retrieval bindings only. Phase approvals and runtime acceptance evidence remain pending. See ontology-planning-handoff.md before planning F0012/F0013/F0015.",
+      "related_nodes": [
+        "adr:0012",
+        "capability:ontology-release-compatibility",
+        "entity:ontology-module-version",
+        "entity:ontology-release",
+        "entity:ontology-release-module",
+        "glossary_term:constraint-execution-context",
+        "glossary_term:ontology-projection-mapping",
+        "glossary_term:stable-term-iri"
+      ],
+      "source_docs": [
+        "planning-mds/architecture/data-model.md",
+        "planning-mds/architecture/ontology-planning-handoff.md"
+      ],
+      "_kind": "adr"
+    },
+    {
+      "id": "adr:0063",
+      "label": "Open Statements and Signature Alignment",
+      "path": "planning-mds/architecture/decisions/ADR-0063-open-statements-and-signature-alignment.md",
+      "related_nodes": [
+        "adr:0005",
+        "adr:0014",
+        "adr:0015",
+        "adr:0016",
+        "adr:0035",
+        "adr:0060",
+        "capability:semantic-interpretation-run",
+        "entity:assertion"
+      ],
+      "_kind": "adr"
+    },
+    {
+      "id": "adr:0074",
+      "label": "Local Document-Job Execution Controls (Accepted 2026-10-28)",
+      "path": "planning-mds/architecture/decisions/ADR-0074-local-document-job-execution-controls.md",
+      "related_nodes": [
+        "adr:0003",
+        "adr:0004",
+        "adr:0055",
+        "adr:0060",
+        "capability:local-inference-service",
+        "capability:parse-once-content-artifact",
+        "migration:f0005-job-event-reason"
+      ],
+      "_kind": "adr"
+    },
+    {
+      "id": "adr:0081",
+      "label": "Foundation Ontology Authoring and Release Runtime",
+      "path": "planning-mds/architecture/decisions/ADR-0081-foundation-ontology-authoring-and-release-runtime.md",
+      "notes": "Proposed F0012 design (plan run 2026-11-25-120320e9): authoring schema, urn:nebula:ont identity, content-addressed releases, migration 0017, release-backed predicates, ETERNAL/EVENT activation, gated activation. Runtime proofs and formal acceptance pending.",
+      "related_nodes": [
+        "adr:0045",
+        "adr:0070",
+        "adr:0077",
+        "adr:0078",
+        "capability:foundation-ontology-release",
+        "capability:ontology-release-compatibility",
+        "capability:release-backed-predicate-registry"
+      ],
+      "_kind": "adr"
+    },
+    {
+      "id": "adr:0084",
+      "label": "Insurance-Core and GL Modules and Qualified Money Predicates",
+      "path": "planning-mds/architecture/decisions/ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md",
+      "notes": "Accepted F0013 design (plan run 2026-12-11-f7db6927): insurance-core@1 (ins) and general-liability@1 (gl) on foundation@1 composed as insurance-gl@1; all section 23 classes with role classes under foundation.role; gl:limit/deductible/retention money predicates qualified by basis (required) and location (optional); new BASIS_QUALIFIER_MISMATCH and QUALIFIER_CODE_UNKNOWN reasons; complete-limit and expected-forms consumer constraints. No migration or grant. Phase B approved 2026-12-12 (approve-phase-b). Runtime acceptance proofs recorded in feature run 2026-12-11-b713d54f and re-proved in drift-reconcile run 2026-12-13-bc44f6c0, which amended D3 (amount guard keyed on any basis-qualified money), D3 location range scope and D6 context. Accepted 2026-12-14 by operator decision at G4 of that run.",
+      "related_nodes": [
+        "adr:0039",
+        "adr:0064",
+        "adr:0066",
+        "adr:0070",
+        "adr:0077",
+        "adr:0081",
+        "capability:factslot-identity-resolution",
+        "capability:insurance-gl-ontology-release",
+        "capability:offline-contract-bundle",
+        "capability:release-backed-predicate-registry",
+        "capability:typed-fact-answer"
+      ],
+      "_kind": "adr"
+    },
+    {
+      "id": "adr:0085",
+      "label": "Released Document Profiles, Declared Classification and Package Completeness",
+      "path": "planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md",
+      "notes": "Accepted 2026-12-19 (F0014 feature run 2026-12-18-bfac554b, operator G4); designed in plan run 2026-12-17-0595a5ba: profiles as release artifacts in insurance-documents@1; DECLARED classification and single selection at submission; package completeness as recorded metadata; read routes on existing content_artifact read; migration 0020; no new grant.",
+      "related_nodes": [
+        "adr:0014",
+        "adr:0039",
+        "adr:0045",
+        "adr:0063",
+        "adr:0074",
+        "adr:0081",
+        "adr:0084"
+      ],
+      "_kind": "adr"
+    }
+  ],
+  "uses_schema": [
+    {
+      "id": "schema:interpretation-result",
+      "label": "InterpretationResult",
+      "path": "planning-mds/schemas/interpretation-result.schema.json",
+      "related_nodes": [
+        "capability:semantic-interpretation-run",
+        "entity:semantic-interpretation-run"
+      ],
+      "_kind": "schema"
+    },
+    {
+      "id": "schema:ontology-impact-report-v1",
+      "label": "Ontology release impact report",
+      "path": "planning-mds/schemas/ontology-impact-report-v1.schema.json",
+      "related_nodes": [
+        "adr:0081"
+      ],
+      "source_docs": [
+        "planning-mds/features/archive/F0012-foundation-ontology/contract-inventory.yaml",
+        "planning-mds/features/archive/F0012-foundation-ontology/feature-assembly-plan.md"
+      ],
+      "_kind": "schema"
+    },
+    {
+      "id": "schema:ontology-module-authoring-v1",
+      "label": "Ontology module authoring file",
+      "path": "planning-mds/schemas/ontology-module-authoring-v1.schema.json",
+      "related_nodes": [
+        "adr:0081"
+      ],
+      "source_docs": [
+        "planning-mds/features/archive/F0012-foundation-ontology/contract-inventory.yaml",
+        "planning-mds/features/archive/F0012-foundation-ontology/feature-assembly-plan.md"
+      ],
+      "_kind": "schema"
+    },
+    {
+      "id": "schema:ontology-release-manifest-v1",
+      "label": "Compiled ontology release manifest",
+      "path": "planning-mds/schemas/ontology-release-manifest-v1.schema.json",
+      "related_nodes": [
+        "adr:0081"
+      ],
+      "source_docs": [
+        "planning-mds/features/archive/F0012-foundation-ontology/contract-inventory.yaml",
+        "planning-mds/features/archive/F0012-foundation-ontology/feature-assembly-plan.md"
+      ],
+      "_kind": "schema"
+    },
+    {
+      "id": "schema:scoped-identifier-v1",
+      "path": "planning-mds/schemas/scoped-identifier-v1.schema.json",
+      "related_nodes": [
+        "adr:0013",
+        "adr:0079"
+      ],
+      "_kind": "schema"
+    }
+  ],
+  "depends_on": [
+    {
+      "status": "archived-done",
+      "id": "feature:F0004",
+      "path": "planning-mds/features/archive/F0004-content-artifact-model",
+      "affects": [
+        "capability:document-date-provenance",
+        "capability:parse-once-content-artifact",
+        "capability:versioned-content-contracts",
+        "endpoint:content-artifact-file-get",
+        "endpoint:content-artifact-get",
+        "entity:content-artifact",
+        "entity:content-block",
+        "entity:content-table",
+        "entity:content-table-cell",
+        "entity:document-date-candidate",
+        "entity:document-date-selection"
+      ],
+      "depends_on": [
+        "feature:F0001",
+        "feature:F0002",
+        "feature:F0003"
+      ],
+      "governed_by": [
+        "adr:0003",
+        "adr:0004",
+        "adr:0037",
+        "adr:0040",
+        "adr:0058",
+        "adr:0059",
+        "adr:0060",
+        "adr:0061",
+        "adr:0062",
+        "adr:0064",
+        "adr:0065",
+        "adr:0073"
+      ],
+      "uses_api_contract": [
+        "api:brain-api"
+      ],
+      "uses_schema": [
+        "schema:content-artifact-manifest",
+        "schema:content-artifact-manifest-read",
+        "schema:content-artifact-manifest-v2",
+        "schema:content-records-v2",
+        "schema:document-date-record",
+        "schema:interpretation-output-manifest",
+        "schema:problem-details"
+      ],
+      "_kind": "feature"
+    },
+    {
+      "status": "archived-done",
+      "id": "feature:F0012",
+      "path": "planning-mds/features/archive/F0012-foundation-ontology",
+      "affects": [
+        "capability:authorization-enforcement",
+        "capability:bitemporal-canonical-commit",
+        "capability:factslot-identity-resolution",
+        "capability:foundation-ontology-release",
+        "capability:offline-contract-bundle",
+        "capability:ontology-release-compatibility",
+        "capability:release-backed-predicate-registry",
+        "entity:account",
+        "entity:insurance-party",
+        "entity:insurance-party-role-assignment",
+        "entity:ontology-module-version",
+        "entity:ontology-release",
+        "entity:ontology-release-module",
+        "entity:ownership-interest",
+        "glossary_term:constraint-execution-context",
+        "glossary_term:insurance-product-composition",
+        "glossary_term:ontology-projection-mapping",
+        "glossary_term:stable-term-iri",
+        "schema:commercial-pc-example"
+      ],
+      "depends_on": [
+        "feature:F0002",
+        "feature:F0007",
+        "feature:F0008",
+        "feature:F0011"
+      ],
+      "enforced_by_policy": [
+        "policy_rule:ontology-release-activate",
+        "policy_rule:ontology-release-install",
+        "policy_rule:ontology-release-read",
+        "policy_rule:ontology-release-review"
+      ],
+      "governed_by": [
+        "adr:0011",
+        "adr:0012",
+        "adr:0030",
+        "adr:0045",
+        "adr:0062",
+        "adr:0063",
+        "adr:0064",
+        "adr:0070",
+        "adr:0077",
+        "adr:0078",
+        "adr:0079",
+        "adr:0081"
+      ],
+      "notes": [
+        "Authoring contract precedes vocabulary content. Stable IRIs and meaning-change classes are paired; constraint stage/consumer/severity/data basis and missingness are explicit. Release records are proposed in data-model.md under ADR-0045.",
+        "Closeout 2026-11-26 (PM G8, feature run 2026-11-26-54387a08): archived. No plan-review ran (operator chose G0 reconciliation). Operator decisions: provisioned resource_access row for ontology_release (0017 widens ck_resource_access_type); fact-version-read-v1 valid_start nullable for ETERNAL. Deferred lows: CR-F0012-L4/L5, SEC-F0012-L1..L3.",
+        "Phase A approved 2026-11-25 with exact operator token approve-phase-a; Phase B approved 2026-11-25 with exact operator token approve-phase-b. Design: ADR-0081 (Proposed), assembly plan, foundation-module-design.yaml, migration-design.sql (0017), three design schemas. No implementation or feature evidence index.",
+        "Plan run 2026-11-25-120320e9 G1 operator decisions D1-D8: files+compile+DB, F0012 owns section 22 plus ADR-0070 party/account/ownership/role (Policy/Submission/Program to F0013), inference subset subClassOf/subPropertyOf/inverseOf, urn:nebula:ont namespace, tenant extensions rejected, ETERNAL/EVENT activated, gated activation, parents list only.",
+        "Planning-only bindings from the ontology prerequisite amendment; status remains planned. PRD, stories, assembly plan and Phase A/B approvals remain pending. Dependency evidence audit pending at formal plan.",
+        "Proposed ADR-0070 answers BLUEPRINT section 4.8 with one account per organization with a designated parent, percentage ownership, organization hierarchy, broker of record per account, scoped roles with acted-for organization, and exactly one owning account per policy. F0012 authors this vocabulary in Phase B.",
+        "Read planning-mds/architecture/ontology-planning-handoff.md for scope, deferred work and retrieval verification.",
+        "Requirement-ownership amendment 2026-11-08 - Carry master blueprint 67: concept labels are language-tagged label metadata on one canonical concept ID; translation never duplicates knowledge. ADR-0045 decision direction recorded 2026-11-08; F0012 is its proving feature.",
+        "Resolve blueprint sections 20/82 parents versus parent before authoring. The synthetic interchange examples illustrate proposed predicate-to-projection mappings, not a frozen schema or implemented compiler.",
+        "The commercial P&C handoff introduces a synthetic contractor account and scoped party roles. Settle the account/party/product representation in the PRD; non-GL examples are future breadth, not expanded delivery scope."
+      ],
+      "uses_schema": [
+        "schema:commercial-pc-example",
+        "schema:fact-slot-key-v1",
+        "schema:fact-temporal-v1",
+        "schema:ontology-impact-report-v1",
+        "schema:ontology-module-authoring-v1",
+        "schema:ontology-release-manifest-v1"
+      ],
+      "_kind": "feature"
+    },
+    {
+      "status": "archived-done",
+      "id": "feature:F0013",
+      "path": "planning-mds/features/archive/F0013-insurance-core-gl-ontology",
+      "affects": [
+        "capability:factslot-identity-resolution",
+        "capability:foundation-ontology-release",
+        "capability:insurance-gl-ontology-release",
+        "capability:offline-contract-bundle",
+        "capability:ontology-release-compatibility",
+        "capability:release-backed-predicate-registry",
+        "capability:semantic-example-validation",
+        "capability:typed-fact-answer",
+        "entity:account",
+        "entity:insurance-party-role-assignment",
+        "entity:ontology-module-version",
+        "entity:ontology-release",
+        "entity:ontology-release-module",
+        "entity:policy-term",
+        "glossary_term:constraint-execution-context",
+        "glossary_term:insurance-product-composition",
+        "glossary_term:ontology-projection-mapping",
+        "glossary_term:stable-term-iri",
+        "schema:commercial-pc-example"
+      ],
+      "depends_on": [
+        "feature:F0007",
+        "feature:F0012"
+      ],
+      "governed_by": [
+        "adr:0011",
+        "adr:0039",
+        "adr:0045",
+        "adr:0064",
+        "adr:0066",
+        "adr:0070",
+        "adr:0077",
+        "adr:0078",
+        "adr:0079",
+        "adr:0081",
+        "adr:0084"
+      ],
+      "notes": [
+        "Drift-reconcile run 2026-12-13-bc44f6c0 G8 closeout 2026-12-14 (operator approve): feature review 2026-12-13-89b8cdfd findings remediated on committed head 1de6d09; GL-only guards generalised with ADR-0084 amended and Accepted by the operator; trackers repaired; supersedes run 2026-12-11-b713d54f.",
+        "GL limits/deductibles/retentions are SINGLE money predicates qualified by basis (required) and location (optional); a missing limit is an F0065 assessment precondition (UNKNOWN), never a canonical-admission failure.",
+        "PM G8 closeout 2026-12-12: operator approved with approve; feature run 2026-12-11-b713d54f, seven stories/46 ACs delivered. Source semantics and bindings reconciled by Architect at G7; PM changes only lifecycle path/status. ADR-0084 remains Proposed. F0013-SEC-01 is owned non-blocking maintenance; SEC-02 caller trace repaired.",
+        "Phase A approved 2026-12-12 (operator reply approve phase a). Phase B approved 2026-12-12 (operator token approve-phase-b; story amendments R1-R3 confirmed): ADR-0084 (Proposed), assembly plan, insurance-core and general-liability module designs (trial compile byte-identical, 40 predicates). No implementation or feature evidence index; plan-review precedes the feature action.",
+        "Phase B rework run 2026-12-11-55bce0f4 re-approved 2026-12-12 (approve-phase-b): BASIS_QUALIFIER_MISMATCH enforced in FactAnswerPolicy at commit (store loads slot qualifiers; the reason is documented in the authored API commit-response description, with no answer enum, per G0 AR-M1); QUALIFIER_CODE_UNKNOWN stays at slot resolution; S0004 AC3 amended (R4); typed-fact-answer and offline-contract-bundle added to scope.",
+        "Plan run 2026-12-11-f7db6927 G1 operator decisions D1-D4: author+install+prove on foundation@1; all section 23 classes (predicates only for the GL slice); Occurrence/ClaimsMade and all ten section 24 limit bases; schedule-driven expected forms executed by F0014.",
+        "Read planning-mds/architecture/commercial-pc-example-handoff.md and ontology-planning-handoff.md for example ownership and retrieval verification. Dependency evidence (F0007, F0012 approved manifests) recorded in plan run artifact-trace; downstream consumers audit pending.",
+        "Role-like section 23 classes (Insured, Broker, Carrier, MGA, Underwriter) are foundation.role subclasses and never type a party (ADR-0070). Account is reused from foundation."
+      ],
+      "uses_schema": [
+        "schema:commercial-pc-example",
+        "schema:fact-answer-v1",
+        "schema:fact-slot-key-v1",
+        "schema:fact-slot-resolution-result-v1",
+        "schema:ontology-impact-report-v1",
+        "schema:ontology-module-authoring-v1",
+        "schema:ontology-release-manifest-v1"
+      ],
+      "_kind": "feature"
+    }
+  ]
+}

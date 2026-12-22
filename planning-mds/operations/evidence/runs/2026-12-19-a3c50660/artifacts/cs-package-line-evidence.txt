@@ -1,0 +1,69 @@
+     1	"""F0014-S0007: package completeness read (ADR-0085 D6, rework D8).
+     2	
+     3	The package is visible only when every member artifact allows `read` under the
+     4	existing content-artifact decision. Members are loaded server-side first, from
+     5	metadata only; an empty member set is a 404 without any decision (fail closed),
+     6	and any denial, unknown or cross-scope ID is the same non-disclosing 404. Reading
+     7	never recomputes completeness (S0007 AC6).
+     8	"""
+     9	
+    10	from __future__ import annotations
+    11	
+    12	from typing import Any
+    13	from uuid import UUID
+    14	
+    15	from brain_documents import reads
+    16	from brain_documents.authority import AuthorityDenied, require_keys
+    17	from brain_domain.authx import Action, AuthorizationDecision, ResourceKey, ResourceType
+    18	from brain_domain.principal import Principal
+    19	from brain_security.execution import AuthorizationExecution
+    20	from fastapi import APIRouter, Depends
+    21	from fastapi.responses import JSONResponse
+    22	from sqlalchemy.ext.asyncio import AsyncSession
+    23	
+    24	from brain_api.deps import (
+    25	    current_principal,
+    26	    get_authorization_execution,
+    27	    get_db_session,
+    28	    new_trace_id,
+    29	)
+    30	from brain_api.errors import NotFoundError
+    31	
+    32	router = APIRouter(prefix="/packages", tags=["Packages"])
+    33	
+    34	HEADERS = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
+    35	
+    36	
+    37	@router.get("/{package_id}")
+    38	async def get_package_completeness(
+    39	    package_id: UUID,
+    40	    principal: Principal = Depends(current_principal),
+    41	    execution: AuthorizationExecution = Depends(get_authorization_execution),
+    42	    session: AsyncSession = Depends(get_db_session),
+    43	) -> JSONResponse:
+    44	    found = await session.run_sync(lambda s: reads.package_member_keys(s, package_id))
+    45	    if found is None:
+    46	        raise NotFoundError()
+    47	    scope, artifacts = found
+    48	    try:
+    49	        keys = [ResourceKey(ResourceType.CONTENT_ARTIFACT, a) for a in require_keys(artifacts)]
+    50	    except AuthorityDenied:
+    51	        raise NotFoundError() from None
+    52	
+    53	    async def load(_decision: AuthorizationDecision) -> dict[str, Any] | None:
+    54	        return await session.run_sync(lambda s: reads.package_view(s, scope, package_id))
+    55	
+    56	    async def others() -> list[ResourceKey]:
+    57	        return keys[1:]
+    58	
+    59	    body = await execution.read(
+    60	        principal,
+    61	        keys[0],
+    62	        Action.READ,
+    63	        trace_id=new_trace_id(),
+    64	        load=load,
+    65	        prepare_reads=others,
+    66	    )
+    67	    if body is None:
+    68	        raise NotFoundError()
+    69	    return JSONResponse(content=body, headers=HEADERS)

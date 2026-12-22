@@ -1,0 +1,204 @@
+{
+  "base": "4a00a45",
+  "covered": 1466,
+  "changed_statements": 1580,
+  "percent": 92.8,
+  "files": [
+    {
+      "file": "engine/apps/api/src/brain_api/app.py",
+      "covered": 2,
+      "changed_statements": 2
+    },
+    {
+      "file": "engine/apps/api/src/brain_api/routes/content.py",
+      "covered": 10,
+      "changed_statements": 10
+    },
+    {
+      "file": "engine/apps/api/src/brain_api/routes/packages.py",
+      "covered": 32,
+      "changed_statements": 33
+    },
+    {
+      "file": "engine/apps/worker/src/brain_worker/content_publication.py",
+      "covered": 2,
+      "changed_statements": 3
+    },
+    {
+      "file": "engine/apps/worker/src/brain_worker/document_delivery.py",
+      "covered": 15,
+      "changed_statements": 17
+    },
+    {
+      "file": "engine/packages/brain-documents/src/brain_documents/__init__.py",
+      "covered": 0,
+      "changed_statements": 0
+    },
+    {
+      "file": "engine/packages/brain-documents/src/brain_documents/audit.py",
+      "covered": 15,
+      "changed_statements": 15
+    },
+    {
+      "file": "engine/packages/brain-documents/src/brain_documents/authority.py",
+      "covered": 16,
+      "changed_statements": 16
+    },
+    {
+      "file": "engine/packages/brain-documents/src/brain_documents/classification.py",
+      "covered": 76,
+      "changed_statements": 85
+    },
+    {
+      "file": "engine/packages/brain-documents/src/brain_documents/completeness.py",
+      "covered": 157,
+      "changed_statements": 158
+    },
+    {
+      "file": "engine/packages/brain-documents/src/brain_documents/errors.py",
+      "covered": 30,
+      "changed_statements": 30
+    },
+    {
+      "file": "engine/packages/brain-documents/src/brain_documents/packages.py",
+      "covered": 129,
+      "changed_statements": 146
+    },
+    {
+      "file": "engine/packages/brain-documents/src/brain_documents/reads.py",
+      "covered": 37,
+      "changed_statements": 38
+    },
+    {
+      "file": "engine/packages/brain-documents/src/brain_documents/selection.py",
+      "covered": 49,
+      "changed_statements": 53
+    },
+    {
+      "file": "engine/packages/brain-documents/src/brain_documents/store.py",
+      "covered": 129,
+      "changed_statements": 143
+    },
+    {
+      "file": "engine/packages/brain-jobs/src/brain_jobs/queue.py",
+      "covered": 27,
+      "changed_statements": 28
+    },
+    {
+      "file": "engine/packages/brain-ontology/src/brain_ontology/cli.py",
+      "covered": 12,
+      "changed_statements": 12
+    },
+    {
+      "file": "engine/packages/brain-ontology/src/brain_ontology/compiler.py",
+      "covered": 25,
+      "changed_statements": 26
+    },
+    {
+      "file": "engine/packages/brain-ontology/src/brain_ontology/errors.py",
+      "covered": 16,
+      "changed_statements": 16
+    },
+    {
+      "file": "engine/packages/brain-ontology/src/brain_ontology/impact.py",
+      "covered": 20,
+      "changed_statements": 20
+    },
+    {
+      "file": "engine/packages/brain-ontology/src/brain_ontology/profiles.py",
+      "covered": 246,
+      "changed_statements": 253
+    },
+    {
+      "file": "engine/packages/brain-ontology/src/brain_ontology/runtime.py",
+      "covered": 0,
+      "changed_statements": 0
+    },
+    {
+      "file": "engine/packages/brain-ontology/src/brain_ontology/service.py",
+      "covered": 0,
+      "changed_statements": 0
+    },
+    {
+      "file": "engine/packages/brain-persistence/src/brain_persistence/document_models.py",
+      "covered": 103,
+      "changed_statements": 103
+    },
+    {
+      "file": "engine/packages/brain-persistence/src/brain_persistence/models.py",
+      "covered": 2,
+      "changed_statements": 2
+    },
+    {
+      "file": "engine/packages/brain-persistence/src/brain_persistence/ontology_releases.py",
+      "covered": 19,
+      "changed_statements": 21
+    },
+    {
+      "file": "neuron/packages/brain-ingestion/src/brain_ingestion/content_workflow.py",
+      "covered": 6,
+      "changed_statements": 6
+    },
+    {
+      "file": "neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py",
+      "covered": 51,
+      "changed_statements": 52
+    },
+    {
+      "file": "neuron/packages/brain-ingestion/src/brain_ingestion/submission.py",
+      "covered": 205,
+      "changed_statements": 222
+    },
+    {
+      "file": "neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py",
+      "covered": 35,
+      "changed_statements": 70
+    }
+  ]
+}
+"""F0014 G2: changed executable-line coverage vs the run base (4a00a45).
+
+Counts lines added or modified in non-test, non-migration, non-generated Python
+under engine/ and neuron/ (new files count every statement) against coverage.py
+JSON reports from the containers (paths are matched by their src-relative suffix).
+"""
+import json, re, subprocess, sys
+
+BASE = "4a00a45"
+reports = [json.load(open(p))["files"] for p in sys.argv[1:-1]]
+out = sys.argv[-1]
+
+
+def changed(root):
+    diff = subprocess.run(["git", "diff", "-U0", BASE, "--", root], capture_output=True, text=True).stdout
+    found, cur = {}, None
+    for line in diff.splitlines():
+        if line.startswith("+++ "):
+            cur = line[6:] if line.startswith("+++ b/") else None
+        elif line.startswith("@@") and cur:
+            m = re.search(r"\+(\d+)(?:,(\d+))?", line)
+            s, n = int(m.group(1)), int(m.group(2) or 1)
+            found.setdefault(cur, set()).update(range(s, s + n))
+    for f in subprocess.run(["git", "ls-files", "--others", "--exclude-standard", root], capture_output=True, text=True).stdout.split():
+        found[f] = set(range(1, 100000))
+    return found
+
+
+rows, tot, hit = [], 0, 0
+for root in ("engine", "neuron"):
+    for f, lines in sorted(changed(root).items()):
+        if not f.endswith(".py") or "/tests/" in f or "/migrations/" in f or "generated" in f or "brain_testing" in f or "benchmarks" in f:
+            continue
+        suffix = f.split("/src/")[-1]
+        data = next((r[k] for r in reports for k in r if k.endswith(suffix)), None)
+        if data is None:
+            rows.append({"file": f, "status": "not measured"})
+            continue
+        ex, miss = set(data["executed_lines"]), set(data["missing_lines"])
+        c = lines & (ex | miss)
+        h = len(c & ex)
+        tot, hit = tot + len(c), hit + h
+        rows.append({"file": f, "covered": h, "changed_statements": len(c)})
+result = {"base": BASE, "covered": hit, "changed_statements": tot, "percent": round(100 * hit / max(tot, 1), 1), "files": rows}
+open(out, "w").write(json.dumps(result, indent=2) + "\n")
+print(json.dumps({k: v for k, v in result.items() if k != "files"}))

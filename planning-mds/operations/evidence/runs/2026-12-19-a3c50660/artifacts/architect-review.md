@@ -1,0 +1,37 @@
+# Architect — FR1 completion review and FR3 self-review
+
+Reviewer: Codex architect lane. Date: 2026-12-19. Product root: `/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain`. Scope: F0014, PR90, head b8cf066; selected feature evidence run 2026-12-18-bfac554b. Verdict: architectural rework required (one High, one Medium, one Low).
+
+## Findings
+
+### ARC-F14-01 — High — same-release compilation bypasses profile version immutability
+
+Owner: Architect (versioning contract); route implementation and regression to Backend Developer via targeted feature rework. Raw source: `engine/packages/brain-ontology/src/brain_ontology/compiler.py:639` passes `exclude=output_dir` to the committed profile history lookup. Consequently, when recompiling the ordinary `ontology/releases/insurance-documents/1/release.yaml` request, the sole existing lock containing the profiles is excluded. A changed profile retains `@1` while compilation accepts a new digest. This contradicts `planning-mds/features/archive/F0014-document-profile-model/F0014-S0003-release-profiles-with-an-exact-ontology-release.md:24` (AC3) and ADR-0085 D1's conflict against any committed release lock.
+
+Concrete reproduction: `artifacts/architect-functional-witness.py`, executed with `engine/.venv/bin/python`, creates an isolated temporary copy of ontology, profiles and planning documents, changes only the label of `gl-coverage-form@1`, and compiles its existing request in place. `artifacts/architect-functional-witness.txt` records ACCEPTED with existing lock digest `b017270dd8949a27d13c36d3bb2e16248d76df334e0a2b5cfb22328355d8f866` and new digest `73b4c325a5b69a468fee773a2ea0bf5dd4cfdae03c2ef0720cccad97f8b92fbf`. No product source or canonical evidence was changed. The separate full-history call returns PROFILE_VERSION_CONFLICT for the same mutation. This is a functional compiler proof, not a claim based solely on post-signoff source changes.
+
+Impact: changing an already locked profile through its original release request bypasses the promised mandatory version bump. Profile refs can denote different contents across rebuilt release artifacts; installation-time digest enforcement is not a substitute for compile-time AC3. Existing test `engine/packages/brain-ontology/tests/test_f0014_profiles.py:339` places changed requests in a different output directory, so it does not exercise this common same-directory rebuild path.
+
+Requested mitigation: preserve the current output lock in profile version history, explicitly handle unchanged recompilation, and add a regression for a changed profile compiled through its existing release request. Owner Architect; target 2026-12-21 (reviewer-requested date, pending owner/operator acceptance). No acceptance is asserted.
+
+### ARC-F14-02 — Medium — malformed package ID returns an undocumented response
+
+Owner: Architect (API alignment); implementation route Backend Developer. `planning-mds/api/brain-api.yaml:171` specifies 400 for malformed identifiers. `engine/apps/api/src/brain_api/routes/packages.py:39` uses a UUID path parameter, but `engine/apps/api/src/brain_api/errors.py:346` applies the sanitized 400 branch only to `/content/`; packages fall through to 422 with `validation_error` and detailed validation text at line355. The installed handler witness in `artifacts/architect-functional-witness.txt` returns 422 for `/packages/not-a-uuid` and 400 for `/content/not-a-uuid/profile`. Consumers following the authored/package-delivered contract receive an unsupported response. Align the new route's invalid-ID mapping and add a route-level malformed-ID contract regression. Witness invokes the installed handler directly; it is not represented as a live HTTP/authorization test.
+
+### ARC-F14-03 — Low — three new graph nodes are orphaned
+
+Owner: Architect. `artifacts/architect-orphans.txt` reports no incoming refs/code bindings for `endpoint:content-artifact-profile-get`, `endpoint:package-completeness-get`, and `schema:document-profile-authoring-v1`; validator exits0 with warnings. Their authored nodes exist at `planning-mds/kg-source/nodes/endpoints/endpoints.yaml:87`, line101 and `planning-mds/kg-source/nodes/schemas/schemas.yaml:356`, but the F0014 feature/story mapping does not connect them. New capability bindings exist in `planning-mds/kg-source/bindings/f0014.yaml`; these do not make the endpoint/schema nodes reachable through their own incoming relationships. Add appropriate feature/story and binding references, or document a justified exemption. This is a retrieval follow-up, not a failed required validator.
+
+## Completion checks and evidence
+
+- Assembly R11–R16 and rework R7–R10 inspected against raw classification/selection/package/store/completeness/read-route/migration code. Selection is chosen at submission; content-only is distinct; correction recomputation locks packages; append-only tables and empty-package deferred constraint exist. Reads return recorded metadata, not canonical facts.
+- The initial apparent second-declarations invariant gap was discarded: S0006 AC10 and its explicit Edge Cases accept truthful corrections producing a second declarations member; the evaluator handles conflicting trigger values. No finding is retained for the accepted correction path.
+- ADR-0085 is Accepted, with recorded G4 acceptance provenance. Vocabulary/module/profile scope and the distinct extraction binding match the assembly intent. No UI surface is required; frontend scope is generated contracts.
+- Feature-run `g0-assembly-plan-validation.md` and `kg-reconciliation.md` were checked against exact cited raw artifacts `artifacts/g7-kg-symbols-delta.txt` and `artifacts/g7-kg-drift-delta.txt`, both PASS. Current read-only recompilation/check of foundation, insurance-gl and insurance-documents is byte-identical (`artifacts/architect-release-check.txt`, exit0). Green current recompilation does not detect ARC-F14-01.
+- Post-signoff archive-path changes include profile `sources[]`, so several digests changed. Coordinator/QE checked postclose worktree proof; this lane does not claim the current artifacts lack test evidence solely from a stale manifest head.
+- `risk.py F0014 --view routing` reports the shared semantic-interpretation-run node score9, with ownership concentration and shared-path coupling (`artifacts/architect-risk.txt`). This is a heuristic maintenance signal, not a critical finding. Retain independent worker review, owner acknowledgement and regression coverage. Required validation outcomes are owned by FR2 and are not reinterpreted by this lane.
+- No deployment/migration was performed: operational execution belongs to the separate DevOps/QE lanes. No product generator or repair was run. Dynamic schema/runtime and coverage adjudication belong to QE; security execution belongs to Security. The malformed-ID witness tests the actual handler in isolation, and the compiler witness uses the actual compiler on disposable copies.
+
+## FR3 self-review
+
+All retained findings cite raw source or executable evidence, with exact paths/lines and practical impact. No finding relies on prior role PASS summaries. The temporary reproduction failure due to omitted planning-file dependencies was corrected in the disposable harness and logged; the final witness exits0. Prior test results are not represented as fresh full-suite runs. Severity counts: critical0, high1, medium1, low1. High owner/mitigation/date are proposed and remain pending acceptance; no reviewer repair or acceptance occurred.
