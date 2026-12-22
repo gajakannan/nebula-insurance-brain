@@ -1,0 +1,40 @@
+engine/tests/integration/test_f0014_contracts.py:1:"""F0014-S0007 AC5: the two read payloads are published in the F0011 bundle and the
+engine/tests/integration/test_f0014_contracts.py:25:def test_bundle_and_openapi_publish_both_contracts() -> None:
+engine/tests/integration/test_f0014_contracts.py:37:async def test_observed_responses_validate(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_delivery.py:2:(S0005 AC4, ADR-0085 D4) and the publication-time classification identity guard
+engine/tests/integration/test_f0014_delivery.py:32:async def test_importer_requires_the_selection_binding(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_delivery.py:71:async def test_publication_refuses_a_classification_of_another_version(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:1:"""F0014 on PostgreSQL: release install/activation (S0003 AC5-AC7), declared
+engine/tests/integration/test_f0014_documents.py:2:classification (S0004), selection (S0005), packages (S0006) and the read routes
+engine/tests/integration/test_f0014_documents.py:3:(S0007). Every persistence assertion is a fresh query; synthetic data only.
+engine/tests/integration/test_f0014_documents.py:37:# --- S0003 AC5-AC7 ------------------------------------------------------------------
+engine/tests/integration/test_f0014_documents.py:40:async def test_s0003_ac5_install_writes_profiles_activation_needs_review(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:86:async def test_s0003_install_refuses_a_tampered_profiles_lock(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:116:async def test_s0003_ac6_ac7_eligibility_follows_the_active_release(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:142:# --- S0004 ---------------------------------------------------------------------------
+engine/tests/integration/test_f0014_documents.py:145:async def test_s0004_ac1_ac7_declaration_is_recorded_and_audited(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:169:async def test_s0004_ac2_ac3_refusals_write_nothing(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:187:async def test_s0004_ac3_key_without_a_profile_is_unsupported(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:202:async def test_s0004_ac4_ac5_correction_supersedes_and_recomputes(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:254:async def test_s0004_concurrent_corrections_serialize(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:291:async def test_s0004_ac6_cross_scope_declaration_is_refused(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:301:async def test_f0014_rows_are_append_only(docs_world: Any, table: str) -> None:
+engine/tests/integration/test_f0014_documents.py:318:# --- S0005 ---------------------------------------------------------------------------
+engine/tests/integration/test_f0014_documents.py:321:async def test_s0005_selection_outcomes_and_module_sets(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:336:        # AC5: deterministic, the same inputs give the same selection and modules.
+engine/tests/integration/test_f0014_documents.py:362:async def test_s0005_ambiguous_profile_is_rejected(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:378:async def test_s0005_selection_check_constraints(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:394:# --- S0006 ---------------------------------------------------------------------------
+engine/tests/integration/test_f0014_documents.py:397:async def test_s0006_declaration_rules_and_first_result(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:434:async def test_s0006_members_results_and_digest_gating(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:458:    # AC5: earlier results stay readable and unchanged.
+engine/tests/integration/test_f0014_documents.py:468:async def test_s0006_ac11_deferred_member_trigger(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:493:async def test_s0006_concurrent_correction_and_recompute_serialize(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:537:# --- S0007 routes -----------------------------------------------------------------------
+engine/tests/integration/test_f0014_documents.py:545:async def test_s0007_profile_and_package_reads(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:577:    assert w.results(pkg) == before  # AC6: reads never recompute
+engine/tests/integration/test_f0014_documents.py:582:async def test_s0007_ac3_not_found_is_uniform(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:636:async def test_s0007_ac3_empty_member_set_fails_closed(
+engine/tests/integration/test_f0014_documents.py:657:async def test_s0007_ac3_revoked_membership_is_not_found(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:686:async def test_s0007_ac4_unauthenticated_is_rejected(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:723:async def test_s0006_policy_identity_and_term_refusals(docs_world: Any) -> None:

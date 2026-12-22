@@ -1,0 +1,46 @@
+    request: Request, reason_code: str, event_trace_id: str | None = None
+) -> None:
+    """Process diagnostics for the verification reason; never logs the bearer token.
+    `event_trace_id` correlates this line with the durable authentication event."""
+
+    logger.warning(
+        "unauthenticated_request",
+        extra={
+            "security_event": "credential_verification_failed",
+            "reason_code": reason_code,
+            "method": request.method,
+            "path": request.url.path,
+            "trace_id": request.headers.get("x-request-id") or str(uuid4()),
+            "event_trace_id": event_trace_id,
+        },
+    )
+
+
+async def get_db_session() -> AsyncGenerator[AsyncSession]:
+    async with _session_factory() as session:
+        yield session
+
+
+def get_session_factory() -> async_sessionmaker[AsyncSession]:
+    return _session_factory
+
+
+def get_bff() -> Bff:
+    """The browser-session BFF; routes that use it are mounted only when it is configured."""
+    if _bff is None:
+        raise RuntimeError("the BFF is not configured")
+    return _bff
+
+
+def get_optional_bff() -> Bff | None:
+    """The cookie path is on only when the BFF is configured (ADR-0082 D1)."""
+    return _bff
+
+
+def get_credential_verifier() -> CredentialVerifier:
+    return _credential_verifier
+
+
+def get_identity_profile() -> IdentityProfile:
+    return _identity_profile
+

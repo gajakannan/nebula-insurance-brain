@@ -1,0 +1,46 @@
+     1	"""F0014 G2: changed executable-line coverage vs the run base (4a00a45).
+     2	
+     3	Counts lines added or modified in non-test, non-migration, non-generated Python
+     4	under engine/ and neuron/ (new files count every statement) against coverage.py
+     5	JSON reports from the containers (paths are matched by their src-relative suffix).
+     6	"""
+     7	import json, re, subprocess, sys
+     8	
+     9	BASE = "4a00a45"
+    10	reports = [json.load(open(p))["files"] for p in sys.argv[1:-1]]
+    11	out = sys.argv[-1]
+    12	
+    13	
+    14	def changed(root):
+    15	    diff = subprocess.run(["git", "diff", "-U0", BASE, "--", root], capture_output=True, text=True).stdout
+    16	    found, cur = {}, None
+    17	    for line in diff.splitlines():
+    18	        if line.startswith("+++ "):
+    19	            cur = line[6:] if line.startswith("+++ b/") else None
+    20	        elif line.startswith("@@") and cur:
+    21	            m = re.search(r"\+(\d+)(?:,(\d+))?", line)
+    22	            s, n = int(m.group(1)), int(m.group(2) or 1)
+    23	            found.setdefault(cur, set()).update(range(s, s + n))
+    24	    for f in subprocess.run(["git", "ls-files", "--others", "--exclude-standard", root], capture_output=True, text=True).stdout.split():
+    25	        found[f] = set(range(1, 100000))
+    26	    return found
+    27	
+    28	
+    29	rows, tot, hit = [], 0, 0
+    30	for root in ("engine", "neuron"):
+    31	    for f, lines in sorted(changed(root).items()):
+    32	        if not f.endswith(".py") or "/tests/" in f or "/migrations/" in f or "generated" in f or "brain_testing" in f or "benchmarks" in f:
+    33	            continue
+    34	        suffix = f.split("/src/")[-1]
+    35	        data = next((r[k] for r in reports for k in r if k.endswith(suffix)), None)
+    36	        if data is None:
+    37	            rows.append({"file": f, "status": "not measured"})
+    38	            continue
+    39	        ex, miss = set(data["executed_lines"]), set(data["missing_lines"])
+    40	        c = lines & (ex | miss)
+    41	        h = len(c & ex)
+    42	        tot, hit = tot + len(c), hit + h
+    43	        rows.append({"file": f, "covered": h, "changed_statements": len(c)})
+    44	result = {"base": BASE, "covered": hit, "changed_statements": tot, "percent": round(100 * hit / max(tot, 1), 1), "files": rows}
+    45	open(out, "w").write(json.dumps(result, indent=2) + "\n")
+    46	print(json.dumps({k: v for k, v in result.items() if k != "files"}))

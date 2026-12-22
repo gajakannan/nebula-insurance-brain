@@ -1,0 +1,42 @@
+   319	        # exception text crosses to the client. The server log records only the
+   320	        # exception class, never its message: database errors can quote rows.
+   321	        trace_id = str(uuid.uuid4())
+   322	        logger.error(
+   323	            "internal_error",
+   324	            extra={
+   325	                "trace_id": trace_id,
+   326	                "error_type": type(exc).__name__,
+   327	                "method": request.method,
+   328	                "path": request.url.path,
+   329	            },
+   330	        )
+   331	        response = _problem_response(
+   332	            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+   333	            title="Internal Server Error",
+   334	            code="internal_error",
+   335	            detail=None,
+   336	            instance=None,
+   337	            trace_id=trace_id,
+   338	        )
+   339	        response.headers.update(SECURITY_HEADERS)
+   340	        return response
+   341	
+   342	    @app.exception_handler(RequestValidationError)
+   343	    async def _handle_validation_error(
+   344	        request: Request, exc: RequestValidationError
+   345	    ) -> JSONResponse:
+   346	        if request.url.path.startswith("/content/"):
+   347	            return _problem_response(
+   348	                status_code=status.HTTP_400_BAD_REQUEST,
+   349	                title="Invalid Content Request",
+   350	                code="invalid_request",
+   351	                detail=None,
+   352	                instance=None,
+   353	            )
+   354	        return _problem_response(
+   355	            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+   356	            title="Request Validation Failed",
+   357	            code="validation_error",
+   358	            detail=str(exc.errors()),
+   359	            instance=str(request.url.path),
+   360	        )

@@ -1,0 +1,59 @@
+commit b8cf066c836b0f895ea2fa3532759781e731df3c
+Author: gajakannan <gajapathi.kannan@live.com>
+Date:   Sat Dec 19 17:55:54 2026 -0500
+
+    fix(F0014): repoint ontology and profile references to the archived feature folder
+    
+    PR #90 CI (runtime-suites, contracts) failed with REFERENCE_UNRESOLVED:
+    the five F0014 vocabulary modules and seven document profiles cited
+    planning-mds/features/F0014-document-profile-model/PRD.md, which the G8
+    archive move relocated.
+    
+    - Point the references at planning-mds/features/archive/F0014-document-profile-model.
+    - Recompute the exact dependency pins for loss-run@1 and loss-run-casualty@1.
+    - Recompile insurance-documents@1 (now ontrel:sha256-a9c4dbba...);
+      foundation@1 and insurance-gl@1 are byte-identical.
+    - Refresh the KG coverage report; post-closeout evidence under the run.
+    
+    Verified: compile --check x3 and validate-profile pass; engine F0014,
+    ontology and release suites 250 passed; neuron F0014 suites including
+    the S0008 case command 27 passed (PostgreSQL); closeout, tracker and
+    KG validators pass.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+ ontology/modules/insurance-documents/module.yaml   |  22 +--
+ ontology/modules/loss-run-casualty/module.yaml     |  16 +-
+ ontology/modules/loss-run-property/module.yaml     |  14 +-
+ ontology/modules/loss-run-workers-comp/module.yaml |   8 +-
+ ontology/modules/loss-run/module.yaml              |  12 +-
+ .../releases/insurance-documents/1/manifest.json   |  34 ++--
+ .../releases/insurance-documents/1/normalized.json | 180 ++++++++++-----------
+ .../releases/insurance-documents/1/profiles.json   |  16 +-
+ .../releases/insurance-documents/1/release.jsonld  |   2 +-
+ .../releases/insurance-documents/1/release.ttl     |   2 +-
+ planning-mds/BLUEPRINT.md                          |   2 +-
+ .../document-profile-design.yaml                   |   8 +-
+ .../vocabulary-module-design.yaml                  |  54 +++----
+ planning-mds/knowledge-graph/coverage-report.yaml  |  14 +-
+ .../evidence/runs/2026-12-18-bfac554b/README.md    |  10 ++
+ .../artifacts/postclose-closeout-validate.txt      |   4 +
+ .../artifacts/postclose-compile-check.txt          |   9 ++
+ .../postclose-engine-f0014-pg-env-not-passed.txt   |   6 +
+ .../artifacts/postclose-engine-f0014.txt           |   6 +
+ .../artifacts/postclose-kg-coverage.txt            |  14 ++
+ .../artifacts/postclose-kg-drift.txt               |  14 ++
+ .../artifacts/postclose-kg-validate-final.txt      |  15 ++
+ .../artifacts/postclose-kg-validate.txt            |  14 ++
+ .../postclose-neuron-f0014-pg-env-not-passed.txt   |   3 +
+ .../artifacts/postclose-neuron-f0014.txt           |   9 ++
+ .../artifacts/postclose-trackers-validate.txt      |  10 ++
+ .../evidence/runs/2026-12-18-bfac554b/commands.log |  12 ++
+ profiles/documents/gl-coverage-form.v1.yaml        |   4 +-
+ profiles/documents/gl-declarations.v1.yaml         |   4 +-
+ profiles/documents/gl-endorsement.v1.yaml          |   4 +-
+ profiles/documents/gl-forms-schedule.v1.yaml       |   4 +-
+ profiles/documents/gl-policy-package.v1.yaml       |   2 +-
+ profiles/documents/loss-run-casualty.v1.yaml       |   2 +-
+ profiles/documents/loss-run-property.v1.yaml       |   2 +-
+ 34 files changed, 329 insertions(+), 203 deletions(-)

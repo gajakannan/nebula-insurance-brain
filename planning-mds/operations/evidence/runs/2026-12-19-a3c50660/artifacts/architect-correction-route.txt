@@ -1,0 +1,66 @@
+engine/tests/integration/test_f0014_documents.py:122:    assert first.outcome == "SELECTED" and first.profile.ref == "gl-declarations@1"
+engine/tests/integration/test_f0014_documents.py:139:    assert rows == [("SELECTED", "gl-declarations", dx.docs().ref)]
+engine/tests/integration/test_f0014_documents.py:145:async def test_s0004_ac1_ac7_declaration_is_recorded_and_audited(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:202:async def test_s0004_ac4_ac5_correction_supersedes_and_recomputes(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:218:            change_reason="corrected",
+engine/tests/integration/test_f0014_documents.py:221:    corrected, results = w.declare(
+engine/tests/integration/test_f0014_documents.py:225:        change_reason="corrected",
+engine/tests/integration/test_f0014_documents.py:227:        correction=True,
+engine/tests/integration/test_f0014_documents.py:229:    assert corrected.corrected and corrected.row.supersedes == first.row.id
+engine/tests/integration/test_f0014_documents.py:235:    assert history == [(first.row.id, None, None), (corrected.row.id, first.row.id, "corrected")]
+engine/tests/integration/test_f0014_documents.py:236:    assert w.results(pkg.package_id)[-1][2:] == ("classification_corrected", corrected.row.id)
+engine/tests/integration/test_f0014_documents.py:237:    # A correction of a non-member records no completeness result.
+engine/tests/integration/test_f0014_documents.py:243:        change_reason="corrected",
+engine/tests/integration/test_f0014_documents.py:245:        correction=True,
+engine/tests/integration/test_f0014_documents.py:249:        w.audit_events("document_classification_corrected")
+engine/tests/integration/test_f0014_documents.py:251:    )  # A5: nothing is enqueued by a correction
+engine/tests/integration/test_f0014_documents.py:254:async def test_s0004_concurrent_corrections_serialize(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:262:    def correct(value: str) -> None:
+engine/tests/integration/test_f0014_documents.py:270:                change_reason="corrected",
+engine/tests/integration/test_f0014_documents.py:272:                correction=True,
+engine/tests/integration/test_f0014_documents.py:277:    threads = [threading.Thread(target=correct, args=(v,)) for v in ("B", "C")]
+engine/tests/integration/test_f0014_documents.py:291:async def test_s0004_ac6_cross_scope_declaration_is_refused(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:325:        (dx.DECLARATIONS, dx.GL, "gl-declarations@1", "INTERPRET"),
+engine/tests/integration/test_f0014_documents.py:368:    gl = next(p for p in profiles if p.profile_id == "gl-declarations")
+engine/tests/integration/test_f0014_documents.py:370:        uuid4(), gl.release_id, "gl-declarations-twin", 1, "document", gl.digest, gl.normalized
+engine/tests/integration/test_f0014_documents.py:397:async def test_s0006_declaration_rules_and_first_result(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:413:        w.package([dec], profile="gl-declarations")
+engine/tests/integration/test_f0014_documents.py:450:            packages.recompute(session, w.a.scope, pkg, cause="recompute") is None
+engine/tests/integration/test_f0014_documents.py:493:async def test_s0006_concurrent_correction_and_recompute_serialize(docs_world: Any) -> None:
+engine/tests/integration/test_f0014_documents.py:503:    def correction() -> None:
+engine/tests/integration/test_f0014_documents.py:511:                change_reason="corrected",
+engine/tests/integration/test_f0014_documents.py:513:                correction=True,
+engine/tests/integration/test_f0014_documents.py:518:    def recompute() -> None:
+engine/tests/integration/test_f0014_documents.py:522:                packages.recompute(session, w.a.scope, pkg, cause="recompute")
+engine/tests/integration/test_f0014_documents.py:526:    threads = [threading.Thread(target=correction), threading.Thread(target=recompute)]
+engine/tests/integration/test_f0014_documents.py:534:    assert w.results(pkg)[-1][2] == "classification_corrected"
+engine/tests/integration/test_f0014_documents.py:554:        change_reason="corrected",
+engine/tests/integration/test_f0014_documents.py:556:        correction=True,
+engine/tests/integration/test_f0014_documents.py:568:    assert body["selections"][0]["profile_ref"] == "gl-declarations@1"
+engine/tests/integration/test_f0014_documents.py:577:    assert w.results(pkg) == before  # AC6: reads never recompute
+engine/tests/integration/test_f0014_documents.py:627:    for text in ("CG 00 01", "coverage-form", "declarations", "EX-"):
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:5:correction, which recomputes the packages that contain the version), selects
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:359:    recomputed_packages: tuple[UUID, ...] = ()
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:402:    correction: bool = False,
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:406:    """S0004/S0005: declare (or correct) and select in the submission transaction."""
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:423:        if correction and not identity.existing:
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:425:                DocumentReason.CLASSIFICATION_NOT_FOUND, "no submitted document to correct"
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:477:        choice = None if correction else selection.choose(release, profiles, declared.keys())
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:489:        if not correction:
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:506:                correction=correction,
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:509:            recomputed: list[UUID] = []
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:514:                    event_type="document_classification_corrected"
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:515:                    if recorded.corrected
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:530:            if recorded.corrected:
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:531:                # D5: in the correction's transaction; reads recorded rows only.
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:532:                recomputed = [
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:534:                    for r in packages.recompute_for_version(
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:538:            if correction:
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:539:                # A5: a correction alone selects nothing and enqueues nothing.
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:544:                    recomputed_packages=tuple(recomputed),
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:578:                    recomputed_packages=tuple(recomputed),
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:592:                    recomputed_packages=tuple(recomputed),
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:643:                recomputed_packages=tuple(recomputed),
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:841:def recompute_package(
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:855:        return packages.recompute_command(
+neuron/packages/brain-ingestion/src/brain_ingestion/submission.py:866:    "recompute_package",

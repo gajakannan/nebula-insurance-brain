@@ -1,0 +1,32 @@
+usage: risk.py [-h] [--file FILE_PATH] [--symbol SYMBOL_NAME]
+               [--node SYMBOL_NODE] [--months MONTHS] [--reason]
+               [--run-id RUN_ID] [--telemetry-file TELEMETRY_FILE]
+               [--view {legacy,routing}] [--max-output-bytes MAX_OUTPUT_BYTES]
+               [--max-items MAX_ITEMS] [--output OUTPUT]
+               [target]
+
+Aggregate KG signals into a 0-10 risk score for a canonical node, file, or
+symbol. Pre-flight check; raw artifacts remain authoritative per solution-
+ontology.yaml.authority.precedence.
+
+positional arguments:
+  target                Canonical node id (entity:submission), feature/story
+                        id (F0007 / F0007-S0003), or symbol id (symbol:...).
+
+options:
+  -h, --help            show this help message and exit
+  --file FILE_PATH      Repo file path; resolves to one or more bound
+                        canonical nodes.
+  --symbol SYMBOL_NAME  Symbol name (e.g. TransitionAsync); requires symbol-
+                        index.yaml.
+  --node SYMBOL_NODE    Scope --symbol lookups to one canonical node id.
+  --months MONTHS       Look back N months for hotspot/cochange signals
+                        (default: 12).
+  --reason              Emit a human-readable narrative instead of JSON.
+  --run-id RUN_ID
+  --telemetry-file TELEMETRY_FILE
+  --view {legacy,routing}
+  --max-output-bytes MAX_OUTPUT_BYTES
+  --max-items MAX_ITEMS
+  --output OUTPUT       Explicit export under .kg-state/exports or a run's
+                        artifacts/

@@ -1,0 +1,136 @@
+    assert "PROFILE_SCHEMA_INVALID" in compile_codes(tmp_path, [invalid])
+    key = committed("gl-endorsement")
+    key["profile"]["version"] = 2
+    key["match"]["jurisdiction"] = ["insurance.jurisdiction.ny"]
+    assert "PROFILE_KEY_UNSUPPORTED" in compile_codes(tmp_path, [key])
+    rule = committed("gl-policy-package")
+    rule["profile"]["version"] = 2
+    rule["package"]["completeness_rule"] = "insurance.gl.constraint.unknown"
+    assert "PROFILE_RULE_UNKNOWN" in compile_codes(tmp_path, [rule])
+    trigger = committed("gl-policy-package")
+    trigger["profile"]["version"] = 2
+    trigger["expected_components"][1]["forms"]["insurance.coverage-trigger.hybrid"] = {
+        "scheme": "iso",
+        "identifier_type": "form-number",
+        "value": "CG 99 99",
+    }
+    assert "PROFILE_CODE_UNKNOWN" in compile_codes(tmp_path, [trigger])
+
+
+def test_s0003_ac3_byte_identical_and_version_conflict(tmp_path: Path) -> None:
+    for name in RELEASES:
+        directory = REPO / "ontology" / "releases" / name / "1"
+        compiled = compile_release(directory / "release.yaml", root=REPO)
+        assert check_release(compiled, directory, file=name) == []
+        assert compile_release(directory / "release.yaml", root=REPO).files() == compiled.files()
+        assert ("profiles.json" in compiled.files()) is (name == "insurance-documents")
+        assert ("profiles_digest" in compiled.manifest) is (name == "insurance-documents")
+    changed = committed("gl-coverage-form")
+    changed["profile"]["label"] = "GL coverage form (edited)"
+    assert compile_codes(tmp_path, [changed]) == ["PROFILE_VERSION_CONFLICT"]
+    changed["profile"]["version"] = 2
+    assert (
+        compile_release(request(tmp_path, [changed]), root=REPO).manifest["artifact_slots"][
+            "profiles"
+        ][0]["ref"]
+        == "gl-coverage-form@2"
+    )
+    twice = committed("gl-coverage-form")
+    second = copy.deepcopy(twice)
+    second["profile"]["version"] = 2
+    second["match"]["line_of_business"] = ["insurance.line-of-business.property"]
+    assert "PROFILE_VERSION_CONFLICT" in compile_codes(tmp_path, [twice, second])
+
+
+def test_s0003_ac3_same_sources_reorder_same_bytes(tmp_path: Path) -> None:
+    profiles = all_committed()
+"""F0014-S0001 (profile validation), S0003 AC1-AC4 (release compile) and S0002 (modules).
+
+Fixtures copy the committed profiles into a temporary directory and mutate them;
+compile fixtures reuse the committed modules by absolute path, so the only change
+under test is the profile set.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import socket
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+from brain_domain.ontology import term_iri
+from brain_ontology import cli
+from brain_ontology.compiler import check_release, compile_release, normalize_term
+from brain_ontology.errors import CompileFailed
+from brain_ontology.impact import ReleaseSnapshot, analyze
+from brain_ontology.profiles import (
+    load_profile_file,
+    matches,
+    overlaps,
+    resolve_modules,
+    validate_profile,
+)
+
+REPO = Path(__file__).resolve().parents[4]
+DOCS = REPO / "ontology" / "releases" / "insurance-documents" / "1"
+PROFILES = REPO / "profiles" / "documents"
+RELEASES = ("foundation", "insurance-gl", "insurance-documents")
+LOSS_RUN_MODULES = ("loss-run", "loss-run-property", "loss-run-casualty", "loss-run-workers-comp")
+
+
+def committed(name: str) -> dict[str, Any]:
+    return yaml.safe_load((PROFILES / f"{name}.v1.yaml").read_text(encoding="utf-8"))
+
+
+def codes(data: Any) -> list[str]:
+    return [i.code for i in validate_profile(data, file="fixture.yaml").issues]
+
+
+def compile_codes(tmp_path: Path, profiles: list[dict[str, Any]]) -> list[str]:
+    with pytest.raises(CompileFailed) as failed:
+        compile_release(request(tmp_path, profiles), root=REPO)
+    return [i.code for i in failed.value.issues]
+
+
+def request(tmp_path: Path, profiles: list[dict[str, Any]]) -> Path:
+    """A release request in tmp_path over the committed modules and the given profiles."""
+    data = yaml.safe_load((DOCS / "release.yaml").read_text(encoding="utf-8"))
+    for key in ("modules", "changes"):
+        data[key] = [str((DOCS / entry).resolve()) for entry in data[key]]
+    data["predecessor"] = str((DOCS / data["predecessor"]).resolve())
+    data["profiles"] = []
+    for index, profile in enumerate(profiles):
+        path = tmp_path / f"p{index}-{profile['profile']['id']}.yaml"
+        path.write_text(yaml.safe_dump(profile, sort_keys=False), encoding="utf-8")
+        data["profiles"].append(str(path))
+    target = tmp_path / "release" / "release.yaml"
+    target.parent.mkdir(exist_ok=True)
+    target.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    return target
+
+
+def all_committed() -> list[dict[str, Any]]:
+    return [yaml.safe_load(p.read_text(encoding="utf-8")) for p in sorted(PROFILES.glob("*.yaml"))]
+
+
+# --- S0001 ---------------------------------------------------------------------------
+
+
+def test_s0001_ac1_valid_profile_has_a_stable_digest() -> None:
+    for path in sorted(PROFILES.glob("*.yaml")):
+        first = load_profile_file(path, repo_root=REPO)
+        second = load_profile_file(path, repo_root=REPO)
+        assert first.ok, first.summary()
+        assert first.profile is not None and second.profile is not None
+        assert first.profile.digest == second.profile.digest
+        assert first.profile.normalized == second.profile.normalized
+
+
+def test_s0001_ac1_digest_ignores_key_and_set_order() -> None:
+    data = committed("loss-run-casualty")
+    shuffled = {k: data[k] for k in reversed(list(data))}
+    shuffled["match"] = {k: list(reversed(v)) for k, v in reversed(list(data["match"].items()))}
+    shuffled["modules"] = {

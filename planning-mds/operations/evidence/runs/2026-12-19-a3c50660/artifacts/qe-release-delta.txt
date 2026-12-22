@@ -1,0 +1,236 @@
+diff --git a/ontology/modules/insurance-documents/module.yaml b/ontology/modules/insurance-documents/module.yaml
+index dba983d..981a095 100644
+--- a/ontology/modules/insurance-documents/module.yaml
++++ b/ontology/modules/insurance-documents/module.yaml
+@@ -1,4 +1,4 @@
+-# F0014 authored vocabulary-only module (ADR-0085 D2); from planning-mds/features/F0014-document-profile-model/vocabulary-module-design.yaml.
++# F0014 authored vocabulary-only module (ADR-0085 D2); from planning-mds/features/archive/F0014-document-profile-model/vocabulary-module-design.yaml.
+ authoring_schema: ontology-module-authoring/v1
+ module:
+   id: insurance-documents
+@@ -18,7 +18,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.document-kind.declarations
+   kind: code_value
+   code_of: insurance.document-kind
+@@ -28,7 +28,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.document-kind.coverage-form
+   kind: code_value
+   code_of: insurance.document-kind
+@@ -38,7 +38,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.document-kind.forms-schedule
+   kind: code_value
+   code_of: insurance.document-kind
+@@ -48,7 +48,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.document-kind.endorsement
+   kind: code_value
+   code_of: insurance.document-kind
+@@ -58,7 +58,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.document-kind.loss-run
+   kind: code_value
+   code_of: insurance.document-kind
+@@ -68,7 +68,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.line-of-business
+   kind: class
+   labels:
+@@ -80,7 +80,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.line-of-business.general-liability
+   kind: code_value
+   code_of: insurance.line-of-business
+@@ -90,7 +90,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.line-of-business.property
+   kind: code_value
+   code_of: insurance.line-of-business
+@@ -100,7 +100,7 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - id: insurance.line-of-business.workers-compensation
+   kind: code_value
+   code_of: insurance.line-of-business
+@@ -110,4 +110,4 @@ terms:
+   examples:
+   - planning-mds/architecture/master-blueprint.md
+   regression_cases:
+-  - planning-mds/features/F0014-document-profile-model/PRD.md
++  - planning-mds/features/archive/F0014-document-profile-model/PRD.md
+diff --git a/ontology/releases/insurance-documents/1/manifest.json b/ontology/releases/insurance-documents/1/manifest.json
+index af3841f..410c495 100644
+--- a/ontology/releases/insurance-documents/1/manifest.json
++++ b/ontology/releases/insurance-documents/1/manifest.json
+@@ -3,19 +3,19 @@
+     "compiler": [],
+     "profiles": [
+       {
+-        "digest": "a01aa6fc5a0ba29cdf2069a0d6c05c01409edb1b19be4de886efff28d81a9870",
++        "digest": "b017270dd8949a27d13c36d3bb2e16248d76df334e0a2b5cfb22328355d8f866",
+         "ref": "gl-coverage-form@1"
+       },
+       {
+-        "digest": "56ba5e7eca69780765cf3b335ab64ac59c0b2634be8522dd9cd149994253cc5b",
++        "digest": "ceb6497d798d721c732ba9071ed8817b8f566a6d35a173f30f21b5e355fe95eb",
+         "ref": "gl-declarations@1"
+       },
+       {
+-        "digest": "08eb4e8e77cfeab9e97e6a2efaa6e43d4d394443d9d4f512c6bac9b461987b51",
++        "digest": "0f0810d14fa06f906e6dfcf26d1d58a16c2672269d766d935e5dd22b00b5ce2b",
+         "ref": "gl-endorsement@1"
+       },
+       {
+-        "digest": "c854dac889b211ca14368d840a26d4a50c5bc0845abc5e37be1d3c864be4d6cd",
++        "digest": "dc62a0d47df5e8d1df92cb74c199e9be5491d29f4c3ffe09314c99dc5190da87",
+         "ref": "gl-forms-schedule@1"
+       },
+       {
+@@ -77,7 +77,7 @@
+     },
+     {
+       "module": "loss-run-casualty",
+-      "requires": "loss-run@1#sha256:76a5989277b4ff780341d6354e0ee4bee1370d0e21179e1f0c7fb9f881b687a1"
++      "requires": "loss-run@1#sha256:eff866050d96c2c66f6e1e4efb93a5f86ea7d7497347d6b06b5b69925db99ec0"
+     },
+     {
+       "module": "loss-run-property",
+@@ -89,7 +89,7 @@
+     },
+     {
+       "module": "loss-run-property",
+-      "requires": "loss-run@1#sha256:76a5989277b4ff780341d6354e0ee4bee1370d0e21179e1f0c7fb9f881b687a1"
++      "requires": "loss-run@1#sha256:eff866050d96c2c66f6e1e4efb93a5f86ea7d7497347d6b06b5b69925db99ec0"
+     },
+     {
+       "module": "loss-run-workers-comp",
+@@ -101,14 +101,14 @@
+     },
+     {
+       "module": "loss-run-workers-comp",
+-      "requires": "loss-run-casualty@1#sha256:793dfed002a69f7f49361fa0dcb1986cbd716c92a1c70389fdda386937818221"
++      "requires": "loss-run-casualty@1#sha256:8d4764eeee74d99ee62a035dfbff88514a719ba88f59423b4d7ac9a0b810d341"
+     },
+     {
+       "module": "loss-run-workers-comp",
+-      "requires": "loss-run@1#sha256:76a5989277b4ff780341d6354e0ee4bee1370d0e21179e1f0c7fb9f881b687a1"
++      "requires": "loss-run@1#sha256:eff866050d96c2c66f6e1e4efb93a5f86ea7d7497347d6b06b5b69925db99ec0"
+     }
+   ],
+-  "manifest_digest": "3678955ce2ffd2a5aaa575c2b5301f5b71836734ab2204fbd3419f61ff5cf426",
++  "manifest_digest": "a9c4dbba7f80338d2023eebce0b36d24bcd1daa113eefc6884686551f14a81f1",
+   "modules": [
+     {
+       "digest": "5a057c7a0e0c67acb34b6baad9b5c25fcf1da755984cf8f6288e33cbaf48f020",
+@@ -126,27 +126,27 @@
+       "version": 1
+     },
+     {
+-      "digest": "6e8959fd50167dcbdcad6848c1f95bf11072c28fa953931854da6aa22bd00a73",
++      "digest": "4671b1efb477269e6721a2189e8e6254c6887d5bbc598564c4121b871958a245",
+       "id": "insurance-documents",
+       "version": 1
+     },
+     {
+-      "digest": "76a5989277b4ff780341d6354e0ee4bee1370d0e21179e1f0c7fb9f881b687a1",
++      "digest": "eff866050d96c2c66f6e1e4efb93a5f86ea7d7497347d6b06b5b69925db99ec0",
+       "id": "loss-run",
+       "version": 1
+     },
+     {
+-      "digest": "793dfed002a69f7f49361fa0dcb1986cbd716c92a1c70389fdda386937818221",
++      "digest": "8d4764eeee74d99ee62a035dfbff88514a719ba88f59423b4d7ac9a0b810d341",
+       "id": "loss-run-casualty",
+       "version": 1
+     },
+     {
+-      "digest": "aa620b12c6ec0aad0abe5009f6bc64a9d2f56b19e91ad2713b833fbd20dde4f8",
++      "digest": "26c48a43d562ae6763447cb5df5aa1d94f41649b6cce16931dd2ca7fe9b8d44d",
+       "id": "loss-run-property",
+       "version": 1
+     },
+     {
+-      "digest": "de25446e7fc8457cc98bd6009225ac3bbac910137cb2954085689b6860b512b1",
++      "digest": "d695aea95b7d8321006dac1dc080f010cbb938a08c6974061708fcd7b2819b76",
+       "id": "loss-run-workers-comp",
+       "version": 1
+     }
+@@ -593,7 +593,7 @@
+       "value_type": "entity_ref"
+     }
+   ],
+-  "profiles_digest": "9b05edb9dffc3e43f46c020ecfc8de91227dafeb5ca65f4d11607e345ff92bf7",
++  "profiles_digest": "714315bc8440fcafd54a200534fce136f13a19d00ba4a4547050d1f658753e90",
+   "projection_mapping": {
+     "digest": "c5b2cb719b6dc16235b1fedc153629f7e34c9deff65303193454cdabf394c63e",
+     "required_context": [
+@@ -611,7 +611,7 @@
+     ],
+     "version": "nebula-age-mapping/v1"
+   },
+-  "release_ref": "ontrel:sha256-3678955ce2ffd2a5aaa575c2b5301f5b71836734ab2204fbd3419f61ff5cf426",
++  "release_ref": "ontrel:sha256-a9c4dbba7f80338d2023eebce0b36d24bcd1daa113eefc6884686551f14a81f1",
+   "semantics": {
+     "inference": [
+       "subClassOf",
+@@ -629,5 +629,5 @@
+     ]
+   },
+   "sequence": 1,
+-  "terms_digest": "e76ccb70448e5e9c4245f2eff9cabe6a02f4cb99a1118429d3c5f7ad0e68bbc3"
++  "terms_digest": "cd2eef919faac1542477409db8c9dfb1ecd098d05318c7b856476d310bbb1ac5"
+ }
+diff --git a/profiles/documents/gl-declarations.v1.yaml b/profiles/documents/gl-declarations.v1.yaml
+index fbc8150..18b846f 100644
+--- a/profiles/documents/gl-declarations.v1.yaml
++++ b/profiles/documents/gl-declarations.v1.yaml
+@@ -1,4 +1,4 @@
+-# F0014 released document profile (ADR-0085 D1); from planning-mds/features/F0014-document-profile-model/document-profile-design.yaml.
++# F0014 released document profile (ADR-0085 D1); from planning-mds/features/archive/F0014-document-profile-model/document-profile-design.yaml.
+ authoring_schema: document-profile-authoring/v1
+ profile:
+   id: gl-declarations
+@@ -23,5 +23,5 @@ extraction:
+   profile_ref: gl-limits-a@1
+   schema_sha256: 4782813dfa481a42b8ce5dbd4642593f797ae38483c0b429610bb5f71560ba95
+ sources:
+-- planning-mds/features/F0014-document-profile-model/PRD.md
++- planning-mds/features/archive/F0014-document-profile-model/PRD.md
+ - profiles/extraction/gl-limits-a.yaml

@@ -1,0 +1,49 @@
+87:def load_journal(run_folder: Path, *, run_id: str, action: str, contract_version: str) -> dict[str, Any]:
+94:        if data.get("run_id") != run_id or data.get("action", action) != action:
+95:            raise GateDriverError("wrong_run", f"journal run_id {data.get('run_id')} != {run_id}")
+97:    return {"schema_version": JOURNAL_SCHEMA_VERSION, "run_id": run_id, "action": action,
+98:            "contract_version": contract_version, "stages": {}}
+178:def build_variables(*, product_root: Path, feature_id: str, slug: str, run_id: str,
+183:        "RUN_ID": run_id,
+226:def _load_spec(spec_dir: Path, action: str):
+227:    policy = vas.load_policy(spec_dir, vas.Result())
+228:    if policy.contract is None:
+229:        raise GateDriverError("policy_load_failed", "could not load active contract")
+246:def attest_checkpoint(*, spec_dir: Path, action: str, stage: str, product_root: Path,
+247:                      run_id: str, run_folder: Path, checkpoint_id: str,
+250:    policy, _ = _load_spec(spec_dir, action)
+251:    contract_version = str(policy.contract.get("active_version"))
+255:        journal = load_journal(run_folder, run_id=run_id, action=action, contract_version=contract_version)
+294:def reattest_checkpoint(*, spec_dir: Path, action: str, stage: str, product_root: Path,
+295:                        run_id: str, run_folder: Path, checkpoint_id: str,
+304:    policy, spec = _load_spec(spec_dir, action)
+317:    contract_version = str(policy.contract.get("active_version"))
+321:        journal = load_journal(run_folder, run_id=run_id, action=action,
+322:                              contract_version=contract_version)
+381:def run_stage(*, spec_dir: Path, action: str, stage: str, product_root: Path, feature_id: str,
+382:              slug: str, run_id: str, run_folder: Path, dry_run: bool = False,
+386:    policy, spec = _load_spec(spec_dir, action)
+387:    contract_version = str(policy.contract.get("active_version"))
+390:                                run_id=run_id, run_folder=run_folder, stage=stage)
+391:    variables[str(spec.get("run_id", {}).get("var", "RUN_ID"))] = run_id
+395:                                 target=target or feature_id or "", spec_dir=spec_dir)
+420:        journal = load_journal(run_folder, run_id=run_id, action=action, contract_version=contract_version)
+480:                mode = os.environ.get("NEBULA_MODE") or next((i.get("default") for i in spec.get("inputs", {}).get("optional", []) if i.get("name") == "MODE"), None)
+481:                if mode is not None:
+482:                    variables["MODE"] = str(mode)
+485:                if contract_version >= "2026-12-05":
+488:                        stage=stage, run_id=run_id, argv=argv, execute=execute)
+551:                                    run_folder=run_folder, run_id=run_id)
+563:                                                           target=target or feature_id or "", spec_dir=spec_dir)
+583:def list_runbook(spec_dir: Path, action: str) -> dict[str, Any]:
+584:    _, spec = _load_spec(spec_dir, action)
+609:            / "runs" / args.run_id).resolve()
+656:        print(json.dumps(list_runbook(args.spec_dir, args.action), indent=2, sort_keys=True))
+667:                                         target=args.target or args.feature or "", spec_dir=args.spec_dir)
+668:            print(json.dumps({**list_runbook(args.spec_dir, args.action), "context": context, "project_checks": checks}, indent=2))
+678:                spec_dir=args.spec_dir, action=args.action, stage=args.stage,
+679:                product_root=product_root, run_id=args.run_id, run_folder=run_folder,
+686:                spec_dir=args.spec_dir, action=args.action, stage=args.stage,
+687:                product_root=product_root, run_id=args.run_id, run_folder=run_folder,
+694:            spec_dir=args.spec_dir, action=args.action, stage=args.stage,
+697:            run_id=args.run_id, run_folder=run_folder, dry_run=args.dry_run,

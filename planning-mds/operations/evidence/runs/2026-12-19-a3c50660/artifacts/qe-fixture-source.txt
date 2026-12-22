@@ -1,0 +1,456 @@
+     1	"""F0014 neuron PostgreSQL harness shared by the submission proofs and the S0008 cases.
+     2	
+     3	Each test owns a new database migrated to head (`BRAIN_MIGRATION_ADMIN_URL`). The
+     4	tenant/KB has the committed `insurance-documents@1` active through a direct,
+     5	guard-satisfying seed (the F0012 review gate itself is proved in the engine suite).
+     6	Conversion uses the real Docling adapter in process; the model is a recorded
+     7	transport; synthetic schedule and trigger assertions enter through the real F0006
+     8	admission service. Everything is synthetic and labelled so.
+     9	"""
+    10	
+    11	from __future__ import annotations
+    12	
+    13	import asyncio
+    14	import json
+    15	import os
+    16	import secrets
+    17	import tempfile
+    18	from collections.abc import Iterator, Sequence
+    19	from dataclasses import dataclass, field
+    20	from pathlib import Path
+    21	from threading import BoundedSemaphore, Event
+    22	from types import SimpleNamespace
+    23	from typing import Any, cast
+    24	from uuid import UUID, uuid4
+    25	
+    26	import httpx
+    27	import psycopg
+    28	import pytest
+    29	from alembic import command
+    30	from alembic.config import Config
+    31	from brain_content.checkpoints import CheckpointStore
+    32	from brain_content.config import LocalObjectStoreConfig
+    33	from brain_content.object_store import LocalFilesystemObjectStore
+    34	from brain_content.store import LocalContentArtifactStore
+    35	from brain_documents import store as documents
+    36	from brain_documents.classification import Declared
+    37	from brain_domain.assertions import ProducerContext
+    38	from brain_domain.principal import PrincipalKind
+    39	from brain_extraction.vllm_graph_client import VllmGraphClient
+    40	from brain_ingestion.docling_adapter import DoclingAdapter
+    41	from brain_ingestion.document_worker import DocumentWorker
+    42	from brain_ingestion.submission import enqueue_document
+    43	from brain_jobs.queue import DocumentJobQueue, jobs
+    44	from brain_persistence.authx import SqlAlchemyAuthorityStore
+    45	from brain_persistence.models import ContentArtifact, SemanticInterpretationRun
+    46	from brain_security.casbin_adapter import CasbinAuthorizationAdapter
+    47	from brain_security.execution import AuthorizationExecution
+    48	from brain_testing import fixtures
+    49	from brain_testing.documents import seed_documents_release
+    50	from brain_worker.content_access import SourceContentAccess
+    51	from brain_worker.content_publication import AuthorizedContentPublisher
+    52	from brain_worker.document_delivery import DocumentJobAuthorization, DocumentResultImporter
+    53	from psycopg import sql
+    54	from reportlab.pdfgen.canvas import Canvas  # type: ignore[import-untyped]
+    55	from sqlalchemy import create_engine, func, select
+    56	from sqlalchemy.engine import Engine
+    57	from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+    58	from sqlalchemy.orm import Session
+    59	
+    60	ROOT = Path(__file__).resolve().parents[3]
+    61	POLICY = ROOT / "planning-mds/security/policies"
+    62	DOCS_RELEASE_REF = json.loads(
+    63	    (ROOT / "ontology/releases/insurance-documents/1/manifest.json").read_text()
+    64	)["release_ref"]
+    65	
+    66	
+    67	@pytest.fixture
+    68	def database() -> Iterator[Engine]:
+    69	    admin = os.environ.get("BRAIN_MIGRATION_ADMIN_URL")
+    70	    if not admin:
+    71	        if os.environ.get("BRAIN_REQUIRE_POSTGRES") == "1":
+    72	            pytest.fail("BRAIN_REQUIRE_POSTGRES=1 but BRAIN_MIGRATION_ADMIN_URL is unset")
+    73	        pytest.skip("set BRAIN_MIGRATION_ADMIN_URL for owned F0014 PostgreSQL databases")
+    74	    admin = admin.replace("postgresql+psycopg://", "postgresql://")
+    75	    name = "f0014_qe_" + secrets.token_hex(6)
+    76	    with psycopg.connect(admin, autocommit=True) as connection:
+    77	        connection.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+    78	    url = admin.rsplit("/", 1)[0] + "/" + name
+    79	    os.environ["BRAIN_DATABASE_URL"] = url.replace("postgresql://", "postgresql+psycopg://")
+    80	    try:
+    81	        with psycopg.connect(url, autocommit=True) as connection:
+    82	            connection.execute("CREATE EXTENSION IF NOT EXISTS btree_gist")
+    83	        ini = ROOT / "engine/migrations/alembic.ini"
+    84	        config = Config(str(ini))
+    85	        config.set_main_option("script_location", str(ini.parent))
+    86	        command.upgrade(config, "head")
+    87	        engine = create_engine(url.replace("postgresql://", "postgresql+psycopg://"))
+    88	        yield engine
+    89	        engine.dispose()
+    90	    finally:
+    91	        with psycopg.connect(admin, autocommit=True) as connection:
+    92	            connection.execute(
+    93	                sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name))
+    94	            )
+    95	
+    96	
+    97	class InProcessSupervisor:
+    98	    """Stand-in for `SupervisedConverter`: the same Docling adapter, in process."""
+    99	
+   100	    staging_root = Path(tempfile.gettempdir())
+   101	
+   102	    _adapters: dict[bool, DoclingAdapter] = {}
+   103	
+   104	    def __init__(self) -> None:
+   105	        self.conversions = 0
+   106	
+   107	    def convert(
+   108	        self, source: bytes, *, attempt_id: str, capture_provenance: bool, cancelled: Event
+   109	    ) -> Any:
+   110	        self.conversions += 1
+   111	        adapter = self._adapters.setdefault(
+   112	            capture_provenance, DoclingAdapter(capture_provenance=capture_provenance)
+   113	        )
+   114	        with tempfile.TemporaryDirectory() as directory:
+   115	            path = Path(directory) / "source.pdf"
+   116	            path.write_bytes(source)
+   117	            return SimpleNamespace(parsed=adapter.parse(path))
+   118	
+   119	
+   120	def pdf(folder: Path, name: str, *lines: str) -> Path:
+   121	    path = folder / f"{name}.pdf"
+   122	    canvas = Canvas(str(path), pagesize=(612, 792), invariant=1)
+   123	    canvas.setFont("Helvetica", 16)
+   124	    for index, line in enumerate(lines):
+   125	        canvas.drawString(72, 700 - 36 * index, line)
+   126	    canvas.save()
+   127	    return path
+   128	
+   129	
+   130	def recorded_model(calls: list[httpx.Request]):  # type: ignore[no-untyped-def]
+   131	    """A recorded gl-limits-a answer; no network."""
+   132	
+   133	    def factory(cancelled: Event) -> VllmGraphClient:
+   134	        def response(request: httpx.Request) -> httpx.Response:
+   135	            calls.append(request)
+   136	            content = json.dumps(
+   137	                {"each_occurrence_limit": "$1,000,000", "general_aggregate_limit": "$2,000,000"}
+   138	            )
+   139	            return httpx.Response(
+   140	                200,
+   141	                json={
+   142	                    "id": "recorded-f0014",
+   143	                    "object": "chat.completion",
+   144	                    "created": 1,
+   145	                    "model": "fixture",
+   146	                    "choices": [
+   147	                        {
+   148	                            "index": 0,
+   149	                            "finish_reason": "stop",
+   150	                            "message": {"role": "assistant", "content": content},
+   151	                        }
+   152	                    ],
+   153	                    "usage": {"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70},
+   154	                },
+   155	            )
+   156	
+   157	        return VllmGraphClient(
+   158	            base_url="http://127.0.0.1:8000/v1",
+   159	            api_key="recorded",
+   160	            model_id="fixture",
+   161	            model_revision="a" * 40,
+   162	            token_counter=lambda *_: 200,
+   163	            slots=BoundedSemaphore(1),
+   164	            cancelled=cancelled,
+   165	            http_client=httpx.Client(transport=httpx.MockTransport(response)),
+   166	        )
+   167	
+   168	    return factory
+   169	
+   170	
+   171	@dataclass
+   172	class Env:
+   173	    engine: Engine
+   174	    url: str
+   175	    tenant: UUID
+   176	    kb: UUID
+   177	    actor: UUID
+   178	    operator: UUID
+   179	    queue: DocumentJobQueue
+   180	    store: CheckpointStore
+   181	    authorization: DocumentJobAuthorization
+   182	    access: SourceContentAccess
+   183	    publisher: AuthorizedContentPublisher
+   184	    policy: CasbinAuthorizationAdapter
+   185	    folder: Path
+   186	    v2: bool = False
+   187	    principal: Any = None
+   188	    model_calls: list[httpx.Request] = field(default_factory=list)
+   189	    supervisor: InProcessSupervisor = field(default_factory=InProcessSupervisor)
+   190	
+   191	    def submit(self, path: Path, declared: Declared, **kwargs: Any) -> Any:
+   192	        return enqueue_document(
+   193	            self.engine,
+   194	            self.queue,
+   195	            self.store,
+   196	            self.authorization,
+   197	            self.access,
+   198	            source_path=path,
+   199	            tenant_id=kwargs.pop("tenant", self.tenant),
+   200	            knowledge_base_id=kwargs.pop("kb", self.kb),
+   201	            actor_id=kwargs.pop("actor", self.actor),
+   202	            declared=declared,
+   203	            classifications=["internal"],
+   204	            source_acl_ids=[],
+   205	            v2_writer_enabled=self.v2,
+   206	            pipeline="direct-baseline",
+   207	            attributed_to=self.operator,
+   208	            **kwargs,
+   209	        )
+   210	
+   211	    def worker(self) -> DocumentWorker:
+   212	        def load_selection(selection_id: UUID) -> Any:
+   213	            with Session(self.engine) as session:
+   214	                return documents.selection_binding(session, selection_id)
+   215	
+   216	        return DocumentWorker(
+   217	            queue=self.queue,
+   218	            store=self.store,
+   219	            authorize_for_job=self.authorization.for_job,
+   220	            client_factory=recorded_model(self.model_calls),
+   221	            publish_content=self.publisher.publish_manifest,
+   222	            load_accepted=self.access.resolve,
+   223	            supervisor=self.supervisor,  # type: ignore[arg-type]
+   224	            v2_writer_enabled=self.v2,
+   225	            load_selection=load_selection,
+   226	        )
+   227	
+   228	    def drain(self) -> None:
+   229	        """Process every queued job and import every delivered result."""
+   230	        worker = self.worker()
+   231	        importer = DocumentResultImporter(
+   232	            self.engine, self.store, self.authorization.for_job, read_artifact=self.access.read
+   233	        )
+   234	        while True:
+   235	            worked = worker.run_one()
+   236	            if worker.last_reason is not None:
+   237	                raise AssertionError(f"job failed: {worker.last_reason}")
+   238	            imported = importer.run_one()
+   239	            if not worked and not imported:
+   240	                return
+   241	
+   242	    def count(self, table: Any, *where: Any) -> int:
+   243	        with Session(self.engine) as session:
+   244	            return int(session.scalar(select(func.count()).select_from(table).where(*where)) or 0)
+   245	
+   246	    def rows(self, query: str, *params: Any) -> list[tuple]:
+   247	        with self.engine.connect() as conn:
+   248	            return [tuple(r) for r in conn.exec_driver_sql(query, params).fetchall()]
+   249	
+   250	    def payload(self, job_id: UUID) -> dict[str, Any]:
+   251	        with Session(self.engine) as session:
+   252	            return session.scalar(select(jobs.c.payload).where(jobs.c.id == str(job_id)))  # type: ignore[return-value]
+   253	
+   254	    def run_for(self, artifact_id: UUID) -> UUID | None:
+   255	        with Session(self.engine) as session:
+   256	            return session.scalar(
+   257	                select(SemanticInterpretationRun.id).where(
+   258	                    SemanticInterpretationRun.artifact_id == artifact_id
+   259	                )
+   260	            )
+   261	
+   262	    # --- synthetic schedule and trigger assertions (S0008 edge case, A9) -------------
+   263	
+   264	    def synthetic_run(self, artifact_id: UUID) -> UUID:
+   265	        """A synthetic COMPLETE run for a content-only member, proof database only."""
+   266	        run_id = uuid4()
+   267	        with Session(self.engine) as session, session.begin():
+   268	            session.add(
+   269	                SemanticInterpretationRun(
+   270	                    id=run_id,
+   271	                    artifact_id=artifact_id,
+   272	                    profile_id="f0014-synthetic-schedule",
+   273	                    profile_version="1",
+   274	                    status="complete",
+   275	                    counters={},
+   276	                    run_configuration={"synthetic": "F0014-S0008 A9"},
+   277	                    tenant_id=self.tenant,
+   278	                    knowledge_base_id=self.kb,
+   279	                )
+   280	            )
+   281	        return run_id
+   282	
+   283	    def admit(
+   284	        self, artifact_id: UUID, run_id: UUID, subjects: Sequence[Sequence[tuple[str, Any, str]]]
+   285	    ) -> Any:
+   286	        """Admit typed assertions through the F0006 service. Each subject is a list of
+   287	        (predicate, typed value, quote); the quote must appear in a content block."""
+   288	        return asyncio.run(self._admit(artifact_id, run_id, subjects))
+   289	
+   290	    async def _admit(
+   291	        self, artifact_id: UUID, run_id: UUID, subjects: Sequence[Sequence[tuple[str, Any, str]]]
+   292	    ) -> Any:
+   293	        from brain_assertions.admission import AssertionAdmissionService
+   294	        from brain_assertions.service import AssertionWriteService
+   295	        from brain_persistence.assertions import (
+   296	            SqlAlchemyAdmissionSources,
+   297	            SqlAlchemyAssertionRepository,
+   298	        )
+   299	
+   300	        with Session(self.engine) as session:
+   301	            artifact = session.get(ContentArtifact, artifact_id)
+   302	            assert artifact is not None
+   303	            version_id = artifact.document_version_id
+   304	        bundle = self.access.read(_probe(self, artifact_id), artifact_id)
+   305	        blocks = {b.text: b.block_id for b in bundle.blocks}
+   306	
+   307	        def evidence(quote: str) -> dict[str, Any]:
+   308	            block = next((bid for text, bid in blocks.items() if quote in text), None)
+   309	            assert block is not None, f"quote not in content: {quote!r} / {list(blocks)}"
+   310	            return {
+   311	                "artifact_id": str(artifact_id),
+   312	                "block_id": block,
+   313	                "quote": quote,
+   314	                "model_selector": {"char_start": 99999, "char_end": 100000},
+   315	            }
+   316	
+   317	        entities, records = [], []
+   318	        for facts in subjects:
+   319	            subject = uuid4()
+   320	            entities.append(
+   321	                {
+   322	                    "id": str(subject),
+   323	                    "entity_type": "Document",
+   324	                    "label": facts[0][2],
+   325	                    "introducing_evidence": [evidence(facts[0][2])],
+   326	                }
+   327	            )
+   328	            for predicate, value, quote in facts:
+   329	                records.append(
+   330	                    json.dumps(
+   331	                        {
+   332	                            "id": str(uuid4()),
+   333	                            "assertion_kind": "TYPED_ASSERTION",
+   334	                            "subject_ref": str(subject),
+   335	                            "object": {"kind": "LITERAL", "value": value},
+   336	                            "predicate_id": predicate,
+   337	                            "ontology_release": DOCS_RELEASE_REF,
+   338	                            "source_relation": None,
+   339	                            "qualifiers": {},
+   340	                            "time_mention_refs": [],
+   341	                            "valid_time_claim": None,
+   342	                            "mode": "ASSERTED",
+   343	                            "origin": "DOCUMENT_INTERPRETATION",
+   344	                            "interpretation_basis": "EXPLICIT",
+   345	                            "model_confidence": 0.99,
+   346	                            "evidence": [evidence(quote)],
+   347	                        },
+   348	                        separators=(",", ":"),
+   349	                    ).encode()
+   350	                )
+   351	        context = ProducerContext(
+   352	            tenant_id=self.tenant,
+   353	            knowledge_base_id=self.kb,
+   354	            actor_id=self.actor,
+   355	            artifact_id=artifact_id,
+   356	            document_version_id=version_id,
+   357	            run_id=run_id,
+   358	            origin="DOCUMENT_INTERPRETATION",
+   359	            model_id="synthetic:no-model-call",
+   360	            prompt_hash="f0014-s0008-synthetic",
+   361	            trace_id="f0014-s0008",
+   362	        )
+   363	        engine = create_async_engine(self.url.replace("postgresql://", "postgresql+asyncpg://"))
+   364	        try:
+   365	            async with AsyncSession(engine, expire_on_commit=False) as async_session:
+   366	                content = LocalContentArtifactStore(self.store.objects)  # type: ignore[arg-type]
+   367	                service = AssertionWriteService(
+   368	                    SqlAlchemyAssertionRepository(async_session, content_store=content),
+   369	                    AssertionAdmissionService(SqlAlchemyAdmissionSources(async_session, content)),
+   370	                    AuthorizationExecution(
+   371	                        SqlAlchemyAuthorityStore(async_session), self.policy, self.policy.release
+   372	                    ),
+   373	                )
+   374	                return await service.admit(
+   375	                    self.principal,
+   376	                    context,
+   377	                    entities=cast(Any, entities),
+   378	                    items=records,
+   379	                    delivery_key=f"f0014-synthetic-{run_id}",
+   380	                )
+   381	        finally:
+   382	            await engine.dispose()
+   383	
+   384	
+   385	def _probe(env: Env, artifact_id: UUID) -> Any:
+   386	    from brain_jobs.queue import JobLease
+   387	
+   388	    with Session(env.engine) as session:
+   389	        artifact = session.get(ContentArtifact, artifact_id)
+   390	        from brain_persistence.models import DocumentVersion, SourceDocument
+   391	
+   392	        assert artifact is not None
+   393	        version = session.get(DocumentVersion, artifact.document_version_id)
+   394	        assert version is not None
+   395	        source = session.get(SourceDocument, version.source_document_id)
+   396	        assert source is not None
+   397	    return JobLease(
+   398	        uuid4(),
+   399	        env.tenant,
+   400	        env.kb,
+   401	        artifact_id,
+   402	        0,
+   403	        0,
+   404	        {
+   405	            "actor_id": str(env.actor),
+   406	            "correlation_id": str(uuid4()),
+   407	            "source_sha256": source.source_sha256,
+   408	        },
+   409	    )
+   410	
+   411	
+   412	def make_env(database: Engine, tmp_path: Path, *, v2: bool = False) -> Env:
+   413	    tenant, kb = uuid4(), uuid4()
+   414	    with Session(database) as session, session.begin():
+   415	        fixtures.activate_policy(session, POLICY / "model.conf", POLICY / "policy.csv")
+   416	        fixtures.seed_scope(session, tenant, kb)
+   417	        service = fixtures.seed_principal(
+   418	            session, issuer="local", subject=f"submitter-{uuid4()}", kind=PrincipalKind.SERVICE
+   419	        )
+   420	        fixtures.seed_grant(session, service.id, tenant, kb, "ServicePrincipal")
+   421	        operator = fixtures.seed_principal(
+   422	            session, issuer="local", subject=f"operator-{uuid4()}", kind=PrincipalKind.USER
+   423	        )
+   424	        seed_documents_release(session, tenant, kb, service.id)
+   425	    store = CheckpointStore(
+   426	        LocalFilesystemObjectStore(LocalObjectStoreConfig("filesystem", tmp_path / "objects", True))
+   427	    )
+   428	    policy = CasbinAuthorizationAdapter(POLICY / "model.conf", POLICY / "policy.csv")
+   429	    queue = DocumentJobQueue(database, lease_seconds=60)
+   430	    return Env(
+   431	        database,
+   432	        database.url.render_as_string(hide_password=False).replace(
+   433	            "postgresql+psycopg://", "postgresql://"
+   434	        ),
+   435	        tenant,
+   436	        kb,
+   437	        service.id,
+   438	        operator.id,
+   439	        queue,
+   440	        store,
+   441	        DocumentJobAuthorization(database, POLICY / "model.conf", POLICY / "policy.csv"),
+   442	        SourceContentAccess(database, store.verified, policy),
+   443	        AuthorizedContentPublisher(queue, store.verified, policy, objects=store.objects),
+   444	        policy,
+   445	        tmp_path,
+   446	        v2,
+   447	        service,
+   448	    )
+   449	
+   450	
+   451	@pytest.fixture
+   452	def env(database: Engine, tmp_path: Path) -> Env:
+   453	    return make_env(database, tmp_path)
+   454	
+   455	
+   456	__all__ = ["Env", "InProcessSupervisor", "database", "env", "make_env", "pdf", "recorded_model"]

@@ -1,0 +1,318 @@
+"""Read models for the two F0014 routes (ADR-0085 D6; F0014-S0007).
+
+Reads never recompute completeness or reselect a profile (S0007 AC6): they return
+recorded rows only. Authorization happens in the route before any payload is
+built; `package_member_keys` is metadata-only and is used to decide it.
+"""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from typing import Any
+from uuid import UUID
+
+from brain_persistence.document_models import DocumentClassificationRow, DocumentProfileSelectionRow
+from sqlalchemy.orm import Session
+
+from brain_documents import classification, store
+from brain_documents.store import Scope
+
+PROFILE_READ_CONTRACT = "document-profile-read/v1"
+PACKAGE_READ_CONTRACT = "package-completeness/v1"
+
+
+def _iso(value: datetime | date | None) -> str | None:
+    return value.isoformat() if value is not None else None
+
+
+def _classification(
+    session: Session, row: DocumentClassificationRow, superseded_by: UUID | None
+) -> dict[str, Any]:
+    return {
+        "id": str(row.id),
+        "document_version_id": str(row.document_version_id),
+        "document_kind": row.document_kind,
+        "line_of_business": row.line_of_business,
+        "form_identifier": row.form_identifier,
+        "form_edition": row.form_edition,
+        "basis": row.basis,
+        "release_ref": store.release_ref(session, row.release_id),
+        "declared_by": str(row.declared_by),
+        "attributed_to": str(row.attributed_to) if row.attributed_to else None,
+        "supersedes": str(row.supersedes) if row.supersedes else None,
+        "superseded_by": str(superseded_by) if superseded_by else None,
+        "change_reason": row.change_reason,
+        "rationale": row.rationale,
+        "recorded_at": _iso(row.recorded_at),
+    }
+
+
+def _selection(session: Session, scope: Scope, row: DocumentProfileSelectionRow) -> dict[str, Any]:
+    profile = (
+        store.profile_by_row(session, scope, row.profile_row_id) if row.profile_row_id else None
+    )
+    return {
+        "id": str(row.id),
+        "outcome": row.outcome,
+        "reason": row.reason,
+        "profile_ref": profile.ref if profile else None,
+        "profile_digest": profile.digest if profile else None,
+        "release_ref": store.release_ref(session, row.release_id),
+        "job_mode": row.job_mode,
+        "resolved_modules": list(row.resolved_modules),
+        "extraction_ref": row.extraction_ref,
+        "classification_id": str(row.classification_id),
+        "job_id": str(row.job_id) if row.job_id else None,
+        "recorded_at": _iso(row.recorded_at),
+    }
+
+
+def profile_view(session: Session, scope: Scope, artifact_id: UUID) -> dict[str, Any]:
+    rows = classification.history(session, scope, artifact_id)
+    successor = {r.supersedes: r.id for r in rows if r.supersedes is not None}
+    history = [_classification(session, r, successor.get(r.id)) for r in rows]
+    current = next((h for h in reversed(history) if h["superseded_by"] is None), None)
+    return {
+        "contract": PROFILE_READ_CONTRACT,
+        "artifact_id": str(artifact_id),
+        "classification": current,
+        "classification_history": history,
+        "selections": [
+            _selection(session, scope, s)
+            for s in store.selections_for_artifact(session, scope, artifact_id)
+        ],
+        "package_ids": [str(p) for p in store.packages_for_artifact(session, scope, artifact_id)],
+    }
+
+
+def package_member_keys(session: Session, package_id: UUID) -> tuple[Scope, list[UUID]] | None:
+    """The package's owner scope and member artifact IDs, or None when absent."""
+    package = store.package_any_scope(session, package_id)
+    if package is None:
+        return None
+    members = store.members(session, package_id)
+    return (package.tenant_id, package.knowledge_base_id), sorted(
+        {m.artifact_id for m in members}, key=str
+    )
+
+
+def package_view(session: Session, scope: Scope, package_id: UUID) -> dict[str, Any] | None:
+    package = store.package(session, scope, package_id)
+    if package is None:
+        return None
+    profile = store.profile_by_row(session, scope, package.package_profile_row_id)
+    latest = store.latest_result(session, package_id)
+    assert profile is not None and latest is not None  # FK and declaration guarantee both
+    return {
+        "contract": PACKAGE_READ_CONTRACT,
+        "package_id": str(package.id),
+        "policy_identifier": package.policy_identifier,
+        "term": {"start": _iso(package.term_start), "end": _iso(package.term_end)},
+        "package_profile_ref": profile.ref,
+        "package_profile_digest": profile.digest,
+        "result": {
+            "sequence": latest.sequence,
+            "state": latest.state,
+            "components": latest.components,
+            "processing": latest.processing,
+            "source_freshness": _iso(latest.source_freshness),
+            "cause": latest.cause,
+            "recorded_at": _iso(latest.recorded_at),
+        },
+    }
+
+
+__all__ = [
+    "PACKAGE_READ_CONTRACT",
+    "PROFILE_READ_CONTRACT",
+    "package_member_keys",
+    "package_view",
+    "profile_view",
+]
+"""F0014-S0007: package completeness read (ADR-0085 D6, rework D8).
+
+The package is visible only when every member artifact allows `read` under the
+existing content-artifact decision. Members are loaded server-side first, from
+metadata only; an empty member set is a 404 without any decision (fail closed),
+and any denial, unknown or cross-scope ID is the same non-disclosing 404. Reading
+never recomputes completeness (S0007 AC6).
+"""
+
+from __future__ import annotations
+
+from typing import Any
+from uuid import UUID
+
+from brain_documents import reads
+from brain_documents.authority import AuthorityDenied, require_keys
+from brain_domain.authx import Action, AuthorizationDecision, ResourceKey, ResourceType
+from brain_domain.principal import Principal
+from brain_security.execution import AuthorizationExecution
+from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from brain_api.deps import (
+    current_principal,
+    get_authorization_execution,
+    get_db_session,
+    new_trace_id,
+)
+from brain_api.errors import NotFoundError
+
+router = APIRouter(prefix="/packages", tags=["Packages"])
+
+HEADERS = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
+
+
+@router.get("/{package_id}")
+async def get_package_completeness(
+    package_id: UUID,
+    principal: Principal = Depends(current_principal),
+    execution: AuthorizationExecution = Depends(get_authorization_execution),
+    session: AsyncSession = Depends(get_db_session),
+) -> JSONResponse:
+    found = await session.run_sync(lambda s: reads.package_member_keys(s, package_id))
+    if found is None:
+        raise NotFoundError()
+    scope, artifacts = found
+    try:
+        keys = [ResourceKey(ResourceType.CONTENT_ARTIFACT, a) for a in require_keys(artifacts)]
+    except AuthorityDenied:
+        raise NotFoundError() from None
+
+    async def load(_decision: AuthorizationDecision) -> dict[str, Any] | None:
+        return await session.run_sync(lambda s: reads.package_view(s, scope, package_id))
+
+    async def others() -> list[ResourceKey]:
+        return keys[1:]
+
+    body = await execution.read(
+        principal,
+        keys[0],
+        Action.READ,
+        trace_id=new_trace_id(),
+        load=load,
+        prepare_reads=others,
+    )
+    if body is None:
+        raise NotFoundError()
+    return JSONResponse(content=body, headers=HEADERS)
+"""Released profile selection (ADR-0085 D4; F0014-S0005).
+
+`choose` is pure and deterministic: the document profiles of the active release
+whose `match` admits the classification; exactly one is selected, otherwise the
+submission is rejected (`NO_ACTIVE_RELEASE`, `NO_PROFILE`, `AMBIGUOUS_PROFILE`).
+No default profile, no model and no network call. A selected profile with an
+extraction binding runs `INTERPRET`; one without runs `CONTENT_ONLY` (D7).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import datetime
+from uuid import UUID, uuid4
+
+from brain_ontology.profiles import matches, resolve_modules
+from brain_persistence.document_models import DocumentProfileSelectionRow
+from sqlalchemy.orm import Session
+
+from brain_documents.errors import DocumentReason
+from brain_documents.store import ActiveRelease, ProfileRecord, Scope
+
+INTERPRET = "INTERPRET"
+CONTENT_ONLY = "CONTENT_ONLY"
+
+
+@dataclass(frozen=True, slots=True)
+class Choice:
+    outcome: str
+    reason: DocumentReason | None
+    release: ActiveRelease | None
+    profile: ProfileRecord | None = None
+    modules: tuple[str, ...] = ()
+
+    @property
+    def job_mode(self) -> str | None:
+        if self.profile is None:
+            return None
+        return INTERPRET if self.extraction is not None else CONTENT_ONLY
+
+    @property
+    def extraction(self) -> Mapping[str, str] | None:
+        if self.profile is None:
+            return None
+        value = self.profile.normalized.get("extraction")
+        return value if isinstance(value, Mapping) else None
+
+    @property
+    def extraction_pair(self) -> tuple[str, str] | None:
+        """`(profile_id, profile_version)` of the bound extraction template."""
+        if self.extraction is None:
+            return None
+        profile_id, _, version = self.extraction["profile_ref"].rpartition("@")
+        return profile_id, version
+
+
+def choose(
+    release: ActiveRelease | None,
+    profiles: Sequence[ProfileRecord],
+    classification: Mapping[str, str | None],
+) -> Choice:
+    if release is None:
+        return Choice("REJECTED", DocumentReason.NO_ACTIVE_RELEASE, None)
+    candidates = [
+        p for p in profiles if p.kind == "document" and matches(p.normalized, classification)
+    ]
+    if not candidates:
+        return Choice("REJECTED", DocumentReason.NO_PROFILE, release)
+    if len(candidates) > 1:
+        return Choice("REJECTED", DocumentReason.AMBIGUOUS_PROFILE, release)
+    (profile,) = candidates
+    return Choice(
+        "SELECTED",
+        None,
+        release,
+        profile,
+        tuple(resolve_modules(profile.normalized, classification)),
+    )
+
+
+def record(
+    session: Session,
+    scope: Scope,
+    choice: Choice,
+    *,
+    selection_id: UUID | None = None,
+    artifact_id: UUID,
+    version_id: UUID,
+    classification_id: UUID,
+    job_id: UUID | None,
+    at: datetime,
+) -> DocumentProfileSelectionRow:
+    extraction = choice.extraction
+    row = DocumentProfileSelectionRow(
+        id=selection_id or uuid4(),
+        tenant_id=scope[0],
+        knowledge_base_id=scope[1],
+        artifact_id=artifact_id,
+        document_version_id=version_id,
+        classification_id=classification_id,
+        release_id=choice.release.release_id if choice.release else None,
+        outcome=choice.outcome,
+        reason=choice.reason.value if choice.reason else None,
+        profile_row_id=choice.profile.row_id if choice.profile else None,
+        job_mode=choice.job_mode,
+        resolved_modules=list(choice.modules),
+        extraction_ref=extraction["profile_ref"] if extraction else None,
+        extraction_schema_sha256=extraction["schema_sha256"] if extraction else None,
+        job_id=job_id,
+        recorded_at=at,
+    )
+    session.add(row)
+    session.flush()
+    return row
+
+
+__all__ = ["CONTENT_ONLY", "INTERPRET", "Choice", "choose", "record"]

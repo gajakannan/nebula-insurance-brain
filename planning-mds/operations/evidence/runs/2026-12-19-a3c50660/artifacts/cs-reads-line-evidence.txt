@@ -1,0 +1,131 @@
+     1	"""Read models for the two F0014 routes (ADR-0085 D6; F0014-S0007).
+     2	
+     3	Reads never recompute completeness or reselect a profile (S0007 AC6): they return
+     4	recorded rows only. Authorization happens in the route before any payload is
+     5	built; `package_member_keys` is metadata-only and is used to decide it.
+     6	"""
+     7	
+     8	from __future__ import annotations
+     9	
+    10	from datetime import date, datetime
+    11	from typing import Any
+    12	from uuid import UUID
+    13	
+    14	from brain_persistence.document_models import DocumentClassificationRow, DocumentProfileSelectionRow
+    15	from sqlalchemy.orm import Session
+    16	
+    17	from brain_documents import classification, store
+    18	from brain_documents.store import Scope
+    19	
+    20	PROFILE_READ_CONTRACT = "document-profile-read/v1"
+    21	PACKAGE_READ_CONTRACT = "package-completeness/v1"
+    22	
+    23	
+    24	def _iso(value: datetime | date | None) -> str | None:
+    25	    return value.isoformat() if value is not None else None
+    26	
+    27	
+    28	def _classification(
+    29	    session: Session, row: DocumentClassificationRow, superseded_by: UUID | None
+    30	) -> dict[str, Any]:
+    31	    return {
+    32	        "id": str(row.id),
+    33	        "document_version_id": str(row.document_version_id),
+    34	        "document_kind": row.document_kind,
+    35	        "line_of_business": row.line_of_business,
+    36	        "form_identifier": row.form_identifier,
+    37	        "form_edition": row.form_edition,
+    38	        "basis": row.basis,
+    39	        "release_ref": store.release_ref(session, row.release_id),
+    40	        "declared_by": str(row.declared_by),
+    41	        "attributed_to": str(row.attributed_to) if row.attributed_to else None,
+    42	        "supersedes": str(row.supersedes) if row.supersedes else None,
+    43	        "superseded_by": str(superseded_by) if superseded_by else None,
+    44	        "change_reason": row.change_reason,
+    45	        "rationale": row.rationale,
+    46	        "recorded_at": _iso(row.recorded_at),
+    47	    }
+    48	
+    49	
+    50	def _selection(session: Session, scope: Scope, row: DocumentProfileSelectionRow) -> dict[str, Any]:
+    51	    profile = (
+    52	        store.profile_by_row(session, scope, row.profile_row_id) if row.profile_row_id else None
+    53	    )
+    54	    return {
+    55	        "id": str(row.id),
+    56	        "outcome": row.outcome,
+    57	        "reason": row.reason,
+    58	        "profile_ref": profile.ref if profile else None,
+    59	        "profile_digest": profile.digest if profile else None,
+    60	        "release_ref": store.release_ref(session, row.release_id),
+    61	        "job_mode": row.job_mode,
+    62	        "resolved_modules": list(row.resolved_modules),
+    63	        "extraction_ref": row.extraction_ref,
+    64	        "classification_id": str(row.classification_id),
+    65	        "job_id": str(row.job_id) if row.job_id else None,
+    66	        "recorded_at": _iso(row.recorded_at),
+    67	    }
+    68	
+    69	
+    70	def profile_view(session: Session, scope: Scope, artifact_id: UUID) -> dict[str, Any]:
+    71	    rows = classification.history(session, scope, artifact_id)
+    72	    successor = {r.supersedes: r.id for r in rows if r.supersedes is not None}
+    73	    history = [_classification(session, r, successor.get(r.id)) for r in rows]
+    74	    current = next((h for h in reversed(history) if h["superseded_by"] is None), None)
+    75	    return {
+    76	        "contract": PROFILE_READ_CONTRACT,
+    77	        "artifact_id": str(artifact_id),
+    78	        "classification": current,
+    79	        "classification_history": history,
+    80	        "selections": [
+    81	            _selection(session, scope, s)
+    82	            for s in store.selections_for_artifact(session, scope, artifact_id)
+    83	        ],
+    84	        "package_ids": [str(p) for p in store.packages_for_artifact(session, scope, artifact_id)],
+    85	    }
+    86	
+    87	
+    88	def package_member_keys(session: Session, package_id: UUID) -> tuple[Scope, list[UUID]] | None:
+    89	    """The package's owner scope and member artifact IDs, or None when absent."""
+    90	    package = store.package_any_scope(session, package_id)
+    91	    if package is None:
+    92	        return None
+    93	    members = store.members(session, package_id)
+    94	    return (package.tenant_id, package.knowledge_base_id), sorted(
+    95	        {m.artifact_id for m in members}, key=str
+    96	    )
+    97	
+    98	
+    99	def package_view(session: Session, scope: Scope, package_id: UUID) -> dict[str, Any] | None:
+   100	    package = store.package(session, scope, package_id)
+   101	    if package is None:
+   102	        return None
+   103	    profile = store.profile_by_row(session, scope, package.package_profile_row_id)
+   104	    latest = store.latest_result(session, package_id)
+   105	    assert profile is not None and latest is not None  # FK and declaration guarantee both
+   106	    return {
+   107	        "contract": PACKAGE_READ_CONTRACT,
+   108	        "package_id": str(package.id),
+   109	        "policy_identifier": package.policy_identifier,
+   110	        "term": {"start": _iso(package.term_start), "end": _iso(package.term_end)},
+   111	        "package_profile_ref": profile.ref,
+   112	        "package_profile_digest": profile.digest,
+   113	        "result": {
+   114	            "sequence": latest.sequence,
+   115	            "state": latest.state,
+   116	            "components": latest.components,
+   117	            "processing": latest.processing,
+   118	            "source_freshness": _iso(latest.source_freshness),
+   119	            "cause": latest.cause,
+   120	            "recorded_at": _iso(latest.recorded_at),
+   121	        },
+   122	    }
+   123	
+   124	
+   125	__all__ = [
+   126	    "PACKAGE_READ_CONTRACT",
+   127	    "PROFILE_READ_CONTRACT",
+   128	    "package_member_keys",
+   129	    "package_view",
+   130	    "profile_view",
+   131	]

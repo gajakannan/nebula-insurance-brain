@@ -1,0 +1,100 @@
+   620	    projection, uncovered = build_projection(normalized, terms)
+   621	    issues += uncovered
+   622	
+   623	    # 4a. Document profiles against the composed release (F0014-S0003 AC2/AC3).
+   624	    profiles: list[Profile] = []
+   625	    if "profiles" in request:
+   626	        view = ReleaseView(
+   627	            modules=frozenset(n["module"]["id"] for _, n in normalized),
+   628	            terms=terms,
+   629	            constraints=frozenset(c["id"] for _, c in constraints),
+   630	        )
+   631	        for entry in request["profiles"]:
+   632	            path = (base / entry).resolve() if not Path(entry).is_absolute() else Path(entry)
+   633	            loaded_profile = load_profile_file(path, repo_root=root)
+   634	            issues.extend(loaded_profile.issues)
+   635	            if loaded_profile.ok and loaded_profile.profile is not None:
+   636	                profiles.append(loaded_profile.profile)
+   637	                issues.extend(check_against_release(loaded_profile.profile, view))
+   638	        issues += check_overlaps(profiles)
+   639	        issues += check_version_conflicts(profiles, committed_profiles(root, exclude=output_dir))
+   640	    if issues:
+   641	        raise CompileFailed(issues)
+   642	    profile_rows = [
+   643	        {
+    19	
+    20	## Acceptance Criteria
+    21	
+    22	- [ ] **AC1:** The composed release lists every released profile in its `profiles` slot with reference and digest, and contains every module each profile names as a base or conditional module. The released set is: GL declarations, GL coverage form, GL forms schedule and GL endorsement profiles plus a GL policy-package profile, a property loss-run profile, and a casualty loss-run profile with a workers-comp conditional module.
+    23	- [ ] **AC2:** Compiling the release refuses, with a named reason, a profile that names a module absent from the release, a profile that fails S0001 validation, and two overlapping profiles (S0001 AC5).
+    24	- [ ] **AC3:** Compiling the same sources twice produces a byte-identical manifest and digest; changing one profile's content without a new version is refused as a version conflict.
+    25	- [ ] **AC4:** The impact report for the candidate release lists added, changed and removed profiles with their digests in addition to the module changes F0012 already reports.
+    26	- [ ] **AC5:** A `ServicePrincipal` with the existing install grant installs the release for one tenant/knowledge base; it cannot activate it. An `OntologySteward` activates it only with a recorded review of that report (F0012 gate); activation without that review is rejected. Each install, review and activation writes the existing audit record.
+    27	- [ ] **AC6:** With the release active, the active release's profiles are the only ones eligible for selection in that tenant/knowledge base; another tenant or knowledge base without an activation has none.
+    28	- [ ] **AC7:** A rollback by an `OntologySteward` makes the rolled-back release's profiles ineligible for future selection. Profiles, selections and runs that cite it remain readable and unchanged (A6).
+    29	
+    30	## Edge Cases & Error Scenarios
+    31	
+    32	Activating a release while an interpretation job is in flight does not change that job's selection (S0005). Installing the same release twice is idempotent and writes no second release. A release with an empty `profiles` slot remains valid (existing releases) but offers nothing to select, so selection refuses with a no-profile reason.
+    33	
+    34	## Interaction Contract
+    35	
+    36	Entry point: the F0012 compile, install, review and activate/roll-back command-line and service entry points; no new route. Install runs as a `ServicePrincipal` holding the existing `install` grant; review, activation and rollback run as an `OntologySteward` in one tenant/knowledge base. Refused states: missing grant, unreviewed report, cross-tenant/knowledge-base target. Persistence evidence: a fresh read of the active release shows its profile references and digests; each action has its audit record.
+    37	
+    38	## Data Requirements
+    80	  - planning-mds/api/brain-api.yaml
+    81	  - F0002/feature-assembly-plan.md
+    82	  - F0004/feature-assembly-plan.md
+    83	  related_nodes:
+    84	  - capability:authorization-enforcement
+    85	  - capability:parse-once-content-artifact
+    86	  - capability:versioned-content-contracts
+    87	- id: endpoint:content-artifact-profile-get
+    88	  label: GET /content/{artifactId}/profile
+    89	  method: GET
+    90	  route: /content/{artifactId}/profile
+    91	  resource: content_artifact
+    92	  notes: F0014-S0007 AC1 (ADR-0085 D6). Current declared classification, its supersession history and every recorded
+    93	    selection or refusal under the existing content-artifact read decision; recorded rows only. Implemented in feature
+    94	    run 2026-12-18-bfac554b.
+    95	  related_nodes:
+    96	  - capability:document-profile-selection
+    97	  - capability:authorization-enforcement
+    98	  - schema:document-profile-read-v1
+    99	  source_docs:
+   100	  - planning-mds/api/brain-api.yaml
+   101	- id: endpoint:package-completeness-get
+   102	  label: GET /packages/{packageId}
+   103	  method: GET
+   104	  route: /packages/{packageId}
+   105	  resource: content_artifact
+   106	  notes: F0014-S0007 AC2/AC3 (ADR-0085 D6, rework D8). Latest recorded completeness result; read on every member artifact
+   107	    must allow; an empty member set is a 404 before any decision; never recomputes. Implemented in feature run
+   108	    2026-12-18-bfac554b.
+   109	  related_nodes:
+   110	  - capability:package-completeness
+   111	  - capability:authorization-enforcement
+   112	  - schema:package-completeness-v1
+   113	  source_docs:
+   114	  - planning-mds/api/brain-api.yaml
+   350	  source_docs:
+   351	  - F0010/feature-assembly-plan.md
+   352	  - F0010/contract-inventory.yaml
+   353	  related_nodes:
+   354	  - adr:0083
+   355	  - schema:change-history-result-v1
+   356	- id: schema:document-profile-authoring-v1
+   357	  label: Document profile authoring contract
+   358	  path: planning-mds/schemas/document-profile-authoring-v1.schema.json
+   359	  source_docs:
+   360	  - F0014/feature-assembly-plan.md
+   361	  - F0014/document-profile-design.yaml
+   362	  related_nodes:
+   363	  - adr:0085
+   364	  - capability:document-profile-release
+   365	- id: schema:document-profile-read-v1
+   366	  label: Document profile read payload (classification history and selections)
+   367	  path: planning-mds/schemas/document-profile-read-v1.schema.json
+   368	  source_docs:
+   369	  - F0014/feature-assembly-plan.md
+   370	  - F0014/document-profile-design.yaml
