@@ -75,3 +75,34 @@ This adoption took the nebula-agents F0010 package (reliable extraction and boun
 - Brain CI does not run `scripts/kg/tests`.
 - Under §2 of the contract, two of these patches may be reported upstream as framework defects, each reproduced on a generic fixture: the `tracker_gen.py` empty-set crash, and wildcard bindings that resolve to ignored files and directories. The src-layout sidecar is a framework decision: it could be fixed there, or the framework could document that products with src-layout Python keep their own collector.
 - The framework's `validate.py` carries CRM's role table, which is product behaviour in the framework copy.
+
+## Governed exploration adoption (F0011, 2026-12-25)
+
+This adds nebula-agents F0011: `kg_explore`, which returns the decisions governing a feature or story and one verified source range in a single bounded response. It is off by default. Each checkout opts in with a local setting that is never committed. No authored graph data was migrated or changed.
+
+| Field | Value |
+|---|---|
+| Previous framework revision | `a86b389470a811bc99526183e447e8c230e8f3af` for the tooling (the CI pin has since moved to `d9bb977`, with no `scripts/kg` change) |
+| New framework revision | PENDING: nebula-agents PR #111 (prepared from `1e02351`). Replace with its merge commit, and advance the framework pin, before publishing |
+| Merge | Three-way merge of `scripts/kg/` and the graph schemas. Customized files merged: `kg_common.py`, `symbols.py`, `validate.py` and `tests/test_mcp_server.py`. Every divergence listed above is kept, and none was added |
+| Authored shard snapshot (`git ls-files -s planning-mds/kg-source`, sha256, first 16) | `a212b77edfeb3cba` |
+| `kg-explore-v1.schema.json` sha256 (first 16) | `2ea1ea92c3cbcf9d`, identical to the framework copy |
+| Extraction implementation hash | the `implementation` field of `planning-mds/knowledge-graph/extraction-manifest.json` |
+| Dependencies | No new ones |
+| Tests | `scripts/kg/tests`: 550 passed, 4 skipped |
+| Validators | `validate.py` with no flags, `--check-symbols`, `--check-reproducible`, `--check-drift` and `--check-extraction-inputs` pass |
+| CI | `kg-reproducibility` also runs `--check-extraction-inputs`, which needs no Node or .NET |
+| Smoke | F0013: references `complete`, 11 decisions, 80 routes. The response is `partial` because the 16 KiB budget cut the route list. A symbol request took 2.2 s with a current index |
+| Opt-in rehearsal | Enable, list and call over MCP, CLI requests, disable: the tool appears only while enabled, and no tracked file changes |
+| Economics | Inconclusive: model trials were declined, so no saving is claimed |
+| Rollback | One checkout: `explore.py --disable`. The repository: revert the adoption commit |
+
+To use it in a checkout:
+
+```bash
+python3 scripts/kg/explore.py --enable    # then restart the MCP server
+python3 scripts/kg/explore.py --scope F0013
+python3 scripts/kg/explore.py --disable
+```
+
+The first symbol request after a code edit rebuilds a private index under `.kg-state/`, which needs the usual extractor dependencies.
