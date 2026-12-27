@@ -15,9 +15,11 @@ Instruction discovery requires an explicitly selected product root. Required loc
 
 Rollout is complete, and the Brain-side deliverables were re-verified and closed out as F0064 (see the [feature registry](../planning-mds/features/REGISTRY.md); plan run `2026-11-10-819c4124`, feature run `2026-11-14-3325803a`). The framework extension change was published as `nebula-agents` PR #91 and squash-merged to its `main` on 2026-09-07 as `c218bf1776f509a30f71967a1ee79879caa9a000`. That revision carries `agents/scripts/project_checks.py` and `agents/scripts/project_context.py`, so the checks declared in `.nebula-project.yaml` run through the shared executor rather than only as standalone scripts.
 
-The pin has since advanced. The current pin is `d9bb977594539d94c85db73a36b7ef2123621868` (2026-12-17), and both places name it: the `ref:` in `.github/workflows/ci-gates.yml` and the framework binding in `planning-mds/BLUEPRINT.md` section 0. BLUEPRINT section 0 is authoritative for the current value. Advance the two together. CI has an explicit compatibility gate that fails closed at a revision without project-extension support instead of silently skipping required checks.
+The pin has since advanced. The current pin is `a6eff518e438e0f369116a0e389e9b8da092ebd8` (2026-12-26), and both places name it: the `ref:` in `.github/workflows/ci-gates.yml` and the framework binding in `planning-mds/BLUEPRINT.md` section 0. BLUEPRINT section 0 is authoritative for the current value. Advance the two together. CI has an explicit compatibility gate that fails closed at a revision without project-extension support instead of silently skipping required checks.
 
 Pin advance 2026-12-17: `a86b389` → `d9bb977` (nebula-agents PRs #106–#108), made in Brain PR #88. #108 makes the repo-wide feature-evidence audit check a sealed run's KG reconciliation receipt (archived feature, approved manifest) for integrity rather than re-deriving it against the current graph. Without it, archived F0013's closeout receipt failed `framework-validators` on the first later PR that changed the graph. #107 (code-reviewer scan arguments) and #106 (docs) are not used by Brain CI. No `scripts/kg` change, so the KG tooling adoption record and divergences below are unchanged. Every `framework-validators` step passed locally at the new pin on the F0014 branch.
+
+Pin advance 2026-12-26: `d9bb977` → `a6eff51` (nebula-agents PRs #109–#111). #109 and #110 are F0011 planning documents. #111 adds governed exploration; its `scripts/kg` changes were adopted in Brain PR #92 and are recorded under "Governed exploration adoption" below. The validators and project-check scripts Brain CI runs from the framework are unchanged between the two pins.
 
 The Brain adoption candidate was published as PR #1 from `codex/brain-project-adoption-20260907` and merged on 2026-09-07. Local validation continues to work independently of the framework checkout.
 
@@ -83,7 +85,7 @@ This adds nebula-agents F0011: `kg_explore`, which returns the decisions governi
 | Field | Value |
 |---|---|
 | Previous framework revision | `a86b389470a811bc99526183e447e8c230e8f3af` for the tooling (the CI pin has since moved to `d9bb977`, with no `scripts/kg` change) |
-| New framework revision | PENDING: nebula-agents PR #111 (prepared from `1e02351`). Replace with its merge commit, and advance the framework pin, before publishing |
+| New framework revision | `a6eff518e438e0f369116a0e389e9b8da092ebd8` (nebula-agents PR #111, merged 2026-12-26). The tooling was prepared from the PR head `1e02351`, whose tree is identical to the merge commit |
 | Merge | Three-way merge of `scripts/kg/` and the graph schemas. Customized files merged: `kg_common.py`, `symbols.py`, `validate.py` and `tests/test_mcp_server.py`. Every divergence listed above is kept, and none was added |
 | Authored shard snapshot (`git ls-files -s planning-mds/kg-source`, sha256, first 16) | `a212b77edfeb3cba` |
 | `kg-explore-v1.schema.json` sha256 (first 16) | `2ea1ea92c3cbcf9d`, identical to the framework copy |
