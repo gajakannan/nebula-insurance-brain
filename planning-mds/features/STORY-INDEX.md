@@ -2,7 +2,7 @@
 
 Auto-generated index of all user stories across feature folders.
 
-**Total Stories:** 103
+**Total Stories:** 113
 
 ---
 
@@ -188,6 +188,23 @@ Auto-generated index of all user stories across feature folders.
 
 ---
 
+## F0018 — Canonical commit service + action authorization and policy-version audit
+
+| Story ID | Title | Priority | Phase | Persona |
+|----------|-------|----------|-------|---------|
+| [F0018-S0001](./F0018-canonical-commit-service-and-action-authorization/F0018-S0001-release-and-apply-source-authority-policy.md) | Release and apply source-authority policy | Critical | MVP | Sameer the Domain Steward |
+| [F0018-S0002](./F0018-canonical-commit-service-and-action-authorization/F0018-S0002-enforce-current-authority-at-canonical-commit.md) | Enforce current authority at canonical commit | Critical | MVP | Priya the GL Underwriter |
+| [F0018-S0003](./F0018-canonical-commit-service-and-action-authorization/F0018-S0003-revalidate-reviewed-proposals-before-acceptance.md) | Revalidate reviewed proposals before acceptance | Critical | MVP | Rosa the Business Reviewer |
+| [F0018-S0004](./F0018-canonical-commit-service-and-action-authorization/F0018-S0004-persist-refusal-reasons-and-review-referrals.md) | Persist refusal reasons and review referrals | Critical | MVP | Dana the Platform Engineer |
+| [F0018-S0005](./F0018-canonical-commit-service-and-action-authorization/F0018-S0005-commit-atomically-under-retry-and-concurrency.md) | Commit atomically under retry and concurrency | Critical | MVP | Ingrid the Persistence Engineer |
+| [F0018-S0006](./F0018-canonical-commit-service-and-action-authorization/F0018-S0006-deliver-rebuildable-projections-from-outbox.md) | Deliver rebuildable projections from the outbox | Critical | MVP | Dana the Platform Engineer |
+| [F0018-S0007](./F0018-canonical-commit-service-and-action-authorization/F0018-S0007-retain-exact-derivation-dependencies.md) | Retain exact derivation dependencies | Critical | MVP | Priya the GL Underwriter |
+| [F0018-S0008](./F0018-canonical-commit-service-and-action-authorization/F0018-S0008-record-distinct-lifecycle-events-and-tombstones.md) | Record distinct lifecycle events and tombstones | Critical | MVP | Noor the Security Administrator |
+| [F0018-S0009](./F0018-canonical-commit-service-and-action-authorization/F0018-S0009-enforce-database-isolation-with-runtime-roles.md) | Enforce database isolation with runtime roles | Critical | MVP | Ingrid the Persistence Engineer |
+| [F0018-S0010](./F0018-canonical-commit-service-and-action-authorization/F0018-S0010-prove-compatible-canonical-commit-delivery.md) | Prove compatible canonical commit delivery | Critical | MVP | Dana the Platform Engineer |
+
+---
+
 ## F0021 — Native React semantic shell + OIDC/session contract and safe re-auth behavior
 
 | Story ID | Title | Priority | Phase | Persona |
@@ -233,7 +250,7 @@ Auto-generated index of all user stories across feature folders.
 | Phase | Count |
 |-------|-------|
 | Infrastructure | 11 |
-| MVP | 30 |
+| MVP | 40 |
 | MVP — v0.1A | 43 |
 | MVP — v0.1B | 9 |
 | v0.1A | 4 |
@@ -245,7 +262,7 @@ Auto-generated index of all user stories across feature folders.
 
 | Priority | Count |
 |----------|-------|
-| Critical | 65 |
+| Critical | 75 |
 | High | 34 |
 | Medium | 4 |
 

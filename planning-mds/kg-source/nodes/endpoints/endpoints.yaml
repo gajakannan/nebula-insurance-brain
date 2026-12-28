@@ -66,9 +66,13 @@ endpoints:
   related_nodes:
   - capability:bitemporal-canonical-commit
   - capability:authorization-enforcement
+  - capability:canonical-commit-orchestration
+  - schema:canonical-commit-basis-v1
+  - schema:canonical-commit-outcome-v1
   source_docs:
   - planning-mds/api/brain-api.yaml
   - F0006/feature-assembly-plan.md
+  - F0018/feature-assembly-plan.md
   rationale:
   - *id001
 - id: endpoint:content-artifact-file-get
@@ -103,9 +107,9 @@ endpoints:
   method: GET
   route: /packages/{packageId}
   resource: content_artifact
-  notes: F0014-S0007 AC2/AC3 (ADR-0085 D6, rework D8). Latest recorded completeness result; read on every member artifact
-    must allow; an empty member set is a 404 before any decision; never recomputes. Implemented in feature run
-    2026-12-18-bfac554b.
+  notes: F0014-S0007 AC2/AC3 (ADR-0085 D6, rework D8). Latest recorded completeness result; read on every member
+    artifact must allow; an empty member set is a 404 before any decision; never recomputes. Implemented in feature
+    run 2026-12-18-bfac554b.
   related_nodes:
   - capability:package-completeness
   - capability:authorization-enforcement

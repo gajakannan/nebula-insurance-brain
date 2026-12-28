@@ -10,3 +10,9 @@ api_contracts:
   - endpoint:fact-get
   - endpoint:fact-commit
   - endpoint:content-artifact-file-get
+- id: api:brain-commit-events
+  label: Semantic commit outbox event contract
+  path: planning-mds/api/brain-commit-events.yaml
+  related_nodes:
+  - schema:semantic-commit-event-v1
+  - capability:consumer-outbox-delivery

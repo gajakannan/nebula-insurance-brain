@@ -518,3 +518,25 @@ The v0.1C "chat with this policy" surface: a conversation rooted on one entitled
 ### Lifecycle Event
 
 **Definition:** One of four distinct events — source withdrawal, canonical retraction, access revocation, authorized deletion — each with separate effects on evidence, versions, derived results and reads (ADR-0043 rule 2). [EX-CHG-004](../features/archive/F0010-change-and-retraction-semantics/worked-examples.md), F0010-S0004; [schema](../schemas/lifecycle-event-v1.schema.json).
+
+## F0018 proposed commit-boundary refinements
+
+### Source-family attestation
+
+A separate explicit authorized operator record binding an exact immutable source/document version to its source family and business context, with owner, actor/time and approval reference. Document classification or confidence cannot create it. Current validity and read authority are checked at commit; revocation appends an event. F0018-S0001/S0002, proposed ADR-0086; [source-attestation/v1](../schemas/source-attestation-v1.schema.json), [EX-COMMIT-001](../features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md#ex-commit-001--requested-versus-issued).
+
+### Source policy activation
+
+The separate operator decision that makes one approved source-authority release apply to new commits. Releasing a policy does not activate it. Activation, replacement, rollback and deactivation are append-only events and never change accepted facts. F0018-S0001, proposed ADR-0086; [commit design](../features/F0018-canonical-commit-service-and-action-authorization/commit-design.md#policy-activation).
+
+### Canonical commit attempt and referral
+
+An attributed payload-bound attempt and append-only outcome record, separate from an accepted semantic commit. A referral retains an authorized non-acceptance reason for review; an ordinary review never overrides missing/conflicting source authority. A matching approved and activated policy and fresh authorization are required for later acceptance. A referral is identified by the proposal's content, not its idempotency key, and closes when the proposal is accepted, corrected or rejected. F0018-S0003–S0005, [outcome contract](../schemas/canonical-commit-outcome-v1.schema.json), [EX-COMMIT-003](../features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md#ex-commit-003--failure-refusal-and-replay).
+
+### Consumer delivery receipt
+
+A durable idempotent acknowledgement of an exact immutable outbox event for a named consumer/version/rebuild generation. One consumer's watermark does not consume another's work. F0018 supplies an identifier-only receiver; it is not an AGE/vector business projection. F0018-S0006, [event contract](../schemas/semantic-commit-event-v1.schema.json), [EX-COMMIT-004](../features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md#ex-commit-004--interrupted-projection-delivery).
+
+### Exact derivation dependency
+
+An immutable link from an existing accepted result to exact accepted input version/slot IDs and rule/version/decision evidence. Current access inherits all restrictions; unavailable producers remain explicitly unsupported. F0018-S0007, [dependency contract](../schemas/derivation-dependencies-v1.schema.json), [EX-COMMIT-005](../features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md#ex-commit-005--exact-derivation-basis). Automatic invalidation is F0056; assessment producer/interaction is F0065.

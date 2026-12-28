@@ -1,0 +1,37 @@
+# Planning artifacts only. Proposed runtime paths stay in the assembly plan until implemented.
+node_bindings:
+- id: capability:source-authority-policy
+  paths:
+    architecture:
+    - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-design.md
+    schemas:
+    - planning-mds/schemas/source-authority-policy-v1.schema.json
+    - planning-mds/schemas/source-attestation-v1.schema.json
+    - planning-mds/schemas/operator-command-v1.schema.json
+- id: capability:canonical-commit-orchestration
+  paths:
+    architecture:
+    - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+    - planning-mds/architecture/decisions/ADR-0086-authorized-canonical-orchestration-and-runtime-isolation.md
+    schemas:
+    - planning-mds/schemas/canonical-commit-basis-v1.schema.json
+    - planning-mds/schemas/canonical-commit-basis-problem-v1.schema.json
+    - planning-mds/schemas/canonical-commit-outcome-v1.schema.json
+- id: capability:consumer-outbox-delivery
+  paths:
+    architecture:
+    - planning-mds/api/brain-commit-events.yaml
+    schemas:
+    - planning-mds/schemas/semantic-commit-event-v1.schema.json
+- id: capability:exact-derivation-dependencies
+  paths:
+    schemas:
+    - planning-mds/schemas/derivation-dependencies-v1.schema.json
+- id: capability:lifecycle-tombstone-recording
+  paths:
+    schemas:
+    - planning-mds/schemas/lifecycle-record-v1.schema.json
+- id: capability:runtime-row-isolation
+  paths:
+    architecture:
+    - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md

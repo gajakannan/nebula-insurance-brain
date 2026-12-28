@@ -504,3 +504,21 @@ Migration 0018 (design: [migration-design.sql](../features/archive/F0021-native-
 **Display names:** `tenant.display_name` and `knowledge_base.display_name` are nullable, server-owned names for the shell.
 
 Rejected credentials keep using `authentication_event`, with twelve new reason codes and an optional payload (session reference, CSRF cause, client key for `rate_limited`). Authorization never reads session state: the active knowledge base narrows shell requests only.
+
+## F0018 proposed commit-governance model (not deployed)
+
+Proposed ADR-0086 and migrations 0021/0022 preserve all existing temporal tables/IDs and add source-policy release/selection, operator source attestation/events, context binding, commit attempt/events/source basis/referral, derivation record/inputs, lifecycle record/tombstone, delivery/receipt, explicit operator capability records and their events, operator command keys, and referral assertions and events. The complete 65-table current inventory and new-column/key contracts are in [F0018 database boundaries](../features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md). Scope-ticket/transaction-context control tables are guard-owned; no runtime identity is owner/superuser/BYPASSRLS. Phase B design approved by operator `approve-phase-b` on 2026-12-27; rework run `2026-12-28-1668e166` amends it; re-approved by operator `approve-phase-b` on 2026-12-28. This is not a shipped schema.
+
+```mermaid
+erDiagram
+  SOURCE_AUTHORITY_RELEASE ||--o{ COMMIT_SOURCE_BASIS : governs
+  SOURCE_ATTESTATION }o--o{ COMMIT_SOURCE_BASIS : supports
+  COMMIT_ATTEMPT ||--|{ COMMIT_ATTEMPT_EVENT : records
+  COMMIT_ATTEMPT_EVENT }o--o| CANONICAL_COMMIT : accepts
+  CANONICAL_COMMIT ||--o{ OUTBOX_EVENT : publishes
+  OUTBOX_EVENT ||--o{ OUTBOX_DELIVERY : delivers
+  OUTBOX_DELIVERY ||--o| PROJECTION_RECEIPT : acknowledges
+  CANONICAL_COMMIT ||--o{ DERIVATION_RECORD : anchors
+  DERIVATION_RECORD ||--|{ DERIVATION_INPUT : uses
+  LIFECYCLE_RECORD ||--o{ SOURCE_TOMBSTONE : restricts
+```

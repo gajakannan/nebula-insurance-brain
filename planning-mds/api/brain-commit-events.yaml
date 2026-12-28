@@ -1,0 +1,27 @@
+asyncapi: 3.0.0
+info:
+  title: Nebula semantic commit outbox
+  version: 0.1.0
+  description: F0018 design only; PostgreSQL transactional outbox, no external broker or graph adapter.
+channels:
+  semanticCommit:
+    address: postgres.outbox_event
+    messages:
+      semanticCommitV1:
+        $ref: '#/components/messages/SemanticCommitV1'
+operations:
+  publishSemanticCommit:
+    action: send
+    channel:
+      $ref: '#/channels/semanticCommit'
+  consumeSemanticCommit:
+    action: receive
+    channel:
+      $ref: '#/channels/semanticCommit'
+components:
+  messages:
+    SemanticCommitV1:
+      name: SemanticCommitV1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/semantic-commit-event-v1.schema.json

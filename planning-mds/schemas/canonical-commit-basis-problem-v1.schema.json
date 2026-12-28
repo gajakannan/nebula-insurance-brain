@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/canonical-commit-basis-problem-v1.schema.json",
+  "title": "canonical-commit-basis-problem-v1",
+  "description": "F0018 Phase B design; not an installed runtime schema. RFC 9457 problem returned as 409 when a supplied basis differs from the current one. Issued only after every authorization check that commit submission requires; identifiers and versions only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "title",
+    "status",
+    "code",
+    "traceId",
+    "current_basis"
+  ],
+  "properties": {
+    "type": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "title": {
+      "type": "string"
+    },
+    "status": {
+      "const": 409
+    },
+    "detail": {
+      "type": "string"
+    },
+    "instance": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "code": {
+      "const": "source_basis_stale"
+    },
+    "traceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "current_basis": {
+      "$ref": "canonical-commit-basis-v1.schema.json"
+    }
+  }
+}
