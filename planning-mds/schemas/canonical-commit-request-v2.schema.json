@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://nebula.local/schemas/canonical-commit-request.schema.json",
-  "title": "CanonicalCommitRequest",
-  "description": "Proposal for one canonical fact commit (master blueprint section 109.2; F0001-S0005). F0008 design: exactly one of valid_from (legacy pilot slots) or temporal (identity-v1 slots) is present. F0018 design: optional basis carries expected revisions; service validation requires positive source evidence except the shipped reviewed-retraction path or an admitted derivation. Empty references do not confer authority. No runtime bundle is changed by plan.",
+  "$id": "https://nebula.local/schemas/canonical-commit-request-v2.schema.json",
+  "title": "CanonicalCommitRequestV2",
+  "description": "F0018 design: version 2 of the commit proposal. Accepts every valid version 1 body, plus an optional basis and an empty evidence_refs array. Exactly one of valid_from (legacy pilot slots) or temporal (identity-v1 slots) is present. Service validation still requires positive source evidence except on the shipped reviewed-retraction path or an admitted derivation; empty references confer no authority. The commitFact operation selects this version; version 1 stays published unchanged. Not installed by planning.",
   "type": "object",
   "additionalProperties": false,
   "required": [

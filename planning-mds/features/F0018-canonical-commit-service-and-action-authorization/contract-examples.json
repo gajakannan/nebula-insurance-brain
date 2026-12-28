@@ -771,6 +771,184 @@
           }
         ]
       }
+    },
+    {
+      "id": "canonical-commit-request-v2-version-1-body",
+      "schema": "canonical-commit-request-v2.schema.json",
+      "valid": true,
+      "data": {
+        "value": {
+          "limit": "synthetic"
+        },
+        "valid_from": "2026-01-05T00:00:00Z",
+        "evidence_refs": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "source_received_at": "2026-01-05T00:00:00Z",
+        "artifact_created_at": "2026-01-05T00:00:00Z",
+        "assertion_created_at": "2026-01-05T00:00:00Z",
+        "idempotency_key": "synthetic-key-0001"
+      }
+    },
+    {
+      "id": "canonical-commit-request-v1-same-body",
+      "schema": "canonical-commit-request.schema.json",
+      "valid": true,
+      "data": {
+        "value": {
+          "limit": "synthetic"
+        },
+        "valid_from": "2026-01-05T00:00:00Z",
+        "evidence_refs": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "source_received_at": "2026-01-05T00:00:00Z",
+        "artifact_created_at": "2026-01-05T00:00:00Z",
+        "assertion_created_at": "2026-01-05T00:00:00Z",
+        "idempotency_key": "synthetic-key-0001"
+      }
+    },
+    {
+      "id": "canonical-commit-request-v2-with-basis",
+      "schema": "canonical-commit-request-v2.schema.json",
+      "valid": true,
+      "data": {
+        "value": {
+          "limit": "synthetic"
+        },
+        "valid_from": "2026-01-05T00:00:00Z",
+        "evidence_refs": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "source_received_at": "2026-01-05T00:00:00Z",
+        "artifact_created_at": "2026-01-05T00:00:00Z",
+        "assertion_created_at": "2026-01-05T00:00:00Z",
+        "idempotency_key": "synthetic-key-0001",
+        "basis": {
+          "contract": "canonical-commit-basis/v1",
+          "context_key": "EX-GL-001:issued-terms",
+          "assertions": [
+            {
+              "assertion_id": "11111111-1111-4111-8111-111111111111",
+              "revision": 1
+            }
+          ],
+          "ontology_release_ref": "ontrel:sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "contract_bundle_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_attestation_ids": [
+            "11111111-1111-4111-8111-111111111111"
+          ],
+          "expected_source_policy": {
+            "policy_id": "11111111-1111-4111-8111-111111111111",
+            "version": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "canonical-commit-request-v1-refuses-basis",
+      "schema": "canonical-commit-request.schema.json",
+      "valid": false,
+      "data": {
+        "value": {
+          "limit": "synthetic"
+        },
+        "valid_from": "2026-01-05T00:00:00Z",
+        "evidence_refs": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "source_received_at": "2026-01-05T00:00:00Z",
+        "artifact_created_at": "2026-01-05T00:00:00Z",
+        "assertion_created_at": "2026-01-05T00:00:00Z",
+        "idempotency_key": "synthetic-key-0001",
+        "basis": {
+          "contract": "canonical-commit-basis/v1",
+          "context_key": "EX-GL-001:issued-terms",
+          "assertions": [
+            {
+              "assertion_id": "11111111-1111-4111-8111-111111111111",
+              "revision": 1
+            }
+          ],
+          "ontology_release_ref": "ontrel:sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "contract_bundle_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_attestation_ids": [
+            "11111111-1111-4111-8111-111111111111"
+          ],
+          "expected_source_policy": {
+            "policy_id": "11111111-1111-4111-8111-111111111111",
+            "version": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "canonical-commit-request-v2-empty-evidence",
+      "schema": "canonical-commit-request-v2.schema.json",
+      "valid": true,
+      "data": {
+        "value": {
+          "limit": "synthetic"
+        },
+        "valid_from": "2026-01-05T00:00:00Z",
+        "evidence_refs": [],
+        "source_received_at": "2026-01-05T00:00:00Z",
+        "artifact_created_at": "2026-01-05T00:00:00Z",
+        "assertion_created_at": "2026-01-05T00:00:00Z",
+        "idempotency_key": "synthetic-key-0001"
+      }
+    },
+    {
+      "id": "canonical-commit-request-v1-refuses-empty-evidence",
+      "schema": "canonical-commit-request.schema.json",
+      "valid": false,
+      "data": {
+        "value": {
+          "limit": "synthetic"
+        },
+        "valid_from": "2026-01-05T00:00:00Z",
+        "evidence_refs": [],
+        "source_received_at": "2026-01-05T00:00:00Z",
+        "artifact_created_at": "2026-01-05T00:00:00Z",
+        "assertion_created_at": "2026-01-05T00:00:00Z",
+        "idempotency_key": "synthetic-key-0001"
+      }
+    },
+    {
+      "id": "canonical-commit-request-v2-extra-property",
+      "schema": "canonical-commit-request-v2.schema.json",
+      "valid": false,
+      "data": {
+        "value": {
+          "limit": "synthetic"
+        },
+        "valid_from": "2026-01-05T00:00:00Z",
+        "evidence_refs": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "source_received_at": "2026-01-05T00:00:00Z",
+        "artifact_created_at": "2026-01-05T00:00:00Z",
+        "assertion_created_at": "2026-01-05T00:00:00Z",
+        "idempotency_key": "synthetic-key-0001",
+        "actor": "forged"
+      }
+    },
+    {
+      "id": "canonical-commit-request-v2-missing-required",
+      "schema": "canonical-commit-request-v2.schema.json",
+      "valid": false,
+      "data": {
+        "value": {
+          "limit": "synthetic"
+        },
+        "valid_from": "2026-01-05T00:00:00Z",
+        "evidence_refs": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "source_received_at": "2026-01-05T00:00:00Z",
+        "artifact_created_at": "2026-01-05T00:00:00Z",
+        "assertion_created_at": "2026-01-05T00:00:00Z"
+      }
     }
   ]
 }

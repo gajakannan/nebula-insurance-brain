@@ -11,9 +11,9 @@ rationale: 'Now: Phase A approved 2026-12-27 with approve-phase-a and Phase B ap
   source-authority policy before referred acceptance, without an ordinary-reviewer override. Approved design: coordinator
   around the shipped temporal algorithm, durable byte-bound retry/refusal/referral, independent outbox receipts,
   exact dependencies/lifecycle hooks and actual-role scope-ticket/bootstrap/RLS cutover. No runtime delivered.
-  Phase B amended by run 2026-12-28-1668e166, re-approved 2026-12-28 with approve-phase-b; fresh plan-review precedes feature action.'
+  Phase B amended by run 2026-12-28-1668e166, re-approved 2026-12-28 with approve-phase-b; amended by run 2026-12-28-75fa138e, re-approved 2026-12-28 with approve-phase-b; follow-up plan-review precedes feature action.'
 validation_gate: Phase A/B operator approvals recorded in plan run 2026-12-27-ac7e0cbd; final G5 refresh/publication
-  completed. Phase B rework run 2026-12-28-1668e166 re-approved 2026-12-28. Fresh plan-review READY (or explicitly accepted findings with owner/date) before feature G0; F0010
+  completed. Phase B rework run 2026-12-28-1668e166 re-approved 2026-12-28; second rework run 2026-12-28-75fa138e re-approved 2026-12-28 with approve-phase-b. Fresh plan-review READY (or explicitly accepted findings with owner/date) before feature G0; F0010
   hint/blast receiving obligations remain.
 depends_on:
 - feature:F0002
@@ -61,6 +61,9 @@ notes:
   capability provisioning and command idempotency, closed refusal/referral table, obtainable commit basis, fair cross-tenant
   dispatch, and the neuron document worker cutover assigned to the AI Engineer. Requirements unchanged. Independent
   Security design review precedes migration 0022.'
+- 'Plan run 2026-12-28-75fa138e (second Phase B rework after plan-review 2026-12-28-667ff1ed CONDITIONALLY READY): the changed request becomes
+  canonical-commit-request-v2 with version 1 retained unchanged, and an uncertain commit is settled by resending the same
+  request and key. Requirements unchanged.'
 affects:
 - capability:source-authority-policy
 - capability:canonical-commit-orchestration
@@ -89,6 +92,7 @@ uses_schema:
 - schema:derivation-dependencies-v1
 - schema:lifecycle-record-v1
 - schema:canonical-commit-request
+- schema:canonical-commit-request-v2
 - schema:canonical-commit-response
 - schema:lifecycle-event-v1
 - schema:fact-answer-v1
@@ -110,6 +114,7 @@ story_mappings:
   - schema:derivation-dependencies-v1
   - schema:lifecycle-record-v1
   - schema:canonical-commit-request
+  - schema:canonical-commit-request-v2
   - schema:canonical-commit-response
   - schema:lifecycle-event-v1
   - schema:fact-answer-v1
@@ -132,6 +137,7 @@ story_mappings:
   - schema:derivation-dependencies-v1
   - schema:lifecycle-record-v1
   - schema:canonical-commit-request
+  - schema:canonical-commit-request-v2
   - schema:canonical-commit-response
   - schema:lifecycle-event-v1
   - schema:fact-answer-v1
@@ -155,6 +161,7 @@ story_mappings:
   - schema:derivation-dependencies-v1
   - schema:lifecycle-record-v1
   - schema:canonical-commit-request
+  - schema:canonical-commit-request-v2
   - schema:canonical-commit-response
   - schema:lifecycle-event-v1
   - schema:fact-answer-v1
@@ -178,6 +185,7 @@ story_mappings:
   - schema:derivation-dependencies-v1
   - schema:lifecycle-record-v1
   - schema:canonical-commit-request
+  - schema:canonical-commit-request-v2
   - schema:canonical-commit-response
   - schema:lifecycle-event-v1
   - schema:fact-answer-v1
@@ -201,6 +209,7 @@ story_mappings:
   - schema:derivation-dependencies-v1
   - schema:lifecycle-record-v1
   - schema:canonical-commit-request
+  - schema:canonical-commit-request-v2
   - schema:canonical-commit-response
   - schema:lifecycle-event-v1
   - schema:fact-answer-v1
@@ -223,6 +232,7 @@ story_mappings:
   - schema:derivation-dependencies-v1
   - schema:lifecycle-record-v1
   - schema:canonical-commit-request
+  - schema:canonical-commit-request-v2
   - schema:canonical-commit-response
   - schema:lifecycle-event-v1
   - schema:fact-answer-v1
@@ -244,6 +254,7 @@ story_mappings:
   - schema:derivation-dependencies-v1
   - schema:lifecycle-record-v1
   - schema:canonical-commit-request
+  - schema:canonical-commit-request-v2
   - schema:canonical-commit-response
   - schema:lifecycle-event-v1
   - schema:fact-answer-v1
@@ -265,6 +276,7 @@ story_mappings:
   - schema:derivation-dependencies-v1
   - schema:lifecycle-record-v1
   - schema:canonical-commit-request
+  - schema:canonical-commit-request-v2
   - schema:canonical-commit-response
   - schema:lifecycle-event-v1
   - schema:fact-answer-v1
@@ -286,6 +298,7 @@ story_mappings:
   - schema:derivation-dependencies-v1
   - schema:lifecycle-record-v1
   - schema:canonical-commit-request
+  - schema:canonical-commit-request-v2
   - schema:canonical-commit-response
   - schema:lifecycle-event-v1
   - schema:fact-answer-v1
@@ -308,6 +321,7 @@ story_mappings:
   - schema:derivation-dependencies-v1
   - schema:lifecycle-record-v1
   - schema:canonical-commit-request
+  - schema:canonical-commit-request-v2
   - schema:canonical-commit-response
   - schema:lifecycle-event-v1
   - schema:fact-answer-v1

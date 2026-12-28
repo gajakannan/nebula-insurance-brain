@@ -1,6 +1,6 @@
 # F0018 — Getting started
 
-**Status:** Phase A approved (run `2026-12-27-ac7e0cbd`); Phase B amended by run `2026-12-28-1668e166`, re-approved by operator `approve-phase-b` on 2026-12-28. No implementation is delivered here. A fresh plan-review precedes the feature action.
+**Status:** Phase A approved (run `2026-12-27-ac7e0cbd`); Phase B amended by run `2026-12-28-1668e166`, re-approved by operator `approve-phase-b` on 2026-12-28, and by run `2026-12-28-75fa138e`, re-approved by operator `approve-phase-b` on 2026-12-28. No implementation is delivered here. A fresh plan-review precedes the feature action.
 
 ## Planning entry
 
@@ -13,7 +13,7 @@ NEBULA_PRODUCT_ROOT=/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain
 Pass that absolute path explicitly to every product-aware framework script. Resume the same run with:
 
 ```bash
-python3 agents/scripts/resume-brief.py --product-root /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain --run-id 2026-12-28-1668e166
+python3 agents/scripts/resume-brief.py --product-root /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain --run-id 2026-12-28-75fa138e
 python3 agents/scripts/project_context.py --product-root /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain --action plan
 ```
 

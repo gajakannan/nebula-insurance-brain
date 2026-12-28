@@ -1,0 +1,163 @@
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:3:## Status
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:23:## Context
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:54:## Decision
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:56:### D1. A versioned temporal contract on the existing row; legacy stays legacy
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:73:### D2. Per-bound precision and zone
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:89:### D3. End states, and an unknown end inside the exclusion
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:108:### D4. Attestation from F0004 date selections, never from clocks
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:130:### D5. The §109.2 algorithm with close-only immutability
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:158:### D6. Concurrency and relationships
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:164:### D7. Envelope backstop
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:173:### D8. Guards: start basis and information state
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:187:Each refusal is audited as a commit refusal and writes no fact row. F0018 later routes refusals to review and adds §54 source authority.
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:189:*Feature G0 note (run `2026-11-17-1a4ae2f0`, 2026-11-17):* the refusal is audited through the existing F0002 durable decision, with `operation_outcome = failed`, and its reason code is returned as the 422 problem `code`. The AuthX decision record has no business-reason field, so durable persistence of the reason code per refusal moves to F0018 together with review routing.
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:191:### D9. Reads
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:209:### D10. Temporal kind is reserved, not activated
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:218:## Alternatives Considered
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:227:| Database-enforced guards | Cross-row triggers on every insert duplicate the service logic under the same lock and add little. The structural invariants (D2, D3, D5, D7) are what the database enforces. |
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:229:## Consequences
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:234:- **F0018**: routes refusals to review and adds source authority. No new table needs RLS; `canonical_fact_version` and `canonical_fact_change` are already in the inventory.
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:245:## Proof Gates Before Acceptance
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:260:## Amendment pointer (proposed 2026-11-29; accepted 2026-12-07)
+planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md:264:## References
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:3:## Status
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:18:## Context
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:22:## Decision Drivers
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:29:## Decision
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:31:### D1. Reason table
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:51:### D2. Review decision for `corrected` and `retracted`
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:59:4. **Content binding (plan-review H-AR3).** For `corrected` the service resolves the decision's corrected assertion and its immutable `corrected_value` (`ReviewDecisionRow.corrected_assertion_id`/`corrected_value`), normalizes it through the same answer policy that canonicalizes the proposal (`CanonicalCommitService._canonical_value`), and compares the whole normalized answer — typed value, information state and searched scope — to the proposal's under the existing `_same_answer` semantics. The result is `reviewed_answer_matches`. A mismatch (same action, same slot and same state but a different value or a different searched scope) is refused `correction_content_mismatch` and writes nothing. An unresolvable or valueless corrected assertion is `review_decision_invalid`. The caller never supplies the reviewed value; the server derives it. For `retracted` there is no reviewed replacement: the successor's `NOT_STATED`/`NOT_FOUND` state and searched scope are the caller's, validated by the F0007 scope rules, and are not review-bound (F0018 supplies the scope in its orchestration).
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:61:Otherwise: `review_decision_required` (absent) or `review_decision_invalid` (present but failing 1–3 or unresolvable in 4). Refusal precedence inside the decision stage: required, invalid, action mismatch (`change_reason_decision_mismatch`), content mismatch (`correction_content_mismatch`). The service never creates the decision; review-to-commit orchestration is F0018. The review decision does not confer commit authority; the caller still needs `fact_slot:commit`.
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:63:### D3. Reason-aware information-state guard (amends ADR-0078 D8)
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:79:### D3a. Temporal kinds, ETERNAL included (plan-review BC-01)
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:83:For a current `PRESENT` ETERNAL version (ADR-0081 D7, valid `(,)`, NULL bound columns) a reviewed `corrected` or `retracted` commit that passes the policy replaces it whole in recorded time: the predecessor's recorded interval closes and the successor is inserted with the same `(,)` valid range, kind `ETERNAL`, NULL bounds and the new state, so `ck_cfv_v1_kind_shape` and the exclusion constraint hold. Rule R is trivially satisfied because the range is fixed. A changed answer without a reviewed `corrected`/`retracted` reason keeps `eternal_conflict`. "Changed" is the server-derived `answer_changed` input (D1), computed with the existing `_same_answer` semantics against every overlapping current version; it is distinct from the `end_revision` flag, which is false for ETERNAL (no end changes). An unchanged ETERNAL answer replaces the current version whole exactly as shipped (ADR-0081 D7), with any reason. Fixtures C17 (changed, refused) and C21 (otherwise identical, unchanged, allowed) prove the pair. STATE and EVENT versions follow D3 unchanged; an EVENT retraction copies its single bounded period. Per-member MULTI slots remain independent.
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:85:### D4. Reads after a retraction
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:89:### D4a. Source closure for copied attestation (plan-review H-AR2)
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:97:### D5. Change-history reader
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:101:### D6. Storage and migration
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:107:### D7. Four-event lifecycle vocabulary (ADR-0043 rule 2)
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:109:`lifecycle-event/v1` is an F0011 schema discriminated by `event_type`: `SOURCE_WITHDRAWN`, `CANONICAL_RETRACTED`, `ACCESS_REVOKED`, `AUTHORIZED_DELETION`. A pure validator `brain_domain.lifecycle.validate_event` checks type-specific fields and refuses substitution with `lifecycle_event_substitution` (for example a deletion carrying `change_reason=retracted`, or a retraction whose evidence content is deleted). Effects matrix:
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:113:| `SOURCE_WITHDRAWN` | Kept; marked withdrawn | None changed; affected version ids identified for review | Identified, not invalidated | Unchanged until a reviewed retraction |
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:116:| `AUTHORIZED_DELETION` | Removed or tombstoned (ADR-0043 rule 3) | Per F0018 dependency inventory; never a retraction | Per F0018 | Per F0018/F0026 |
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:118:F0010 delivers the vocabulary, schema, validator and the CANONICAL_RETRACTED commit only. F0018 records the other three; F0026 proves deletion and restore.
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:120:### D8. Policy contract
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:124:## Consequences
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:126:- F0018 routes refusals and review decisions into the commit and records the other three events; its source-authority policy composes with D1.
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:131:## Proof Gates Before Acceptance
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:144:## References
+planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md:148:## Implementation proof refresh — 2026-12-07 (accepted)
+planning-mds/domain/glossary.md:5:## Purpose
+planning-mds/domain/glossary.md:13:## Semantic Kernel Entities
+planning-mds/domain/glossary.md:15:### Tenant
+planning-mds/domain/glossary.md:20:### Workspace
+planning-mds/domain/glossary.md:24:### Knowledge Base
+planning-mds/domain/glossary.md:28:### Principal
+planning-mds/domain/glossary.md:33:### Source Document
+planning-mds/domain/glossary.md:37:### Document Version
+planning-mds/domain/glossary.md:41:### Content Artifact
+planning-mds/domain/glossary.md:46:### Content Block
+planning-mds/domain/glossary.md:50:### Document Profile
+planning-mds/domain/glossary.md:54:### Document Classification Assertion
+planning-mds/domain/glossary.md:58:### Profile Selection
+planning-mds/domain/glossary.md:62:### Extraction Profile
+planning-mds/domain/glossary.md:66:### Semantic Interpretation Run
+planning-mds/domain/glossary.md:70:### Interpretation Basis
+planning-mds/domain/glossary.md:74:### Assertion
+planning-mds/domain/glossary.md:78:### Entity
+planning-mds/domain/glossary.md:82:### FactSlot
+planning-mds/domain/glossary.md:87:### Predicate Key
+planning-mds/domain/glossary.md:91:### FactSlot Qualifier
+planning-mds/domain/glossary.md:95:### FactSlot Member
+planning-mds/domain/glossary.md:99:### Fact Answer
+planning-mds/domain/glossary.md:103:### Canonical Fact Version
+planning-mds/domain/glossary.md:107:### Canonical Relationship Version
+planning-mds/domain/glossary.md:111:### Derivation
+planning-mds/domain/glossary.md:115:### Review Item
+planning-mds/domain/glossary.md:119:### Review Batch
+planning-mds/domain/glossary.md:123:### Review Panel
+planning-mds/domain/glossary.md:127:### Review Decision
+planning-mds/domain/glossary.md:131:### Evidence Locator
+planning-mds/domain/glossary.md:135:### Evidence Precision
+planning-mds/domain/glossary.md:139:### Learning Candidate
+planning-mds/domain/glossary.md:143:### Conversation
+planning-mds/domain/glossary.md:147:### Audit Event
+planning-mds/domain/glossary.md:151:### Outbox Event
+planning-mds/domain/glossary.md:155:## Insurance Core Entities (v0.1 General Liability slice)
+planning-mds/domain/glossary.md:157:### Account
+planning-mds/domain/glossary.md:163:### Party
+planning-mds/domain/glossary.md:167:### Organization Hierarchy
+planning-mds/domain/glossary.md:171:### Ownership Interest
+planning-mds/domain/glossary.md:175:### Parent Account
+planning-mds/domain/glossary.md:179:### Account 360
+planning-mds/domain/glossary.md:184:### Program
+planning-mds/domain/glossary.md:188:### Insured
+planning-mds/domain/glossary.md:192:### Policy
+planning-mds/domain/glossary.md:196:### Policy Term
+planning-mds/domain/glossary.md:200:### Endorsement
+planning-mds/domain/glossary.md:204:### Coverage
+planning-mds/domain/glossary.md:208:### Coverage Form
+planning-mds/domain/glossary.md:212:### Limit
+planning-mds/domain/glossary.md:216:### Deductible
+planning-mds/domain/glossary.md:220:## Terms
+planning-mds/domain/glossary.md:222:### Valid Time
+planning-mds/domain/glossary.md:226:### Recorded Time
+planning-mds/domain/glossary.md:230:### Fact Mode
+planning-mds/domain/glossary.md:234:### Parse Once
+planning-mds/domain/glossary.md:238:### Projection
+planning-mds/domain/glossary.md:242:### Promotion
+planning-mds/domain/glossary.md:246:### Golden Corpus
+planning-mds/domain/glossary.md:250:### Loss Run
+planning-mds/domain/glossary.md:256:## Genericness-Blocked Terms
+planning-mds/domain/glossary.md:280:## Neurosymbolic assessment vocabulary (F0065)
+planning-mds/domain/glossary.md:286:| Neurosymbolic processing | Neural interpretation and explicit symbolic representations/rules participate in one governed workflow | EX-GL-001: model extracts the limit; accepted typed facts feed a deterministic rule | F0015/F0016/F0018/F0065 |
+planning-mds/domain/glossary.md:299:## Ontology release vocabulary (proposed ADR-0045 contract)
+planning-mds/domain/glossary.md:318:## Commercial P&C teaching refinements (proposed)
+planning-mds/domain/glossary.md:339:## F0002 identity and authorization refinements (proposed design)
+planning-mds/domain/glossary.md:343:### Tenant entity identity
+planning-mds/domain/glossary.md:346:### Membership
+planning-mds/domain/glossary.md:349:### Resource scope
+planning-mds/domain/glossary.md:352:### Resource envelope
+planning-mds/domain/glossary.md:355:### Delegation
+planning-mds/domain/glossary.md:358:### Authorization context
+planning-mds/domain/glossary.md:361:### Authorization decision
+planning-mds/domain/glossary.md:364:### Authentication failure event
+planning-mds/domain/glossary.md:367:## Statements, time, and automated governance (ADR-0063 to ADR-0069)
+planning-mds/domain/glossary.md:400:## F0004 content contract refinements
+planning-mds/domain/glossary.md:414:## F0006 assertion contract refinements (proposed design)
+planning-mds/domain/glossary.md:426:## Governed evidence retrieval
+planning-mds/domain/glossary.md:430:### Evidence block
+planning-mds/domain/glossary.md:434:### Evidence context
+planning-mds/domain/glossary.md:438:### Retrieval execution basis
+planning-mds/domain/glossary.md:442:### Retrieval mode
+planning-mds/domain/glossary.md:446:### Projection compatibility
+planning-mds/domain/glossary.md:450:### Bridge evidence
+planning-mds/domain/glossary.md:454:## Requirement-ownership decisions (2026-11-08, proposed)
+planning-mds/domain/glossary.md:458:### Information state
+planning-mds/domain/glossary.md:462:### Package completeness
+planning-mds/domain/glossary.md:466:### Qualified money
+planning-mds/domain/glossary.md:470:### Scoped identifier
+planning-mds/domain/glossary.md:474:### Source authority policy
+planning-mds/domain/glossary.md:476:A versioned rule set keyed by tenant, domain, FactSlot predicate, business context and effective interval that classifies each source family as authoritative, advisory or requested terms. It decides which assertion may become canonical; it never discards the others (EX-OWN-001; ADR-0038; F0018/F0024).
+planning-mds/domain/glossary.md:478:### Requested terms
+planning-mds/domain/glossary.md:482:### Deletion tombstone
+planning-mds/domain/glossary.md:484:The record left when an authorized deletion removes content: it keeps identity and audit but not the content, and a restore re-applies it before restored data becomes readable (EX-OWN-004; ADR-0043; F0018/F0026).
+planning-mds/domain/glossary.md:486:### Constrained policy question
+planning-mds/domain/glossary.md:491:## F0009 provenance refinements (Phase B approved)
+planning-mds/domain/glossary.md:493:### Provenance Explanation
+planning-mds/domain/glossary.md:498:### Learning Candidate Reservation
+planning-mds/domain/glossary.md:503:### Refused Review Submission
+planning-mds/domain/glossary.md:508:## F0010 change-semantics refinements (Phase B)
+planning-mds/domain/glossary.md:510:### Change Reason
+planning-mds/domain/glossary.md:514:### Canonical Retraction
+planning-mds/domain/glossary.md:518:### Lifecycle Event
+planning-mds/domain/glossary.md:522:## F0018 proposed commit-boundary refinements
+planning-mds/domain/glossary.md:524:### Source-family attestation
+planning-mds/domain/glossary.md:526:A separate explicit authorized operator record binding an exact immutable source/document version to its source family and business context, with owner, actor/time and approval reference. Document classification or confidence cannot create it. Current validity and read authority are checked at commit; revocation appends an event. F0018-S0001/S0002, proposed ADR-0086; [source-attestation/v1](../schemas/source-attestation-v1.schema.json), [EX-COMMIT-001](../features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md#ex-commit-001--requested-versus-issued).
+planning-mds/domain/glossary.md:528:### Source policy activation
+planning-mds/domain/glossary.md:530:The separate operator decision that makes one approved source-authority release apply to new commits. Releasing a policy does not activate it. Activation, replacement, rollback and deactivation are append-only events and never change accepted facts. F0018-S0001, proposed ADR-0086; [commit design](../features/F0018-canonical-commit-service-and-action-authorization/commit-design.md#policy-activation).
+planning-mds/domain/glossary.md:532:### Canonical commit attempt and referral
+planning-mds/domain/glossary.md:534:An attributed payload-bound attempt and append-only outcome record, separate from an accepted semantic commit. A referral retains an authorized non-acceptance reason for review; an ordinary review never overrides missing/conflicting source authority. A matching approved and activated policy and fresh authorization are required for later acceptance. A referral is identified by the proposal's content, not its idempotency key, and closes when the proposal is accepted, corrected or rejected. F0018-S0003–S0005, [outcome contract](../schemas/canonical-commit-outcome-v1.schema.json), [EX-COMMIT-003](../features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md#ex-commit-003--failure-refusal-and-replay).
+planning-mds/domain/glossary.md:536:### Consumer delivery receipt
+planning-mds/domain/glossary.md:538:A durable idempotent acknowledgement of an exact immutable outbox event for a named consumer/version/rebuild generation. One consumer's watermark does not consume another's work. F0018 supplies an identifier-only receiver; it is not an AGE/vector business projection. F0018-S0006, [event contract](../schemas/semantic-commit-event-v1.schema.json), [EX-COMMIT-004](../features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md#ex-commit-004--interrupted-projection-delivery).
+planning-mds/domain/glossary.md:540:### Exact derivation dependency
+planning-mds/domain/glossary.md:542:An immutable link from an existing accepted result to exact accepted input version/slot IDs and rule/version/decision evidence. Current access inherits all restrictions; unavailable producers remain explicitly unsupported. F0018-S0007, [dependency contract](../schemas/derivation-dependencies-v1.schema.json), [EX-COMMIT-005](../features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md#ex-commit-005--exact-derivation-basis). Automatic invalidation is F0056; assessment producer/interaction is F0065.

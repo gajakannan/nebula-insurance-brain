@@ -1,0 +1,85 @@
+                follow_up=match.group("followup").strip() if match.group("followup") else None,
+                raw=match.group(0).strip(),
+            )
+        )
+    return recs
+
+
+VERDICT_LINE_RE = re.compile(r"^\s*\*{0,2}Result\*{0,2}:\s*(?P<verdict>.+?)\s*$", re.IGNORECASE | re.MULTILINE)
+
+
+def extract_verdict(content: str) -> str | None:
+    """Find the first `Result: <verdict>` line in a role report."""
+    match = VERDICT_LINE_RE.search(content)
+    if not match:
+        return None
+    return match.group("verdict").strip()
+
+
+# --------------------------------------------------------------------------- #
+# Secret-pattern scanning
+# --------------------------------------------------------------------------- #
+
+
+def compile_regex_class(entry: dict[str, Any]) -> re.Pattern[str]:
+    flags = 0
+    for name in entry.get("flags", []):
+        flags |= REGEX_FLAG_NAMES.get(name, 0)
+    return re.compile(entry["pattern"], flags)
+
+
+@dataclass
+class SecretScanner:
+    regex_classes: dict[str, re.Pattern[str]]
+    scanners: dict[str, dict[str, Any]]
+    anchor_patterns: dict[str, re.Pattern[str]]
+
+
+def build_secret_scanner(patterns: dict[str, Any]) -> SecretScanner:
+    regex_classes: dict[str, re.Pattern[str]] = {}
+    scanners: dict[str, dict[str, Any]] = {}
+    anchors: dict[str, re.Pattern[str]] = {}
+    for name, entry in patterns.items():
+        if not isinstance(entry, dict):
+            continue
+        if entry.get("type") == "regex":
+            regex_classes[name] = compile_regex_class(entry)
+        elif entry.get("type") == "multi_line_scanner":
+            scanners[name] = entry
+            anchors[name] = re.compile(entry["anchor_regex"], re.MULTILINE)
+    return SecretScanner(regex_classes=regex_classes, scanners=scanners, anchor_patterns=anchors)
+
+
+def record_scanning_surface(record: dict[str, Any]) -> str:
+    """Per §13: command + newline + each artifacts entry on its own line."""
+    parts: list[str] = [str(record.get("command", ""))]
+    artifacts = record.get("artifacts") or []
+    if isinstance(artifacts, list):
+        for artifact in artifacts:
+            parts.append(str(artifact))
+    return "\n".join(parts) + "\n"
+
+
+def scan_secrets_in_records(
+    scanner: SecretScanner,
+    records: list[tuple[int, dict[str, Any], str]],
+) -> list[tuple[int, str, str]]:
+    """Returns list of (line_number, class_name, message).
+
+    Each tuple represents one violation. Multi-line scanner attribution rules
+    follow §13: violation belongs to the first record in the window whose
+    surface produced the secondary-class match; overlapping windows do not
+    re-fire the same scanner against the same trigger record.
+    """
+    violations: list[tuple[int, str, str]] = []
+
+    # Single-line regex pass per record.
+    for line_no, _record, surface in records:
+        for class_name, regex in scanner.regex_classes.items():
+            if regex.search(surface):
+                violations.append(
+                    (line_no, class_name, f"matched secret class {class_name}")
+                )
+
+    # Multi-line scanner pass.
+    for class_name, entry in scanner.scanners.items():

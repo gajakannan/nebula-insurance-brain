@@ -1,0 +1,17 @@
+rg: scripts/contracts/build.py: No such file or directory (os error 2)
+rg: scripts/contracts/bundle.py: No such file or directory (os error 2)
+rg: scripts/contracts/check_contracts.py: No such file or directory (os error 2)
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:28:| 1 | Explicit source inventory, immutable offline bundle and wire profiles | S0001 | Source closure, keyword/profile checks, hash/identity corruption refusal |
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:138:3. Construct one immutable bundle and validator cache only after complete success.
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:353:| 200 | Existing fact/content/read or validity-unknown response; no changed payload |
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:421:The only new carriers are immutable bundle/resource/metadata/check artifacts;
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:425:diagrams remain applicable. Cache immutable compiled validators in-process by
+scripts/contracts/generate.py:109:            raise ValueError("OpenAPI-only identity/disposition mismatch")
+scripts/contracts/generate.py:315:        digest = hashlib.sha256(raw).hexdigest()
+scripts/contracts/generate.py:316:        if digest != resource["source_sha256_at_design"]:
+scripts/contracts/generate.py:318:                f"Released identity changed: {resource['name']}; publish a new identity/version"
+scripts/contracts/generate.py:332:                "sha256": digest,
+scripts/contracts/generate.py:353:            raise ValueError(f"Build tool must be pinned: {package}")
+scripts/contracts/generate.py:485:                    "bundle_digest": hashlib.sha256(
+planning-mds/features/archive/F0011-json-schema-contract-system/F0011-S0001-resolve-versioned-offline-contracts.md:26:- [x] **F0011-S0001-AC1:** Every contract in the Phase B inventory declares JSON Schema Draft 2020-12, a unique immutable identity and an explicit version; the bundle resolves both local fragments and declared inter-schema references without network access.
+planning-mds/features/archive/F0011-json-schema-contract-system/F0011-S0001-resolve-versioned-offline-contracts.md:32:- [x] **F0011-S0001-AC7:** The same pinned bundle produces the same schema identities and reference closure in a fresh process and an installed distribution outside the repository. Planning-only paths are not required at runtime. Artifact publication records version and check evidence; no business audit/timeline event applies to read-only validation.

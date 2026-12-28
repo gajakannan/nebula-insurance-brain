@@ -1,0 +1,357 @@
+# F0018 — Canonical commit service + action authorization and policy-version audit
+
+**Status:** Planned — Phase A approved; Phase B amended by plan run `2026-12-28-1668e166` after plan-review `2026-12-28-6df3cc9a`, re-approved by operator `approve-phase-b` on 2026-12-28
+**Phase:** v0.1B
+**Roadmap:** Now (per the current roadmap; reserved-header drift reconciled 2026-12-27)
+
+## Overview
+
+The canonical commit service is the only write path to truth, with action authorization, source-authority evaluation, policy-version audit, transactional outbox, and projection delivery (sections 66, 107.1, 109).
+
+Source: `planning-mds/architecture/master-blueprint.md` section 95 (epic roadmap) and section 115.3 (sequencing). Governing ADRs: [ADR-0002](../../architecture/decisions/ADR-0002-postgresql-is-the-authoritative-runtime-store.md), [ADR-0028](../../architecture/decisions/ADR-0028-temporal-owns-execution-brain-owns-semantic-state.md), [ADR-0041](../../architecture/decisions/ADR-0041-atomic-semantic-commit-and-projection-delivery.md), [ADR-0050](../../architecture/decisions/ADR-0050-native-policy-evaluation-and-resource-scope.md).
+
+## Requirement-ownership amendment (2026-11-08)
+
+The 2026-11-08 review of the master blueprint against the feature portfolio assigned these requirements to this feature (master blueprint section 106.3). Carry them into the PRD and stories when the feature is planned; the feature status is unchanged.
+
+- **Dependencies:** F0002, F0007, F0008, F0009, F0010, F0011 (previously F0001).
+- Own the ADR-0038 SourceAuthorityPolicy - versioned rules keyed by tenant, domain, FactSlot predicate, business context and effective interval; evaluated at commit and recorded in the audit. No applicable rule routes to review. The initial GL policy is operator-approved.
+- Phase B settles the ADR-0042 authorization envelope and the PostgreSQL row-security pattern for tenant-owned tables, tested under the real application and worker roles (F0026 proves isolation).
+- Carry master blueprint 88 hooks - outbox events reserve AGE projection IDs (F0034 implements) and the commit records derivation dependencies for derived results. Record ADR-0043 deletion and revocation events with tombstones.
+
+## F0008 handoffs (recorded 2026-11-18, remediation run `2026-11-18-bce4909b`)
+
+F0008 closed with two obligations assigned to F0018. Plan them in F0018 Phase A.
+
+1. **SEC-F8-02 — non-superuser application role.** Locally and in CI the API connects as `brain`, a superuser, which can set `session_replication_role = replica` and skip the ADR-0078 D5 immutability triggers. F0018 introduces the application role (with RLS) under which those triggers must hold. Owner: Architect + DevOps. Severity Low, operator-accepted at F0008 G4.
+2. **Durable refusal reason codes.** F0008 returns each temporal refusal as a 422 `code` and audits it as a `failed` authorization decision, but the AuthX decision record has no business-reason field. F0018 persists the reason per refusal together with routing refusals to review (ADR-0078 D8 note).
+
+## Shipped contract carry-in: ADR-0077/ADR-0078 (2026-11-21)
+
+F0007 and F0008 shipped [ADR-0077](../../architecture/decisions/ADR-0077-factslot-identity-and-typed-answer-carriers.md) (FactSlot identity, `fact-answer/v1`) and [ADR-0078](../../architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md) (`fact-temporal/v1`, close-only versions). Both are Accepted. The handoffs below come from those records' Consequences sections. Bind Phase B to the as-built contract (master blueprint sections 13 and 14, "As built"), not to the original sketch. The feature status is unchanged.
+
+- RLS for `fact_slot` and `fact_slot_qualifier` is handed here (ADR-0077 D8). `canonical_fact_version` and `canonical_fact_change` are already in the RLS inventory (ADR-0078).
+- SourceAuthorityPolicy (ADR-0038) keys on the stored predicate key, and slot restrictions are re-derived when later evidence arrives (ADR-0077 consequences).
+- The F0008 handoffs above (SEC-F8-02 application role; durable refusal reason codes) remain.
+
+## Documents
+
+- [PRD.md](PRD.md) — finalized Phase A requirements; Q1/Q2 confirmed; Phase A approved with `approve-phase-a`, Phase B with `approve-phase-b`.
+- [personas.md](personas.md) — six reused personas, no new grants.
+- [acceptance-criteria-checklist.md](acceptance-criteria-checklist.md) — all 70 ACs and later proof obligations.
+- [STATUS.md](STATUS.md) — all ten stories Not Started; planning state and required roles, no implementation signoffs.
+- [GETTING-STARTED.md](GETTING-STARTED.md) — context, carry-ins and same-run resume.
+
+Q1 requires separate explicit authorized operator source attestation; Q2 requires a matching approved policy before referred acceptance, without ordinary-review override. The Phase B design is in [feature-assembly-plan.md](feature-assembly-plan.md), [commit-design.md](commit-design.md), [database-boundaries.md](database-boundaries.md) and [contract-inventory.yaml](contract-inventory.yaml). The dated amendments above remain governing inputs.
+
+## Stories
+
+| ID | Title | ACs | Status |
+|---|---|---|---|
+| [F0018-S0001](F0018-S0001-release-and-apply-source-authority-policy.md) | Release and apply source-authority policy | 7 | Not Started |
+| [F0018-S0002](F0018-S0002-enforce-current-authority-at-canonical-commit.md) | Enforce current authority at canonical commit | 7 | Not Started |
+| [F0018-S0003](F0018-S0003-revalidate-reviewed-proposals-before-acceptance.md) | Revalidate reviewed proposals before acceptance | 7 | Not Started |
+| [F0018-S0004](F0018-S0004-persist-refusal-reasons-and-review-referrals.md) | Persist refusal reasons and review referrals | 7 | Not Started |
+| [F0018-S0005](F0018-S0005-commit-atomically-under-retry-and-concurrency.md) | Commit atomically under retry and concurrency | 7 | Not Started |
+| [F0018-S0006](F0018-S0006-deliver-rebuildable-projections-from-outbox.md) | Deliver rebuildable projections from the outbox | 7 | Not Started |
+| [F0018-S0007](F0018-S0007-retain-exact-derivation-dependencies.md) | Retain exact derivation dependencies | 7 | Not Started |
+| [F0018-S0008](F0018-S0008-record-distinct-lifecycle-events-and-tombstones.md) | Record distinct lifecycle events and tombstones | 7 | Not Started |
+| [F0018-S0009](F0018-S0009-enforce-database-isolation-with-runtime-roles.md) | Enforce database isolation with runtime roles | 7 | Not Started |
+| [F0018-S0010](F0018-S0010-prove-compatible-canonical-commit-delivery.md) | Prove compatible canonical commit delivery | 7 | Not Started |
+
+**Total Stories:** 10 (70 ACs; all Not Started)
+
+## Docling-Graph scope amendment (2026-09-15) — withdrawn 2026-11-08
+
+> **Withdrawn 2026-11-08.** The operator Rejected [ADR-0060](../../architecture/decisions/ADR-0060-docling-graph-document-pipeline-orchestration.md). Requirements below that are specific to Docling-Graph (templates, compiled Graph configuration, run-owned extraction graphs, upstream chunk/item provenance, Graph quality gates) no longer apply. Pipeline-neutral requirements (checkpoint before model, zero-reconversion reuse, honest evidence precision, idempotent authorized commit, isolation from canonical tables) still apply to the direct-baseline pipeline. The text is kept as history.
+
+[ADR-0060](../../architecture/decisions/ADR-0060-docling-graph-document-pipeline-orchestration.md) governed this planned work until the operator Rejected it on 2026-11-08; see the withdrawal note above.
+
+- Exercise duplicate upstream outputs and activity/job retries through canonical commit idempotency. Extraction graph writes, local deduplication, and upstream schema validation cannot bypass review, authorization, or bitemporal integrity.
+
+## F0010 receiving obligations (2026-12-07 remediation)
+
+Before F0018's feature action, PM runs a fresh plan-review of its approved plan; Architect runs `hint.py` and `blast.py` before the first code edit. These correct the F0010 process deviations recorded in original closeout `2026-11-30-119eb5ab`. Owner: PM + Architect; gate: F0018 G0.
+
+Consume the shipped reason policy and decision-action/content binding, including copied full temporal metadata for reviewed missing answers; do not redefine the change/lifecycle vocabulary. History actor attribution comes from durable original commit audit metadata. `brain_contracts.lifecycle.validate_event` validates lifecycle payloads above the domain; `brain_domain.lifecycle` holds pure vocabulary only.
+
+The original low recommendations CR-L1 (unused retraction source access), CR-L2 (unbounded review-decision scan) and CR-L3 (reverse schema dependency) are addressed in F0010 remediation `2026-12-07-f3dec3e8`; the operator approved that remediation and accepted ADR-0083 on 2026-12-07. They are not additional F0018 implementation scope. Review-to-commit orchestration, source authority, RLS, event recording and tombstones remain F0018 scope.
+
+## Phase B architecture (approved design)
+
+- [Assembly plan](feature-assembly-plan.md) — six build steps, exact file/AC/mutation proof mapping.
+- [Commit design](commit-design.md) — policy/attestation, current authorization, retry/referral, delivery and lifecycle flows.
+- [Database boundaries](database-boundaries.md) — exhaustive existing/new-table inventory, roles, scope tickets, bootstrap and cutover.
+- [Contract inventory](contract-inventory.yaml) and [synthetic structural cases](contract-examples.json).
+
+```mermaid
+flowchart LR
+  API[Existing API / explicit service caller] --> AUTH[Current authorization facade]
+  OP[Verified operator] --> POL[Policy and source attestation]
+  AUTH --> CO[Commit coordinator]
+  POL --> CO
+  CO --> TEMP[Existing temporal placement]
+  CO --> DEP[Exact dependencies / lifecycle hooks]
+  TEMP --> DB[(PostgreSQL transaction)]
+  DEP --> DB
+  DB --> OUT[Outbox delivery / receiver receipt]
+```
+
+```mermaid
+erDiagram
+  SOURCE_AUTHORITY_RELEASE ||--o{ COMMIT_SOURCE_BASIS : governs
+  SOURCE_ATTESTATION }o--o{ COMMIT_SOURCE_BASIS : supports
+  COMMIT_ATTEMPT ||--|{ COMMIT_ATTEMPT_EVENT : records
+  COMMIT_ATTEMPT_EVENT }o--o| CANONICAL_COMMIT : accepts
+  CANONICAL_COMMIT ||--o{ OUTBOX_EVENT : publishes
+  OUTBOX_EVENT ||--o{ OUTBOX_DELIVERY : delivers
+  OUTBOX_DELIVERY ||--o| PROJECTION_RECEIPT : acknowledges
+  CANONICAL_COMMIT ||--o{ DERIVATION_RECORD : anchors
+  DERIVATION_RECORD ||--|{ DERIVATION_INPUT : uses
+  LIFECYCLE_RECORD ||--o{ SOURCE_TOMBSTONE : restricts
+```
+
+```text
+policy + attested document version -> commit source basis
+attempt -> append-only outcome -> canonical commit -> event -> delivery/receipt
+                                 -> exact derivation input versions
+lifecycle record -> content-free tombstone -> current access restriction
+```
+
+These are proposed logical relationships, not deployed tables. Existing C4 context/container topology is retained; the component diagram adds in-process boundaries only.
+# F0018 — Canonical commit service + action authorization and policy-version audit — Status
+
+**Overall Status:** Draft
+**Last Updated:** 2026-12-28
+**Planning Run:** `2026-12-28-1668e166` (Phase B rework; original run `2026-12-27-ac7e0cbd`)
+**Phase A:** APPROVED — G1/G2 PASS; operator G3 token `approve-phase-a` on 2026-12-27; ten stories / 70 ACs, Q1/Q2 confirmed.
+**Phase B:** APPROVED — operator exact token `approve-phase-b` on 2026-12-27, after green G4 and all seven G5 pre-approval operations. Final graph refresh/publication is recorded by this run’s gate-state.json and manifest; no implementation signoff is implied.
+**Phase B rework:** plan-review `2026-12-28-6df3cc9a` returned NOT READY (4 High, 5 Medium, 1 Low). Run `2026-12-28-1668e166` repairs all ten findings; re-approved by operator `approve-phase-b` on 2026-12-28. A fresh plan-review and the independent Security design review are still outstanding. Requirements and all 70 ACs are unchanged.
+**Implementation:** Not started; requires approved plan and fresh plan-review.
+
+## Story Checklist
+
+| Story | Title | Status |
+|---|---|---|
+| F0018-S0001 | Release and apply source-authority policy | Not Started |
+| F0018-S0002 | Enforce current authority at canonical commit | Not Started |
+| F0018-S0003 | Revalidate reviewed proposals before acceptance | Not Started |
+| F0018-S0004 | Persist refusal reasons and review referrals | Not Started |
+| F0018-S0005 | Commit atomically under retry and concurrency | Not Started |
+| F0018-S0006 | Deliver rebuildable projections from the outbox | Not Started |
+| F0018-S0007 | Retain exact derivation dependencies | Not Started |
+| F0018-S0008 | Record distinct lifecycle events and tombstones | Not Started |
+| F0018-S0009 | Enforce database isolation with runtime roles | Not Started |
+| F0018-S0010 | Prove compatible canonical commit delivery | Not Started |
+
+## Story × Role Progress
+
+All ten stories: Backend, QA, Code Review, Security, DevOps and Architect Not Started. AI Engineer Not Started: required for S0009 (step 5b, `neuron/` document worker) and N/A for the other nine stories. Frontend implementation N/A. The final required-role matrix is below; no provenance is fabricated by planning.
+
+## Backend Progress
+
+- [ ] Source-policy evaluation, commit orchestration and durable refusal/referral outcomes.
+- [ ] Atomic retry/concurrency, outbox and derivation/lifecycle hooks.
+- [ ] Runtime roles/RLS migration and safe cutover.
+- [ ] Compatible API/schema delivery and PostgreSQL regression proofs.
+
+## AI Engineer Progress
+
+- [ ] S0009: worker CLI, submission and integrity sweep use verified service identity and scoped sessions (`neuron/`, step 5b).
+- [ ] S0009: worker-scope tests and existing `neuron/` regressions pass under the real `brain_worker` role.
+
+## Frontend Progress
+
+N/A — no new or materially modified UI. F0022/F0023 own screen delivery.
+
+## Cross-Cutting
+
+- [ ] All 70 ACs have observed evidence; changed executable-line coverage >=80%.
+- [ ] Required independent story-level signoffs recorded in the later feature run.
+
+## Required Signoff Roles (Set in Planning)
+
+Architect sets all five roles required for every story because each slice participates in a security-sensitive transactional boundary and runtime deployment. This is a planning requirement, not a signoff. No role has signed off.
+
+| Role | Required | Why Required | Set By | Date |
+|---|---|---|---|---|
+| Quality Engineer | Yes | Acceptance criteria and regression evidence; framework minimum | Architect | 2026-12-27 |
+| Code Reviewer | Yes | Independent implementation review; framework minimum | Architect | 2026-12-27 |
+| Security Reviewer | Yes | Source/review/dependency authorization and runtime isolation | Architect | 2026-12-27 |
+| DevOps | Yes | Actual-role migration/configuration/startup/rollback | Architect | 2026-12-27 |
+| Architect | Yes | Shared transaction, scope, schema and cross-feature boundaries | Architect | 2026-12-27 |
+
+## Story Signoff Provenance
+
+Append-only. No implementation signoff rows exist yet.
+
+| Story | Role | Reviewer | Verdict | Evidence | Date | Notes |
+|---|---|---|---|---|---|---|
+
+## Planning Decisions and Follow-ups
+
+- Q1/Q2 resolved by operator “yes to both”: explicit separately attributed source attestation; matching approved policy required before referred acceptance, with no ordinary-review override. See PRD and run gate-decisions.
+- G3 operator token `approve-phase-a` received. G5 operator token `approve-phase-b` received on 2026-12-27 after green exit validation; final scripted refresh/publication governs the run status.
+- F0065 H1–H3 rework is coordinated but belongs to its own plan run, not this feature's implicit scope.
+- Security independently reviews the issuer, guard-function, dispatch and provisioning design before any 0022 code (step 5c). Not yet done.
+- Before feature G0: fresh plan-review; Architect runs hint/blast before code edits (F0010 receiving obligations).
+
+## Closeout Summary
+
+Not applicable — no feature implementation or completion approval.
+
+## Tracker Sync Checklist
+
+- [x] Current Now priority and feature path retained; reserved README Later drift corrected. Architect Phase B completed the shard; feature status remains planned.
+- [x] STORY-INDEX regenerated for ten draft stories.
+- [x] BLUEPRINT feature/story snapshot updated.
+- [x] Draft strict story and tracker-only validators pass with zero errors/warnings.
+- [x] G1/G2 completed through run-gate.py after validating the clarified requirements.
+
+## Archival Criteria
+
+No archival transition is permitted by planning. All delivered ACs and required independent signoffs must exist in a later approved feature-completion run.
+feature: F0018
+status: Phase A approved (2026-12-27); Phase B amended by plan run 2026-12-28-1668e166 re-approved 2026-12-28 with approve-phase-b; no installed runtime changes
+contracts:
+- id: source-authority-policy/v1
+  schema: planning-mds/schemas/source-authority-policy-v1.schema.json
+  producer: SourceAuthorityPolicyService.release/select
+  consumer: brain_commits.operator_cli release-policy
+  delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+    bundle in feature action only
+  conformance:
+  - positive persisted shape
+  - missing required field
+  - unknown extra property
+  - invalid UUID/date/enum
+  - owner/revision/current-authority semantic negatives
+- id: source-attestation/v1
+  schema: planning-mds/schemas/source-attestation-v1.schema.json
+  producer: SourceAuthorityPolicyService.attest/select
+  consumer: brain_commits.operator_cli attest-source
+  delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+    bundle in feature action only
+  conformance:
+  - positive persisted shape
+  - missing required field
+  - unknown extra property
+  - invalid UUID/date/enum
+  - owner/revision/current-authority semantic negatives
+- id: canonical-commit-basis/v1
+  schema: planning-mds/schemas/canonical-commit-basis-v1.schema.json
+  producer: existing fact commit request parser
+  consumer: CanonicalCommitCoordinator.submit
+  delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+    bundle in feature action only
+  conformance:
+  - positive persisted shape
+  - missing required field
+  - unknown extra property
+  - invalid UUID/date/enum
+  - owner/revision/current-authority semantic negatives
+- id: canonical-commit-outcome/v1
+  schema: planning-mds/schemas/canonical-commit-outcome-v1.schema.json
+  producer: CanonicalCommitCoordinator.submit
+  consumer: existing fact commit HTTP serializer
+  delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+    bundle in feature action only
+  conformance:
+  - positive persisted shape
+  - missing required field
+  - unknown extra property
+  - invalid UUID/date/enum
+  - owner/revision/current-authority semantic negatives
+- id: semantic-commit-event/v1
+  schema: planning-mds/schemas/semantic-commit-event-v1.schema.json
+  producer: coordinator/operator mutation outbox writer
+  consumer: OutboxDeliveryService and canonical-identifiers/v1 receiver
+  delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+    bundle in feature action only
+  conformance:
+  - positive persisted shape
+  - missing required field
+  - unknown extra property
+  - invalid UUID/date/enum
+  - owner/revision/current-authority semantic negatives
+- id: derivation-dependencies/v1
+  schema: planning-mds/schemas/derivation-dependencies-v1.schema.json
+  producer: registered derived result proposal
+  consumer: DerivationRecorder.record
+  delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+    bundle in feature action only
+  conformance:
+  - positive persisted shape
+  - missing required field
+  - unknown extra property
+  - invalid UUID/date/enum
+  - owner/revision/current-authority semantic negatives
+- id: lifecycle-record/v1
+  schema: planning-mds/schemas/lifecycle-record-v1.schema.json
+  producer: LifecycleRecorder.record
+  consumer: operator lifecycle receipt / F0026 later consumer
+  delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+    bundle in feature action only
+  conformance:
+  - positive persisted shape
+  - missing required field
+  - unknown extra property
+  - invalid UUID/date/enum
+  - owner/revision/current-authority semantic negatives
+- id: operator-command/v1
+  schema: planning-mds/schemas/operator-command-v1.schema.json
+  producer: verified operator request-file CLI
+  consumer: SourceAuthorityPolicyService / LifecycleRecorder; operator receipt uses $defs/receipt
+  delivery: F0011 pipeline during feature action
+  conformance:
+  - all seven command variants and receipt
+  - supplied actor rejected
+  - unknown operation
+  - unentitled capability semantic refusal
+- id: canonical-commit-basis-problem/v1
+  schema: planning-mds/schemas/canonical-commit-basis-problem-v1.schema.json
+  producer: existing fact commit HTTP serializer (409 source_basis_stale)
+  consumer: HTTP commit callers
+  delivery: F0011 pipeline during feature action
+  conformance:
+  - positive shape
+  - missing current_basis
+  - rule content rejected
+  - unentitled caller receives 404 without a basis
+changed_existing:
+- schema: planning-mds/api/brain-api.yaml
+  design: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-api-design.yaml
+  changes:
+  - commitFact 409/422/503 codes; ReviewItem type gains COMMIT_REFERRAL
+  - duplicate 503 and BadRequest keys removed; effective BadRequest unchanged
+  consumers:
+  - brain_api review routes and brain_domain.review.ReviewItemType
+  - generated Python, OpenAPI and experience contract snapshots (F0011 pipeline; no hand edit)
+- schema: planning-mds/schemas/canonical-commit-request.schema.json
+  design: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/canonical-commit-request-design.schema.json
+  changes:
+  - optional basis reference
+  - empty positive evidence structurally allowed; reason-aware service guard remains mandatory
+  consumers:
+  - brain_api.schemas.facts.CommitProposalIn
+  - coordinator
+  - existing integration fixtures and F0011 code generation
+operator_inputs:
+  envelope:
+  - operation
+  - idempotency_key
+  - payload
+  server_owned:
+    source-authority-policy-v1:
+    - approval
+    source-attestation-v1:
+    - actor_principal_id
+    - attested_at
+    lifecycle-record-v1:
+    - actor_principal_id
+    - recorded_at
+    - stage
+  rule: reject supplied server-owned fields; derive persisted attribution from verified context; current owner/target
+    checks before mutation
+  schema: planning-mds/schemas/operator-command-v1.schema.json
+outbox_contract: planning-mds/api/brain-commit-events.yaml

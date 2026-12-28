@@ -1,0 +1,66 @@
+
+--- planning-mds/features/archive/F0011-json-schema-contract-system/F0011-S0001-resolve-versioned-offline-contracts.md ---
+21: 
+22: ## Acceptance Criteria
+23: 
+24: The numbered criteria include happy paths, edge cases and error scenarios.
+25: 
+26: - [x] **F0011-S0001-AC1:** Every contract in the Phase B inventory declares JSON Schema Draft 2020-12, a unique immutable identity and an explicit version; the bundle resolves both local fragments and declared inter-schema references without network access.
+27: - [x] **F0011-S0001-AC2:** The inventory identifies the authored source, packaged/generated consumers, owner and version selector for every in-scope contract. Two different schema contents cannot claim the same released identity; a conflicting identity fails bundle validation.
+28: - [x] **F0011-S0001-AC3:** An unknown contract version, unresolved reference, unsupported dialect or unsupported validation keyword produces an explicit failure. None can select a different version, fetch a URL, or silently reduce validation.
+29: - [x] **F0011-S0001-AC4:** The supported keyword/format policy and the treatment of x-nebula annotations are documented and executable. Known annotations survive packaging; annotations alone never grant permission, prove evidence or establish insurance applicability.
+
+--- scripts/contracts/sources.yaml ---
+300:     state: existing
+301:   version_selector: Slot identity_version 1 selects temporal-v1; explicit commit_temporal/version_temporal/validity_unknown_read
+302:     definition, with omitted temporal for legacy versions.
+303:   wire_profile: native-compat/v1
+304:   integration_notes: Guard only newly normalized temporal carriers and authorized
+305:     serialized responses. Stored-version sweep precedes guard rollout; legacy remainders
+306:     are not rewritten.
+307: - name: canonical-commit-request
+308:   version: '1'
+309:   id: https://nebula.local/schemas/canonical-commit-request.schema.json
+310:   source: planning-mds/schemas/canonical-commit-request.schema.json
+311:   source_sha256_at_design: fd45ed9285848950b0043db87e719803967beb22bbc6b4eb0b066b9c4fa73285
+312:   owner: facts
+
+--- scripts/contracts/generate.py ---
+307:     names = {}
+308:     manifest_resources = []
+309:     authoring = (ROOT / inventory["authoring_root"]).resolve()
+310:     for resource in sorted(resources, key=lambda r: r["name"]):
+311:         path = (ROOT / resource["source"]).resolve()
+312:         if path.parent != authoring or path.is_symlink():
+313:             raise ValueError("Source outside the declared authoring root")
+314:         raw = path.read_bytes()
+315:         digest = hashlib.sha256(raw).hexdigest()
+316:         if digest != resource["source_sha256_at_design"]:
+317:             raise ValueError(
+318:                 f"Released identity changed: {resource['name']}; publish a new identity/version"
+319:             )
+320:         schema = json.loads(raw)
+321:         identity = resource["id"]
+322:         if identity in schemas or schema["$id"] != identity or path.name in raw_schemas:
+323:             raise ValueError("Conflicting contract identity")
+324:         raw_schemas[path.name] = raw
+325:         schemas[identity] = schema
+
+--- planning-mds/features/F0018-canonical-commit-service-and-action-authorization/canonical-commit-request-design.schema.json ---
+1: {
+2:   "$schema": "https://json-schema.org/draft/2020-12/schema",
+3:   "$id": "https://nebula.local/schemas/canonical-commit-request.schema.json",
+4:   "title": "CanonicalCommitRequest",
+5:   "description": "Proposal for one canonical fact commit (master blueprint section 109.2; F0001-S0005). F0008 design: exactly one of valid_from (legacy pilot slots) or temporal (identity-v1 slots) is present. F0018 design: optional basis carries expected revisions; service validation requires positive source evidence except the shipped reviewed-retraction path or an admitted derivation. Empty references do not confer authority. No runtime bundle is changed by plan.",
+
+--- planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md ---
+198: - R15 (ARCH-006): withdrawal never affects reads, as ADR-0083 D7 requires; it stops new acceptance.
+199: - R16 (ARCH-007): threat-model inputs are recorded in authorization-review.md, and independent Security review is a hard stop before 0022 code.
+200: - R17 (ARCH-008): the proposed commit API has one 503 entry and lists the new 409/422 codes. The older duplicate `BadRequest` entry, which parsers already ignored, is removed.
+201: - R18 (PR 96 CI, after approval): the plan had edited `brain-api.yaml` and `canonical-commit-request.schema.json` in place. Both are pinned F0011 sources, so the `contracts` gate refused the PR. They are restored, and the same approved changes now live in `commit-api-design.yaml` and `canonical-commit-request-design.schema.json`. In step 6 the feature action applies them, updates the pins in `scripts/contracts/sources.yaml` and regenerates the bundle in one change. The gate message asks for a new identity or version when a pinned schema changes; feature G0 decides between that and an in-place pin update.
+202: 
+203: ## Retrieval receipt and risks
+204: 
+205: F0018 routing was partial and returned only its reserved feature path. Scoped discovery followed exact named dependencies and the CanonicalCommitService defines/callers query, then the actual facts route, facade, persistence models and outbox worker. Raw files establish the implementation gaps above; KG is routing only. New names must be checked with defines lookup before implementation and bindings added only after paths exist. The plan run stores retrieval/escalation evidence; feature G0 captures its own pre-build graph and hint/blast receipt.
+206: 
+207: The largest integration risk is 0022's global role/bootstrap cutover. The exhaustive inventory, narrow fixed functions, credential-purpose startup checks, consumer regression matrix and fail-closed preflight mitigate it. No rollback disables RLS/immutability. Source authority is explicitly attested by the operator, not proven by extraction. Production host, retention schedules and full isolation/delete/restore qualification stay with F0026. All open technical choices for this bounded feature are settled in the referenced design; the original Phase B was approved by operator `approve-phase-b` on 2026-12-27 after green G4/G5 pre-approval validation. The run journal/manifest record final publication.

@@ -2,10 +2,11 @@
 
 **Overall Status:** Draft
 **Last Updated:** 2026-12-28
-**Planning Run:** `2026-12-28-1668e166` (Phase B rework; original run `2026-12-27-ac7e0cbd`)
+**Planning Run:** `2026-12-28-75fa138e` (second Phase B rework; earlier runs `2026-12-28-1668e166` and `2026-12-27-ac7e0cbd`)
 **Phase A:** APPROVED — G1/G2 PASS; operator G3 token `approve-phase-a` on 2026-12-27; ten stories / 70 ACs, Q1/Q2 confirmed.
 **Phase B:** APPROVED — operator exact token `approve-phase-b` on 2026-12-27, after green G4 and all seven G5 pre-approval operations. Final graph refresh/publication is recorded by this run’s gate-state.json and manifest; no implementation signoff is implied.
-**Phase B rework:** plan-review `2026-12-28-6df3cc9a` returned NOT READY (4 High, 5 Medium, 1 Low). Run `2026-12-28-1668e166` repairs all ten findings; re-approved by operator `approve-phase-b` on 2026-12-28. A fresh plan-review and the independent Security design review are still outstanding. Requirements and all 70 ACs are unchanged.
+**Phase B rework:** plan-review `2026-12-28-6df3cc9a` returned NOT READY (4 High, 5 Medium, 1 Low). Run `2026-12-28-1668e166` repairs all ten findings; re-approved by operator `approve-phase-b` on 2026-12-28. Requirements and all 70 ACs are unchanged.
+**Second Phase B rework:** plan-review `2026-12-28-667ff1ed` returned CONDITIONALLY READY (1 High, 1 Medium). Run `2026-12-28-75fa138e` repairs both: a new immutable request contract version, and same-key resend for uncertain commits. Re-approved by operator `approve-phase-b` on 2026-12-28. A follow-up plan-review and the independent Security design review are still outstanding.
 **Implementation:** Not started; requires approved plan and fresh plan-review.
 
 ## Story Checklist

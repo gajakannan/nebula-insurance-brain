@@ -1,0 +1,176 @@
+
+--- buildability-challenge.md ---
+## Buildability Challenge
+
+Owner: code-reviewer. Scope: current F0018 planning package, ten stories/70 ACs; no runtime delivery is asserted. Independent raw-artifact review, 2026-12-28. **Findings: 0 Critical, 2 High, 0 Medium, 0 Low.** All build-critical role owners are named; the remaining problems concern contract decisions and a recovery interface.
+
+### CR-001 — High — The request-contract migration still allows replacing a released immutable identity
+
+**Evidence:** `planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md:201` (R18) defers choosing a new identity/version versus an in-place pin update to feature G0. The proposed request retains the released `$id` at `canonical-commit-request-design.schema.json:3`, while adding `basis` at line 90 and changing the evidence minimum at line 49. `contract-inventory.yaml:117` identifies the published existing request as the target. The carry-in explicitly forbids two different contents sharing a released identity: `planning-mds/features/archive/F0011-json-schema-contract-system/F0011-S0001-resolve-versioned-offline-contracts.md:26` (AC1) and `:27` (AC2). `scripts/contracts/sources.yaml:307` binds this exact identity to version 1 and its released digest; `scripts/contracts/generate.py:315`–`:323` rejects changed source bytes and conflicting identities.
+
+**Consequence:** Step 6 cannot adopt the new request using the stated in-place option while preserving the F0011 contract. Updating only the digest would erase the released-content protection rather than specify compatible version selection. An implementer must make a consequential schema identity/compatibility decision that Phase B claims is already settled (`feature-assembly-plan.md:207`), and the generated consumers/OpenAPI references depend on that decision. This affects S0010 AC1 and the explicit Phase B obligation in S0010's Questions & Assumptions (`F0018-S0010-prove-compatible-canonical-commit-delivery.md:67`).
+
+**Repair owner:** Architect, through targeted Phase B rework. Select the new immutable identity/version and exact producer/consumer/reference migration, preserving the released version and specifying how legacy/native request compatibility is retained. If an exception to immutability is intended, obtain and record an explicit change to the governing contract rather than delegate a silent pin replacement to G0. Refresh the design inventory/examples and approval through plan closeout. Do not regenerate installed contracts during review.
+
+### CR-002 — High — Uncertain-commit recovery has no reachable non-mutating lookup contract
+
+**Evidence:** `commit-design.md:189` requires settling database commit uncertainty by querying the idempotency identity under fresh authorization and forbids automatic second mutation. `commit-api-design.yaml:112`–`:116` gives HTTP callers the same instruction for 503/storage uncertainty. However, the only read carrier is `CanonicalCommitCoordinator.read_attempt(principal, attempt_id)` at `commit-design.md:39`; it requires a server-generated attempt ID that a disconnected caller need not have. `CommitIdentity` at `:13`–`:18` is client-reconstructable, but appears only on the reservation/write port (`:69`), not a read lookup. `commit-design.md:212` explicitly limits transport to the existing commit POST and adds no public read endpoint, and the seven operator commands (`:220`–`:230`) contain no read/reconciliation command.
+
+**Consequence:** After a connection loss or 503 without a receipt, a caller cannot follow the specified recovery flow. The plan leaves the implementer to invent a protected lookup API/CLI/service path or misuse another mutation to discover whether the first committed. The absent lookup also prevents a concrete proof of the stated zero-duplicate and fresh-authority recovery behavior. This is a build-critical failure-path contract, not a request for a new user-facing screen.
+
+**Repair owner:** Architect with Backend/QE handoff, through targeted plan rework. Define a non-mutating lookup accepting the complete idempotency identity, its reachable entry point for each supported caller, the accepted/refused/pending/not-found/unknown outcome rules, current source/result disclosure checks, and the dropped-response/commit-uncertainty proof. An explicitly documented trusted reconciliation command may satisfy the need without creating a public endpoint. Preserve the prohibition on automatic replay of writes.
+
+### Buildability assessment and AC coverage
+
+| Area | Assessment and raw planning evidence |
+|---|---|
+| Vertical slices and dependency order | Six cohesive steps are explicit at `feature-assembly-plan.md:14`–`:25`; 5a precedes AI-owned 5b, followed by reviewed role cutover 5c (`:124`–`:128`). This is a large cross-cutting foundation feature, but the checkpoints are concrete and do not depend on unbuilt downstream features. |
+| Ownership and handoffs | Backend, AI Engineer, QE, Security, DevOps and Architect responsibilities are explicit at `feature-assembly-plan.md:168`–`:180` and `database-boundaries.md:174`–`:188`. AI owns the neuron changes. Independent Security PASS before 0022 code is a named future implementation gate, not a missing owner (`STATUS.md:75`). No Frontend implementation is needed. |
+| Correctness and domain invariants | Source-policy selection/activation, complete authorized closure, refusal taxonomy, referral lifecycle, immutable attempt bytes and the preserved temporal algorithm are substantive at `commit-design.md:77`–`:189`. Recovery and schema migration remain CR-001/CR-002. |
+| Clean boundaries and responsibilities | Domain carriers have no I/O, application protocols are separate from persistence, API composes the coordinator, and the temporal engine remains sole placement implementation (`commit-design.md:7`–`:73`, `:108`; assembly file tables). No concrete layer violation found in the plan. |
+| Tests and acceptance mapping | All 70 ACs have an ordered one-to-one proof plan at `feature-assembly-plan.md:151`–`:166`. Backend owns pure/integration tests; QE maps observed output; real PostgreSQL cases must run rather than skip (`:168`–`:180`). >=80% changed executable-line coverage and regression/conformance are explicit delivery gates. These are planned obligations, not results. |
+| Failure and error behavior | The typed post-rollback sink, sanitized 503, response guard and code/status/referral table are concrete (`commit-design.md:114`–`:189`); CR-002 covers the missing uncertainty lookup. |
+| Performance and bounded work | Closure is bounded at depth 8/256 refs (`commit-design.md:193`), outbox batch defaults to 100 (`:208`), and cross-KB dispatch fairness/host-wide depth are specified (`database-boundaries.md:23`–`:35`). Latency/lag measurement is required without inventing a production SLO. |
+| Readability and complexity | Named design files, tables and service signatures make the handoff navigable. The operator capability, scope issuer and dispatch machinery are justified by the actual-role isolation requirement; no additional framework is demanded. |
+| Existing contracts and dependencies | PRD direct prerequisites are archived F0002/F0007–F0011 (`PRD.md:125`); downstream F0019/F0020/F0022/F0023/F0065 remain consumers (`:127`). Current dependency-completion/approval validation is PM's PR2 evidence; this lane does not infer approval from summaries. F0011 migration remains CR-001. |
+
+**BRAIN-BUILDABILITY: FAIL pending CR-001 and CR-002.** The positive owner/AC/file map supports beginning most engineering preparation, but a complete buildable handoff still requires the compatible schema and uncertainty-recovery decisions above.
+
+### Risk hotspots and reviewer follow-through
+
+Read-only `risk.py` outputs are preserved in this run's review-session artifacts. `capability:bitemporal-canonical-commit` scores **4/elevated**, hotspot rank 9/score 0.11, cochange density 1.00; `capability:authorization-enforcement` scores **5/elevated**, hotspot rank 43/score 0.00, cochange density 0.95. Both flag concentrated ownership. Treat these as routing signals: the existing code, design and tests remain authority. For the implementation PR, obtain explicit primary-owner acknowledgement and inspect coupled change-reason/temporal/assertion-eligibility/current-authorization surfaces. Do not count these future PR acknowledgements as missing plan approvals. The required independent Code Reviewer, Security, Architect, QE and DevOps signoffs are already specified in `STATUS.md:51`–`:61`; Security's pre-0022 design review remains mandatory.
+
+### Explicit exclusions and PR3 self-review
+
+No runtime lint/test/coverage/security scan is run by this lane: this is a read-only planning audit and F0018 runtime code/tests are future deliverables. Runtime source is read only to verify carry-in seams. No assembly plan is required as a plan artifact; the existing one was inspected because it contains the actual supplied handoff. No DIFF_RANGE was supplied, so diff-impact and changed-symbol implementer/override/WHY checks have no changed-code set and are not applicable. UI component/accessibility/browser checks are not applicable because PRD lines 67–75 explicitly exclude UI changes. Schema fixture execution and core/product validators are recorded by the Architect/PM lanes and PR2 rather than duplicated here. Full production host/retention/restore/AGE/vector qualification remains with the feature owners explicitly listed in PRD lines 40–48.
+
+PR3 self-review: each finding above cites exact current raw files and sections, identifies a concrete consequence and repair owner, and remains High because it affects a required failure/compatibility path. All nine core review dimensions are addressed as planning-readiness questions in the table; absence of future runtime proof is not misclassified as a plan defect. No source, planning artifact, KG projection, tracker, approval or feature evidence package was edited.
+
+
+--- commit-design.md ---
+1: # F0018 commit, policy and outcome design
+2: 
+3: **Authority:** approved Phase A PRD/70 ACs; proposed ADR-0086. Phase B design approved by operator `approve-phase-b` on 2026-12-27. All code signatures below are design, not runtime implementation.
+4: 
+5: **Amendment, plan run `2026-12-28-1668e166`:** repairs plan-review `2026-12-28-6df3cc9a` findings ARCH-001 to ARCH-006 and ARCH-008. Amended design re-approved by operator `approve-phase-b` on 2026-12-28. The 70 Phase A ACs are unchanged.
+6: 
+7: ## Application interfaces and carriers
+8: 
+9: `brain_domain/commits.py` contains frozen carriers with UUID IDs, UTC aware datetimes and tuple collections. No SQL or contracts import enters the domain. JSON Schemas give the complete serialized shapes; these service signatures define ownership.
+10: 
+11: ```python
+12: @dataclass(frozen=True)
+13: class CommitIdentity:
+14:     tenant_id: UUID
+15:     knowledge_base_id: UUID
+16:     principal_id: UUID
+17:     slot_id: UUID
+18:     idempotency_key: str
+19: 
+20: @dataclass(frozen=True)
+21: class SourcePolicySelection:
+22:     policy_id: UUID
+23:     version: int
+24:     rule_id: str
+25:     attestation_ids: tuple[UUID, ...]
+26:     disposition: Literal['AUTHORITATIVE', 'ADVISORY', 'REQUESTED_TERMS']
+27: 
+28: @dataclass(frozen=True)
+29: class CommitAttemptResult:
+30:     attempt_id: UUID
+31:     outcome: Literal['ACCEPTED', 'REPLAYED', 'REVIEW_REQUIRED', 'REFUSED']
+32:     reason_code: str | None
+33:     commit_result: CommitResult | None
+34:     referral_id: UUID | None
+35: 
+36: class CanonicalCommitCoordinator:
+37:     async def submit(self, principal: Principal, proposal: CommitProposal,
+38:                      basis: CommitBasis | None, *, trace_id: str) -> CommitAttemptResult: ...
+39:     async def read_attempt(self, principal: Principal, attempt_id: UUID,
+40:                            *, trace_id: str) -> CommitAttemptResult: ...
+41:     async def read_basis(self, principal: Principal, proposal: CommitProposal,
+42:                          *, trace_id: str) -> CommitBasis: ...
+43: 
+44: class SourceAuthorityPolicyService:
+45:     async def release(self, operator: VerifiedOperatorContext,
+46:                       candidate: SourcePolicyRelease) -> UUID: ...
+47:     async def activate(self, operator: VerifiedOperatorContext, release: PolicyVersionRef,
+48:                        expected_active: PolicyVersionRef | None) -> UUID: ...
+49:     async def deactivate(self, operator: VerifiedOperatorContext, release: PolicyVersionRef,
+50:                          reason: str) -> UUID: ...
+51:     async def attest(self, operator: VerifiedOperatorContext,
+52:                      source: SourceAttestation) -> UUID: ...
+53:     async def revoke_attestation(self, operator: VerifiedOperatorContext, attestation_id: UUID,
+54:                                  reason: str) -> UUID: ...
+55:     async def bind_context(self, operator: VerifiedOperatorContext, slot_id: UUID,
+56:                            context_key: str, attestation_id: UUID) -> UUID: ...
+57:     async def select(self, scope: AuthorizedMutation, proposal: CommitProposal,
+58:                      basis: CommitBasis) -> SourcePolicySelection: ...
+59: 
+60: class DerivationRecorder:
+61:     async def record(self, context: AuthorizedMutation, result: ResultRef,
+62:                      dependencies: DerivationDependencies) -> UUID: ...
+63: 
+64: class LifecycleRecorder:
+65:     async def record(self, operator: VerifiedOperatorContext,
+66:                      request: LifecycleRecordRequest) -> UUID: ...
+67: 
+68: class CommitStore(Protocol):
+69:     async def reserve_attempt(self, identity: CommitIdentity, normalized: bytes) -> AttemptReservation: ...
+70:     async def lock_basis(self, proposal: CommitProposal, basis: CommitBasis | None) -> PreparedCommit: ...
+71:     async def persist_outcome(self, outcome: CommitAttemptResult, audit_ids: tuple[UUID, ...]) -> None: ...
+72:     async def record_failed_attempt(self, metadata: RefusalMetadata, decisions: tuple[AuthorizationDecision, ...]) -> None: ...
+73: ```
+74: 
+75: `VerifiedOperatorContext` is created only by the configured operator authority adapter: verified principal, explicit provisioned action/tenant/KB ceiling, authority revision and trace. `brain_operator` database EXECUTE privilege is necessary but not sufficient. The provisioned `operator_capability` row supplies one or more actions from the closed list in [Operator commands and capabilities](#operator-commands-and-capabilities), exact target/tenant/KB and expiry; never derive these from a persona, request body or ordinary role. The same operator-provisioned capability registry supplies a separate deny-by-default `execute_canonical_commit` ceiling for the specifically designated commit-service principal. This is conjunctive with existing fact_slot:commit permission and is never provisioned for extraction-worker principals. It confers none of the policy/attestation/lifecycle administration actions. Provision/revoke this table only through the separate offline administration path, `scripts/ops/provision_capability.py` (see [Capability provisioning](#capability-provisioning)). The CLI obtains verified service/user identity through existing verification/resolution and applies the same target checks; no browser permission or endpoint is added.
+76: 
+
+--- commit-design.md ---
+99: ## Commit transaction and lock order
+100: 
+101: 1. Verify identity; require the current explicit execute_canonical_commit service ceiling as well as the existing fact_slot:commit grant (Reviewer and extraction-worker principals have neither implied authority nor this ceiling); obtain a scoped ticket from the trusted adapter and bind it to the data transaction. Resolve root owner as metadata only. Keep the existing non-disclosing authorization evaluation and grant/restriction locks.
+102: 2. Canonicalize request shape locally through F0011 before protected payload reads. An absent `basis` is structurally compatible but never authorizes acceptance after cutover. An inaccessible root/source is always a non-disclosing 404 before any business/referral reason.
+103: 3. Prepare the idempotency identity and canonical bytes before reservation. Reservation uses a database transaction advisory lock and unique constraint after the policy/context locks in step 4. Normalize the complete original request, slot and expected semantic basis into bounded canonical JSON bytes. Store and compare bytes plus the JCS/SHA-256 lookup digest. These attempt bytes include value/state/scope, time fields, evidence/decision refs, the idempotency key and semantic expectations; they exclude transport trace and server evaluation time. Referrals use the separate proposal fingerprint defined under [Referral identity](#referral-identity). Sort set-valued refs, preserve ordered data, and use the shipped exact decimal representation. Input schema size/length limits apply before canonicalization.
+104: 4. Resolve the complete input slot/resource set. First lock all authority/resource revisions; next the policy-selection and source-attestation/context rows; then reserve the attempt identity; finally lock all slot IDs in deterministic order. Do not acquire an earlier-order slot after locking a later one: changed dependency closure yields retryable 409. Preserve the temporal service's slot lock/exclusion backstop.
+105: 5. Extend AuthorizationExecution.mutate with optional `prepare_reads` (after primary allow, before mutation, same UoW), `emission_reads(result)` and a typed `refusal_sink` callback. `prepare_reads` loads/locks the prepared basis and returns the complete source/review/input closure. It does not call a nested facade. Existing callers keep defaults and their existing behavior.
+106: 6. Check expected assertion revision, admitted kind/mood/evidence, ontology release, installed contract bundle digest, context, approved policy version and current source attestation. Review CORRECT/REJECT must retain ADR-0083 action/content/temporal binding. Source policy for a reviewed retraction uses the original attested source and exact decision; empty positive evidence never fabricates an explicit negative. A missing basis is a non-applying referral; a stale basis is a 409 `source_basis_stale` with no referral; malformed/ineligible domain data retains shipped 422 codes. Every code is classified under [Refusal taxonomy](#refusal-taxonomy).
+107: 7. Re-derive slot restrictions from the complete evidence/dependency closure and validate the accepting actor against the tightened envelope before writing. Preserve every existing restriction; new evidence adds conjunctive requirements. Never create a permissive grant. Remainder and attestation-source checks cover all returned versions, including predecessors' copied dates.
+108: 8. For a new admitted proposal, invoke CanonicalCommitService with a prepared, transaction-local acceptance proof. Introduce a required internal `acceptance_proof` argument at this seam; only the coordinator creates it, and the SQL adapter verifies its attempt/authorization linkage before any insert. No public route, worker or import calls the low-level service directly. Package-private typing is a misuse guard, not a replacement for primary authorization/RLS. Update all existing tests/callers to the coordinator or an explicitly unit-only fake proof.
+109: 9. Write temporal versions/remainders/change rows with the shipped algorithm; exact review link; canonical_commit ownership row; source-policy/attestation basis; optional derivation inputs; success attempt event/result; authorization/audit and versioned outbox event in one transaction. `emission_reads` verifies the final source closure; any newly inaccessible/changed basis rolls back the entire operation. Recheck expiry immediately before effect and response emission; revocation serialization retains ADR-0062 semantics.
+110: 10. Validate response through the F0011 response guard inside the mutation, then commit once through the facade. New accepted commits use 201; matching replay returns 200 and the exact original result identifiers after current disclosure checks. Replays write only current decision audit, never another success commit/outbox. A replay is a historical result read, not reacceptance under a new source policy.
+111: 
+112: Authority locks precede policy/context locks, then the attempt key and sorted slots in the implementation lock plan. Step 3's attempt reservation is taken only after the complete root authority lock set has been acquired; step 4 may expand metadata discovery, but must release/retry instead of taking an earlier-order authority lock. Keep this global order consistent in policy activation and revocation. An incomplete locked closure causes 409, never an optimistic acceptance.
+113: 
+
+--- commit-api-design.yaml ---
+95:       '422':
+96:         description: Authorized request references an ineligible or inconsistent assertion source; code ASSERTION_INELIGIBLE.
+97:           No canonical mutation and no protected source excerpt. F0007 design (identity-v1 slots only) adds the
+98:           lowercase answer-rejection codes listed in ADR-0077 D5 (for example state_value_mismatch, absence_scope_required,
+99:           money_float_rejected, name_evidence_required, member_value_mismatch, decimal_invalid) with no detail text.
+100:           F0013 adds basis_qualifier_mismatch when a present money value disagrees with its slot's declared basis
+101:           qualifier; authorization precedes the check and rejection writes no version. The shared ProblemDetails
+102:           shape is unchanged. F0008 (ADR-0078, Accepted) adds temporal_fields_required, granularity_invalid, time_zone_invalid,
+103:           bound_not_truncated, end_state_invalid, start_unattested, attestation_mismatch, start_basis_invalid, succession_start_unanchored
+104:           and state_supersession_refused. F0012 (ADR-0081 D7) adds kind_shape_mismatch (the temporal shape does
+105:           not match the predicate's ETERNAL, EVENT or STATE kind) and eternal_conflict (another value for a SINGLE
+106:           ETERNAL slot). F0018 design adds derivation_closure_refused (an input dependency is missing, foreign,
+107:           cyclic or beyond the closure bound).
+108:         content:
+109:           application/problem+json:
+110:             schema:
+111:               $ref: '#/components/schemas/ProblemDetails'
+112:       '503':
+113:         description: Current authority, required audit, referral or storage is unavailable; no protected operation
+114:           succeeds and no success or referral durability is claimed. Retry only after resolving availability; do
+115:           not automatically replay writes. To settle an uncertain commit, query the idempotency identity under fresh
+116:           authorization.
+117:         content:
+118:           application/problem+json:
+119:             schema:
+120:               $ref: '#/components/schemas/ProblemDetails'
+121:       '500':
+122:         description: Internal normalized-carrier or response-schema invariant failed; the operation is refused before
+123:           an outer mutation commits. Public code contract_invariant_failed, with no schema pointer, payload value
+124:           or protected source detail.
+125:         content:

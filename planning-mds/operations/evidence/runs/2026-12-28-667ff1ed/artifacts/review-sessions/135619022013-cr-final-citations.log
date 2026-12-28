@@ -1,0 +1,115 @@
+
+--- scripts/contracts/generate.py ---
+295:                 bundle.validate(ref, wire, profile="portable-json/v1")
+296:                 if wire != value:
+297:                     raise ValueError("Lossy generated model: " + case["id"])
+298:     finally:
+299:         del sys.modules[spec.name]
+300: 
+301: 
+302: def build(scratch: pathlib.Path) -> dict[str, bytes]:
+303:     inventory = yaml.safe_load((HERE / "sources.yaml").read_text())
+304:     resources = inventory["resources"]
+305:     raw_schemas = {}
+306:     schemas = {}
+307:     names = {}
+308:     manifest_resources = []
+309:     authoring = (ROOT / inventory["authoring_root"]).resolve()
+310:     for resource in sorted(resources, key=lambda r: r["name"]):
+311:         path = (ROOT / resource["source"]).resolve()
+312:         if path.parent != authoring or path.is_symlink():
+313:             raise ValueError("Source outside the declared authoring root")
+314:         raw = path.read_bytes()
+315:         digest = hashlib.sha256(raw).hexdigest()
+316:         if digest != resource["source_sha256_at_design"]:
+317:             raise ValueError(
+318:                 f"Released identity changed: {resource['name']}; publish a new identity/version"
+319:             )
+320:         schema = json.loads(raw)
+321:         identity = resource["id"]
+322:         if identity in schemas or schema["$id"] != identity or path.name in raw_schemas:
+323:             raise ValueError("Conflicting contract identity")
+324:         raw_schemas[path.name] = raw
+325:         schemas[identity] = schema
+326:         names[identity] = path.name
+327:         manifest_resources.append(
+328:             {
+329:                 "id": identity,
+330:                 "version": resource["version"],
+331:                 "path": path.name,
+332:                 "sha256": digest,
+333:             }
+334:         )
+335:     javascript = json.loads((ROOT / "experience/package.json").read_text())[
+
+--- planning-mds/features/archive/F0011-json-schema-contract-system/F0011-S0001-resolve-versioned-offline-contracts.md ---
+21: 
+22: ## Acceptance Criteria
+23: 
+24: The numbered criteria include happy paths, edge cases and error scenarios.
+25: 
+26: - [x] **F0011-S0001-AC1:** Every contract in the Phase B inventory declares JSON Schema Draft 2020-12, a unique immutable identity and an explicit version; the bundle resolves both local fragments and declared inter-schema references without network access.
+27: - [x] **F0011-S0001-AC2:** The inventory identifies the authored source, packaged/generated consumers, owner and version selector for every in-scope contract. Two different schema contents cannot claim the same released identity; a conflicting identity fails bundle validation.
+28: - [x] **F0011-S0001-AC3:** An unknown contract version, unresolved reference, unsupported dialect or unsupported validation keyword produces an explicit failure. None can select a different version, fetch a URL, or silently reduce validation.
+29: - [x] **F0011-S0001-AC4:** The supported keyword/format policy and the treatment of x-nebula annotations are documented and executable. Known annotations survive packaging; annotations alone never grant permission, prove evidence or establish insurance applicability.
+30: - [x] **F0011-S0001-AC5:** Structural validation leaves its input unchanged: it inserts no defaults, coerces no types and removes no unknown properties. A closed object with an undeclared property fails rather than losing that property.
+31: - [x] **F0011-S0001-AC6:** A malformed contract bundle fails before the affected consumer accepts an instance. The diagnostic identifies contract/version and rule location without echoing instance values, source quotes or credentials.
+32: - [x] **F0011-S0001-AC7:** The same pinned bundle produces the same schema identities and reference closure in a fresh process and an installed distribution outside the repository. Planning-only paths are not required at runtime. Artifact publication records version and check evidence; no business audit/timeline event applies to read-only validation.
+33: 
+
+--- planning-mds/schemas/canonical-commit-request.schema.json ---
+1: {
+2:   "$schema": "https://json-schema.org/draft/2020-12/schema",
+3:   "$id": "https://nebula.local/schemas/canonical-commit-request.schema.json",
+4:   "title": "CanonicalCommitRequest",
+5:   "description": "Proposal for one canonical fact commit (master blueprint section 109.2; F0001-S0005). F0008 design: exactly one of valid_from (legacy pilot slots) or temporal (identity-v1 slots) is present.",
+6:   "type": "object",
+7:   "additionalProperties": false,
+8:   "required": ["value", "evidence_refs", "source_received_at", "artifact_created_at", "assertion_created_at", "idempotency_key"],
+9:   "properties": {
+10:     "value": { "type": "object" },
+11:     "valid_from": { "type": "string", "format": "date-time" },
+12:     "valid_to": { "type": ["string", "null"], "format": "date-time" },
+
+--- scripts/contracts/sources.yaml ---
+290:     path: engine/apps/api/src/brain_api/schemas/facts.py
+291:     state: existing
+292:   compatibility_tests:
+293:   - path: engine/packages/brain-temporal/tests/test_contract_examples.py
+294:     state: existing
+295:   - path: engine/tests/integration/test_temporal_v1_commit.py
+296:     state: existing
+297:   - path: engine/tests/integration/test_temporal_reads.py
+298:     state: existing
+299:   - path: engine/tests/integration/test_f0011_consumer_contracts.py
+300:     state: existing
+301:   version_selector: Slot identity_version 1 selects temporal-v1; explicit commit_temporal/version_temporal/validity_unknown_read
+302:     definition, with omitted temporal for legacy versions.
+303:   wire_profile: native-compat/v1
+304:   integration_notes: Guard only newly normalized temporal carriers and authorized
+305:     serialized responses. Stored-version sweep precedes guard rollout; legacy remainders
+306:     are not rewritten.
+307: - name: canonical-commit-request
+308:   version: '1'
+309:   id: https://nebula.local/schemas/canonical-commit-request.schema.json
+310:   source: planning-mds/schemas/canonical-commit-request.schema.json
+311:   source_sha256_at_design: fd45ed9285848950b0043db87e719803967beb22bbc6b4eb0b066b9c4fa73285
+312:   owner: facts
+313:   disposition: retain-versioned-boundary
+314:   consumer_entry_points:
+315:   - entry_point: brain_api.schemas.facts.CommitProposalIn / brain_api.routes.facts.commit_fact
+316:     path: engine/apps/api/src/brain_api/schemas/facts.py
+317:     state: existing
+318:   compatibility_tests:
+319:   - path: engine/apps/api/tests/test_facts.py
+320:     state: existing
+321:   - path: engine/tests/integration/test_temporal_v1_commit.py
+322:     state: existing
+323:   - path: engine/tests/integration/test_f0011_consumer_contracts.py
+324:     state: existing
+325:   version_selector: Existing native CommitProposalIn; slot identity_version selects
+326:     pilot valid_from/valid_to versus identity-v1 temporal shape.
+327:   wire_profile: native-compat/v1
+328:   integration_notes: Source remains published/documented; retain the HTTP DTO and
+329:     domain validation/reason precedence. No new raw-request schema gate before authorization.
+330: - name: canonical-commit-response

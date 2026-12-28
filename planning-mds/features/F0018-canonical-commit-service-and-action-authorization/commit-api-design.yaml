@@ -1,5 +1,5 @@
 # F0018 proposed changes to planning-mds/api/brain-api.yaml. Design only, not installed.
-# That file is a pinned F0011 contract source, so the feature action applies these
+# That file is an input to the generated F0011 bundle, so the feature action applies these
 # changes there together with the regenerated bundle. $ref paths are relative to it.
 feature: F0018
 target: planning-mds/api/brain-api.yaml
@@ -48,7 +48,7 @@ replace_operation:
       content:
         application/json:
           schema:
-            $ref: ../schemas/canonical-commit-request.schema.json
+            $ref: ../schemas/canonical-commit-request-v2.schema.json
     responses:
       '200':
         description: Matching idempotent replay after current authorization; no new canonical effects
@@ -111,9 +111,10 @@ replace_operation:
               $ref: '#/components/schemas/ProblemDetails'
       '503':
         description: Current authority, required audit, referral or storage is unavailable; no protected operation
-          succeeds and no success or referral durability is claimed. Retry only after resolving availability; do
-          not automatically replay writes. To settle an uncertain commit, query the idempotency identity under fresh
-          authorization.
+          succeeds and no success or referral durability is claimed. The commit outcome may be unknown. To settle
+          it, the caller deliberately resends the identical request with the same idempotency key under fresh authorization;
+          a completed commit returns 200 with its original identifiers. Clients, proxies and jobs must not resend
+          automatically, and a new key must not be used until the outcome is known.
         content:
           application/problem+json:
             schema:

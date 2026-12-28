@@ -1,0 +1,27 @@
+|---|---|---|---|
+| `release-policy` | `release_source_policy` | `source_authority_release` | `SOURCE_POLICY_RELEASED` |
+| `activate-policy` | `activate_source_policy` | `source_authority_selection` | `SOURCE_POLICY_ACTIVATED` |
+| `deactivate-policy` | `activate_source_policy` | `source_authority_selection` | `SOURCE_POLICY_DEACTIVATED` |
+| `attest-source` | `attest_source` | `source_attestation` | `SOURCE_ATTESTED` |
+| `revoke-attestation` | `revoke_attestation` | `source_attestation_event` | `SOURCE_ATTESTATION_REVOKED` |
+| `bind-context` | `bind_commit_context` | `commit_context` | `COMMIT_CONTEXT_BOUND` |
+| `record-lifecycle`, `SOURCE_WITHDRAWN` | `withdraw_source` | `lifecycle_record` | `LIFECYCLE_RECORDED` |
+| `record-lifecycle`, `ACCESS_REVOKED` | `revoke_access` | `lifecycle_record` | `LIFECYCLE_RECORDED` |
+| `record-lifecycle`, `AUTHORIZED_DELETION` | `record_deletion` | `lifecycle_record`, `source_tombstone` | `LIFECYCLE_RECORDED` |
+
+`record-lifecycle` refuses `CANONICAL_RETRACTED`, which only the reviewed commit path produces. `execute_canonical_commit` is a commit ceiling, not an operator command. A replacing activation writes two selection rows and one `SOURCE_POLICY_ACTIVATED` event that references both.
+
+**Command order:** verify the token; check and lock the capability; reserve the command key; write the record, audit, outbox event and receipt data in one transaction. A denied command writes only the failed authorization decision and never reserves a key.
+
+**Command idempotency:** `operator_command` is unique on `(tenant, KB, actor, operation, idempotency_key)` and stores the canonical payload bytes and digest with the resulting `record_id` and `event_id`. The same key and bytes return the original receipt as `REPLAYED` after a fresh capability check. The same key with different bytes is refused with `idempotency_payload_mismatch` and changes nothing.
+
+## Capability provisioning
+
+`scripts/ops/provision_capability.py` has `grant`, `revoke` and `list`. It follows the shipped `scripts/dev/provision_delegation.py` pattern: OS access plus a dedicated credential is the trusted control, and there is no web endpoint, implied role or automatic renewal.
+
+- **Credential:** `BRAIN_PROVISIONER_DATABASE_URL` for the login role `brain_provisioner`. That role can only execute the three provisioning functions; it has no table privileges. The credential is never present in API, worker or operator CLI configuration.
+- **Grant inputs:** principal, tenant, KB, action, optional target ID, expiry, provisioning operator and approval reference. Expiry is mandatory and must be in the future. The function refuses an unknown or inactive principal, a KB outside the tenant, an unknown action, and `execute_canonical_commit` for a principal provisioned for extraction.
+- **Audit:** each change bumps the capability revision and appends an `operator_capability_event` in the same transaction. The provisioning operator is recorded as asserted by the credential holder, not as a verified identity.
+- **Revocation:** takes effect at the next capability check. Commits and commands lock the capability row until they finish, so none can succeed after the revocation commits.
+- **First use:** after 0022, DevOps grants `execute_canonical_commit` to the designated commit service principal and the operator actions to the named operator, each with Security's approval reference. Until then every commit is denied, which is the intended default.
+- **Owners:** Backend builds the functions and tool, DevOps runs it, Security approves each grant.
