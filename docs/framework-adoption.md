@@ -15,7 +15,7 @@ Instruction discovery requires an explicitly selected product root. Required loc
 
 Rollout is complete, and the Brain-side deliverables were re-verified and closed out as F0064 (see the [feature registry](../planning-mds/features/REGISTRY.md); plan run `2026-11-10-819c4124`, feature run `2026-11-14-3325803a`). The framework extension change was published as `nebula-agents` PR #91 and squash-merged to its `main` on 2026-09-07 as `c218bf1776f509a30f71967a1ee79879caa9a000`. That revision carries `agents/scripts/project_checks.py` and `agents/scripts/project_context.py`, so the checks declared in `.nebula-project.yaml` run through the shared executor rather than only as standalone scripts.
 
-The pin has since advanced. The current pin is `0fb6a974351d7df82aa455c88032768d314d2653` (2026-12-27), and both places name it: the `ref:` in `.github/workflows/ci-gates.yml` and the framework binding in `planning-mds/BLUEPRINT.md` section 0. BLUEPRINT section 0 is authoritative for the current value. Advance the two together. CI has an explicit compatibility gate that fails closed at a revision without project-extension support instead of silently skipping required checks.
+The pin has since advanced. The current pin is `45c74111d7568f82ec0d806151d12e867f3883dd` (2026-12-27), and both places name it: the `ref:` in `.github/workflows/ci-gates.yml` and the framework binding in `planning-mds/BLUEPRINT.md` section 0. BLUEPRINT section 0 is authoritative for the current value. Advance the two together. CI has an explicit compatibility gate that fails closed at a revision without project-extension support instead of silently skipping required checks.
 
 Pin advance 2026-12-17: `a86b389` → `d9bb977` (nebula-agents PRs #106–#108), made in Brain PR #88. #108 makes the repo-wide feature-evidence audit check a sealed run's KG reconciliation receipt (archived feature, approved manifest) for integrity rather than re-deriving it against the current graph. Without it, archived F0013's closeout receipt failed `framework-validators` on the first later PR that changed the graph. #107 (code-reviewer scan arguments) and #106 (docs) are not used by Brain CI. No `scripts/kg` change, so the KG tooling adoption record and divergences below are unchanged. Every `framework-validators` step passed locally at the new pin on the F0014 branch.
 
@@ -127,3 +127,22 @@ The framework's review of F0011 found three defects in the copy adopted above. n
 | Validators | `validate.py` with no flags, `--check-symbols`, `--check-reproducible`, `--check-drift` and `--check-extraction-inputs` pass |
 | Setting | Still off by default; nothing was enabled |
 | Rollback | Revert the commit, and keep `kg_explore` disabled |
+
+### Harness-neutral MCP launch (2026-12-27)
+
+The graph MCP server now starts with one command in any MCP-capable harness:
+
+```bash
+python3 /absolute/path/to/this/repo/scripts/kg/mcp_server.py
+```
+
+Register that command in the harness's own MCP settings. The server serves this repository whatever folder or shell starts it, and ignores a `NEBULA_PRODUCT_ROOT` that names another product. `--product-root` selects another one explicitly. The committed `.mcp.json`, which used one harness's format, is removed.
+
+| Field | Value |
+|---|---|
+| Framework revision | `0fb6a97` → `45c74111d7568f82ec0d806151d12e867f3883dd` (nebula-agents PRs #113–#116). #115 carries the tooling change; #114 exempts recorded story deferrals from the tracker signoff check; #113 and #116 change no tooling |
+| Merge | Three-way merge. The customized `tests/test_mcp_server.py` merged without conflict and keeps its divergence. `mcp_server.py` and `tests/test_explore.py` were unmodified framework copies and were replaced |
+| Tests | `scripts/kg/tests`: 567 passed, 4 skipped |
+| Validators | `validate.py` with no flags, `--check-symbols`, `--check-reproducible`, `--check-drift` and `--check-extraction-inputs` pass |
+| Setting | `kg_explore` is still off by default |
+| Rollback | Revert the commit |
