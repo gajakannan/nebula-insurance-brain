@@ -15,11 +15,13 @@ Instruction discovery requires an explicitly selected product root. Required loc
 
 Rollout is complete, and the Brain-side deliverables were re-verified and closed out as F0064 (see the [feature registry](../planning-mds/features/REGISTRY.md); plan run `2026-11-10-819c4124`, feature run `2026-11-14-3325803a`). The framework extension change was published as `nebula-agents` PR #91 and squash-merged to its `main` on 2026-09-07 as `c218bf1776f509a30f71967a1ee79879caa9a000`. That revision carries `agents/scripts/project_checks.py` and `agents/scripts/project_context.py`, so the checks declared in `.nebula-project.yaml` run through the shared executor rather than only as standalone scripts.
 
-The pin has since advanced. The current pin is `a6eff518e438e0f369116a0e389e9b8da092ebd8` (2026-12-26), and both places name it: the `ref:` in `.github/workflows/ci-gates.yml` and the framework binding in `planning-mds/BLUEPRINT.md` section 0. BLUEPRINT section 0 is authoritative for the current value. Advance the two together. CI has an explicit compatibility gate that fails closed at a revision without project-extension support instead of silently skipping required checks.
+The pin has since advanced. The current pin is `0fb6a974351d7df82aa455c88032768d314d2653` (2026-12-27), and both places name it: the `ref:` in `.github/workflows/ci-gates.yml` and the framework binding in `planning-mds/BLUEPRINT.md` section 0. BLUEPRINT section 0 is authoritative for the current value. Advance the two together. CI has an explicit compatibility gate that fails closed at a revision without project-extension support instead of silently skipping required checks.
 
 Pin advance 2026-12-17: `a86b389` → `d9bb977` (nebula-agents PRs #106–#108), made in Brain PR #88. #108 makes the repo-wide feature-evidence audit check a sealed run's KG reconciliation receipt (archived feature, approved manifest) for integrity rather than re-deriving it against the current graph. Without it, archived F0013's closeout receipt failed `framework-validators` on the first later PR that changed the graph. #107 (code-reviewer scan arguments) and #106 (docs) are not used by Brain CI. No `scripts/kg` change, so the KG tooling adoption record and divergences below are unchanged. Every `framework-validators` step passed locally at the new pin on the F0014 branch.
 
 Pin advance 2026-12-26: `d9bb977` → `a6eff51` (nebula-agents PRs #109–#111). #109 and #110 are F0011 planning documents. #111 adds governed exploration; its `scripts/kg` changes were adopted in Brain PR #92 and are recorded under "Governed exploration adoption" below. The validators and project-check scripts Brain CI runs from the framework are unchanged between the two pins.
+
+Pin advance 2026-12-27: `a6eff51` → `0fb6a97` (nebula-agents PR #112), which fixes three defects in governed exploration. See "Review fixes" below. The validators and project-check scripts Brain CI runs from the framework are unchanged between the two pins.
 
 The Brain adoption candidate was published as PR #1 from `codex/brain-project-adoption-20260907` and merged on 2026-09-07. Local validation continues to work independently of the framework checkout.
 
@@ -108,3 +110,20 @@ python3 scripts/kg/explore.py --disable
 ```
 
 The first symbol request after a code edit rebuilds a private index under `.kg-state/`, which needs the usual extractor dependencies.
+
+### Review fixes (2026-12-27)
+
+The framework's review of F0011 found three defects in the copy adopted above. nebula-agents PR #112 fixes them. Do not enable `kg_explore` in a checkout that lacks this update.
+
+- **F0011-R01 (High):** a link inside the private cache could redirect an index refresh outside the checkout and delete folders there.
+- **F0011-R02 (Medium):** the evaluation scorer accepted text where numbers are required, and extra fields.
+- **F0011-R03 (Medium):** replacing the staging folder during extraction could redirect the extractor's output files.
+
+| Field | Value |
+|---|---|
+| Framework revision | `a6eff51` → `0fb6a974351d7df82aa455c88032768d314d2653` (nebula-agents PR #112). Both the pin and the tooling move |
+| Merge | Three-way merge. Customized files merged without conflict: `symbols.py` and `tests/test_extraction_contract.py`. Every divergence listed above is kept, and none was added. The other five files were unmodified framework copies and were replaced |
+| Tests | `scripts/kg/tests`: 561 passed, 4 skipped |
+| Validators | `validate.py` with no flags, `--check-symbols`, `--check-reproducible`, `--check-drift` and `--check-extraction-inputs` pass |
+| Setting | Still off by default; nothing was enabled |
+| Rollback | Revert the commit, and keep `kg_explore` disabled |
