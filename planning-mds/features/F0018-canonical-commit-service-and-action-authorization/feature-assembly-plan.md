@@ -197,7 +197,8 @@ Feature G0 confirms these commands match then-current workspace markers/database
 - R14 (ARCH-005): referral identity excludes the idempotency key.
 - R15 (ARCH-006): withdrawal never affects reads, as ADR-0083 D7 requires; it stops new acceptance.
 - R16 (ARCH-007): threat-model inputs are recorded in authorization-review.md, and independent Security review is a hard stop before 0022 code.
-- R17 (ARCH-008): the commit API has one 503 entry and lists the new 409/422 codes. The older duplicate `BadRequest` entry, which parsers already ignored, is removed.
+- R17 (ARCH-008): the proposed commit API has one 503 entry and lists the new 409/422 codes. The older duplicate `BadRequest` entry, which parsers already ignored, is removed.
+- R18 (PR 96 CI, after approval): the plan had edited `brain-api.yaml` and `canonical-commit-request.schema.json` in place. Both are pinned F0011 sources, so the `contracts` gate refused the PR. They are restored, and the same approved changes now live in `commit-api-design.yaml` and `canonical-commit-request-design.schema.json`. In step 6 the feature action applies them, updates the pins in `scripts/contracts/sources.yaml` and regenerates the bundle in one change. The gate message asks for a new identity or version when a pinned schema changes; feature G0 decides between that and an in-place pin update.
 
 ## Retrieval receipt and risks
 

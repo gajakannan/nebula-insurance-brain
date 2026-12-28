@@ -1,0 +1,134 @@
+# F0018 proposed changes to planning-mds/api/brain-api.yaml. Design only, not installed.
+# That file is a pinned F0011 contract source, so the feature action applies these
+# changes there together with the regenerated bundle. $ref paths are relative to it.
+feature: F0018
+target: planning-mds/api/brain-api.yaml
+info_version:
+  from: 0.8.0
+  to: 0.9.0
+replace_operation:
+  path: /facts/{factSlotId}/commits
+  method: post
+  operation:
+    summary: Propose a canonical commit for a FactSlot
+    description: 'Executes master blueprint section 109.2 in one transaction (F0001-S0005). F0006 approved design
+      adds source eligibility checks before any canonical effect: attributable v2 evidence and review/correction
+      lineage retain kind, mood and verified evidence-origin restrictions. Current source READ and fact-slot COMMIT
+      decisions share one unit of work. No new grants or required request fields; legacy pilot compatibility remains
+      as documented in ADR-0075. Phase B design approved by operator 2026-11-01; runtime not claimed. F0007 Phase
+      B design (ADR-0077; approved by operator 2026-11-09; runtime not claimed): for identity-v1 slots the value
+      must be a fact-answer/v1 envelope, validated and canonicalized before any effect; absence-scope artifacts
+      and name-evidence sources join the same-UoW source READ checks. A PRESENT member answer must retain its immutable
+      canonical member key. Decimal input and canonical output are bounded to 64 total characters; oversized exponent
+      expansions are rejected before allocation. Legacy pilot slots are unchanged. F0008 (ADR-0078, Accepted): identity-v1
+      slots require the fact-temporal/v1 block (per-bound granularity and IANA zone, end state OPEN/BOUNDED/UNKNOWN,
+      start basis); attestation bounds are derived from F0004 document-date selections on the evidence. Split remainders
+      keep their predecessor''s payload, evidence and timestamps. Only closing an open recorded interval may update
+      a historical version (database-enforced). Grade-C or attestation-floor starts and SUPERSEDED non-PRESENT answers
+      cannot close a PRESENT value. Accepted ADR-0083 permits the explicitly reviewed CORRECTED/RETRACTED missing-answer
+      exception with exact decision/content and copied temporal metadata. Legacy pilot slots keep the pilot temporal
+      request shape. F0008 remediation (S0002 AC7): a fact-temporal/v1 commit response adds `versions` with each
+      written version''s temporal block; a legacy pilot commit response is unchanged. F0018 proposed ADR-0086 adds
+      exact source-policy/operator-attestation basis, durable payload-bound idempotency, safe authorized referrals,
+      full current evidence closure and actual-role isolation. Missing basis never bypasses authority after cutover;
+      it produces an authorized review outcome. Phase A approved 2026-12-27; Phase B design approved 2026-12-27,
+      runtime unchanged by planning.'
+    operationId: commitFact
+    tags:
+    - Facts
+    parameters:
+    - name: factSlotId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/canonical-commit-request.schema.json
+    responses:
+      '200':
+        description: Matching idempotent replay after current authorization; no new canonical effects
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/canonical-commit-response.schema.json
+      '202':
+        description: Authorized source-authority review referral persisted; no canonical acceptance
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/canonical-commit-outcome-v1.schema.json
+      '201':
+        description: Committed
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/canonical-commit-response.schema.json
+      '400':
+        $ref: '#/components/responses/BadRequest'
+      '401':
+        $ref: '#/components/responses/Unauthenticated'
+      '403':
+        description: Reserved by the shared error catalog. These resource operations return 404 for authorization
+          denial to conceal existence.
+        content:
+          application/problem+json:
+            schema:
+              $ref: '#/components/schemas/ProblemDetails'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '409':
+        description: No canonical effect. Shipped codes stale_version, concurrent_commit and temporal_conflict are
+          unchanged. F0018 design adds idempotency_payload_mismatch (the key was already used for a different proposal)
+          and source_basis_stale (a supplied basis value is not current; `current_basis` carries the current one
+          and is returned only after every submit authorization check passes). Resubmit with a new idempotency key.
+        content:
+          application/problem+json:
+            schema:
+              oneOf:
+              - $ref: '#/components/schemas/ProblemDetails'
+              - $ref: ../schemas/canonical-commit-basis-problem-v1.schema.json
+      '422':
+        description: Authorized request references an ineligible or inconsistent assertion source; code ASSERTION_INELIGIBLE.
+          No canonical mutation and no protected source excerpt. F0007 design (identity-v1 slots only) adds the
+          lowercase answer-rejection codes listed in ADR-0077 D5 (for example state_value_mismatch, absence_scope_required,
+          money_float_rejected, name_evidence_required, member_value_mismatch, decimal_invalid) with no detail text.
+          F0013 adds basis_qualifier_mismatch when a present money value disagrees with its slot's declared basis
+          qualifier; authorization precedes the check and rejection writes no version. The shared ProblemDetails
+          shape is unchanged. F0008 (ADR-0078, Accepted) adds temporal_fields_required, granularity_invalid, time_zone_invalid,
+          bound_not_truncated, end_state_invalid, start_unattested, attestation_mismatch, start_basis_invalid, succession_start_unanchored
+          and state_supersession_refused. F0012 (ADR-0081 D7) adds kind_shape_mismatch (the temporal shape does
+          not match the predicate's ETERNAL, EVENT or STATE kind) and eternal_conflict (another value for a SINGLE
+          ETERNAL slot). F0018 design adds derivation_closure_refused (an input dependency is missing, foreign,
+          cyclic or beyond the closure bound).
+        content:
+          application/problem+json:
+            schema:
+              $ref: '#/components/schemas/ProblemDetails'
+      '503':
+        description: Current authority, required audit, referral or storage is unavailable; no protected operation
+          succeeds and no success or referral durability is claimed. Retry only after resolving availability; do
+          not automatically replay writes. To settle an uncertain commit, query the idempotency identity under fresh
+          authorization.
+        content:
+          application/problem+json:
+            schema:
+              $ref: '#/components/schemas/ProblemDetails'
+      '500':
+        description: Internal normalized-carrier or response-schema invariant failed; the operation is refused before
+          an outer mutation commits. Public code contract_invariant_failed, with no schema pointer, payload value
+          or protected source detail.
+        content:
+          application/problem+json:
+            schema:
+              $ref: '#/components/schemas/ProblemDetails'
+    x-authorization-contract: 'F0002: trusted resource hydration, current complete grant slices, mandatory parent/classification/source/dependency
+      constraints, bounded delegation and durable audit; no client-supplied trusted context.'
+review_item_type_added:
+- COMMIT_REFERRAL
+remove_duplicate_response: 'components.responses.BadRequest: delete the first of the two entries (application/json);
+  parsers already use the second (application/problem+json)'

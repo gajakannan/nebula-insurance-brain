@@ -31,3 +31,7 @@ Direct dependencies F0002 and F0007–F0011 are archived and approved, as record
 
 - Absolute cwd: /home/gajap/uSandbox/repos/nebula/nebula-agents — framework.
 - Absolute cwd: /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain — product.
+
+## Post-approval correction (PR 96 CI, 2026-12-28)
+
+The `contracts` CI gate refused in-place edits to two pinned F0011 sources. `planning-mds/api/brain-api.yaml` and `planning-mds/schemas/canonical-commit-request.schema.json` were restored to their `main` versions. The same approved changes moved to `commit-api-design.yaml` and `canonical-commit-request-design.schema.json` in the F0018 folder; a scripted comparison confirmed that `main` plus the API design file equals the approved API contract. Design content is unchanged. See R18 in feature-assembly-plan.md. The brain-api.yaml entries above describe the state at approval.

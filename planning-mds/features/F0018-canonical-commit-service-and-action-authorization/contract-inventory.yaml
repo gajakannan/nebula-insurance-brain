@@ -107,6 +107,7 @@ contracts:
   - unentitled caller receives 404 without a basis
 changed_existing:
 - schema: planning-mds/api/brain-api.yaml
+  design: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-api-design.yaml
   changes:
   - commitFact 409/422/503 codes; ReviewItem type gains COMMIT_REFERRAL
   - duplicate 503 and BadRequest keys removed; effective BadRequest unchanged
@@ -114,6 +115,7 @@ changed_existing:
   - brain_api review routes and brain_domain.review.ReviewItemType
   - generated Python, OpenAPI and experience contract snapshots (F0011 pipeline; no hand edit)
 - schema: planning-mds/schemas/canonical-commit-request.schema.json
+  design: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/canonical-commit-request-design.schema.json
   changes:
   - optional basis reference
   - empty positive evidence structurally allowed; reason-aware service guard remains mandatory
