@@ -30,7 +30,7 @@ IMPORTANT RULES:
 
 ### Framework binding
 
-- Framework: `nebula-agents` pinned at commit `0fb6a974351d7df82aa455c88032768d314d2653` (2026-12-27). Advance the pin deliberately, in step with `.github/workflows/ci-gates.yml`, and record the new commit here.
+- Framework: `nebula-agents` pinned at commit `45c74111d7568f82ec0d806151d12e867f3883dd` (2026-12-27). Advance the pin deliberately, in step with `.github/workflows/ci-gates.yml`, and record the new commit here.
 - Session setup: export `NEBULA_PRODUCT_ROOT=<absolute path to this repo>` before running any framework script. The framework default points at the CRM repo, not this one.
 - Layout convention: `engine/`, `experience/`, `neuron/` runtime roots (section 2.3). Path-class extensions for the additional roots are declared in section 2.4 and registered in `operations/evidence/README.md` at init.
 - Local guidance: [agent instructions](../docs/agent-instructions.md) and [plan review checklist](../docs/plan-review-checklist.md), declared in `../.nebula-project.yaml`, supplement this blueprint without changing its authority.
@@ -145,7 +145,7 @@ Three runtime roots follow the framework convention; master blueprint section 77
 | `experience/` | React web app: 360 views, search, evidence, chat, graph explorer | frontend-developer | Semantic-first; chat is one modality (ADR-0036) |
 | `ontology/`, `profiles/`, `schemas/`, `knowledge-packs/` | Authored ontology modules, document and extraction profiles, runtime JSON Schemas, OKF packs | architect (design), backend-developer (compiler and runtime loading) | Versioned, modular, compiled into normalized runtime structures (ADR-0011, ADR-0012) |
 | `golden-corpus/` | Version-controlled regression fixtures exported from Nebula review decisions | quality-engineer | Section 96; frozen holdout rules in section 115.1 |
-| `scripts/kg/` | Product-owned knowledge-graph toolchain | architect | Copied from the framework; `.mcp.json` exposes it over MCP |
+| `scripts/kg/` | Product-owned knowledge-graph toolchain | architect | Copied from the framework; `scripts/kg/mcp_server.py` exposes it over MCP to any harness |
 
 Boundary rules:
 
