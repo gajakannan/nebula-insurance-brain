@@ -12,10 +12,6 @@ coverage:
       path: planning-mds/features/F0017-deterministic-entity-resolution
       reason: Planned feature reserved from master blueprint section 95; no PRD, stories, or implementation
         to bind yet. The plan action removes this exclusion at Phase B.
-    - id: feature:F0018
-      path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization
-      reason: Planned feature reserved from master blueprint section 95; no PRD, stories, or implementation
-        to bind yet. The plan action removes this exclusion at Phase B.
     - id: feature:F0019
       path: planning-mds/features/F0019-basic-endorsement-supersession
       reason: Planned feature reserved from master blueprint section 95; no PRD, stories, or implementation
@@ -1096,6 +1092,91 @@ features:
         context and evidence requirements; OPEN prompts exclude ontology under F0066.
       - The commercial P&C example shows module composition and separate GL/property consumer completeness.
         It does not introduce ontology into OPEN prompts or commit additional LOB runtime delivery.
+  - status: planned
+    id: feature:F0018
+    path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization
+    affects:
+      - capability:authorization-enforcement
+      - capability:bitemporal-canonical-commit
+      - capability:canonical-commit-orchestration
+      - capability:consumer-outbox-delivery
+      - capability:exact-derivation-dependencies
+      - capability:lifecycle-tombstone-recording
+      - capability:runtime-row-isolation
+      - capability:source-authority-policy
+      - entity:commit-attempt
+      - entity:derivation-dependency
+      - entity:lifecycle-tombstone
+      - entity:outbox-delivery
+      - entity:source-attestation
+      - entity:source-authority-release
+    depends_on:
+      - feature:F0002
+      - feature:F0007
+      - feature:F0008
+      - feature:F0009
+      - feature:F0010
+      - feature:F0011
+    governed_by:
+      - adr:0002
+      - adr:0028
+      - adr:0038
+      - adr:0041
+      - adr:0042
+      - adr:0043
+      - adr:0044
+      - adr:0050
+      - adr:0052
+      - adr:0062
+      - adr:0077
+      - adr:0078
+      - adr:0083
+      - adr:0086
+    notes:
+      - 'F0008 handoffs (remediation run 2026-11-18-bce4909b): SEC-F8-02 non-superuser application role
+        so the ADR-0078 D5 triggers hold; durable per-refusal reason codes for temporal refusals (ADR-0078
+        D8 note).'
+      - 'Operator approve-phase-b on 2026-12-27 reaffirmed the Phase A yes answers: separately authorized
+        source attestation and a matching approved policy before referral acceptance, never ordinary-reviewer
+        override. Architectural design approval does not approve a deployed GL policy release or formally
+        accept ADR-0086; those require their own recorded runtime/approval conditions.'
+      - 'Plan run 2026-12-27-ac7e0cbd: Phase A approved; proposed ADR-0086 coordinator around shipped
+        temporal service, 0021 governance + 0022 ticket/bootstrap/RLS cutover, actual role inventory.
+        No new UI/end-user role; F0065 rework and F0026 qualification remain separately governed. Proposed
+        runtime paths are only in the assembly plan, never live bindings.'
+      - 'Plan run 2026-12-28-1668e166 (Phase B rework after plan-review 2026-12-28-6df3cc9a NOT READY):
+        separate policy activation, operator capability provisioning and command idempotency, closed refusal/referral
+        table, obtainable commit basis, fair cross-tenant dispatch, and the neuron document worker cutover
+        assigned to the AI Engineer. Requirements unchanged. Independent Security design review precedes
+        migration 0022.'
+      - Requirement-ownership amendment 2026-11-08 - Carry master blueprint 88 hooks - outbox events reserve
+        AGE projection IDs (F0034 implements) and the commit records derivation dependencies for derived
+        results. Record ADR-0043 deletion and revocation events with tombstones.
+      - Requirement-ownership amendment 2026-11-08 - Own the ADR-0038 SourceAuthorityPolicy - versioned
+        rules keyed by tenant, domain, FactSlot predicate, business context and effective interval; evaluated
+        at commit and recorded in the audit. No applicable rule routes to review. The initial GL policy
+        is operator-approved.
+      - Requirement-ownership amendment 2026-11-08 - Phase B settles the ADR-0042 authorization envelope
+        and the PostgreSQL row-security pattern for tenant-owned tables, tested under the real application
+        and worker roles (F0026 proves isolation).
+    uses_api_contract:
+      - api:brain-api
+      - api:brain-commit-events
+    uses_schema:
+      - schema:canonical-commit-basis-problem-v1
+      - schema:canonical-commit-basis-v1
+      - schema:canonical-commit-outcome-v1
+      - schema:canonical-commit-request
+      - schema:canonical-commit-response
+      - schema:derivation-dependencies-v1
+      - schema:fact-answer-v1
+      - schema:fact-temporal-v1
+      - schema:lifecycle-event-v1
+      - schema:lifecycle-record-v1
+      - schema:operator-command-v1
+      - schema:semantic-commit-event-v1
+      - schema:source-attestation-v1
+      - schema:source-authority-policy-v1
   - status: archived-done
     id: feature:F0021
     path: planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session
@@ -2429,6 +2510,236 @@ stories:
     governed_by:
       - adr:0039
       - adr:0085
+  - id: story:F0018-S0001
+    feature: feature:F0018
+    path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0001-release-and-apply-source-authority-policy.md
+    affects:
+      - capability:source-authority-policy
+    governed_by:
+      - adr:0086
+    uses_api_contract: []
+    uses_schema:
+      - schema:canonical-commit-basis-v1
+      - schema:canonical-commit-outcome-v1
+      - schema:canonical-commit-request
+      - schema:canonical-commit-response
+      - schema:derivation-dependencies-v1
+      - schema:fact-answer-v1
+      - schema:fact-temporal-v1
+      - schema:lifecycle-event-v1
+      - schema:lifecycle-record-v1
+      - schema:operator-command-v1
+      - schema:semantic-commit-event-v1
+      - schema:source-attestation-v1
+      - schema:source-authority-policy-v1
+  - id: story:F0018-S0002
+    feature: feature:F0018
+    path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0002-enforce-current-authority-at-canonical-commit.md
+    affects:
+      - capability:canonical-commit-orchestration
+    governed_by:
+      - adr:0086
+    uses_api_contract:
+      - api:brain-api
+    uses_schema:
+      - schema:canonical-commit-basis-problem-v1
+      - schema:canonical-commit-basis-v1
+      - schema:canonical-commit-outcome-v1
+      - schema:canonical-commit-request
+      - schema:canonical-commit-response
+      - schema:derivation-dependencies-v1
+      - schema:fact-answer-v1
+      - schema:fact-temporal-v1
+      - schema:lifecycle-event-v1
+      - schema:lifecycle-record-v1
+      - schema:operator-command-v1
+      - schema:semantic-commit-event-v1
+      - schema:source-attestation-v1
+      - schema:source-authority-policy-v1
+  - id: story:F0018-S0003
+    feature: feature:F0018
+    path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0003-revalidate-reviewed-proposals-before-acceptance.md
+    affects:
+      - capability:canonical-commit-orchestration
+    governed_by:
+      - adr:0086
+    uses_api_contract:
+      - api:brain-api
+    uses_schema:
+      - schema:canonical-commit-basis-problem-v1
+      - schema:canonical-commit-basis-v1
+      - schema:canonical-commit-outcome-v1
+      - schema:canonical-commit-request
+      - schema:canonical-commit-response
+      - schema:derivation-dependencies-v1
+      - schema:fact-answer-v1
+      - schema:fact-temporal-v1
+      - schema:lifecycle-event-v1
+      - schema:lifecycle-record-v1
+      - schema:operator-command-v1
+      - schema:semantic-commit-event-v1
+      - schema:source-attestation-v1
+      - schema:source-authority-policy-v1
+  - id: story:F0018-S0004
+    feature: feature:F0018
+    path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0004-persist-refusal-reasons-and-review-referrals.md
+    affects:
+      - capability:canonical-commit-orchestration
+    governed_by:
+      - adr:0086
+    uses_api_contract:
+      - api:brain-api
+    uses_schema:
+      - schema:canonical-commit-basis-problem-v1
+      - schema:canonical-commit-basis-v1
+      - schema:canonical-commit-outcome-v1
+      - schema:canonical-commit-request
+      - schema:canonical-commit-response
+      - schema:derivation-dependencies-v1
+      - schema:fact-answer-v1
+      - schema:fact-temporal-v1
+      - schema:lifecycle-event-v1
+      - schema:lifecycle-record-v1
+      - schema:operator-command-v1
+      - schema:semantic-commit-event-v1
+      - schema:source-attestation-v1
+      - schema:source-authority-policy-v1
+  - id: story:F0018-S0005
+    feature: feature:F0018
+    path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0005-commit-atomically-under-retry-and-concurrency.md
+    affects:
+      - capability:canonical-commit-orchestration
+    governed_by:
+      - adr:0086
+    uses_api_contract:
+      - api:brain-api
+    uses_schema:
+      - schema:canonical-commit-basis-problem-v1
+      - schema:canonical-commit-basis-v1
+      - schema:canonical-commit-outcome-v1
+      - schema:canonical-commit-request
+      - schema:canonical-commit-response
+      - schema:derivation-dependencies-v1
+      - schema:fact-answer-v1
+      - schema:fact-temporal-v1
+      - schema:lifecycle-event-v1
+      - schema:lifecycle-record-v1
+      - schema:operator-command-v1
+      - schema:semantic-commit-event-v1
+      - schema:source-attestation-v1
+      - schema:source-authority-policy-v1
+  - id: story:F0018-S0006
+    feature: feature:F0018
+    path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0006-deliver-rebuildable-projections-from-outbox.md
+    affects:
+      - capability:consumer-outbox-delivery
+    governed_by:
+      - adr:0086
+    uses_api_contract: []
+    uses_schema:
+      - schema:canonical-commit-basis-v1
+      - schema:canonical-commit-outcome-v1
+      - schema:canonical-commit-request
+      - schema:canonical-commit-response
+      - schema:derivation-dependencies-v1
+      - schema:fact-answer-v1
+      - schema:fact-temporal-v1
+      - schema:lifecycle-event-v1
+      - schema:lifecycle-record-v1
+      - schema:operator-command-v1
+      - schema:semantic-commit-event-v1
+      - schema:source-attestation-v1
+      - schema:source-authority-policy-v1
+  - id: story:F0018-S0007
+    feature: feature:F0018
+    path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0007-retain-exact-derivation-dependencies.md
+    affects:
+      - capability:exact-derivation-dependencies
+    governed_by:
+      - adr:0086
+    uses_api_contract: []
+    uses_schema:
+      - schema:canonical-commit-basis-v1
+      - schema:canonical-commit-outcome-v1
+      - schema:canonical-commit-request
+      - schema:canonical-commit-response
+      - schema:derivation-dependencies-v1
+      - schema:fact-answer-v1
+      - schema:fact-temporal-v1
+      - schema:lifecycle-event-v1
+      - schema:lifecycle-record-v1
+      - schema:operator-command-v1
+      - schema:semantic-commit-event-v1
+      - schema:source-attestation-v1
+      - schema:source-authority-policy-v1
+  - id: story:F0018-S0008
+    feature: feature:F0018
+    path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0008-record-distinct-lifecycle-events-and-tombstones.md
+    affects:
+      - capability:lifecycle-tombstone-recording
+    governed_by:
+      - adr:0086
+    uses_api_contract: []
+    uses_schema:
+      - schema:canonical-commit-basis-v1
+      - schema:canonical-commit-outcome-v1
+      - schema:canonical-commit-request
+      - schema:canonical-commit-response
+      - schema:derivation-dependencies-v1
+      - schema:fact-answer-v1
+      - schema:fact-temporal-v1
+      - schema:lifecycle-event-v1
+      - schema:lifecycle-record-v1
+      - schema:operator-command-v1
+      - schema:semantic-commit-event-v1
+      - schema:source-attestation-v1
+      - schema:source-authority-policy-v1
+  - id: story:F0018-S0009
+    feature: feature:F0018
+    path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0009-enforce-database-isolation-with-runtime-roles.md
+    affects:
+      - capability:runtime-row-isolation
+    governed_by:
+      - adr:0086
+    uses_api_contract: []
+    uses_schema:
+      - schema:canonical-commit-basis-v1
+      - schema:canonical-commit-outcome-v1
+      - schema:canonical-commit-request
+      - schema:canonical-commit-response
+      - schema:derivation-dependencies-v1
+      - schema:fact-answer-v1
+      - schema:fact-temporal-v1
+      - schema:lifecycle-event-v1
+      - schema:lifecycle-record-v1
+      - schema:operator-command-v1
+      - schema:semantic-commit-event-v1
+      - schema:source-attestation-v1
+      - schema:source-authority-policy-v1
+  - id: story:F0018-S0010
+    feature: feature:F0018
+    path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0010-prove-compatible-canonical-commit-delivery.md
+    affects:
+      - capability:canonical-commit-orchestration
+    governed_by:
+      - adr:0086
+    uses_api_contract:
+      - api:brain-api
+    uses_schema:
+      - schema:canonical-commit-basis-problem-v1
+      - schema:canonical-commit-basis-v1
+      - schema:canonical-commit-outcome-v1
+      - schema:canonical-commit-request
+      - schema:canonical-commit-response
+      - schema:derivation-dependencies-v1
+      - schema:fact-answer-v1
+      - schema:fact-temporal-v1
+      - schema:lifecycle-event-v1
+      - schema:lifecycle-record-v1
+      - schema:operator-command-v1
+      - schema:semantic-commit-event-v1
+      - schema:source-attestation-v1
+      - schema:source-authority-policy-v1
   - id: story:F0021-S0001
     feature: feature:F0021
     path: planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/F0021-S0001-sign-in-through-the-bff-with-an-opaque-session.md

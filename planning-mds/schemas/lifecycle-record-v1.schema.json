@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/lifecycle-record-v1.schema.json",
+  "title": "lifecycle-record-v1",
+  "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract": {
+      "const": "lifecycle-record/v1"
+    },
+    "record_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "knowledge_base_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "actor_principal_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "authorization_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "RECORDED",
+        "RESTRICTION_APPLIED"
+      ]
+    },
+    "event": {
+      "$ref": "lifecycle-event-v1.schema.json"
+    },
+    "tombstones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tombstone_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "target_kind": {
+            "type": "string",
+            "enum": [
+              "DOCUMENT_VERSION",
+              "CONTENT_ARTIFACT",
+              "ASSERTION",
+              "FACT_VERSION"
+            ]
+          },
+          "target_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "tombstone_id",
+          "target_kind",
+          "target_id"
+        ]
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "contract",
+    "record_id",
+    "tenant_id",
+    "knowledge_base_id",
+    "actor_principal_id",
+    "authorization_ref",
+    "reason",
+    "recorded_at",
+    "stage",
+    "event",
+    "tombstones"
+  ]
+}

@@ -107,6 +107,10 @@ Definitions: [retrieval glossary](../domain/glossary.md#governed-evidence-retrie
 | Evidence context; selected versus used; partial trace | [EX-RET-005](governed-evidence-retrieval.md#ex-ret-005--selected-does-not-mean-used) | F0036 RET-36-07/08, F0067 RET-67-01; ADR-0046/0071/0072; v0.2A/B |
 | Retrieval mode; projection compatibility and fallback | [EX-RET-006](governed-evidence-retrieval.md#ex-ret-006--projection-compatibility-and-fallback) | F0033–F0035 RET-33-03, RET-34-02/04, RET-35-04/05/08; F0068 RET-68-01/02/04; ADR-0076; v0.2A and conditional v0.4+ |
 
+## F0018 canonical commit planning draft
+
+The [F0018 expected examples](../features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md) define and exercise the source-policy/referral basis (EX-COMMIT-001–003, S0001–S0004), atomic semantic result and replay (EX-COMMIT-003, S0005), outbox recovery (EX-COMMIT-004, S0006), exact derivation dependencies (EX-COMMIT-005, S0007), lifecycle/tombstone hooks (EX-COMMIT-006, S0008) and actual-role row isolation (EX-COMMIT-007, S0009). They link governing definitions and existing contracts; the Architect binds new release/referral/audit contracts in Phase B. S0010 owns later observed reproduction. All examples are synthetic extensions of EX-GL-001 outside the frozen holdout. Operator Q1/Q2 clarification is recorded in the PRD; Phase A is approved by operator token `approve-phase-a` and Phase B is approved by operator token `approve-phase-b` (2026-12-27); this entry claims no runtime delivery.
+
 ## Review Panel prototype
 
 [`nebula-review-panel-live-files.html`](nebula-review-panel-live-files.html) is a self-contained page that embeds four real files — a declarations PDF, an endorsement DOCX, an SOV XLSX, and a loss-run CSV — and parses them in the browser at load: pdf.js reads the PDF, fflate unzips the OOXML, `TextDecoder` handles the CSV. Every coordinate, paragraph path, cell reference, and character offset it displays is derived from the bytes at runtime, including the anchoring failures. It also accepts a dropped file of your own, and its anchor probe shows the locator any piece of text in that file resolves to.
@@ -118,3 +122,5 @@ CASE identifiers refer to the [challenge table](neurosymbolic-gl/cases.md). F006
 ## Checks
 
 From the repository root, run `python3 scripts/validation/validate_semantic_examples.py`. It validates the educational JSON against its local schema and checks record and planning references. Reviewers still judge the meaning, the accuracy of expected outcomes, and completeness of concept coverage. The product checklist makes that review explicit.
+
+F0018 Phase B binds these concepts to [glossary definitions](../domain/glossary.md#f0018-proposed-commit-boundary-refinements), [nine new design schemas and producers/consumers](../features/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml) and [synthetic structural cases](../features/F0018-canonical-commit-service-and-action-authorization/contract-examples.json). Structural validation is not current-authority/runtime proof. The feature action supplies F0011 cross-language and PostgreSQL evidence; Phase B design approved by operator token `approve-phase-b` on 2026-12-27 and amended by rework run `2026-12-28-1668e166`, re-approved by operator `approve-phase-b` on 2026-12-28.

@@ -1,0 +1,144 @@
+feature: F0018
+status: Phase A approved (2026-12-27); Phase B amended by plan run 2026-12-28-1668e166 re-approved 2026-12-28 with approve-phase-b; no installed runtime changes
+contracts:
+- id: source-authority-policy/v1
+  schema: planning-mds/schemas/source-authority-policy-v1.schema.json
+  producer: SourceAuthorityPolicyService.release/select
+  consumer: brain_commits.operator_cli release-policy
+  delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+    bundle in feature action only
+  conformance:
+  - positive persisted shape
+  - missing required field
+  - unknown extra property
+  - invalid UUID/date/enum
+  - owner/revision/current-authority semantic negatives
+- id: source-attestation/v1
+  schema: planning-mds/schemas/source-attestation-v1.schema.json
+  producer: SourceAuthorityPolicyService.attest/select
+  consumer: brain_commits.operator_cli attest-source
+  delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+    bundle in feature action only
+  conformance:
+  - positive persisted shape
+  - missing required field
+  - unknown extra property
+  - invalid UUID/date/enum
+  - owner/revision/current-authority semantic negatives
+- id: canonical-commit-basis/v1
+  schema: planning-mds/schemas/canonical-commit-basis-v1.schema.json
+  producer: existing fact commit request parser
+  consumer: CanonicalCommitCoordinator.submit
+  delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+    bundle in feature action only
+  conformance:
+  - positive persisted shape
+  - missing required field
+  - unknown extra property
+  - invalid UUID/date/enum
+  - owner/revision/current-authority semantic negatives
+- id: canonical-commit-outcome/v1
+  schema: planning-mds/schemas/canonical-commit-outcome-v1.schema.json
+  producer: CanonicalCommitCoordinator.submit
+  consumer: existing fact commit HTTP serializer
+  delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+    bundle in feature action only
+  conformance:
+  - positive persisted shape
+  - missing required field
+  - unknown extra property
+  - invalid UUID/date/enum
+  - owner/revision/current-authority semantic negatives
+- id: semantic-commit-event/v1
+  schema: planning-mds/schemas/semantic-commit-event-v1.schema.json
+  producer: coordinator/operator mutation outbox writer
+  consumer: OutboxDeliveryService and canonical-identifiers/v1 receiver
+  delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+    bundle in feature action only
+  conformance:
+  - positive persisted shape
+  - missing required field
+  - unknown extra property
+  - invalid UUID/date/enum
+  - owner/revision/current-authority semantic negatives
+- id: derivation-dependencies/v1
+  schema: planning-mds/schemas/derivation-dependencies-v1.schema.json
+  producer: registered derived result proposal
+  consumer: DerivationRecorder.record
+  delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+    bundle in feature action only
+  conformance:
+  - positive persisted shape
+  - missing required field
+  - unknown extra property
+  - invalid UUID/date/enum
+  - owner/revision/current-authority semantic negatives
+- id: lifecycle-record/v1
+  schema: planning-mds/schemas/lifecycle-record-v1.schema.json
+  producer: LifecycleRecorder.record
+  consumer: operator lifecycle receipt / F0026 later consumer
+  delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+    bundle in feature action only
+  conformance:
+  - positive persisted shape
+  - missing required field
+  - unknown extra property
+  - invalid UUID/date/enum
+  - owner/revision/current-authority semantic negatives
+- id: operator-command/v1
+  schema: planning-mds/schemas/operator-command-v1.schema.json
+  producer: verified operator request-file CLI
+  consumer: SourceAuthorityPolicyService / LifecycleRecorder; operator receipt uses $defs/receipt
+  delivery: F0011 pipeline during feature action
+  conformance:
+  - all seven command variants and receipt
+  - supplied actor rejected
+  - unknown operation
+  - unentitled capability semantic refusal
+- id: canonical-commit-basis-problem/v1
+  schema: planning-mds/schemas/canonical-commit-basis-problem-v1.schema.json
+  producer: existing fact commit HTTP serializer (409 source_basis_stale)
+  consumer: HTTP commit callers
+  delivery: F0011 pipeline during feature action
+  conformance:
+  - positive shape
+  - missing current_basis
+  - rule content rejected
+  - unentitled caller receives 404 without a basis
+changed_existing:
+- schema: planning-mds/api/brain-api.yaml
+  design: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-api-design.yaml
+  changes:
+  - commitFact 409/422/503 codes; ReviewItem type gains COMMIT_REFERRAL
+  - duplicate 503 and BadRequest keys removed; effective BadRequest unchanged
+  consumers:
+  - brain_api review routes and brain_domain.review.ReviewItemType
+  - generated Python, OpenAPI and experience contract snapshots (F0011 pipeline; no hand edit)
+- schema: planning-mds/schemas/canonical-commit-request.schema.json
+  design: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/canonical-commit-request-design.schema.json
+  changes:
+  - optional basis reference
+  - empty positive evidence structurally allowed; reason-aware service guard remains mandatory
+  consumers:
+  - brain_api.schemas.facts.CommitProposalIn
+  - coordinator
+  - existing integration fixtures and F0011 code generation
+operator_inputs:
+  envelope:
+  - operation
+  - idempotency_key
+  - payload
+  server_owned:
+    source-authority-policy-v1:
+    - approval
+    source-attestation-v1:
+    - actor_principal_id
+    - attested_at
+    lifecycle-record-v1:
+    - actor_principal_id
+    - recorded_at
+    - stage
+  rule: reject supplied server-owned fields; derive persisted attribution from verified context; current owner/target
+    checks before mutation
+  schema: planning-mds/schemas/operator-command-v1.schema.json
+outbox_contract: planning-mds/api/brain-commit-events.yaml

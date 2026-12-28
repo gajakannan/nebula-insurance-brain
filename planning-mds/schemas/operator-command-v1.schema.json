@@ -1,0 +1,613 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/operator-command-v1.schema.json",
+  "title": "F0018 verified operator command",
+  "description": "Request file only; authenticated actor, authority and audit attribution are server-owned. The command schema grants no privilege.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "idempotency_key",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "release-policy"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contract",
+            "policy_id",
+            "tenant_id",
+            "knowledge_base_id",
+            "version",
+            "domain",
+            "predicate_key",
+            "context_key",
+            "effective",
+            "rules",
+            "approval_ref"
+          ],
+          "properties": {
+            "contract": {
+              "const": "source-authority-policy/v1"
+            },
+            "policy_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "knowledge_base_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "domain": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "predicate_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "context_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "effective": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "from": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "to": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ]
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "rule_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "source_family": {
+                    "type": "string",
+                    "enum": [
+                      "AUTHENTICATED_ISSUED_PACKAGE",
+                      "SUBMISSION",
+                      "BROKER_CORRESPONDENCE",
+                      "POLICY_ADMINISTRATION_OBSERVATION",
+                      "AUTHORIZED_DECISION_RECORD"
+                    ]
+                  },
+                  "disposition": {
+                    "type": "string",
+                    "enum": [
+                      "AUTHORITATIVE",
+                      "ADVISORY",
+                      "REQUESTED_TERMS"
+                    ]
+                  }
+                },
+                "required": [
+                  "rule_id",
+                  "source_family",
+                  "disposition"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "approval_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "idempotency_key",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "activate-policy"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tenant_id",
+            "knowledge_base_id",
+            "release",
+            "expected_active",
+            "approval_ref"
+          ],
+          "properties": {
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "knowledge_base_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "release": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "policy_id",
+                "version"
+              ],
+              "properties": {
+                "policy_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "expected_active": {
+              "description": "The version this activation replaces; null when none is expected to be active.",
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "policy_id",
+                    "version"
+                  ],
+                  "properties": {
+                    "policy_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "approval_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "idempotency_key",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "deactivate-policy"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tenant_id",
+            "knowledge_base_id",
+            "release",
+            "reason",
+            "approval_ref"
+          ],
+          "properties": {
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "knowledge_base_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "release": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "policy_id",
+                "version"
+              ],
+              "properties": {
+                "policy_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "approval_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "idempotency_key",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "attest-source"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contract",
+            "attestation_id",
+            "tenant_id",
+            "knowledge_base_id",
+            "document_version_id",
+            "source_family",
+            "context_key",
+            "approval_ref"
+          ],
+          "properties": {
+            "contract": {
+              "const": "source-attestation/v1"
+            },
+            "attestation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "knowledge_base_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "document_version_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "source_family": {
+              "type": "string",
+              "enum": [
+                "AUTHENTICATED_ISSUED_PACKAGE",
+                "SUBMISSION",
+                "BROKER_CORRESPONDENCE",
+                "POLICY_ADMINISTRATION_OBSERVATION",
+                "AUTHORIZED_DECISION_RECORD"
+              ]
+            },
+            "context_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "approval_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "idempotency_key",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "revoke-attestation"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tenant_id",
+            "knowledge_base_id",
+            "attestation_id",
+            "reason",
+            "approval_ref"
+          ],
+          "properties": {
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "knowledge_base_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "attestation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "approval_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "idempotency_key",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "bind-context"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tenant_id",
+            "knowledge_base_id",
+            "slot_id",
+            "context_key",
+            "attestation_id",
+            "approval_ref"
+          ],
+          "properties": {
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "knowledge_base_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "slot_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "context_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "attestation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "approval_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "idempotency_key",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "record-lifecycle"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contract",
+            "record_id",
+            "tenant_id",
+            "knowledge_base_id",
+            "reason",
+            "event",
+            "tombstones"
+          ],
+          "properties": {
+            "contract": {
+              "const": "lifecycle-record/v1"
+            },
+            "record_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "tenant_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "knowledge_base_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "event": {
+              "$ref": "lifecycle-event-v1.schema.json"
+            },
+            "tombstones": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "tombstone_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "target_kind": {
+                    "type": "string",
+                    "enum": [
+                      "DOCUMENT_VERSION",
+                      "CONTENT_ARTIFACT",
+                      "ASSERTION",
+                      "FACT_VERSION"
+                    ]
+                  },
+                  "target_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "tombstone_id",
+                  "target_kind",
+                  "target_id"
+                ]
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "record_id",
+        "status",
+        "event_id"
+      ],
+      "properties": {
+        "contract": {
+          "const": "operator-receipt/v1"
+        },
+        "record_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "enum": [
+            "RECORDED",
+            "REPLAYED"
+          ]
+        },
+        "event_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    }
+  }
+}

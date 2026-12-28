@@ -1,8 +1,8 @@
 # F0018 — Canonical commit service + action authorization and policy-version audit
 
-**Status:** Planned
+**Status:** Planned — Phase A approved; Phase B amended by plan run `2026-12-28-1668e166` after plan-review `2026-12-28-6df3cc9a`, re-approved by operator `approve-phase-b` on 2026-12-28
 **Phase:** v0.1B
-**Roadmap:** Later
+**Roadmap:** Now (per the current roadmap; reserved-header drift reconciled 2026-12-27)
 
 ## Overview
 
@@ -36,14 +36,30 @@ F0007 and F0008 shipped [ADR-0077](../../architecture/decisions/ADR-0077-factslo
 
 ## Documents
 
-The PRD, STATUS, GETTING-STARTED, and story files are authored by the `plan` action (Phase A and Phase B). Until then this folder is a reserved identifier; the feature shard is `planning-mds/kg-source/features/F0018.yaml`.
+- [PRD.md](PRD.md) — finalized Phase A requirements; Q1/Q2 confirmed; Phase A approved with `approve-phase-a`, Phase B with `approve-phase-b`.
+- [personas.md](personas.md) — six reused personas, no new grants.
+- [acceptance-criteria-checklist.md](acceptance-criteria-checklist.md) — all 70 ACs and later proof obligations.
+- [STATUS.md](STATUS.md) — all ten stories Not Started; planning state and required roles, no implementation signoffs.
+- [GETTING-STARTED.md](GETTING-STARTED.md) — context, carry-ins and same-run resume.
+
+Q1 requires separate explicit authorized operator source attestation; Q2 requires a matching approved policy before referred acceptance, without ordinary-review override. The Phase B design is in [feature-assembly-plan.md](feature-assembly-plan.md), [commit-design.md](commit-design.md), [database-boundaries.md](database-boundaries.md) and [contract-inventory.yaml](contract-inventory.yaml). The dated amendments above remain governing inputs.
 
 ## Stories
 
-| ID | Title | Status |
-|----|-------|--------|
+| ID | Title | ACs | Status |
+|---|---|---|---|
+| [F0018-S0001](F0018-S0001-release-and-apply-source-authority-policy.md) | Release and apply source-authority policy | 7 | Not Started |
+| [F0018-S0002](F0018-S0002-enforce-current-authority-at-canonical-commit.md) | Enforce current authority at canonical commit | 7 | Not Started |
+| [F0018-S0003](F0018-S0003-revalidate-reviewed-proposals-before-acceptance.md) | Revalidate reviewed proposals before acceptance | 7 | Not Started |
+| [F0018-S0004](F0018-S0004-persist-refusal-reasons-and-review-referrals.md) | Persist refusal reasons and review referrals | 7 | Not Started |
+| [F0018-S0005](F0018-S0005-commit-atomically-under-retry-and-concurrency.md) | Commit atomically under retry and concurrency | 7 | Not Started |
+| [F0018-S0006](F0018-S0006-deliver-rebuildable-projections-from-outbox.md) | Deliver rebuildable projections from the outbox | 7 | Not Started |
+| [F0018-S0007](F0018-S0007-retain-exact-derivation-dependencies.md) | Retain exact derivation dependencies | 7 | Not Started |
+| [F0018-S0008](F0018-S0008-record-distinct-lifecycle-events-and-tombstones.md) | Record distinct lifecycle events and tombstones | 7 | Not Started |
+| [F0018-S0009](F0018-S0009-enforce-database-isolation-with-runtime-roles.md) | Enforce database isolation with runtime roles | 7 | Not Started |
+| [F0018-S0010](F0018-S0010-prove-compatible-canonical-commit-delivery.md) | Prove compatible canonical commit delivery | 7 | Not Started |
 
-**Total Stories:** 0
+**Total Stories:** 10 (70 ACs; all Not Started)
 
 ## Docling-Graph scope amendment (2026-09-15) — withdrawn 2026-11-08
 
@@ -60,3 +76,46 @@ Before F0018's feature action, PM runs a fresh plan-review of its approved plan;
 Consume the shipped reason policy and decision-action/content binding, including copied full temporal metadata for reviewed missing answers; do not redefine the change/lifecycle vocabulary. History actor attribution comes from durable original commit audit metadata. `brain_contracts.lifecycle.validate_event` validates lifecycle payloads above the domain; `brain_domain.lifecycle` holds pure vocabulary only.
 
 The original low recommendations CR-L1 (unused retraction source access), CR-L2 (unbounded review-decision scan) and CR-L3 (reverse schema dependency) are addressed in F0010 remediation `2026-12-07-f3dec3e8`; the operator approved that remediation and accepted ADR-0083 on 2026-12-07. They are not additional F0018 implementation scope. Review-to-commit orchestration, source authority, RLS, event recording and tombstones remain F0018 scope.
+
+## Phase B architecture (approved design)
+
+- [Assembly plan](feature-assembly-plan.md) — six build steps, exact file/AC/mutation proof mapping.
+- [Commit design](commit-design.md) — policy/attestation, current authorization, retry/referral, delivery and lifecycle flows.
+- [Database boundaries](database-boundaries.md) — exhaustive existing/new-table inventory, roles, scope tickets, bootstrap and cutover.
+- [Contract inventory](contract-inventory.yaml) and [synthetic structural cases](contract-examples.json).
+
+```mermaid
+flowchart LR
+  API[Existing API / explicit service caller] --> AUTH[Current authorization facade]
+  OP[Verified operator] --> POL[Policy and source attestation]
+  AUTH --> CO[Commit coordinator]
+  POL --> CO
+  CO --> TEMP[Existing temporal placement]
+  CO --> DEP[Exact dependencies / lifecycle hooks]
+  TEMP --> DB[(PostgreSQL transaction)]
+  DEP --> DB
+  DB --> OUT[Outbox delivery / receiver receipt]
+```
+
+```mermaid
+erDiagram
+  SOURCE_AUTHORITY_RELEASE ||--o{ COMMIT_SOURCE_BASIS : governs
+  SOURCE_ATTESTATION }o--o{ COMMIT_SOURCE_BASIS : supports
+  COMMIT_ATTEMPT ||--|{ COMMIT_ATTEMPT_EVENT : records
+  COMMIT_ATTEMPT_EVENT }o--o| CANONICAL_COMMIT : accepts
+  CANONICAL_COMMIT ||--o{ OUTBOX_EVENT : publishes
+  OUTBOX_EVENT ||--o{ OUTBOX_DELIVERY : delivers
+  OUTBOX_DELIVERY ||--o| PROJECTION_RECEIPT : acknowledges
+  CANONICAL_COMMIT ||--o{ DERIVATION_RECORD : anchors
+  DERIVATION_RECORD ||--|{ DERIVATION_INPUT : uses
+  LIFECYCLE_RECORD ||--o{ SOURCE_TOMBSTONE : restricts
+```
+
+```text
+policy + attested document version -> commit source basis
+attempt -> append-only outcome -> canonical commit -> event -> delivery/receipt
+                                 -> exact derivation input versions
+lifecycle record -> content-free tombstone -> current access restriction
+```
+
+These are proposed logical relationships, not deployed tables. Existing C4 context/container topology is retained; the component diagram adds in-process boundaries only.

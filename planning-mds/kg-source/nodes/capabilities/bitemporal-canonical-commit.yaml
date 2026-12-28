@@ -1,17 +1,19 @@
 id: capability:bitemporal-canonical-commit
 label: Bitemporal canonical commit
-notes: 'Section 109.2 commit algorithm over FactSlots with two-range GiST exclusion, split intervals, explicit change reasons,
-  and facts plus audit plus outbox in one transaction (ADR-0007, ADR-0008, ADR-0009). F0008 (ADR-0078, Accepted 2026-11-19;
-  plan run 2026-11-16-208a1193; implemented by migrations 0014-0015) adds the fact-temporal/v1 contract for identity-v1 slots: per-bound precision
-  and zone, OPEN/BOUNDED/UNKNOWN ends with attestation bounds, start-basis and state guards, close-only immutability triggers,
-  remainder lineage and the fact-answer envelope backstop. As built (feature run 2026-11-17-1a4ae2f0): the commit
-  service branches on the slot identity version; v1 path parses and validates bounds, derives attestation from
-  F0004 selections, applies D8 guards (end revision is not succession) and writes lineage remainders; the legacy
-  path keeps the pilot shape with predecessor timestamps and review linkage on remainders; migration 0014.'
+notes: 'Section 109.2 commit algorithm over FactSlots with two-range GiST exclusion, split intervals, explicit change
+  reasons, and facts plus audit plus outbox in one transaction (ADR-0007, ADR-0008, ADR-0009). F0008 (ADR-0078,
+  Accepted 2026-11-19; plan run 2026-11-16-208a1193; implemented by migrations 0014-0015) adds the fact-temporal/v1
+  contract for identity-v1 slots: per-bound precision and zone, OPEN/BOUNDED/UNKNOWN ends with attestation bounds,
+  start-basis and state guards, close-only immutability triggers, remainder lineage and the fact-answer envelope
+  backstop. As built (feature run 2026-11-17-1a4ae2f0): the commit service branches on the slot identity version;
+  v1 path parses and validates bounds, derives attestation from F0004 selections, applies D8 guards (end revision
+  is not succession) and writes lineage remainders; the legacy path keeps the pilot shape with predecessor timestamps
+  and review linkage on remainders; migration 0014.'
 source_docs:
 - F0001/F0001-S0005-proof-bitemporal-commit.md
 - F0001/PRD.md
 - F0008/feature-assembly-plan.md
+- F0018/feature-assembly-plan.md
 related_nodes:
 - entity:fact-slot
 - entity:canonical-fact-version
@@ -24,3 +26,8 @@ related_nodes:
 - adr:0078
 - schema:fact-temporal-v1
 - capability:temporal-fact-resolution
+rationale:
+- adr: adr:0086
+  section: Decision
+  summary: F0018 adds the coordinator and durable retry/refusal/delivery boundary around the accepted temporal algorithm;
+    runtime delivery pending.
