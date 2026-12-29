@@ -1,0 +1,234 @@
+
+--- planning-mds/architecture/decisions/ADR-0003-one-time-content-extraction.md (51 lines) ---
+1: # ADR-0003: One-Time Content Extraction
+2: 
+3: ## Status
+4: 
+5: - [ ] Proposed
+6: - [x] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+14: ## Context
+18: ## Decision
+39: ## Consequences
+45: ## References
+49: ## Refinement — 2026-09-15
+
+--- planning-mds/architecture/decisions/ADR-0007-full-bitemporality.md (31 lines) ---
+1: # ADR-0007: Full Bitemporality
+2: 
+3: ## Status
+4: 
+5: - [ ] Proposed
+6: - [x] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+14: ## Context
+18: ## Decision
+24: ## Consequences
+29: ## References
+
+--- planning-mds/architecture/decisions/ADR-0010-provenance-is-mandatory.md (31 lines) ---
+1: # ADR-0010: Provenance Is Mandatory
+2: 
+3: ## Status
+4: 
+5: - [ ] Proposed
+6: - [x] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+14: ## Context
+18: ## Decision
+24: ## Consequences
+29: ## References
+
+--- planning-mds/architecture/decisions/ADR-0038-semantic-authority-and-source-ownership.md (45 lines) ---
+1: # ADR-0038: Semantic Authority and Source Ownership
+2: 
+3: ## Status
+4: 
+5: - [x] Proposed
+6: - [ ] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+17: ## Context
+21: ## Decision
+37: ## Consequences
+43: ## References
+
+--- planning-mds/architecture/decisions/ADR-0041-atomic-semantic-commit-and-projection-delivery.md (73 lines) ---
+1: # ADR-0041: Atomic Semantic Commit and Projection Delivery
+2: 
+3: ## Status
+4: 
+5: - [ ] Proposed
+6: - [x] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+16: ## Context
+22: ## Decision
+38: ## Results (F0001-S0005, measured 2026-09-10)
+67: ## References
+
+--- planning-mds/architecture/decisions/ADR-0042-resource-and-derivation-authorization.md (38 lines) ---
+1: # ADR-0042: Resource and Derivation Authorization
+2: 
+3: ## Status
+4: 
+5: - [x] Proposed
+6: - [ ] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+17: ## Context
+21: ## Decision
+30: ## Consequences
+36: ## References
+
+--- planning-mds/architecture/decisions/ADR-0043-retention-and-revocation-lifecycle.md (40 lines) ---
+1: # ADR-0043: Retention and Revocation Lifecycle
+2: 
+3: ## Status
+4: 
+5: - [x] Proposed
+6: - [ ] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+17: ## Context
+21: ## Decision
+32: ## Consequences
+38: ## References
+
+--- planning-mds/architecture/decisions/ADR-0062-current-authorization-and-durable-decisions.md (53 lines) ---
+1: # ADR-0062: Current authorization and durable decisions
+2: 
+3: ## Status
+4: 
+5: - [ ] Proposed — F0002 Phase B design; design approved by user 2026-09-25
+6: - [x] Accepted — 2026-09-28, bounded to the F0002 scope: acceptance conditions met in feature run `2026-09-27-bb7c8d1d` (PostgreSQL proofs, EX-AUTHX-001–018, QE/Security/Architect/DevOps signoffs; see that run's signoff-ledger.md). Broader surfaces remain with ADR-0042/0052/0053 (Proposed) and F0026 production qualification.
+7: - [ ] Superseded
+8: - [ ] Rejected
+13: ## Context
+17: ## Decision
+37: ## Ownership reconciliation
+41: ## Alternatives and consequences
+45: ## Acceptance
+49: ## References
+
+--- planning-mds/architecture/decisions/ADR-0077-factslot-identity-and-typed-answer-carriers.md (194 lines) ---
+1: # ADR-0077: FactSlot Identity and Typed Answer Carriers
+2: 
+3: ## Status
+4: 
+5: - [ ] Proposed
+6: - [x] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+19: ## Context
+31: ## Decision
+33: ### D1. Slot identity is a normalized key; the hash only accelerates lookup
+43: ### D2. Predicate key: opaque, namespaced, major-versioned
+56: ### D3. Qualifier rule: declared, typed, never silently coerced
+72: ### D4. Cardinality; members are child slot rows
+88: ### D5. One answer carrier inside the existing version value
+111: ### D6. Names (ADR-0066)
+125: ### D7. Authorization: derive from sources, add no grants
+133: ### D8. Ownership now, RLS in F0018; legacy preserved
+145: ## Alternatives Considered
+156: ## Consequences
+177: ## Proof Gates Before Acceptance
+185: ## References
+192: ## Review remediation history
+
+--- planning-mds/architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md (269 lines) ---
+1: # ADR-0078: Bitemporal Version Contract and Close-Only Immutability
+2: 
+3: ## Status
+4: 
+5: - [ ] Proposed
+6: - [x] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+23: ## Context
+54: ## Decision
+56: ### D1. A versioned temporal contract on the existing row; legacy stays legacy
+73: ### D2. Per-bound precision and zone
+89: ### D3. End states, and an unknown end inside the exclusion
+108: ### D4. Attestation from F0004 date selections, never from clocks
+130: ### D5. The §109.2 algorithm with close-only immutability
+158: ### D6. Concurrency and relationships
+164: ### D7. Envelope backstop
+173: ### D8. Guards: start basis and information state
+191: ### D9. Reads
+209: ### D10. Temporal kind is reserved, not activated
+218: ## Alternatives Considered
+229: ## Consequences
+245: ## Proof Gates Before Acceptance
+260: ## Amendment pointer (proposed 2026-11-29; accepted 2026-12-07)
+264: ## References
+
+--- planning-mds/architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md (154 lines) ---
+1: # ADR-0083: Reason-aware change semantics and lifecycle event vocabulary
+2: 
+3: ## Status
+4: 
+5: - [ ] Proposed
+6: - [x] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+18: ## Context
+22: ## Decision Drivers
+29: ## Decision
+31: ### D1. Reason table
+51: ### D2. Review decision for `corrected` and `retracted`
+63: ### D3. Reason-aware information-state guard (amends ADR-0078 D8)
+79: ### D3a. Temporal kinds, ETERNAL included (plan-review BC-01)
+85: ### D4. Reads after a retraction
+89: ### D4a. Source closure for copied attestation (plan-review H-AR2)
+97: ### D5. Change-history reader
+101: ### D6. Storage and migration
+107: ### D7. Four-event lifecycle vocabulary (ADR-0043 rule 2)
+120: ### D8. Policy contract
+124: ## Consequences
+131: ## Proof Gates Before Acceptance
+144: ## References
+148: ## Implementation proof refresh — 2026-12-07 (accepted)
+
+--- planning-mds/architecture/decisions/ADR-0086-authorized-canonical-orchestration-and-runtime-isolation.md (62 lines) ---
+1: # ADR-0086: Authorized canonical orchestration and runtime isolation
+2: 
+3: ## Status
+4: 
+5: - [x] Proposed
+6: - [ ] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+16: ## Context
+20: ## Decision
+46: ## Alternatives and consequences
+56: ## Acceptance proofs
+60: ## References
+
+EXAMPLES KEYS dict_keys(['provenance', 'cases'])
+{
+  "provenance": "Synthetic planning-only structural cases; semantic applicability/current-authority/DB outcomes are not established by schema validation. The predicate string is illustrative, not an installed release lookup. Runtime tests use actual installed predicates and release digests.",
+  "cases": [
+    {
+      "id": "source-authority-policy-v1-positive",
+      "schema": "source-authority-policy-v1.schema.json",
+      "valid": true,
+      "data": {
+        "contract": "source-authority-policy/v1",
+        "policy_id": "11111111-1111-4111-8111-111111111111",
+        "tenant_id": "11111111-1111-4111-8111-111111111111",
+        "knowledge_base_id": "22222222-2222-4222-8222-222222222222",
+        "version": 1,
+        "domain": "commercial-pc",
+        "predicate_key": "gl:limit@v1",
+        "context_key": "EX-GL-001:issued-terms",
+        "effective": {
+          "from": "2026-01-01T00:00:00Z",
+          "to": null
+        },
+        "rules": [
+          {
+            "rule_id": "

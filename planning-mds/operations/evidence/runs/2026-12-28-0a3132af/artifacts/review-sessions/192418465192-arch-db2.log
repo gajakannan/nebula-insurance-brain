@@ -1,0 +1,64 @@
+131: ## New tables (0021)
+132: 
+133: All rows below carry tenant_id/knowledge_base_id and actor/time or a same-owner composite parent FK plus timestamp. Use UUID PKs; all exact resource links use composite `(id,tenant_id,knowledge_base_id)` foreign keys. Apply Owner RLS to all except the separately guarded capability/ticket/control tables. Schema-versioned JSON follows the design schemas; checks and triggers enforce immutable records.
+134: 
+135: | Table | Required payload / keys |
+136: |---|---|
+137: | `source_authority_release` | policy_id/version, exact applicability key, effective range, approved rule JSON, actor/time |
+138: | `source_authority_selection` | append-only `ACTIVATED`/`DEACTIVATED` events, approved release FK, applicability key, sequence, approval ref; insert trigger refuses overlapping active releases |
+139: | `source_attestation` | exact document-version FK, family/context, actor/time, operator approval ref |
+140: | `source_attestation_event` | append-only revoke/supersede event, attestation FK |
+141: | `commit_context` | slot FK, context_key, actor/time and append-only binding revisions |
+142: | `commit_attempt` | actor/slot/key identity, normalized proposal bytes/digest; immutable reservation record |
+143: | `commit_attempt_event` | attempt FK, outcome, reason, commit/result/referral refs, policy basis, audit FK, time |
+144: | `commit_source_basis` | commit FK, exact source-policy rule/release/version and attestation IDs |
+145: | `commit_review_referral` | first attempt and current review_item FK, reason family, proposal fingerprint bytes/digest, generation; unique per principal/slot/fingerprint/family/generation |
+146: | `commit_review_referral_assertion` | referral FK, exact assertion FK and revision; one row per cited assertion |
+147: | `commit_referral_event` | append-only event type, referral FK, attempt/decision/commit/item refs, reason code, time |
+148: | `operator_command` | actor/operation/key identity, canonical payload bytes/digest, resulting record and event IDs; immutable |
+149: | `derivation_record` | result kind/ID, exact rule/version/decision ref, producing commit FK |
+150: | `derivation_input` | derivation FK, exact input slot/version pair, evidence refs |
+151: | `lifecycle_record` | typed lifecycle-event/v1, operator/authority/reason, semantic commit FK |
+152: | `source_tombstone` | identity-only target/type, lifecycle record FK, restriction effect |
+153: | `outbox_delivery` | event/consumer/version/generation key, fenced lease, attempts, acknowledgement |
+154: | `outbox_delivery_attempt` | delivery FK, time/outcome/reason, append-only |
+155: | `projection_receipt` | event/consumer/version/generation PK, source commit and payload digest; no source text |
+156: | `operator_capability` | explicit principal/action/target ceiling, expiry/revision; administration-only grant table |
+157: | `operator_capability_event` | append-only `GRANTED`/`REVOKED`, capability FK and revision, asserted provisioning operator, approval ref; function-only |
+158: 
+159: `operator_capability` is function-only, operator-provisioned control with explicit principal/action/tenant/KB/target ceilings and no runtime self-provisioning. Its execute_canonical_commit action narrows the existing commit-service grant; extraction principals have no such capability, and it grants no operator administration action. `scope_ticket`, `runtime_transaction_context` and `dispatch_cursor` (0022) are guard-owned control tables with no runtime table grants. `commit_attempt_event` is append-only; accepted `(attempt_id,outcome)` is unique, and the attempt identity is unique on tenant/KB/principal/slot/key. Referral uniqueness compares fingerprint bytes under a digest-key advisory lock; the fingerprint excludes the idempotency key. `commit_source_basis` is one-to-one with a source-backed canonical commit. `(derivation_id,input_version_id)` is unique; input versions and result references are owner-validated. Tombstones contain target identity only, never source payload.
+160: 
+161: ## Migration and role cutover
+162: 
+163: 1. **0021_f0018_commit_governance.py** creates new semantic tables/indexes/FKs/triggers and extends audit through a new owner-scoped basis/attempt event rather than rewriting historical audit rows. Existing outbox rows and processed_at stay unchanged. New outbox envelopes are versioned and old event rows are dispatched by an explicit legacy reader. Existing canonical_commit rows get no fabricated source authority or idempotency key. Activation state is derived from append-only events, so an exclusion constraint cannot express it; the service check under the exclusive key lock and the insert trigger enforce non-overlap. Validate interval shape and duplicate rule-family IDs as domain checks plus constraints. No migration activates a policy. `review_item.type` has no database CHECK, so `COMMIT_REFERRAL` needs no change to that table.
+164: 2. **Application upgrade before cutover:** route every canonical caller through coordinator, update F0011 bundle/consumers, provide basis/attestation/context setup. Refuse new acceptance without a complete basis; retain old history/read contracts. Introduce all runtime and bootstrap adapters before enabling RLS. Enumerate API, job submitter/importer, ontology operations, BFF, content/date/review readers, outbox and synchronous jobs. No fallback to the old administrative URL after failure. The connection inventory below names every owner.
+165: 3. **0022_f0018_runtime_isolation.py** preflight: enumerate pg_catalog tables, extensions, owners, column privileges, functions, triggers and current connection identities. Compare the complete inventory; abort with counts/IDs on unknown ownership/table or incompatible privilege, never repair data/provenance silently. Install narrow guard functions/roles/ticket tables, both RLS predicates and restrictive grants. The migration runs only as the offline migrator.
+166: 4. **DevOps cutover:** inject separate app/worker/issuer/operator/provisioner/migration DSNs through the existing secret mechanism. Replace all administrative fallback defaults in API/outbox/queue/submitter/ontology CLI composition and CI. Startup verifies role flags, owners, guards, FORCE RLS, policies and migration head before serving. Runtime configuration does not include migrator/owner credentials. Public configuration contains role/connection purpose names only.
+167: 5. Run the actual-role matrix and all affected consumer regressions in isolated local/CI PostgreSQL. At G0 expand the inventory for any new table introduced since 0020 before writing migration code. Existing data IDs/payloads/valid-recorded history must compare equal before/after upgrade.
+168: 6. Safe downgrade is a refusal after any F0018 semantic row or role cutover exists; no downgrade may disable isolation or discard audit. Empty pre-cutover schemas can reverse 0021 after explicit preflight. Operational rollback uses the prior compatible binary with the guarded schema and read-only maintenance if needed; never restore superuser runtime access. Production host and restore reapplication qualification remain F0026.
+169: 
+170: ### Connection inventory
+171: 
+172: Found by searching the product for engine construction, DSN settings and `psql` use on 2026-12-28. Feature G0 repeats the search and stops on an unlisted owner.
+173: 
+174: | Connection owner | Role after cutover | Implementer |
+175: |---|---|---|
+176: | `engine/apps/api` (`config.py`, `deps.py`, `app.py`) | `brain_app`, plus the issuer pool | Backend |
+177: | `engine/packages/brain-ontology/.../runtime.py` (release CLI) | `brain_app`, plus the issuer pool; administrative default removed | Backend |
+178: | `engine/apps/worker/.../outbox_projector.py` | `brain_worker`, plus the issuer pool | Backend |
+179: | `engine/apps/worker` content access, publication, submission lock, document delivery; `brain-jobs/queue.py`; `brain-persistence/content_operations.py` | Scoped sessions supplied by the caller | Backend |
+180: | `neuron/packages/brain-ingestion/.../worker_cli.py` | `brain_worker`, plus the issuer pool | AI Engineer |
+181: | `neuron/packages/brain-ingestion/.../submission.py` | Scoped sessions; no raw engine | AI Engineer |
+182: | `neuron/packages/brain-ingestion/.../integrity_sweep.py` | `brain_worker`, plus the issuer pool; one KB per run as today | AI Engineer |
+183: | `brain_commits.operator_cli` | `brain_operator`, plus the issuer pool | Backend |
+184: | `scripts/ops/provision_capability.py` | `brain_provisioner` | Backend builds, DevOps runs |
+185: | `engine/migrations/env.py` | `brain_migrator` through `BRAIN_MIGRATION_DATABASE_URL` | DevOps |
+186: | `scripts/dev/provision_delegation.py`, `reconcile_authx.py`, `revoke_membership.py`, `seed_restore_drill_fixture.py`, `scripts/e2e/seed.py` | Offline administration: `brain_migrator`; never a runtime container | DevOps |
+187: | `scripts/ops/backup.sh`, `restore.sh`, `verify_content.py` | Existing `BRAIN_OPS_DATABASE_URL`, kept separate from runtime; F0026 owns its requalification | DevOps |
+188: | `neuron/benchmarks/f0005_qualification.py` | Test-only throwaway schema; not a runtime path | AI Engineer |
+189: 
+190: The issuer pool is a separate narrow credential in each process that needs tickets. `BRAIN_DATABASE_URL` keeps its name and means the `brain_app` connection. `BRAIN_WORKER_DATABASE_URL` keeps its name and means `brain_worker`. Startup fails if either connects as an owner, superuser or BYPASSRLS role.
+191: 
+192: ## Sensitive derived/lifecycle access
+193: 
+194: RLS supplies structural tenant/KB defense; it does not replace current parent/classification/source and full dependency checks. Tombstones and current access revocations, but not source withdrawals, participate in shared ResourceEnvelope hydration for fact, content, review, provenance, document/profile and commit-replay paths. A restricted dependency refuses the entire result. No cache in this release stores grants or protected result payloads; no declassification exception is introduced. AGE/vector enforcement is explicitly future work.

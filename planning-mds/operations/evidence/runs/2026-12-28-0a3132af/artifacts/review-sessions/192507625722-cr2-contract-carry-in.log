@@ -1,0 +1,95 @@
+
+--- scripts/contracts/sources.yaml ---
+307: - name: canonical-commit-request
+308:   version: '1'
+309:   id: https://nebula.local/schemas/canonical-commit-request.schema.json
+310:   source: planning-mds/schemas/canonical-commit-request.schema.json
+311:   source_sha256_at_design: fd45ed9285848950b0043db87e719803967beb22bbc6b4eb0b066b9c4fa73285
+312:   owner: facts
+313:   disposition: retain-versioned-boundary
+314:   consumer_entry_points:
+315:   - entry_point: brain_api.schemas.facts.CommitProposalIn / brain_api.routes.facts.commit_fact
+316:     path: engine/apps/api/src/brain_api/schemas/facts.py
+317:     state: existing
+318:   compatibility_tests:
+319:   - path: engine/apps/api/tests/test_facts.py
+320:     state: existing
+321:   - path: engine/tests/integration/test_temporal_v1_commit.py
+322:     state: existing
+323:   - path: engine/tests/integration/test_f0011_consumer_contracts.py
+324:     state: existing
+325:   version_selector: Existing native CommitProposalIn; slot identity_version selects
+326:     pilot valid_from/valid_to versus identity-v1 temporal shape.
+327:   wire_profile: native-compat/v1
+328:   integration_notes: Source remains published/documented; retain the HTTP DTO and
+329:     domain validation/reason precedence. No new raw-request schema gate before authorization.
+330: - name: canonical-commit-response
+331:   version: '1'
+332:   id: https://nebula.local/schemas/canonical-commit-response.schema.json
+333:   source: planning-mds/schemas/canonical-commit-response.schema.json
+334:   source_sha256_at_design: 87b28866039baeb3a08a11ef4eb8f3398fbc150c409128864ad9aea9f58d1b82
+335:   owner: facts
+336:   disposition: adopt
+337:   consumer_entry_points:
+338:   - entry_point: brain_api.schemas.facts.CommitResponseOut.from_domain
+339:     path: engine/apps/api/src/brain_api/schemas/facts.py
+340:     state: existing
+
+--- scripts/contracts/generate.py ---
+307:     names = {}
+308:     manifest_resources = []
+309:     authoring = (ROOT / inventory["authoring_root"]).resolve()
+310:     for resource in sorted(resources, key=lambda r: r["name"]):
+311:         path = (ROOT / resource["source"]).resolve()
+312:         if path.parent != authoring or path.is_symlink():
+313:             raise ValueError("Source outside the declared authoring root")
+314:         raw = path.read_bytes()
+315:         digest = hashlib.sha256(raw).hexdigest()
+316:         if digest != resource["source_sha256_at_design"]:
+317:             raise ValueError(
+318:                 f"Released identity changed: {resource['name']}; publish a new identity/version"
+319:             )
+320:         schema = json.loads(raw)
+321:         identity = resource["id"]
+322:         if identity in schemas or schema["$id"] != identity or path.name in raw_schemas:
+323:             raise ValueError("Conflicting contract identity")
+324:         raw_schemas[path.name] = raw
+325:         schemas[identity] = schema
+
+--- planning-mds/features/F0018-canonical-commit-service-and-action-authorization/STATUS.md ---
+1: # F0018 — Canonical commit service + action authorization and policy-version audit — Status
+2: 
+3: **Overall Status:** Draft
+4: **Last Updated:** 2026-12-28
+5: **Planning Run:** `2026-12-28-75fa138e` (second Phase B rework; earlier runs `2026-12-28-1668e166` and `2026-12-27-ac7e0cbd`)
+6: **Phase A:** APPROVED — G1/G2 PASS; operator G3 token `approve-phase-a` on 2026-12-27; ten stories / 70 ACs, Q1/Q2 confirmed.
+7: **Phase B:** APPROVED — operator exact token `approve-phase-b` on 2026-12-27, after green G4 and all seven G5 pre-approval operations. Final graph refresh/publication is recorded by this run’s gate-state.json and manifest; no implementation signoff is implied.
+8: **Phase B rework:** plan-review `2026-12-28-6df3cc9a` returned NOT READY (4 High, 5 Medium, 1 Low). Run `2026-12-28-1668e166` repairs all ten findings; re-approved by operator `approve-phase-b` on 2026-12-28. Requirements and all 70 ACs are unchanged.
+9: **Second Phase B rework:** plan-review `2026-12-28-667ff1ed` returned CONDITIONALLY READY (1 High, 1 Medium). Run `2026-12-28-75fa138e` repairs both: a new immutable request contract version, and same-key resend for uncertain commits. Re-approved by operator `approve-phase-b` on 2026-12-28. A follow-up plan-review and the independent Security design review are still outstanding.
+10: **Implementation:** Not started; requires approved plan and fresh plan-review.
+11: 
+12: ## Story Checklist
+13: 
+14: | Story | Title | Status |
+15: |---|---|---|
+16: | F0018-S0001 | Release and apply source-authority policy | Not Started |
+17: | F0018-S0002 | Enforce current authority at canonical commit | Not Started |
+18: | F0018-S0003 | Revalidate reviewed proposals before acceptance | Not Started |
+19: | F0018-S0004 | Persist refusal reasons and review referrals | Not Started |
+20: | F0018-S0005 | Commit atomically under retry and concurrency | Not Started |
+21: | F0018-S0006 | Deliver rebuildable projections from the outbox | Not Started |
+22: | F0018-S0007 | Retain exact derivation dependencies | Not Started |
+23: | F0018-S0008 | Record distinct lifecycle events and tombstones | Not Started |
+24: | F0018-S0009 | Enforce database isolation with runtime roles | Not Started |
+25: | F0018-S0010 | Prove compatible canonical commit delivery | Not Started |
+26: 
+27: ## Story × Role Progress
+28: 
+29: All ten stories: Backend, QA, Code Review, Security, DevOps and Architect Not Started. AI Engineer Not Started: required for S0009 (step 5b, `neuron/` document worker) and N/A for the other nine stories. Frontend implementation N/A. The final required-role matrix is below; no provenance is fabricated by planning.
+30: 
+v1 digest fd45ed9285848950b0043db87e719803967beb22bbc6b4eb0b066b9c4fa73285
+v1,v2 identities https://nebula.local/schemas/canonical-commit-request.schema.json https://nebula.local/schemas/canonical-commit-request-v2.schema.json
+required/oneOf preserved True True
+v2 added properties {'basis'}
+v1 property deltas
+evidence_refs {'type': 'array', 'minItems': 1, 'items': {'type': 'string', 'format': 'uuid'}} {'type': 'array', 'minItems': 0, 'items': {'type': 'string', 'format': 'uuid'}}

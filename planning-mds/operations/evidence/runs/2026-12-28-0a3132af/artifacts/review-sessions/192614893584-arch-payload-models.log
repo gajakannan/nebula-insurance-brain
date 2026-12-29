@@ -1,0 +1,401 @@
+
+--- source-authority-policy-v1.schema.json ---
+/type "object"
+/additionalProperties false
+/properties/contract/const "source-authority-policy/v1"
+/properties/policy_id/type "string"
+/properties/policy_id/format "uuid"
+/properties/tenant_id/type "string"
+/properties/tenant_id/format "uuid"
+/properties/knowledge_base_id/type "string"
+/properties/knowledge_base_id/format "uuid"
+/properties/version/type "integer"
+/properties/version/minimum 1
+/properties/domain/type "string"
+/properties/domain/minLength 1
+/properties/domain/maxLength 256
+/properties/predicate_key/type "string"
+/properties/predicate_key/minLength 1
+/properties/predicate_key/maxLength 256
+/properties/context_key/type "string"
+/properties/context_key/minLength 1
+/properties/context_key/maxLength 256
+/properties/effective/type "object"
+/properties/effective/additionalProperties false
+/properties/effective/properties/from/type ["string", "null"]
+/properties/effective/properties/from/format "date-time"
+/properties/effective/properties/to/type ["string", "null"]
+/properties/effective/properties/to/format "date-time"
+/properties/effective/required ["from", "to"]
+/properties/rules/type "array"
+/properties/rules/items/type "object"
+/properties/rules/items/additionalProperties false
+/properties/rules/items/properties/rule_id/type "string"
+/properties/rules/items/properties/rule_id/minLength 1
+/properties/rules/items/properties/rule_id/maxLength 256
+/properties/rules/items/properties/source_family/type "string"
+/properties/rules/items/properties/source_family/enum ["AUTHENTICATED_ISSUED_PACKAGE", "SUBMISSION", "BROKER_CORRESPONDENCE", "POLICY_ADMINISTRATION_OBSERVATION", "AUTHORIZED_DECISION_RECORD"]
+/properties/rules/items/properties/disposition/type "string"
+/properties/rules/items/properties/disposition/enum ["AUTHORITATIVE", "ADVISORY", "REQUESTED_TERMS"]
+/properties/rules/items/required ["rule_id", "source_family", "disposition"]
+/properties/rules/minItems 1
+/properties/approval/type "object"
+/properties/approval/additionalProperties false
+/properties/approval/properties/principal_id/type "string"
+/properties/approval/properties/principal_id/format "uuid"
+/properties/approval/properties/approved_at/type "string"
+/properties/approval/properties/approved_at/format "date-time"
+/properties/approval/properties/approval_ref/type "string"
+/properties/approval/properties/approval_ref/minLength 1
+/properties/approval/properties/approval_ref/maxLength 256
+/properties/approval/required ["principal_id", "approved_at", "approval_ref"]
+/required ["contract", "policy_id", "tenant_id", "knowledge_base_id", "version", "domain", "predicate_key", "context_key", "effective", "rules", "approval"]
+
+--- source-attestation-v1.schema.json ---
+/type "object"
+/additionalProperties false
+/properties/contract/const "source-attestation/v1"
+/properties/attestation_id/type "string"
+/properties/attestation_id/format "uuid"
+/properties/tenant_id/type "string"
+/properties/tenant_id/format "uuid"
+/properties/knowledge_base_id/type "string"
+/properties/knowledge_base_id/format "uuid"
+/properties/document_version_id/type "string"
+/properties/document_version_id/format "uuid"
+/properties/source_family/type "string"
+/properties/source_family/enum ["AUTHENTICATED_ISSUED_PACKAGE", "SUBMISSION", "BROKER_CORRESPONDENCE", "POLICY_ADMINISTRATION_OBSERVATION", "AUTHORIZED_DECISION_RECORD"]
+/properties/context_key/type "string"
+/properties/context_key/minLength 1
+/properties/context_key/maxLength 256
+/properties/actor_principal_id/type "string"
+/properties/actor_principal_id/format "uuid"
+/properties/attested_at/type "string"
+/properties/attested_at/format "date-time"
+/properties/approval_ref/type "string"
+/properties/approval_ref/minLength 1
+/properties/approval_ref/maxLength 256
+/required ["contract", "attestation_id", "tenant_id", "knowledge_base_id", "document_version_id", "source_family", "context_key", "actor_principal_id", "attested_at", "approval_ref"]
+
+--- semantic-commit-event-v1.schema.json ---
+/type "object"
+/additionalProperties false
+/properties/contract/const "semantic-commit-event/v1"
+/properties/event_id/type "string"
+/properties/event_id/format "uuid"
+/properties/tenant_id/type "string"
+/properties/tenant_id/format "uuid"
+/properties/knowledge_base_id/type "string"
+/properties/knowledge_base_id/format "uuid"
+/properties/commit_id/type "string"
+/properties/commit_id/format "uuid"
+/properties/event_type/type "string"
+/properties/event_type/enum ["CANONICAL_COMMITTED", "SOURCE_POLICY_RELEASED", "SOURCE_POLICY_ACTIVATED", "SOURCE_POLICY_DEACTIVATED", "SOURCE_ATTESTED", "SOURCE_ATTESTATION_REVOKED", "COMMIT_CONTEXT_BOUND", "LIFECYCLE_RECORDED"]
+/properties/version_ids/type "array"
+/properties/version_ids/items/type "string"
+/properties/version_ids/items/format "uuid"
+/properties/version_ids/minItems 0
+/properties/ref_ids/type "array"
+/properties/ref_ids/items/type "string"
+/properties/ref_ids/items/format "uuid"
+/properties/ref_ids/minItems 0
+/properties/projection_ids/type "object"
+/properties/projection_ids/additionalProperties false
+/properties/projection_ids/properties/age_source_commit/type "string"
+/properties/projection_ids/properties/age_source_commit/format "uuid"
+/properties/projection_ids/required ["age_source_commit"]
+/properties/occurred_at/type "string"
+/properties/occurred_at/format "date-time"
+/required ["contract", "event_id", "tenant_id", "knowledge_base_id", "commit_id", "event_type", "version_ids", "ref_ids", "projection_ids", "occurred_at"]
+
+--- derivation-dependencies-v1.schema.json ---
+/type "object"
+/additionalProperties false
+/properties/contract/const "derivation-dependencies/v1"
+/properties/tenant_id/type "string"
+/properties/tenant_id/format "uuid"
+/properties/knowledge_base_id/type "string"
+/properties/knowledge_base_id/format "uuid"
+/properties/rule_ref/type "string"
+/properties/rule_ref/minLength 1
+/properties/rule_ref/maxLength 256
+/properties/rule_version/type "string"
+/properties/rule_version/minLength 1
+/properties/rule_version/maxLength 256
+/properties/decision_record_id/type "string"
+/properties/decision_record_id/format "uuid"
+/properties/inputs/type "array"
+/properties/inputs/items/type "object"
+/properties/inputs/items/additionalProperties false
+/properties/inputs/items/properties/version_id/type "string"
+/properties/inputs/items/properties/version_id/format "uuid"
+/properties/inputs/items/properties/slot_id/type "string"
+/properties/inputs/items/properties/slot_id/format "uuid"
+/properties/inputs/items/required ["version_id", "slot_id"]
+/properties/inputs/minItems 1
+/properties/evidence_refs/type "array"
+/properties/evidence_refs/items/type "string"
+/properties/evidence_refs/items/format "uuid"
+/properties/evidence_refs/minItems 0
+/required ["contract", "tenant_id", "knowledge_base_id", "rule_ref", "rule_version", "decision_record_id", "inputs", "evidence_refs"]
+
+--- lifecycle-record-v1.schema.json ---
+/type "object"
+/additionalProperties false
+/properties/contract/const "lifecycle-record/v1"
+/properties/record_id/type "string"
+/properties/record_id/format "uuid"
+/properties/tenant_id/type "string"
+/properties/tenant_id/format "uuid"
+/properties/knowledge_base_id/type "string"
+/properties/knowledge_base_id/format "uuid"
+/properties/actor_principal_id/type "string"
+/properties/actor_principal_id/format "uuid"
+/properties/authorization_ref/type "string"
+/properties/authorization_ref/minLength 1
+/properties/authorization_ref/maxLength 256
+/properties/reason/type "string"
+/properties/reason/minLength 1
+/properties/reason/maxLength 256
+/properties/recorded_at/type "string"
+/properties/recorded_at/format "date-time"
+/properties/stage/type "string"
+/properties/stage/enum ["RECORDED", "RESTRICTION_APPLIED"]
+/properties/event/$ref "lifecycle-event-v1.schema.json"
+/properties/tombstones/type "array"
+/properties/tombstones/items/type "object"
+/properties/tombstones/items/additionalProperties false
+/properties/tombstones/items/properties/tombstone_id/type "string"
+/properties/tombstones/items/properties/tombstone_id/format "uuid"
+/properties/tombstones/items/properties/target_kind/type "string"
+/properties/tombstones/items/properties/target_kind/enum ["DOCUMENT_VERSION", "CONTENT_ARTIFACT", "ASSERTION", "FACT_VERSION"]
+/properties/tombstones/items/properties/target_id/type "string"
+/properties/tombstones/items/properties/target_id/format "uuid"
+/properties/tombstones/items/required ["tombstone_id", "target_kind", "target_id"]
+/properties/tombstones/minItems 0
+/required ["contract", "record_id", "tenant_id", "knowledge_base_id", "actor_principal_id", "authorization_ref", "reason", "recorded_at", "stage", "event", "tombstones"]
+
+--- operator-command-v1.schema.json ---
+/oneOf/0/type "object"
+/oneOf/0/additionalProperties false
+/oneOf/0/required ["operation", "idempotency_key", "payload"]
+/oneOf/0/properties/operation/const "release-policy"
+/oneOf/0/properties/idempotency_key/type "string"
+/oneOf/0/properties/idempotency_key/minLength 8
+/oneOf/0/properties/idempotency_key/maxLength 128
+/oneOf/0/properties/payload/type "object"
+/oneOf/0/properties/payload/additionalProperties false
+/oneOf/0/properties/payload/required ["contract", "policy_id", "tenant_id", "knowledge_base_id", "version", "domain", "predicate_key", "context_key", "effective", "rules", "approval_ref"]
+/oneOf/0/properties/payload/properties/contract/const "source-authority-policy/v1"
+/oneOf/0/properties/payload/properties/policy_id/type "string"
+/oneOf/0/properties/payload/properties/policy_id/format "uuid"
+/oneOf/0/properties/payload/properties/tenant_id/type "string"
+/oneOf/0/properties/payload/properties/tenant_id/format "uuid"
+/oneOf/0/properties/payload/properties/knowledge_base_id/type "string"
+/oneOf/0/properties/payload/properties/knowledge_base_id/format "uuid"
+/oneOf/0/properties/payload/properties/version/type "integer"
+/oneOf/0/properties/payload/properties/version/minimum 1
+/oneOf/0/properties/payload/properties/domain/type "string"
+/oneOf/0/properties/payload/properties/domain/minLength 1
+/oneOf/0/properties/payload/properties/domain/maxLength 256
+/oneOf/0/properties/payload/properties/predicate_key/type "string"
+/oneOf/0/properties/payload/properties/predicate_key/minLength 1
+/oneOf/0/properties/payload/properties/predicate_key/maxLength 256
+/oneOf/0/properties/payload/properties/context_key/type "string"
+/oneOf/0/properties/payload/properties/context_key/minLength 1
+/oneOf/0/properties/payload/properties/context_key/maxLength 256
+/oneOf/0/properties/payload/properties/effective/type "object"
+/oneOf/0/properties/payload/properties/effective/additionalProperties false
+/oneOf/0/properties/payload/properties/effective/properties/from/type ["string", "null"]
+/oneOf/0/properties/payload/properties/effective/properties/from/format "date-time"
+/oneOf/0/properties/payload/properties/effective/properties/to/type ["string", "null"]
+/oneOf/0/properties/payload/properties/effective/properties/to/format "date-time"
+/oneOf/0/properties/payload/properties/effective/required ["from", "to"]
+/oneOf/0/properties/payload/properties/rules/type "array"
+/oneOf/0/properties/payload/properties/rules/items/type "object"
+/oneOf/0/properties/payload/properties/rules/items/additionalProperties false
+/oneOf/0/properties/payload/properties/rules/items/properties/rule_id/type "string"
+/oneOf/0/properties/payload/properties/rules/items/properties/rule_id/minLength 1
+/oneOf/0/properties/payload/properties/rules/items/properties/rule_id/maxLength 256
+/oneOf/0/properties/payload/properties/rules/items/properties/source_family/type "string"
+/oneOf/0/properties/payload/properties/rules/items/properties/source_family/enum ["AUTHENTICATED_ISSUED_PACKAGE", "SUBMISSION", "BROKER_CORRESPONDENCE", "POLICY_ADMINISTRATION_OBSERVATION", "AUTHORIZED_DECISION_RECORD"]
+/oneOf/0/properties/payload/properties/rules/items/properties/disposition/type "string"
+/oneOf/0/properties/payload/properties/rules/items/properties/disposition/enum ["AUTHORITATIVE", "ADVISORY", "REQUESTED_TERMS"]
+/oneOf/0/properties/payload/properties/rules/items/required ["rule_id", "source_family", "disposition"]
+/oneOf/0/properties/payload/properties/rules/minItems 1
+/oneOf/0/properties/payload/properties/approval_ref/type "string"
+/oneOf/0/properties/payload/properties/approval_ref/minLength 1
+/oneOf/0/properties/payload/properties/approval_ref/maxLength 256
+/oneOf/1/type "object"
+/oneOf/1/additionalProperties false
+/oneOf/1/required ["operation", "idempotency_key", "payload"]
+/oneOf/1/properties/operation/const "activate-policy"
+/oneOf/1/properties/idempotency_key/type "string"
+/oneOf/1/properties/idempotency_key/minLength 8
+/oneOf/1/properties/idempotency_key/maxLength 128
+/oneOf/1/properties/payload/type "object"
+/oneOf/1/properties/payload/additionalProperties false
+/oneOf/1/properties/payload/required ["tenant_id", "knowledge_base_id", "release", "expected_active", "approval_ref"]
+/oneOf/1/properties/payload/properties/tenant_id/type "string"
+/oneOf/1/properties/payload/properties/tenant_id/format "uuid"
+/oneOf/1/properties/payload/properties/knowledge_base_id/type "string"
+/oneOf/1/properties/payload/properties/knowledge_base_id/format "uuid"
+/oneOf/1/properties/payload/properties/release/type "object"
+/oneOf/1/properties/payload/properties/release/additionalProperties false
+/oneOf/1/properties/payload/properties/release/required ["policy_id", "version"]
+/oneOf/1/properties/payload/properties/release/properties/policy_id/type "string"
+/oneOf/1/properties/payload/properties/release/properties/policy_id/format "uuid"
+/oneOf/1/properties/payload/properties/release/properties/version/type "integer"
+/oneOf/1/properties/payload/properties/release/properties/version/minimum 1
+/oneOf/1/properties/payload/properties/expected_active/oneOf/0/type "null"
+/oneOf/1/properties/payload/properties/expected_active/oneOf/1/type "object"
+/oneOf/1/properties/payload/properties/expected_active/oneOf/1/additionalProperties false
+/oneOf/1/properties/payload/properties/expected_active/oneOf/1/required ["policy_id", "version"]
+/oneOf/1/properties/payload/properties/expected_active/oneOf/1/properties/policy_id/type "string"
+/oneOf/1/properties/payload/properties/expected_active/oneOf/1/properties/policy_id/format "uuid"
+/oneOf/1/properties/payload/properties/expected_active/oneOf/1/properties/version/type "integer"
+/oneOf/1/properties/payload/properties/expected_active/oneOf/1/properties/version/minimum 1
+/oneOf/1/properties/payload/properties/approval_ref/type "string"
+/oneOf/1/properties/payload/properties/approval_ref/minLength 1
+/oneOf/1/properties/payload/properties/approval_ref/maxLength 256
+/oneOf/2/type "object"
+/oneOf/2/additionalProperties false
+/oneOf/2/required ["operation", "idempotency_key", "payload"]
+/oneOf/2/properties/operation/const "deactivate-policy"
+/oneOf/2/properties/idempotency_key/type "string"
+/oneOf/2/properties/idempotency_key/minLength 8
+/oneOf/2/properties/idempotency_key/maxLength 128
+/oneOf/2/properties/payload/type "object"
+/oneOf/2/properties/payload/additionalProperties false
+/oneOf/2/properties/payload/required ["tenant_id", "knowledge_base_id", "release", "reason", "approval_ref"]
+/oneOf/2/properties/payload/properties/tenant_id/type "string"
+/oneOf/2/properties/payload/properties/tenant_id/format "uuid"
+/oneOf/2/properties/payload/properties/knowledge_base_id/type "string"
+/oneOf/2/properties/payload/properties/knowledge_base_id/format "uuid"
+/oneOf/2/properties/payload/properties/release/type "object"
+/oneOf/2/properties/payload/properties/release/additionalProperties false
+/oneOf/2/properties/payload/properties/release/required ["policy_id", "version"]
+/oneOf/2/properties/payload/properties/release/properties/policy_id/type "string"
+/oneOf/2/properties/payload/properties/release/properties/policy_id/format "uuid"
+/oneOf/2/properties/payload/properties/release/properties/version/type "integer"
+/oneOf/2/properties/payload/properties/release/properties/version/minimum 1
+/oneOf/2/properties/payload/properties/reason/type "string"
+/oneOf/2/properties/payload/properties/reason/minLength 1
+/oneOf/2/properties/payload/properties/reason/maxLength 256
+/oneOf/2/properties/payload/properties/approval_ref/type "string"
+/oneOf/2/properties/payload/properties/approval_ref/minLength 1
+/oneOf/2/properties/payload/properties/approval_ref/maxLength 256
+/oneOf/3/type "object"
+/oneOf/3/additionalProperties false
+/oneOf/3/required ["operation", "idempotency_key", "payload"]
+/oneOf/3/properties/operation/const "attest-source"
+/oneOf/3/properties/idempotency_key/type "string"
+/oneOf/3/properties/idempotency_key/minLength 8
+/oneOf/3/properties/idempotency_key/maxLength 128
+/oneOf/3/properties/payload/type "object"
+/oneOf/3/properties/payload/additionalProperties false
+/oneOf/3/properties/payload/required ["contract", "attestation_id", "tenant_id", "knowledge_base_id", "document_version_id", "source_family", "context_key", "approval_ref"]
+/oneOf/3/properties/payload/properties/contract/const "source-attestation/v1"
+/oneOf/3/properties/payload/properties/attestation_id/type "string"
+/oneOf/3/properties/payload/properties/attestation_id/format "uuid"
+/oneOf/3/properties/payload/properties/tenant_id/type "string"
+/oneOf/3/properties/payload/properties/tenant_id/format "uuid"
+/oneOf/3/properties/payload/properties/knowledge_base_id/type "string"
+/oneOf/3/properties/payload/properties/knowledge_base_id/format "uuid"
+/oneOf/3/properties/payload/properties/document_version_id/type "string"
+/oneOf/3/properties/payload/properties/document_version_id/format "uuid"
+/oneOf/3/properties/payload/properties/source_family/type "string"
+/oneOf/3/properties/payload/properties/source_family/enum ["AUTHENTICATED_ISSUED_PACKAGE", "SUBMISSION", "BROKER_CORRESPONDENCE", "POLICY_ADMINISTRATION_OBSERVATION", "AUTHORIZED_DECISION_RECORD"]
+/oneOf/3/properties/payload/properties/context_key/type "string"
+/oneOf/3/properties/payload/properties/context_key/minLength 1
+/oneOf/3/properties/payload/properties/context_key/maxLength 256
+/oneOf/3/properties/payload/properties/approval_ref/type "string"
+/oneOf/3/properties/payload/properties/approval_ref/minLength 1
+/oneOf/3/properties/payload/properties/approval_ref/maxLength 256
+/oneOf/4/type "object"
+/oneOf/4/additionalProperties false
+/oneOf/4/required ["operation", "idempotency_key", "payload"]
+/oneOf/4/properties/operation/const "revoke-attestation"
+/oneOf/4/properties/idempotency_key/type "string"
+/oneOf/4/properties/idempotency_key/minLength 8
+/oneOf/4/properties/idempotency_key/maxLength 128
+/oneOf/4/properties/payload/type "object"
+/oneOf/4/properties/payload/additionalProperties false
+/oneOf/4/properties/payload/required ["tenant_id", "knowledge_base_id", "attestation_id", "reason", "approval_ref"]
+/oneOf/4/properties/payload/properties/tenant_id/type "string"
+/oneOf/4/properties/payload/properties/tenant_id/format "uuid"
+/oneOf/4/properties/payload/properties/knowledge_base_id/type "string"
+/oneOf/4/properties/payload/properties/knowledge_base_id/format "uuid"
+/oneOf/4/properties/payload/properties/attestation_id/type "string"
+/oneOf/4/properties/payload/properties/attestation_id/format "uuid"
+/oneOf/4/properties/payload/properties/reason/type "string"
+/oneOf/4/properties/payload/properties/reason/minLength 1
+/oneOf/4/properties/payload/properties/reason/maxLength 256
+/oneOf/4/properties/payload/properties/approval_ref/type "string"
+/oneOf/4/properties/payload/properties/approval_ref/minLength 1
+/oneOf/4/properties/payload/properties/approval_ref/maxLength 256
+/oneOf/5/type "object"
+/oneOf/5/additionalProperties false
+/oneOf/5/required ["operation", "idempotency_key", "payload"]
+/oneOf/5/properties/operation/const "bind-context"
+/oneOf/5/properties/idempotency_key/type "string"
+/oneOf/5/properties/idempotency_key/minLength 8
+/oneOf/5/properties/idempotency_key/maxLength 128
+/oneOf/5/properties/payload/type "object"
+/oneOf/5/properties/payload/additionalProperties false
+/oneOf/5/properties/payload/required ["tenant_id", "knowledge_base_id", "slot_id", "context_key", "attestation_id", "approval_ref"]
+/oneOf/5/properties/payload/properties/tenant_id/type "string"
+/oneOf/5/properties/payload/properties/tenant_id/format "uuid"
+/oneOf/5/properties/payload/properties/knowledge_base_id/type "string"
+/oneOf/5/properties/payload/properties/knowledge_base_id/format "uuid"
+/oneOf/5/properties/payload/properties/slot_id/type "string"
+/oneOf/5/properties/payload/properties/slot_id/format "uuid"
+/oneOf/5/properties/payload/properties/context_key/type "string"
+/oneOf/5/properties/payload/properties/context_key/minLength 1
+/oneOf/5/properties/payload/properties/context_key/maxLength 256
+/oneOf/5/properties/payload/properties/attestation_id/type "string"
+/oneOf/5/properties/payload/properties/attestation_id/format "uuid"
+/oneOf/5/properties/payload/properties/approval_ref/type "string"
+/oneOf/5/properties/payload/properties/approval_ref/minLength 1
+/oneOf/5/properties/payload/properties/approval_ref/maxLength 256
+/oneOf/6/type "object"
+/oneOf/6/additionalProperties false
+/oneOf/6/required ["operation", "idempotency_key", "payload"]
+/oneOf/6/properties/operation/const "record-lifecycle"
+/oneOf/6/properties/idempotency_key/type "string"
+/oneOf/6/properties/idempotency_key/minLength 8
+/oneOf/6/properties/idempotency_key/maxLength 128
+/oneOf/6/properties/payload/type "object"
+/oneOf/6/properties/payload/additionalProperties false
+/oneOf/6/properties/payload/required ["contract", "record_id", "tenant_id", "knowledge_base_id", "reason", "event", "tombstones"]
+/oneOf/6/properties/payload/properties/contract/const "lifecycle-record/v1"
+/oneOf/6/properties/payload/properties/record_id/type "string"
+/oneOf/6/properties/payload/properties/record_id/format "uuid"
+/oneOf/6/properties/payload/properties/tenant_id/type "string"
+/oneOf/6/properties/payload/properties/tenant_id/format "uuid"
+/oneOf/6/properties/payload/properties/knowledge_base_id/type "string"
+/oneOf/6/properties/payload/properties/knowledge_base_id/format "uuid"
+/oneOf/6/properties/payload/properties/reason/type "string"
+/oneOf/6/properties/payload/properties/reason/minLength 1
+/oneOf/6/properties/payload/properties/reason/maxLength 256
+/oneOf/6/properties/payload/properties/event/$ref "lifecycle-event-v1.schema.json"
+/oneOf/6/properties/payload/properties/tombstones/type "array"
+/oneOf/6/properties/payload/properties/tombstones/items/type "object"
+/oneOf/6/properties/payload/properties/tombstones/items/additionalProperties false
+/oneOf/6/properties/payload/properties/tombstones/items/properties/tombstone_id/type "string"
+/oneOf/6/properties/payload/properties/tombstones/items/properties/tombstone_id/format "uuid"
+/oneOf/6/properties/payload/properties/tombstones/items/properties/target_kind/type "string"
+/oneOf/6/properties/payload/properties/tombstones/items/properties/target_kind/enum ["DOCUMENT_VERSION", "CONTENT_ARTIFACT", "ASSERTION", "FACT_VERSION"]
+/oneOf/6/properties/payload/properties/tombstones/items/properties/target_id/type "string"
+/oneOf/6/properties/payload/properties/tombstones/items/properties/target_id/format "uuid"
+/oneOf/6/properties/payload/properties/tombstones/items/required ["tombstone_id", "target_kind", "target_id"]
+/oneOf/6/properties/payload/properties/tombstones/minItems 0
+/$defs/receipt/type "object"
+/$defs/receipt/additionalProperties false
+/$defs/receipt/required ["contract", "record_id", "status", "event_id"]
+/$defs/receipt/properties/contract/const "operator-receipt/v1"
+/$defs/receipt/properties/record_id/type "string"
+/$defs/receipt/properties/record_id/format "uuid"
+/$defs/receipt/properties/status/enum ["RECORDED", "REPLAYED"]
+/$defs/receipt/properties/event_id/type "string"
+/$defs/receipt/properties/event_id/format "uuid"

@@ -1,0 +1,521 @@
+
+--- planning-mds/architecture/SOLUTION-PATTERNS.md ---
+1: # SOLUTION-PATTERNS.md — Nebula Insurance Brain
+2: 
+3: Project-level implementation conventions every role follows. Seeded by the Architect at F0001 Phase B from the master blueprint and the accepted ADRs; changes go through an ADR first.
+4: 
+5: ## Metadata
+6: 
+7: - Project: Nebula Insurance Brain
+8: - Version: 0.1
+9: - Last Updated: 2026-09-28 (F0002: authorization enforcement point, ADR-0062)
+10: - Owners: Architect (patterns), Security (pattern 1 co-sign)
+11: - Scope: `engine/`, `neuron/`, `experience/` (from F0021), runtime assets, contracts under `planning-mds/`
+12: 
+13: ## Pattern Categories
+14: 
+15: - `MUST` - mandatory convention for this solution
+16: - `SHOULD` - recommended convention unless a documented exception exists
+17: - `MAY` - optional convention based on feature needs
+18: 
+19: ## Pattern Scope Labels
+20: 
+21: - `Universal` - technology-agnostic rule expected in any stack
+22: - `Stack-Specific` - tied to a concrete framework/tool choice
+23: - `Hybrid` - universal policy with stack-specific implementation details
+24: 
+25: ---
+26: 
+27: ## 1. Authorization Pattern
+28: 
+29: ### Scope
+30: - Label: `Hybrid`
+31: - Stack context: authentik OIDC, native Casbin adapter in `brain_security`, PostgreSQL-backed principals and memberships
+32: 
+33: ### Decision
+34: - Policy model: verified `(issuer, subject)` → stable internal principal; structural tenancy (tenant, knowledge base) resolved from current grants; Casbin evaluates `(role, resource type, action, condition)` over server-hydrated typed attributes; authorization is the conjunction of membership, action, resource or parent scope, classification, and delegation limits.
+35: - Enforcement point: every API route authenticates through `brain_api.deps.current_principal` and runs its protected operation through `brain_security.execution.AuthorizationExecution` (`read` / `mutate`), which locks current authority, evaluates with the pure `brain_security.evaluation.evaluate`, and commits the decision audit before any payload or together with the mutation. Background workers use the same `execution.decide` orchestration over a sync store. No consumer assembles its own resource snapshot. Commit services run inside the facade's unit of work. Search, vector, and graph paths filter before rows, counts, facets, and snippets; MCP uses the same path.
+36: 
+37: ### Rationale
+38: - Master blueprint sections 66, 118 to 120; ADR-0030; proposed ADR-0049, ADR-0050, ADR-0053. The CRM gaps in section 119 are not copied.
+39: 
+40: ### Applied In
+41: - Backend: `brain_security` (verifier, identity profile, resolver, Casbin adapter, evaluator, execution facade, delegation rules, audit); trusted state in `brain_persistence` (`authx`, `tenancy`, `identity`, `grants`); routes in `brain_api.routes.*`
+42: - Frontend: renders what the API returns; never derives permissions client-side (F0021)
+43: - AI layer: `neuron/` calls the engine as the acting principal; the model server receives no identity data
+44: 
+45: ### Enforcement Level
+46: - `MUST`
+47: 
+48: ### Example
+49: 
+50: ```text
+51: p, TenantMember, content_artifact, read, r.obj.knowledge_base_id == r.sub.knowledge_base_id
+52: p, Reviewer, review_task, annotate, r.obj.knowledge_base_id == r.sub.knowledge_base_id
+53: p, ServicePrincipal, fact_slot, commit, r.obj.knowledge_base_id == r.sub.knowledge_base_id
+54: ```
+55: 
+56: Denials are reported as 404; reason codes live only in `audit_event`.
+57: 
+58: ---
+59: 
+60: ## 2. Audit and Timeline Pattern
+61: 
+62: ### Scope
+63: - Label: `Hybrid`
+64: - Stack context: PostgreSQL append-only tables written inside the same transaction as the change
+65: 
+66: ### Decision
+67: - What gets logged: every authorization decision (policy hash, grant revision, actor and delegate, resource, action, decision, reason code, trace id); every canonical commit (commit id, fact versions, change reason, evidence); every review decision; every interpretation run.
+68: - Event immutability policy: `audit_event`, `outbox_event`, `canonical_fact_change`, `review_event`, and `review_decision` are append-only; corrections create new rows linked to the originals (ADR-0037).
+69: 
+70: ### Rationale
+71: - Sections 17, 66, 109.3; ADR-0009, ADR-0010, ADR-0037; proposed ADR-0041.
+72: 
+73: ### Applied In
+74: - Data model: `audit_event`, `outbox_event`, `canonical_fact_change`, `review_event`
+75: - Workflow engine: none in v0.1; Temporal (F0050) proposes state changes only through commit services (ADR-0028)
+76: 
+77: ### Enforcement Level
+78: - `MUST`
+79: 
+80: ### Example
+81: 
+82: ```json
+83: {"actor_principal_id": "…", "resource_type": "fact_slot", "action": "commit", "decision": "allow", "policy_hash": "sha256:…", "grant_revision": 7, "trace_id": "…"}
+84: ```
+85: 
+86: ---
+87: 
+88: ## 3. API Design Pattern
+89: 
+90: ### Scope
+91: - Label: `Hybrid`
+92: - Stack context: FastAPI, OpenAPI 3.1 contract in `planning-mds/api/brain-api.yaml`, JSON Schema 2020-12 in `planning-mds/schemas/`
+93: 
+94: ### Decision
+95: - API style: REST over root resource paths (`/content/{id}`, `/facts/{id}`, `/reviews/{id}`); no `/api` prefix; nouns only; versioning by OpenAPI `info.version` until a breaking change forces a path version.
+96: - Error format: RFC 9457 `ProblemDetails` with a stable `code` and a `traceId` extension member (the one camelCase field, required by the framework API contract validator), media type `application/problem+json`.
+97: - Pagination approach: cursor-based (`cursor`, `limit` up to 100) for list endpoints (none in F0001).
+98: - Time coordinates: `validAsOf` and `knownAsOf` query parameters on canonical reads, defaulting to now.
+99: 
+100: ### Rationale
+101: - Section 68; ADR-0013; the framework API validator rejects `/api` prefixes and requires ProblemDetails on error responses.
+102: 
+103: ### Applied In
+104: - API contracts: `planning-mds/api/brain-api.yaml`
+105: - Service endpoints: `brain_api.routes.*`
+106: 
+107: ### Enforcement Level
+108: - `MUST`
+109: 
+110: ### Example
+111: 
+112: ```http
+113: GET /facts/8b2c…?validAsOf=2026-07-01T00:00:00Z&knownAsOf=2026-06-05T00:00:00Z
+114: ```
+115: 
+116: ---
+117: 
+118: ## 4. Clean Architecture Pattern
+119: 
+120: ### Scope
+121: - Label: `Hybrid`
+122: - Stack context: Python packages under `engine/packages/` and `neuron/packages/`
+123: 
+124: ### Decision
+125: - Layer boundaries: `brain_domain` (frozen dataclasses, enums, invariants, no I/O) → application packages (`brain_security`, `brain_temporal`, `brain_review`, `brain_content` ports) → infrastructure adapters (`brain_persistence`, local filesystem content adapter) → `brain_api` and `brain_worker`.
+126: - Dependency direction: inward only; adapters implement `Protocol` ports declared in application packages; `brain_api` wires them in `create_app()`.
+127: - `neuron/` mirrors the split: `brain_interpretation` (models, ports) → `brain_ingestion` (bundle writer and durable publication callback) and `brain_extraction` (the pipeline-neutral extraction port, the direct-baseline adapter, and result/evidence mapping). ADR-0060's Docling-Graph target was Rejected on 2026-11-08. Keep any pipeline-specific IDs and output directories outside domain contracts.
+128: 
+129: ### Rationale
+130: - Master blueprint section 114.3 (package list as code boundaries); BLUEPRINT 2.3 boundary rules.
+131: 
+132: ### Applied In
+133: - `engine/`: as above
+134: - `neuron/`: as above; writes to canonical truth only through engine commit services (section 64)
+135: 
+136: ### Enforcement Level
+137: - `MUST`
+138: 
+139: ### Example
+140: 
+141: ```text
+142: brain_domain -> brain_temporal (port: CanonicalFactRepository) -> brain_persistence (SQLAlchemy) -> brain_api
+143: ```
+144: 
+145: ---
+146: 
+147: ## 5. Frontend Pattern
+148: 
+149: ### Scope
+150: - Label: `Stack-Specific`
+151: - Stack context: React, TypeScript, Vite, TanStack Query, React Hook Form, AJV (BLUEPRINT 2.1)
+152: 
+153: ### Decision
+154: - Form strategy: React Hook Form with AJV validation against the shared JSON Schemas.
+155: - Data-fetching strategy: TanStack Query over the OpenAPI contract; no client-side permission derivation.
+156: - Validation strategy: the same JSON Schema files the backend validates against (ADR-0013).
+157: 
+158: ### Rationale
+159: - ADR-0013, ADR-0036; the semantic-first UX in section 72.
+160: 
+161: ### Applied In
+162: - `experience/`: from F0021; feature-slice folders `src/features/<feature>/`
+163: 
+164: ### Enforcement Level
+165: - `SHOULD` until F0021 lands, then `MUST`
+166: 
+167: ### Example
+168: 
+169: ```text
+170: React Hook Form + AJV (draft 2020-12) + TanStack Query, semantic theme tokens only
+171: ```
+172: 
+173: ---
+174: 
+175: ## 6. Data Modeling Pattern
+176: 
+177: ### Scope
+178: - Label: `Hybrid`
+179: - Stack context: PostgreSQL 18, SQLAlchemy 2, Alembic, range types with btree_gist
+180: 
+181: ### Decision
+182: - Entity identity strategy: UUID primary keys; external identifiers scoped by namespace and version (section 107.3); every authoritative row carries `tenant_id` and `knowledge_base_id` (ADR-0030).
+183: - Soft delete policy: canonical facts are never deleted or soft-deleted; they end with a change reason (ADR-0009); governed retention and deletion arrive with F0026 (proposed ADR-0043).
+184: - Temporal/audit fields: canonical fact and relationship versions carry `valid tstzrange` and `recorded tstzrange` with a two-range GiST exclusion; `source_received_at`, `artifact_created_at`, `assertion_created_at`, `canonical_accepted_at` are stored separately; all rows carry `created_at`.
+185: 
+186: ### Rationale
+187: - Sections 13 to 16, 78, 109.1, 109.2; ADR-0006 to ADR-0009.
+188: 
+189: ### Applied In
+190: - Entity model docs: `planning-mds/architecture/data-model.md`
+191: - Migrations: `engine/migrations/versions/`
+192: 
+193: ### Enforcement Level
+194: - `MUST`
+195: 
+196: ### Example
+197: 
+198: ```sql
+199: canonical_fact_version(id, slot_id, tenant_id, knowledge_base_id, value jsonb, valid tstzrange, recorded tstzrange, change_reason, commit_id,
+200:   EXCLUDE USING gist (slot_id WITH =, valid WITH &&, recorded WITH &&))
+201: ```
+202: 
+203: ---
+204: 
+205: ## 7. Testing Pattern
+206: 
+207: ### Scope
+208: - Label: `Hybrid`
+209: - Stack context: pytest with coverage for `engine/` and `neuron/`; Playwright for `experience/` (from F0021)
+210: 
+211: ### Decision
+212: - Unit/integration/e2e split: unit tests own domain invariants and pure logic; integration tests run against the Compose stack (database, object store, authentik); evaluation tests run against the Golden Corpus fixtures; contract tests validate JSON Schemas and the OpenAPI document.
+213: - Coverage targets: 80% line coverage per workspace (framework evidence contract); severe-error rate and precision/recall reported with sample sizes (section 115.2).
+214: - Test data policy: synthetic or licensed fixtures only; no production documents; fixture text never enters telemetry.
+215: 
+216: ### Rationale
+217: - Sections 96 to 98, 115; framework feature evidence contract.
+218: 
+219: ### Applied In
+220: - Test plans: per feature under the run's `test-plan.md`
+221: - CI checks: `.github/workflows/ci-gates.yml` product-gates job
+222: 
+223: ### Enforcement Level
+224: - `MUST`
+225: 
+226: ### Example
+227: 
+228: ```text
+229: Unit: brain_domain, range splitting, context guard
+230: Integration: verifier, commit, review round trip, stack health
+231: Evaluation: parse once and reinterpret on the GL fixture
+232: ```
+233: 
+234: ---
+235: 
+236: ## 8. Workflow Pattern
+237: 
+238: ### Scope
+239: - Label: `Universal`
+240: 
+241: ### Decision
+242: - State model: three separate state families, never conflated: canonical (accepted truth), observed (what a system reports), execution (Temporal from F0050); every state transition of canonical state is a canonical commit.
+243: - Transition constraints: proposals pass authorization, validation, and evidence requirements before commit; review decisions and commits are append-only.
+244: - Compensation/retry rules: PostgreSQL-backed jobs with idempotency keys, attempts, lease and heartbeat, and a transactional outbox; retries never create duplicate accepted effects (section 114.1).
+245: 
+246: ### Rationale
+247: - Sections 59 to 62, 109, 114.1; ADR-0028.
+248: 
+249: ### Applied In
+250: - Workflow specs: `planning-mds/kg-source/nodes/workflows/`
+251: - Orchestration services: `brain_temporal.commit`, `brain_worker`
+252: 
+253: ### Enforcement Level
+254: - `MUST`
+255: 
+256: ### Example
+257: 
+258: ```text
+259: Interpretation: received -> parsed -> (interpreted | partial | failed)
+260: Review: open -> task_created -> (decided | stale)
+261: Commit: proposed -> authorized -> committed -> projected
+262: ```
+263: 
+264: ---
+265: 
+266: ## 9. Cross-Cutting Pattern
+267: 
+268: ### Scope
+269: - Label: `Hybrid`
+270: - Stack context: structlog-style JSON logs, OpenTelemetry-compatible trace ids, pydantic settings
+271: 
+272: ### Decision
+273: - Observability defaults: structured logs with `trace_id`, principal id, resource ids, model id, token counts, latency, and status; never full prompts, full model responses, fixture text, or PII (section 114.2).
+274: - Error handling standard: typed `BrainError(code)` hierarchy mapped to ProblemDetails; no stack traces in responses.
+275: - Configuration strategy: committed, non-secret local defaults live in `config/local.yaml`; the composition root loads that file without requiring storage environment variables. Deployment-specific overrides and secrets remain outside the repository and are introduced only where a future integration requires them.
+276: 
+277: ### Rationale
+278: - Sections 110.4, 114.2; ADR-0055 client conventions.
+279: 
+280: ### Applied In
+281: - All services and runtimes
+282: 
+283: ### Enforcement Level
+284: - `MUST`
+285: 
+286: ### Example
+287: 
+288: ```text
+289: {"trace_id": "…", "principal_id": "…", "model_id": "microsoft/Phi-4-mini-instruct", "prompt_tokens": 2810, "latency_ms": 412, "status": "complete"}
+290: ```
+291: 
+292: ---
+293: 
+294: ## 10. DevOps Pattern
+295: 
+296: ### Scope
+297: - Label: `Stack-Specific`
+298: - Stack context: Docker Compose, custom PostgreSQL image, host-GPU vLLM, GitHub Actions
+299: 
+300: ### Decision
+301: - Container strategy: Compose for the local stack with pinned tags or digests; the PostgreSQL image is built from `docker/postgres/Dockerfile`; the inference service runs on the host per the runbook (ADR-0054, ADR-0055).
+302: - Environment promotion model: local Compose now; the production host is an open decision settled by F0026 (section 117.1).
+303: - Secrets handling: never in the repository; committed local configuration contains no credentials. Future deployment integrations use platform secret management.
+304: 
+305: ### Rationale
+306: - Sections 114.3, 117.1; ADR-0054.
+307: 
+308: ### Applied In
+309: - Dockerfiles: `docker/postgres/Dockerfile`
+310: - Compose: `docker-compose.yml`; runbook `docker/local-inference-runbook.md`
+311: 
+312: ### Enforcement Level
+313: - `MUST`
+314: 
+315: ### Example
+316: 
+317: ```text
+318: docker compose up -d; scripts/dev/check_pins.py; backup and restore drill per scripts/ops/
+319: ```
+320: 
+321: ---
+322: 
+323: ## Pattern Update Process
+324: 
+325: 1. Propose changes via ADR or architecture note.
+326: 2. Review impact across backend, AI runtime, frontend, test, and devops.
+327: 3. Update this file with rationale and enforcement level.
+328: 4. Communicate changes before implementation begins.
+329: 
+330: ## Change Log
+331: 
+332: - 2026-09-06: Initial project-specific pattern set created at F0001 Phase B.
+333: 
+334: 
+335: ## F0005 candidate composition — 2026-09-20
+336: 
+337: The opt-in `brain_ingestion.worker_cli` composes engine-owned jobs/authorization and result import with neuron-owned conversion/extraction activities. `brain-contracts` holds the shared result DTO; engine code does not import the AI runtime. Publication is manifest-last and fenced by the current artifact lease. Missing files under an accepted manifest are corruption, never a cache miss. A completion outbox imports the result and acknowledges delivery in one database transaction; retries do not promote or duplicate canonical facts.
+338: 
+339: Scalar values receive independent native selectors or remain unresolved. Unhandled entity/relationship output fails closed. Production compilation and targeted evolution remain in F0015/F0032.
+340: 
+341: **As built (F0005, 2026-10-28).**
+342: - **Pipeline:** the committed `extraction.pipeline: direct-baseline` (the F0001 one-call prompt, through the bounded client) is the default and is pinned per job. Graph dense was qualified live and **rejected** (ADR-0060 stays Proposed). The v2 writer stays disabled.
+343: - **Execution controls,** accepted in [ADR-0074](decisions/ADR-0074-local-document-job-execution-controls.md):
+344:   - a supervised conversion-only child with a 300 s parent-owned deadline;
+345:   - one host worker per inference endpoint, with a durable in-flight marker and confirmed provider quiescence;
+346:   - closed failure-reason vocabulary (migrations 0009/0010), reconvert at most once (checked before launch);
+347:   - a bounded submission queue.
+348: - **Patterns to reuse:**
+349:   - every model-call rejection, dispatched or not, is recorded and fails the run;
+350:   - host or provider faults stop the worker rather than fail jobs;
+351:   - a genuine model failure is recorded before stopping.
+
+--- planning-mds/features/archive/F0011-json-schema-contract-system/F0011-S0001-resolve-versioned-offline-contracts.md ---
+1: # F0011-S0001 — Resolve versioned offline contracts
+2: 
+3: **Story ID:** F0011-S0001
+4: **Feature:** F0011 — JSON Schema contract system
+5: **Title:** Resolve versioned offline contracts
+6: **Priority:** High
+7: **Phase:** MVP
+8: **Status:** Done
+9: 
+10: ## User Story
+11: 
+12: **As a** Dana the Platform Engineer
+13: **I want** to resolve an explicit structural contract version from a reproducible local bundle
+14: **So that** every consumer validates against the intended contract without fetching remote definitions.
+15: 
+16: ## Context & Background
+17: 
+18: ADR-0013 and master blueprint sections 25–27/112 require one cross-language structural contract. Existing content and assertion packages already have local schema loaders; F0011 must reconcile their ownership and reuse them where appropriate.
+19: Source and boundary authority: [PRD](PRD.md), accepted ADR-0013, proposed ADR-0039,
+20: and the shipped contracts cited in the PRD. Phase A requirements are approved; implemented and closed out in feature run 2026-11-22-885e8734.
+21: 
+22: ## Acceptance Criteria
+23: 
+24: The numbered criteria include happy paths, edge cases and error scenarios.
+25: 
+26: - [x] **F0011-S0001-AC1:** Every contract in the Phase B inventory declares JSON Schema Draft 2020-12, a unique immutable identity and an explicit version; the bundle resolves both local fragments and declared inter-schema references without network access.
+27: - [x] **F0011-S0001-AC2:** The inventory identifies the authored source, packaged/generated consumers, owner and version selector for every in-scope contract. Two different schema contents cannot claim the same released identity; a conflicting identity fails bundle validation.
+28: - [x] **F0011-S0001-AC3:** An unknown contract version, unresolved reference, unsupported dialect or unsupported validation keyword produces an explicit failure. None can select a different version, fetch a URL, or silently reduce validation.
+29: - [x] **F0011-S0001-AC4:** The supported keyword/format policy and the treatment of x-nebula annotations are documented and executable. Known annotations survive packaging; annotations alone never grant permission, prove evidence or establish insurance applicability.
+30: - [x] **F0011-S0001-AC5:** Structural validation leaves its input unchanged: it inserts no defaults, coerces no types and removes no unknown properties. A closed object with an undeclared property fails rather than losing that property.
+31: - [x] **F0011-S0001-AC6:** A malformed contract bundle fails before the affected consumer accepts an instance. The diagnostic identifies contract/version and rule location without echoing instance values, source quotes or credentials.
+32: - [x] **F0011-S0001-AC7:** The same pinned bundle produces the same schema identities and reference closure in a fresh process and an installed distribution outside the repository. Planning-only paths are not required at runtime. Artifact publication records version and check evidence; no business audit/timeline event applies to read-only validation.
+33: 
+34: ## Interaction Contract
+35: 
+36: No UI. The entry point is the documented contract build/validation command or the
+37: existing consumer named in the Phase B inventory. Reviewed contract sources are
+38: editable in version control; released identities and historical payloads are not
+39: edited in place. Success is a persisted artifact/check result and, for an existing
+40: write consumer, its established transaction result verified by a fresh read.
+41: Validation failure refuses the artifact/input with a non-disclosing diagnostic.
+42: Only repository maintainers publish contract artifacts; runtime callers retain
+43: the existing principal, role, tenant/KB and lifecycle restrictions. Render-only
+44: proof cannot satisfy these criteria. Contract generation has no business timeline
+45: event; existing write/refusal audit behavior remains mandatory where applicable.
+46: 
+47: ## Data Requirements
+48: 
+49: Contract identity/version, dialect, supported keywords/formats, annotation metadata, reference closure and artifact inventory; no tenant business records.
+50: 
+51: Required versus optional fields and validation rules remain explicit in the
+52: versioned source contract; Phase B identifies the exact definitions and adapters.
+53: 
+54: ## Role-Based Visibility
+55: 
+56: Internal maintainers execute build/conformance tools. This creates no runtime
+57: permission or grant. Existing authorized consumers retain their access checks;
+58: unauthorized callers receive the established denied/non-disclosing response.
+59: Public diagnostics contain contract/case IDs and rule locations, never protected
+60: payload values, credentials or evidence quotes.
+61: 
+62: ## Non-Functional Expectations
+63: 
+64: Deterministic, offline reference resolution; no silent case skips or type coercion.
+65: Correctness is 100% of the declared case inventory. Changed executable-line coverage
+66: is at least 80%; this threshold is a feature-run obligation, not a claim of planning coverage.
+67: Errors and edge cases are acceptance criteria above. No end-user latency or
+68: throughput service-level target is introduced by this infrastructure feature.
+69: 
+70: ## Dependencies
+71: 
+72: F0001 and F0006; reuse existing content/assertion loader behavior. No dependency on the future F0012 ontology vocabulary or F0015 extraction compiler.
+73: 
+74: Related stories: the six slices and their order are indexed in [README](README.md).
+75: 
+76: ## Out of Scope
+77: 
+78: Schema authoring UI, remote schema registries, arbitrary user-supplied schema execution, ontology/profile compilation and release activation workflows.
+79: 
+80: ## Questions & Assumptions
+81: 
+82: No unresolved business question. The Architect must settle the supported subset,
+83: reference/format policy, artifact authority, exact consumer inventory and adapter
+84: mechanism during Phase B without changing the shipped semantics silently.
+85: The boundary between structural validation, domain validation and authorization
+86: is intentional; the PRD governs any apparent conflict.
+87: 
+88: ## Definition of Done
+89: 
+90: - [x] Every numbered acceptance criterion has observed passing evidence.
+91: - [x] Positive, negative and boundary cases pass through the named real consumers.
+92: - [x] Applicable authorization and audit requirements remain proven.
+93: - [x] Reproducible artifacts and usage documentation are complete.
+94: - [x] Story filename matches Story ID; story index is regenerated when changed.
+95: - [x] Required independent story signoffs are appended to STATUS.md in the feature run.
+96: 
+97: ## Review Provenance
+98: 
+99: Runtime implementation, test evidence and independent reviewer signoffs are recorded in feature run 2026-11-22-885e8734. See [STATUS](STATUS.md) for the append-only
+100: provenance table; the Architect sets the final required role matrix in Phase B.
+
+--- planning-mds/features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md ---
+1: # F0018 — Expected commit-boundary examples
+2: 
+3: Synthetic development examples extending EX-GL-001. These are expected outcomes for the approved planning package, not observed runtime results, legal precedence or frozen evaluation data. The operator confirmed Q1/Q2 in the PRD: separate authorized source attestation and matching approved policy before referred acceptance, with no ordinary-review override. Phase A is approved by operator token `approve-phase-a`; Phase B is approved by operator token `approve-phase-b` (2026-12-27).
+4: 
+5: ## Definitions and ownership
+6: 
+7: | Concept | Meaning and governing definition | Story / contract boundary |
+8: |---|---|---|
+9: | Source-authority basis | Exact approved field/context-specific source-family rule; [glossary](../../domain/glossary.md#source-authority-policy) and ADR-0038 | S0001/S0002; Architect binds release/evaluation contract after G3 |
+10: | Review referral | Durable non-acceptance outcome holding an attributable proposal, applicable rule basis and refusal reason for authorized adjudication; ordinary annotation confers no commit permission | S0003/S0004; existing review and durable-decision contracts, new referral contract in Phase B |
+11: | Refusal reason | Persisted machine reason for a reached non-applying business/temporal evaluation, distinct from authorization allow/deny and from an information state | S0004; shipped temporal/change codes and proposed audit extension |
+12: | Semantic result | One accepted commit with exact resulting version IDs and atomic audit/outbox, returned again only under current authority | S0005; accepted ADR-0041/0078 and canonical-commit request/response |
+13: | Projection delivery | Consumer-specific recoverable application of a canonical outbox event; never canonical authority | S0006; ADR-0041 and §109.3; reserved AGE identifiers for F0034 |
+14: | Derivation dependency | Exact accepted input version, rule/release and evidence links for a result; source restrictions remain inherited | S0007; §88, ADR-0042 and F0065 lineage carry-in |
+15: | Lifecycle/tombstone | [Content-free deletion record](../../domain/glossary.md#deletion-tombstone) with exact target/authority; events retain the four F0010 meanings | S0008; lifecycle-event/v1; F0026 owns full purge/restore |
+16: | Runtime isolation | Current trusted transaction scope and restricted API/worker roles enforce tenant/KB row policies beneath application authorization | S0009; ADR-0042 and SEC-F8-02 |
+17: 
+18: ## EX-COMMIT-001 — Requested versus issued
+19: 
+20: An EX-GL-001 broker correspondence assertion requests USD 5,000,000 per occurrence; an authenticated issued-package assertion records USD 2,000,000 for the same predicate/qualifiers and business context. An exact applicable approved GL source-authority rule promotes only the issued USD 2,000,000 answer, leaves both assertions intact and records the applied rule and policy version. Higher request confidence changes nothing. S0001 AC2/AC7, S0002 and S0010 AC2; [EX-OWN-001](../../examples/source-authority-and-information-state.md#ex-own-001--requested-versus-issued-limit).
+21: 
+22: Boundary: no issued source, no matching rule, or unresolved contradictory rules yields no issued canonical answer and an authorized review referral. A document-kind label alone is insufficient. Q1 requires an explicit authorized operator attestation of the exact source/document version and source family/business context, separately from document kind. Q2 requires a corrected/new matching approved policy before referred acceptance; ordinary review cannot override authority. Existing accepted truth, if present, is not erased by a failed proposal.
+23: 
+24: ## EX-COMMIT-002 — Review is separately authorized
+25: 
+26: Rosa corrects an extracted limit under her current annotation/evidence grants. The correction retains the original assertion and one effective decision/reservation. A separate actor with explicit commit authority proposes that exact reviewed result; the commit checks current evidence, decision/content and ontology basis before acceptance. S0002/S0003; ADR-0044, ADR-0052 and accepted ADR-0083.
+27: 
+28: Boundary: Rosa's Reviewer role alone cannot commit; a revoked source, stale revision or mismatched corrected value refuses acceptance. A reviewed missing answer preserves the shipped temporal metadata rather than fabricating a source statement or new range.
+29: 
+30: ## EX-COMMIT-003 — Failure, refusal and replay
+31: 
+32: A temporal guard refuses a proposal with its shipped machine code. The attempt's durable audit retains that code after rollback; eligible human adjudication creates one actionable referral. Repeating the same failed proposal, even under a new idempotency key, does not create duplicate actionable tasks. S0004.
+33: 
+34: Boundary: an authentication/authorization denial cannot create a leaking evidence-bearing referral. An outbox/audit write failure cannot leave accepted fact rows. Matching successful retries return the original semantic IDs only after current access checks; a mismatched proposal under the same key is rejected. Two sessions with one expected revision yield one winner and one 409 loser. S0005.
+35: 
+36: Dropped response: the commit lands but the connection fails before the 201 arrives. The caller resends the same request with the same key and gets 200 with the original IDs. The row counts do not change. Nothing resends it automatically. S0005.
+37: 
+38: ## EX-COMMIT-004 — Interrupted projection delivery
+39: 
+40: An accepted commit is readable from canonical storage while its outbox event is pending. Kill delivery before applying the effect, restart and converge; repeat the case with failure after applying the effect but before acknowledgement and converge without duplicate logical effects. Each consumer keeps its own durable acknowledgement. S0006.
+41: 
+42: Boundary: failed delivery does not unaccept the fact, consume another consumer's event or broaden a revoked grant. Reserved AGE identifiers do not claim that F0034's graph implementation already exists.
+43: 
+44: ## EX-COMMIT-005 — Exact derivation basis
+45: 
+46: A synthetic derived result names exact accepted version V1 and reviewed rule R1. A later V2 does not rewrite that result's stored dependency on V1. Result/links/audit/outbox are atomic, and every input/evidence restriction participates in current authorization. S0007.
+47: 
+48: Boundary: a cross-tenant input or unreadable dependency refuses the complete result. With no derivation producer, retain explicit direct/legacy provenance and incomplete metadata; create no fictitious assessment, learning run or propagation job. F0065 owns actual assessment and F0056 owns automatic invalidation.
+49: 
+50: ## EX-COMMIT-006 — Lifecycle intent and unavailable content
+51: 
+52: An authorized operator records a deletion/tombstone for an exact source and its known dependency references. The tombstone keeps identity/authority/reason and no source text. Subsequent protected reads and result replays honor the current restriction. S0008; lifecycle-event/v1 and ADR-0043.
+53: 
+54: Boundary: a retraction preserves history and is not deletion; a principal-specific revocation does not erase other principals' history; source withdrawal preserves marked evidence and leaves existing reads unchanged, while a new proposal citing the withdrawn version is referred. A recorded deletion request cannot claim downstream purge or backup-restore completion. [EX-OWN-004](../../examples/source-authority-and-information-state.md#ex-own-004--deletion-survives-a-restore) is the later F0026 qualification, not proof supplied by this draft.
+55: 
+56: ## EX-COMMIT-007 — Actual runtime identities
+57: 
+58: Under the configured API and worker identities, normal own-tenant/KB operations succeed, cross-tenant/KB queries and writes fail, pooled connections do not inherit a prior scope, and history triggers cannot be disabled by ordinary runtime privileges. The table/policy inventory includes slot qualifiers and parent-owned link tables. S0009.
+59: 
+60: Boundary: no superuser, table-owner or BYPASSRLS session is accepted as runtime proof. A missing transaction scope or incompatible privilege setup fails closed; migration credentials remain separate. Application authorization still applies in addition to database policies.
+61: 
+62: ## Later reproduction
+63: 
+64: S0010 requires observed PostgreSQL, F0011 cross-language contract and regression evidence for these expectations. The [assembly plan](feature-assembly-plan.md) names the commands, schemas, proof files and AC coverage; no absent runtime harness is treated as delivered planning evidence.

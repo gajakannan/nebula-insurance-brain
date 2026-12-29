@@ -1,0 +1,68 @@
+
+--- F0018-S0004-persist-refusal-reasons-and-review-referrals.md ---
+21: ## Acceptance Criteria
+22: 
+23: - [ ] **AC1:** Each temporal/business refusal reached after authorized proposal resolution persists its machine-readable reason beside the correlated authorization decision/attempt, even when the canonical transaction rolls back. Preserve existing HTTP 422 code semantics and 409 stale/concurrency semantics.
+24: 
+25: - [ ] **AC2:** No matching source-authority rule and unresolved source-authority conflict create a durable review referral with proposal, policy basis and reason, while leaving fact versions, changes, semantic commits and success outbox events unchanged.
+26: 
+27: - [ ] **AC3:** Temporal refusals eligible for human adjudication produce a review referral with their original code and basis. Malformed, unauthenticated, missing-resource and authorization-denied requests produce no actionable review task containing protected material; existing authentication and non-disclosing denial responses remain.
+28: 
+29: - [ ] **AC4:** A repeated identical refused attempt can be correlated without duplicate actionable review items; a different proposal revision is separately attributable. Retry cannot convert a stored refusal into canonical success without re-evaluation under current authority.
+30: 
+31: - [ ] **AC5:** Review payloads and outcome reads require current access to the complete referenced evidence. Public failure responses do not expose internal grants, hidden resource existence, source excerpts or private policy details.
+32: 
+33: - [ ] **AC6:** An authorized fresh read distinguishes failed/referral outcomes from accepted/replayed commits. Refusal logging or referral persistence failure cannot report a successful review referral or canonical mutation; failure injection proves zero success effects.
+34: 
+35: - [ ] **AC7:** Refusal records are append-only, keep actor/time/trace and the selected policy versions when available, and contain no credentials or copied evidence text. Losing concurrency attempts retain their failed audit attribution.
+
+--- F0018-S0005-commit-atomically-under-retry-and-concurrency.md ---
+21: ## Acceptance Criteria
+22: 
+23: - [ ] **AC1:** Acceptance commits fact versions, canonical changes, review linkage, semantic commit, required authorization/source-policy audit and outbox in one atomic boundary. Inject failure at each write and prove none of that attempt’s success effects remain.
+24: 
+25: - [ ] **AC2:** Matching retries return the original semantic commit and resulting version IDs with zero additional canonical changes or duplicate success events. Reusing the key with a different normalized proposal is rejected instead of silently returning or applying a different value.
+26: 
+27: - [ ] **AC3:** A replay still checks current authority over the original result and all returned sources. Revoked access refuses disclosure; idempotency cannot restore a past grant or replay an automatic mutation after re-authentication.
+28: 
+29: - [ ] **AC4:** Two independent concurrent proposals with the same expected current revision produce exactly one winner and one 409 stale/conflict refusal. The losing attempt writes no successful commit/change/outbox effects and keeps its failed audit/reason.
+30: 
+31: - [ ] **AC5:** Retroactive STATE and EVENT changes preserve valid/recorded coordinates, unaffected remainders and exact source payloads. ETERNAL facts and RELATIONSHIP/MULTI member slots follow the shipped kind/reason rules rather than an alternative mutation algorithm.
+32: 
+33: - [ ] **AC6:** The close-only recorded-upper-bound update remains the only permitted historical-version update. DELETE/TRUNCATE, other version rewrites and cross-slot split lineage are rejected by database constraints/triggers under the actual runtime roles.
+34: 
+35: - [ ] **AC7:** Source receipt, artifact creation, assertion creation and canonical acceptance remain separate timestamps. A fresh authorized read exposes the committed answer immediately from canonical storage without waiting for a projection; prior recorded coordinates retain the prior answer.
+
+--- F0018-S0006-deliver-rebuildable-projections-from-outbox.md ---
+21: ## Acceptance Criteria
+22: 
+23: - [ ] **AC1:** A successful semantic commit stores a versioned outbox event correlated to its semantic commit, fact versions and tenant/KB. Projection delivery is asynchronous; a failed external projection cannot unaccept committed truth.
+24: 
+25: - [ ] **AC2:** Terminate a worker after commit before delivery; restart and process the event. The canonical answer remains readable throughout and the final projection effect occurs once for that event/consumer.
+26: 
+27: - [ ] **AC3:** Terminate delivery after the effect but before acknowledgement; redelivery converges without a duplicate logical effect. Acknowledgement is durable and consumer-specific, so one consumer cannot consume another consumer’s work.
+28: 
+29: - [ ] **AC4:** Failure/retry state and processed watermark remain inspectable to an authorized operator. A failed consumer cannot mark an event delivered, lose it, or cause a second canonical commit.
+30: 
+31: - [ ] **AC5:** Outbox events reserve stable source-commit and AGE projection identifiers sufficient for later F0034 adoption. F0018 does not deliver an AGE graph, graph query, vector index, or historical graph traversal.
+32: 
+33: - [ ] **AC6:** Rebuild/replay starts from authoritative canonical history and event identity rather than treating a projection as truth. Unauthorized reads are denied under current grants even when the projection predates revocation; immediate read-your-write uses canonical storage.
+34: 
+35: - [ ] **AC7:** Workers use their own bounded current service scope and the S0009 runtime-role protections. Audit and logs identify event/consumer/outcome without copying protected content or credentials.
+
+--- F0018-S0007-retain-exact-derivation-dependencies.md ---
+21: ## Acceptance Criteria
+22: 
+23: - [ ] **AC1:** A supplied derivation records exact input fact-version IDs, producing result/commit and rule/release identity. A current slot ID alone cannot replace an exact version, and later changes do not rewrite stored dependency links.
+24: 
+25: - [ ] **AC2:** References must exist and match the result’s structural tenant/KB ownership and declared kind. Missing, cross-owner, incompatible or cyclic dependencies are rejected before a successful result is committed.
+26: 
+27: - [ ] **AC3:** Current read authority is required for every evidence/input dependency before accepting or exposing a derived result; one restricted dependency denies the complete result. No implicit declassification or aggregation exception is introduced.
+28: 
+29: - [ ] **AC4:** Dependency links and their required audit/outbox records commit atomically with the result. Retry creates no second logical derivation link, and failure injection leaves no orphan accepted result or partial dependency set.
+30: 
+31: - [ ] **AC5:** The commit hook preserves the versioned rule/fact/evidence reference basis needed by F0065 without implementing assessment, a guideline rule editor, or an initiation interaction.
+32: 
+33: - [ ] **AC6:** No delivered derivation producer is fabricated. Legacy/direct-source results retain their explicit provenance form; unavailable dependency metadata is marked incomplete rather than backfilled with guessed current facts.
+34: 
+35: - [ ] **AC7:** A synthetic fixture changes an input after a result is recorded and proves the old exact dependency remains. Automatic invalidation/recomputation, learning jobs and Golden Corpus/holdout writes remain zero.

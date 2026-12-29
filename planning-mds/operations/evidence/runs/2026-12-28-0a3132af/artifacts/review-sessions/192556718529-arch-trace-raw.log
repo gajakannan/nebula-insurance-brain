@@ -1,0 +1,542 @@
+
+--- planning-mds/security/authorization-review.md ---
+44: ## F0018 commit, operator and runtime-isolation design (2026-12-28)
+45: 
+46: **Status:** Threat-model inputs and required proofs only, written with the Phase B rework (plan run `2026-12-28-1668e166`). **This is not a Security review or signoff.** An independent Security reviewer must record PASS on the four boundaries below before any migration 0022 code is written (F0018 step 5c). Design: [commit design](../features/F0018-canonical-commit-service-and-action-authorization/commit-design.md), [database boundaries](../features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md), Proposed [ADR-0086](../architecture/decisions/ADR-0086-authorized-canonical-orchestration-and-runtime-isolation.md).
+47: 
+48: **New trust boundaries:** (1) the scope-ticket issuer pool inside the API, worker and CLI processes; (2) `SECURITY DEFINER` guard functions, including cross-tenant dispatch; (3) the operator CLI and its capability registry; (4) the offline provisioning tool. The commit service's `execute_canonical_commit` ceiling narrows the existing grant and never replaces it.
+49: 
+50: | STRIDE concern | Concrete risk / required control | Required proof and owner |
+51: |---|---|---|
+52: | Spoofing | A process names another principal, or a stolen worker setting is enough to act; identity comes only from a verified token, and `BRAIN_WORKER_PRINCIPAL_ID` is a cross-check | Forged, expired and mismatched worker identity refuse startup or ticket; Backend + AI Engineer, S0009 |
+53: | Tampering | A client-set database value selects a tenant, or a function's search path is hijacked; policies read guard-owned context only, functions use fixed `search_path` and qualified names | Set-variable attack, ticket replay, wrong backend/transaction/role and pooled reuse all fail; Backend + Security, S0009 |
+54: | Repudiation | A policy activation or capability grant cannot be traced; append-only events with actor and approval reference. The provisioning operator is asserted, not verified | Every operator command and grant has one event; Backend, S0001/S0008. Residual risk below |
+55: | Information disclosure | Dispatch, queue depth, basis or referral reveals another tenant's data; dispatch returns one KB for the caller's own memberships, depth returns one integer, the basis returns identifiers only after full authorization, and a referral needs READ on every cited source | Two-tenant negative tests on each; Security + QE, S0002/S0004/S0009 |
+56: | Denial of service | A busy tenant starves others, or row security weakens the queue limit; fair rotation and a host-wide count | Two-tenant progress and full-queue tests; AI Engineer + QE, S0009 |
+57: | Elevation of privilege | An operator action, review decision or extraction worker gains commit authority; one capability per command, no self-grant path at runtime, no canonical write privilege for `brain_worker`, no authority from a review decision | Wrong-command, expired and revoked capability; reviewer-only and worker commit refusals; Security + QE, S0001/S0003/S0009 |
+58: 
+59: **Questions for the Security reviewer**
+60: 
+61: 1. Is it acceptable in v0.1 that one credential holder can both provision a capability and use it? The design records this and does not prevent it.
+62: 2. Is an asserted provisioning operator enough, given that the tool depends on OS and credential access, as delegation provisioning already does?
+63: 3. Is the issuer credential living in the same process as the document worker acceptable? The conversion child gets no credentials (T-12), but a compromise of the worker process itself could request tickets for every KB in which that principal is a member.
+64: 
+65: ## Governed retrieval carry-in (2026-11-06)
+66: 
+67: **Status:** Requirements and threat-model inputs only; no security acceptance or runtime proof. Applies to F0033–F0036, F0067 replay and conditional F0068 under Proposed [ADR-0076](../architecture/decisions/ADR-0076-governed-graph-assisted-evidence-retrieval.md). Security owns D9 concrete cache-key, invalidation and replay authorization rules in F0035 Phase B. [Design](../architecture/governed-evidence-retrieval-design.md); [EX-RET-002/004/006](../examples/governed-evidence-retrieval.md); handoff §8.
+68: 
+69: Assets include immutable evidence, source/canonical bindings, typed paths, scores/counts, versioned retrieval and numerical artifacts, caches and traces. Actors are verified knowledge workers, reviewers, bounded service/agent principals and adversarial callers. Trust boundaries run from caller filters to engine-resolved scope/current authority, from canonical/content stores to derived projections, from retrieval to model context, and from recorded traces/caches to replay consumers. Client filters narrow scope; server-resolved basis fields never create grants.
+70: 
+71: | STRIDE concern | Concrete risk / required control | Required proof owner |
+72: |---|---|---|
+73: | Spoofing | Caller forges principal, root or authorization-basis reference; resolve identity/current grants server side using existing AuthX | Backend + Security, F0035 |
+74: | Tampering | Mixed artifact generations or altered node maps/weights change scores; checksums, coherent input versions and atomic publication; derived records cannot write canonical state | Architect + Backend, F0033/F0034; AI Engineer, F0068 |
+75: | Repudiation | Selection is falsely reported as answer use, or replay omits effective fallback; record basis/actual versions, completeness and grounded answer attribution | Backend + QE, F0035/F0036 |
+76: | Information disclosure | Restricted intermediaries, future topology, spectral bases, counts, caches or timing influence output; constrain the complete eligible domain before scoring/logging and require exact compatibility | Security + QE, RET-35-03 and RET-68-02 |
+77: | Denial of service | Unbounded traversal or numerical work exhausts resources; cap hops, candidates, fan-out, edge types, time and per-tenant cost; no normal-path global per-query decomposition | Backend + AI Engineer, F0035/F0068 |
+78: | Elevation of privilege | Broader grants widen a requested root, stale decisions revive access, or different grant slices are combined; root narrowing, conjunctive dependency checks, final reauthorization and current-authority replay | Backend + Security, F0035/F0036/F0067 |
+79: 
+80: Authorize seeds, intermediate vertices, edges and evidence dependencies before they affect ranks, visible counts/facets or logs. Endpoint visibility alone does not authorize a relationship. Reuse the execution facade and source/dependency restrictions; do not assemble authority from unrelated grant slices. Missing or incompatible backends can use compatible authorized lexical/hybrid retrieval, otherwise a gap. Current-only topology cannot answer a historical request.
+81: 
+82: For F0068, matching tenant IDs or filtering final rows is insufficient: the complete influence domain, root, requested scope, mode, snapshot, valid/known coordinates and precision, ontology/content/model/edge profile and authorization revisions must match. Never slice a restricted global eigenbasis and claim isolation. Any relaxation needs a reviewed equivalence/non-influence proof. Projection manifests record build authority but grant no access. Read caches, artifacts and replay under current grants/restrictions; rollback is subject to the same compatibility checks.
+83: 
+84: Sanitized non-blocking traces contain operation facts and authorized references, not source excerpts, model chain-of-thought or public internal fingerprints/topology summaries. Enforce existing retention/deletion policy on source-bearing derivatives. Trace failure marks incompleteness; it does not manufacture evidence or fail an otherwise authorized answer. F0067 remains read-only and follows answer access.
+85: 
+86: Acceptance requires non-influence, tenant/root isolation, revocation, historical and source/canonical proofs, negative counts/facets/log/cache/replay tests and assessment of timing channels. With admissible inputs unchanged, mutate/revoke an unauthorized node/edge and compare returned IDs, paths, scores, selected context and visible counts. Any unresolved influence leak blocks that scoring path; spectral quality gains cannot waive it. The feature plan must turn this input into its reviewed threat model and executable proof matrix before approval.
+
+--- planning-mds/kg-source/features/F0018.yaml ---
+1: id: feature:F0018
+2: name: Canonical commit service + action authorization and policy-version audit
+3: path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization
+4: status: planned
+5: registry_section: Planned
+6: phase: v0.1B
+7: roadmap_section: Now
+8: roadmap_order: 4
+9: rationale: 'Now: Phase A approved 2026-12-27 with approve-phase-a and Phase B approved 2026-12-27 with approve-phase-b
+10:   (10 stories / 70 ACs). Q1 requires explicit authorized operator source attestation; Q2 requires a matching approved
+11:   source-authority policy before referred acceptance, without an ordinary-reviewer override. Approved design: coordinator
+12:   around the shipped temporal algorithm, durable byte-bound retry/refusal/referral, independent outbox receipts,
+13:   exact dependencies/lifecycle hooks and actual-role scope-ticket/bootstrap/RLS cutover. No runtime delivered.
+14:   Phase B amended by run 2026-12-28-1668e166, re-approved 2026-12-28 with approve-phase-b; amended by run 2026-12-28-75fa138e, re-approved 2026-12-28 with approve-phase-b; follow-up plan-review precedes feature action.'
+15: validation_gate: Phase A/B operator approvals recorded in plan run 2026-12-27-ac7e0cbd; final G5 refresh/publication
+16:   completed. Phase B rework run 2026-12-28-1668e166 re-approved 2026-12-28; second rework run 2026-12-28-75fa138e re-approved 2026-12-28 with approve-phase-b. Fresh plan-review READY (or explicitly accepted findings with owner/date) before feature G0; F0010
+17:   hint/blast receiving obligations remain.
+18: depends_on:
+19: - feature:F0002
+20: - feature:F0007
+21: - feature:F0008
+22: - feature:F0009
+23: - feature:F0010
+24: - feature:F0011
+25: governed_by:
+26: - adr:0002
+27: - adr:0028
+28: - adr:0041
+29: - adr:0050
+30: - adr:0038
+31: - adr:0042
+32: - adr:0043
+33: - adr:0052
+34: - adr:0086
+35: - adr:0062
+36: - adr:0077
+37: - adr:0078
+38: - adr:0083
+39: - adr:0044
+40: notes:
+41: - 'F0008 handoffs (remediation run 2026-11-18-bce4909b): SEC-F8-02 non-superuser application role so the ADR-0078
+42:   D5 triggers hold; durable per-refusal reason codes for temporal refusals (ADR-0078 D8 note).'
+43: - Requirement-ownership amendment 2026-11-08 - Own the ADR-0038 SourceAuthorityPolicy - versioned rules keyed by
+44:   tenant, domain, FactSlot predicate, business context and effective interval; evaluated at commit and recorded
+45:   in the audit. No applicable rule routes to review. The initial GL policy is operator-approved.
+46: - Requirement-ownership amendment 2026-11-08 - Phase B settles the ADR-0042 authorization envelope and the PostgreSQL
+47:   row-security pattern for tenant-owned tables, tested under the real application and worker roles (F0026 proves
+48:   isolation).
+49: - Requirement-ownership amendment 2026-11-08 - Carry master blueprint 88 hooks - outbox events reserve AGE projection
+50:   IDs (F0034 implements) and the commit records derivation dependencies for derived results. Record ADR-0043 deletion
+51:   and revocation events with tombstones.
+52: - 'Plan run 2026-12-27-ac7e0cbd: Phase A approved; proposed ADR-0086 coordinator around shipped temporal service,
+53:   0021 governance + 0022 ticket/bootstrap/RLS cutover, actual role inventory. No new UI/end-user role; F0065 rework
+54:   and F0026 qualification remain separately governed. Proposed runtime paths are only in the assembly plan, never
+55:   live bindings.'
+56: - 'Operator approve-phase-b on 2026-12-27 reaffirmed the Phase A yes answers: separately authorized source attestation
+57:   and a matching approved policy before referral acceptance, never ordinary-reviewer override. Architectural design
+58:   approval does not approve a deployed GL policy release or formally accept ADR-0086; those require their own recorded
+59:   runtime/approval conditions.'
+60: - 'Plan run 2026-12-28-1668e166 (Phase B rework after plan-review 2026-12-28-6df3cc9a NOT READY): separate policy activation, operator
+61:   capability provisioning and command idempotency, closed refusal/referral table, obtainable commit basis, fair cross-tenant
+62:   dispatch, and the neuron document worker cutover assigned to the AI Engineer. Requirements unchanged. Independent
+63:   Security design review precedes migration 0022.'
+64: - 'Plan run 2026-12-28-75fa138e (second Phase B rework after plan-review 2026-12-28-667ff1ed CONDITIONALLY READY): the changed request becomes
+65:   canonical-commit-request-v2 with version 1 retained unchanged, and an uncertain commit is settled by resending the same
+66:   request and key. Requirements unchanged.'
+67: affects:
+68: - capability:source-authority-policy
+69: - capability:canonical-commit-orchestration
+70: - capability:consumer-outbox-delivery
+71: - capability:exact-derivation-dependencies
+72: - capability:lifecycle-tombstone-recording
+73: - capability:runtime-row-isolation
+74: - capability:bitemporal-canonical-commit
+75: - capability:authorization-enforcement
+76: - entity:source-authority-release
+77: - entity:source-attestation
+78: - entity:commit-attempt
+79: - entity:derivation-dependency
+80: - entity:lifecycle-tombstone
+81: - entity:outbox-delivery
+82: uses_api_contract:
+83: - api:brain-api
+84: - api:brain-commit-events
+85: uses_schema:
+86: - schema:source-authority-policy-v1
+87: - schema:source-attestation-v1
+88: - schema:canonical-commit-basis-v1
+89: - schema:canonical-commit-outcome-v1
+90: - schema:canonical-commit-basis-problem-v1
+91: - schema:semantic-commit-event-v1
+92: - schema:derivation-dependencies-v1
+93: - schema:lifecycle-record-v1
+94: - schema:canonical-commit-request
+95: - schema:canonical-commit-request-v2
+96: - schema:canonical-commit-response
+97: - schema:lifecycle-event-v1
+98: - schema:fact-answer-v1
+99: - schema:fact-temporal-v1
+100: - schema:operator-command-v1
+101: story_mappings:
+102: - id: story:F0018-S0001
+103:   path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0001-release-and-apply-source-authority-policy.md
+104:   affects:
+105:   - capability:source-authority-policy
+106:   governed_by:
+107:   - adr:0086
+108:   uses_schema:
+109:   - schema:source-authority-policy-v1
+110:   - schema:source-attestation-v1
+111:   - schema:canonical-commit-basis-v1
+112:   - schema:canonical-commit-outcome-v1
+113:   - schema:semantic-commit-event-v1
+114:   - schema:derivation-dependencies-v1
+115:   - schema:lifecycle-record-v1
+116:   - schema:canonical-commit-request
+117:   - schema:canonical-commit-request-v2
+118:   - schema:canonical-commit-response
+119:   - schema:lifecycle-event-v1
+120:   - schema:fact-answer-v1
+121:   - schema:fact-temporal-v1
+122:   - schema:operator-command-v1
+123:   uses_api_contract: []
+124: - id: story:F0018-S0002
+125:   path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0002-enforce-current-authority-at-canonical-commit.md
+126:   affects:
+127:   - capability:canonical-commit-orchestration
+128:   governed_by:
+129:   - adr:0086
+130:   uses_schema:
+131:   - schema:source-authority-policy-v1
+132:   - schema:source-attestation-v1
+133:   - schema:canonical-commit-basis-v1
+134:   - schema:canonical-commit-outcome-v1
+135:   - schema:canonical-commit-basis-problem-v1
+136:   - schema:semantic-commit-event-v1
+137:   - schema:derivation-dependencies-v1
+138:   - schema:lifecycle-record-v1
+139:   - schema:canonical-commit-request
+140:   - schema:canonical-commit-request-v2
+141:   - schema:canonical-commit-response
+142:   - schema:lifecycle-event-v1
+143:   - schema:fact-answer-v1
+144:   - schema:fact-temporal-v1
+145:   - schema:operator-command-v1
+146:   uses_api_contract:
+147:   - api:brain-api
+148: - id: story:F0018-S0003
+149:   path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0003-revalidate-reviewed-proposals-before-acceptance.md
+150:   affects:
+151:   - capability:canonical-commit-orchestration
+152:   governed_by:
+153:   - adr:0086
+154:   uses_schema:
+155:   - schema:source-authority-policy-v1
+156:   - schema:source-attestation-v1
+157:   - schema:canonical-commit-basis-v1
+158:   - schema:canonical-commit-outcome-v1
+159:   - schema:canonical-commit-basis-problem-v1
+160:   - schema:semantic-commit-event-v1
+161:   - schema:derivation-dependencies-v1
+162:   - schema:lifecycle-record-v1
+163:   - schema:canonical-commit-request
+164:   - schema:canonical-commit-request-v2
+165:   - schema:canonical-commit-response
+166:   - schema:lifecycle-event-v1
+167:   - schema:fact-answer-v1
+168:   - schema:fact-temporal-v1
+169:   - schema:operator-command-v1
+170:   uses_api_contract:
+171:   - api:brain-api
+172: - id: story:F0018-S0004
+173:   path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0004-persist-refusal-reasons-and-review-referrals.md
+174:   affects:
+175:   - capability:canonical-commit-orchestration
+176:   governed_by:
+177:   - adr:0086
+178:   uses_schema:
+179:   - schema:source-authority-policy-v1
+180:   - schema:source-attestation-v1
+181:   - schema:canonical-commit-basis-v1
+182:   - schema:canonical-commit-outcome-v1
+183:   - schema:canonical-commit-basis-problem-v1
+184:   - schema:semantic-commit-event-v1
+185:   - schema:derivation-dependencies-v1
+186:   - schema:lifecycle-record-v1
+187:   - schema:canonical-commit-request
+188:   - schema:canonical-commit-request-v2
+189:   - schema:canonical-commit-response
+190:   - schema:lifecycle-event-v1
+191:   - schema:fact-answer-v1
+192:   - schema:fact-temporal-v1
+193:   - schema:operator-command-v1
+194:   uses_api_contract:
+195:   - api:brain-api
+196: - id: story:F0018-S0005
+197:   path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0005-commit-atomically-under-retry-and-concurrency.md
+198:   affects:
+199:   - capability:canonical-commit-orchestration
+200:   governed_by:
+201:   - adr:0086
+202:   uses_schema:
+203:   - schema:source-authority-policy-v1
+204:   - schema:source-attestation-v1
+205:   - schema:canonical-commit-basis-v1
+206:   - schema:canonical-commit-outcome-v1
+207:   - schema:canonical-commit-basis-problem-v1
+208:   - schema:semantic-commit-event-v1
+209:   - schema:derivation-dependencies-v1
+210:   - schema:lifecycle-record-v1
+211:   - schema:canonical-commit-request
+212:   - schema:canonical-commit-request-v2
+213:   - schema:canonical-commit-response
+214:   - schema:lifecycle-event-v1
+215:   - schema:fact-answer-v1
+216:   - schema:fact-temporal-v1
+217:   - schema:operator-command-v1
+218:   uses_api_contract:
+219:   - api:brain-api
+220: - id: story:F0018-S0006
+221:   path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0006-deliver-rebuildable-projections-from-outbox.md
+222:   affects:
+223:   - capability:consumer-outbox-delivery
+224:   governed_by:
+225:   - adr:0086
+226:   uses_schema:
+227:   - schema:source-authority-policy-v1
+228:   - schema:source-attestation-v1
+229:   - schema:canonical-commit-basis-v1
+230:   - schema:canonical-commit-outcome-v1
+231:   - schema:semantic-commit-event-v1
+232:   - schema:derivation-dependencies-v1
+233:   - schema:lifecycle-record-v1
+234:   - schema:canonical-commit-request
+235:   - schema:canonical-commit-request-v2
+236:   - schema:canonical-commit-response
+237:   - schema:lifecycle-event-v1
+238:   - schema:fact-answer-v1
+239:   - schema:fact-temporal-v1
+240:   - schema:operator-command-v1
+241:   uses_api_contract: []
+242: - id: story:F0018-S0007
+243:   path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0007-retain-exact-derivation-dependencies.md
+244:   affects:
+245:   - capability:exact-derivation-dependencies
+246:   governed_by:
+247:   - adr:0086
+248:   uses_schema:
+249:   - schema:source-authority-policy-v1
+250:   - schema:source-attestation-v1
+251:   - schema:canonical-commit-basis-v1
+252:   - schema:canonical-commit-outcome-v1
+253:   - schema:semantic-commit-event-v1
+254:   - schema:derivation-dependencies-v1
+255:   - schema:lifecycle-record-v1
+256:   - schema:canonical-commit-request
+257:   - schema:canonical-commit-request-v2
+258:   - schema:canonical-commit-response
+259:   - schema:lifecycle-event-v1
+260:   - schema:fact-answer-v1
+261:   - schema:fact-temporal-v1
+262:   - schema:operator-command-v1
+263:   uses_api_contract: []
+264: - id: story:F0018-S0008
+265:   path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0008-record-distinct-lifecycle-events-and-tombstones.md
+266:   affects:
+267:   - capability:lifecycle-tombstone-recording
+268:   governed_by:
+269:   - adr:0086
+270:   uses_schema:
+271:   - schema:source-authority-policy-v1
+272:   - schema:source-attestation-v1
+273:   - schema:canonical-commit-basis-v1
+274:   - schema:canonical-commit-outcome-v1
+275:   - schema:semantic-commit-event-v1
+276:   - schema:derivation-dependencies-v1
+277:   - schema:lifecycle-record-v1
+278:   - schema:canonical-commit-request
+279:   - schema:canonical-commit-request-v2
+280:   - schema:canonical-commit-response
+281:   - schema:lifecycle-event-v1
+282:   - schema:fact-answer-v1
+283:   - schema:fact-temporal-v1
+284:   - schema:operator-command-v1
+285:   uses_api_contract: []
+286: - id: story:F0018-S0009
+287:   path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0009-enforce-database-isolation-with-runtime-roles.md
+288:   affects:
+289:   - capability:runtime-row-isolation
+290:   governed_by:
+291:   - adr:0086
+292:   uses_schema:
+293:   - schema:source-authority-policy-v1
+294:   - schema:source-attestation-v1
+295:   - schema:canonical-commit-basis-v1
+296:   - schema:canonical-commit-outcome-v1
+297:   - schema:semantic-commit-event-v1
+298:   - schema:derivation-dependencies-v1
+299:   - schema:lifecycle-record-v1
+300:   - schema:canonical-commit-request
+301:   - schema:canonical-commit-request-v2
+302:   - schema:canonical-commit-response
+303:   - schema:lifecycle-event-v1
+304:   - schema:fact-answer-v1
+305:   - schema:fact-temporal-v1
+306:   - schema:operator-command-v1
+307:   uses_api_contract: []
+308: - id: story:F0018-S0010
+309:   path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0010-prove-compatible-canonical-commit-delivery.md
+310:   affects:
+311:   - capability:canonical-commit-orchestration
+312:   governed_by:
+313:   - adr:0086
+314:   uses_schema:
+315:   - schema:source-authority-policy-v1
+316:   - schema:source-attestation-v1
+317:   - schema:canonical-commit-basis-v1
+318:   - schema:canonical-commit-outcome-v1
+319:   - schema:canonical-commit-basis-problem-v1
+320:   - schema:semantic-commit-event-v1
+321:   - schema:derivation-dependencies-v1
+322:   - schema:lifecycle-record-v1
+323:   - schema:canonical-commit-request
+324:   - schema:canonical-commit-request-v2
+325:   - schema:canonical-commit-response
+326:   - schema:lifecycle-event-v1
+327:   - schema:fact-answer-v1
+328:   - schema:fact-temporal-v1
+329:   - schema:operator-command-v1
+330:   uses_api_contract:
+331:   - api:brain-api
+
+--- planning-mds/features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md ---
+1: # F0018 — Expected commit-boundary examples
+2: 
+3: Synthetic development examples extending EX-GL-001. These are expected outcomes for the approved planning package, not observed runtime results, legal precedence or frozen evaluation data. The operator confirmed Q1/Q2 in the PRD: separate authorized source attestation and matching approved policy before referred acceptance, with no ordinary-review override. Phase A is approved by operator token `approve-phase-a`; Phase B is approved by operator token `approve-phase-b` (2026-12-27).
+4: 
+5: ## Definitions and ownership
+6: 
+7: | Concept | Meaning and governing definition | Story / contract boundary |
+8: |---|---|---|
+9: | Source-authority basis | Exact approved field/context-specific source-family rule; [glossary](../../domain/glossary.md#source-authority-policy) and ADR-0038 | S0001/S0002; Architect binds release/evaluation contract after G3 |
+10: | Review referral | Durable non-acceptance outcome holding an attributable proposal, applicable rule basis and refusal reason for authorized adjudication; ordinary annotation confers no commit permission | S0003/S0004; existing review and durable-decision contracts, new referral contract in Phase B |
+11: | Refusal reason | Persisted machine reason for a reached non-applying business/temporal evaluation, distinct from authorization allow/deny and from an information state | S0004; shipped temporal/change codes and proposed audit extension |
+12: | Semantic result | One accepted commit with exact resulting version IDs and atomic audit/outbox, returned again only under current authority | S0005; accepted ADR-0041/0078 and canonical-commit request/response |
+13: | Projection delivery | Consumer-specific recoverable application of a canonical outbox event; never canonical authority | S0006; ADR-0041 and §109.3; reserved AGE identifiers for F0034 |
+14: | Derivation dependency | Exact accepted input version, rule/release and evidence links for a result; source restrictions remain inherited | S0007; §88, ADR-0042 and F0065 lineage carry-in |
+15: | Lifecycle/tombstone | [Content-free deletion record](../../domain/glossary.md#deletion-tombstone) with exact target/authority; events retain the four F0010 meanings | S0008; lifecycle-event/v1; F0026 owns full purge/restore |
+16: | Runtime isolation | Current trusted transaction scope and restricted API/worker roles enforce tenant/KB row policies beneath application authorization | S0009; ADR-0042 and SEC-F8-02 |
+17: 
+18: ## EX-COMMIT-001 — Requested versus issued
+19: 
+20: An EX-GL-001 broker correspondence assertion requests USD 5,000,000 per occurrence; an authenticated issued-package assertion records USD 2,000,000 for the same predicate/qualifiers and business context. An exact applicable approved GL source-authority rule promotes only the issued USD 2,000,000 answer, leaves both assertions intact and records the applied rule and policy version. Higher request confidence changes nothing. S0001 AC2/AC7, S0002 and S0010 AC2; [EX-OWN-001](../../examples/source-authority-and-information-state.md#ex-own-001--requested-versus-issued-limit).
+21: 
+22: Boundary: no issued source, no matching rule, or unresolved contradictory rules yields no issued canonical answer and an authorized review referral. A document-kind label alone is insufficient. Q1 requires an explicit authorized operator attestation of the exact source/document version and source family/business context, separately from document kind. Q2 requires a corrected/new matching approved policy before referred acceptance; ordinary review cannot override authority. Existing accepted truth, if present, is not erased by a failed proposal.
+23: 
+24: ## EX-COMMIT-002 — Review is separately authorized
+25: 
+26: Rosa corrects an extracted limit under her current annotation/evidence grants. The correction retains the original assertion and one effective decision/reservation. A separate actor with explicit commit authority proposes that exact reviewed result; the commit checks current evidence, decision/content and ontology basis before acceptance. S0002/S0003; ADR-0044, ADR-0052 and accepted ADR-0083.
+27: 
+28: Boundary: Rosa's Reviewer role alone cannot commit; a revoked source, stale revision or mismatched corrected value refuses acceptance. A reviewed missing answer preserves the shipped temporal metadata rather than fabricating a source statement or new range.
+29: 
+30: ## EX-COMMIT-003 — Failure, refusal and replay
+31: 
+32: A temporal guard refuses a proposal with its shipped machine code. The attempt's durable audit retains that code after rollback; eligible human adjudication creates one actionable referral. Repeating the same failed proposal, even under a new idempotency key, does not create duplicate actionable tasks. S0004.
+33: 
+34: Boundary: an authentication/authorization denial cannot create a leaking evidence-bearing referral. An outbox/audit write failure cannot leave accepted fact rows. Matching successful retries return the original semantic IDs only after current access checks; a mismatched proposal under the same key is rejected. Two sessions with one expected revision yield one winner and one 409 loser. S0005.
+35: 
+36: Dropped response: the commit lands but the connection fails before the 201 arrives. The caller resends the same request with the same key and gets 200 with the original IDs. The row counts do not change. Nothing resends it automatically. S0005.
+37: 
+38: ## EX-COMMIT-004 — Interrupted projection delivery
+39: 
+40: An accepted commit is readable from canonical storage while its outbox event is pending. Kill delivery before applying the effect, restart and converge; repeat the case with failure after applying the effect but before acknowledgement and converge without duplicate logical effects. Each consumer keeps its own durable acknowledgement. S0006.
+41: 
+42: Boundary: failed delivery does not unaccept the fact, consume another consumer's event or broaden a revoked grant. Reserved AGE identifiers do not claim that F0034's graph implementation already exists.
+43: 
+44: ## EX-COMMIT-005 — Exact derivation basis
+45: 
+46: A synthetic derived result names exact accepted version V1 and reviewed rule R1. A later V2 does not rewrite that result's stored dependency on V1. Result/links/audit/outbox are atomic, and every input/evidence restriction participates in current authorization. S0007.
+47: 
+48: Boundary: a cross-tenant input or unreadable dependency refuses the complete result. With no derivation producer, retain explicit direct/legacy provenance and incomplete metadata; create no fictitious assessment, learning run or propagation job. F0065 owns actual assessment and F0056 owns automatic invalidation.
+49: 
+50: ## EX-COMMIT-006 — Lifecycle intent and unavailable content
+51: 
+52: An authorized operator records a deletion/tombstone for an exact source and its known dependency references. The tombstone keeps identity/authority/reason and no source text. Subsequent protected reads and result replays honor the current restriction. S0008; lifecycle-event/v1 and ADR-0043.
+53: 
+54: Boundary: a retraction preserves history and is not deletion; a principal-specific revocation does not erase other principals' history; source withdrawal preserves marked evidence and leaves existing reads unchanged, while a new proposal citing the withdrawn version is referred. A recorded deletion request cannot claim downstream purge or backup-restore completion. [EX-OWN-004](../../examples/source-authority-and-information-state.md#ex-own-004--deletion-survives-a-restore) is the later F0026 qualification, not proof supplied by this draft.
+55: 
+56: ## EX-COMMIT-007 — Actual runtime identities
+57: 
+58: Under the configured API and worker identities, normal own-tenant/KB operations succeed, cross-tenant/KB queries and writes fail, pooled connections do not inherit a prior scope, and history triggers cannot be disabled by ordinary runtime privileges. The table/policy inventory includes slot qualifiers and parent-owned link tables. S0009.
+59: 
+60: Boundary: no superuser, table-owner or BYPASSRLS session is accepted as runtime proof. A missing transaction scope or incompatible privilege setup fails closed; migration credentials remain separate. Application authorization still applies in addition to database policies.
+61: 
+62: ## Later reproduction
+63: 
+64: S0010 requires observed PostgreSQL, F0011 cross-language contract and regression evidence for these expectations. The [assembly plan](feature-assembly-plan.md) names the commands, schemas, proof files and AC coverage; no absent runtime harness is treated as delivered planning evidence.
+
+--- planning-mds/examples/README.md relevant entries ---
+23: | Owned policies with missing/expired insured roles; dated account closure and replacement with retained history and current-only uniqueness | [EX-PC-020/021](commercial-pc-account/cases.md#ex-pc-020--owned-policies-survive-missing-or-expired-insured-roles), [glossary](../domain/glossary.md#account) | [F0012](../features/archive/F0012-foundation-ontology/README.md), [F0017](../features/F0017-deterministic-entity-resolution/README.md), [F0023](../features/F0023-minimal-entity-360/README.md); proposed [ADR-0070](../architecture/decisions/ADR-0070-account-party-and-role-model.md), [example shapes](commercial-pc-account/shapes.ttl); synthetic development examples |
+24: | BOP package versus GL/property coverages; auto and umbrella context; unissued WC/inland-marine requests | [EX-PC-002/004/005/007](commercial-pc-account/cases.md) | F0012/F0013 shared/core contracts; non-GL runtime delivery unassigned |
+25: | Evidence-backed relationship projection, bitemporal property endorsement, separate consumer completeness | [EX-PC-006/008/009/010/012](commercial-pc-account/cases.md) | F0008/F0010/F0015/F0018/F0034/F0065 contracts as scoped in the handoff; RDF checks run by the `semantic_rdf` gate |
+26: | Temporal kinds, unknown start and undated end; umbrella schedule review prompt | [EX-PC-013/014](commercial-pc-account/cases.md) | F0008/F0016 and ADR-0064 for time; F0012 relation contract for schedules |
+27: | One current account per organization, designated parent accounts, percentage ownership and joint ventures; one owning account per policy with additional named insureds; a master program with local policies; broker branches, broker of record per account, per-line placement brokers, who-does-what roles and role-based reach | [EX-PC-015 to 019](commercial-pc-account/cases.md) | F0012/F0017/F0023 under proposed ADR-0070; access by F0002-successor amendment |
+28: | Source authority; requested versus issued terms | [EX-OWN-001](source-authority-and-information-state.md#ex-own-001--requested-versus-issued-limit) | F0018/F0024, v0.1B; proposed ADR-0038 |
+29: | Package completeness; information state separate from value | [EX-OWN-002/003](source-authority-and-information-state.md#ex-own-002--listed-endorsement-not-supplied) | F0007/F0013/F0014/F0016/F0020/F0023, v0.1A–B; proposed ADR-0039 |
+30: | Document profiles, declared classification and correction, profile selection with job modes, recorded package completeness | [EX-DOCPROF-001–004](document-profiles.md) | [F0014](../features/archive/F0014-document-profile-model/README.md) S0001–S0008, v0.1A; proposed ADR-0085; observed via `scripts/validation/f0014_profile_cases.py` |
+31: | Deletion, retraction and revocation; restore re-applies deletion | [EX-OWN-004](source-authority-and-information-state.md#ex-own-004--deletion-survives-a-restore) | F0010/F0018/F0026, v0.1; proposed ADR-0043 |
+32: | Constrained policy question; revocation mid-conversation; instructions inside a document | [EX-OWN-005/006](source-authority-and-information-state.md#ex-own-005--constrained-policy-question-and-mid-conversation-revocation) | F0069/F0016/F0026, v0.1C; proposed ADR-0046/0053/0042 |
+33: | Neural interpretation plus symbolic evaluation | [EX-GL-001](neurosymbolic-gl/README.md) | F0065 S0001–S0006, v0.1B |
+34: | Concept versus instance; relationship versus requirement | [Representation notes](neurosymbolic-gl/README.md#representation-notes) | F0012/F0013/F0065, v0.1 |
+35: | Stable ontology identities and explicit meaning changes | [EX-ONT-001](ontology-release-contracts.md#stable-term-identity) | F0012/F0013, v0.1A; proposed ADR-0045 |
+41: | RDF/OWL vocabulary, Turtle/JSON-LD equivalence, SHACL consumer boundaries, projection mapping | [EX-INTEROP-001–004](ontology-interchange/README.md) | F0012/F0013/F0015, v0.1A; F0065, v0.1B; synthetic proposed fixtures; RDF/SHACL checks observed 2026-10-07 (Python 3.14.4), no Nebula component executed |
+42: | Immutable bundle identity, structure/text origin, document-date provenance, current access and legacy/restore boundaries | [EX-CONTENT-001–004](../features/archive/F0004-content-artifact-model/worked-examples.md) | F0004 S0001–S0004, v0.1A; [definitions](../domain/glossary.md#f0004-content-contract-refinements), worked/boundary expectations and [40 schema cases](../features/archive/F0004-content-artifact-model/contract-examples.json); [runtime reproduction](../features/archive/F0004-content-artifact-model/worked-examples.md#runtime-reproduction--feature-run-2026-10-17-8a6cc79f), feature run 2026-10-17-8a6cc79f (implementation approved; current proof and bounded follow-ups recorded) |
+43: | Source, artifact, assertion, review, canonical fact, confidence | [Source to fact](neurosymbolic-gl/README.md#source-to-fact) and CASE-05/06 | F0004–F0018/F0022, v0.1 |
+44: | FactSlot, typed money, basis, currency | CASE-01/02/03/09/10 | F0007/F0011/F0013/F0065 S0002, v0.1 |
+45: | Valid time, recorded time, correction, retraction | [Temporal walkthrough](neurosymbolic-gl/README.md#temporal-walkthrough), CASE-11–15 | F0008/F0010/F0019/F0025/F0065 S0004, v0.1 |
+46: | Derivation, rule authority, assessment versus approval | [Assessment](neurosymbolic-gl/README.md#assessment), CASE-16/17 | F0009/F0018/F0065 S0001/S0003, v0.1 |
+47: | Unknown, explicit negative, conflict | CASE-04/07/08 | F0006/F0018/F0065 S0002, v0.1 |
+48: | Structural tenancy, tenant entity identity and explicit KB access | [EX-AUTHX-001–003](../features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/worked-examples.md) | F0002 S0001/S0003; ADR-0061; AuthX v1 schema |
+49: | Verified principal, membership and current resource scope | [EX-AUTHX-004–011](../features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/worked-examples.md) | F0002 S0002–S0004; glossary F0002 refinements; AuthX v1 schema |
+50: | Resource envelope, delegation and durable decision/authentication events | [EX-AUTHX-012–018](../features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/worked-examples.md), [structured shapes](../features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/contract-examples.json) | F0002 S0004–S0006; ADR-0062; synthetic planning examples, no runtime proof |
+51: | Derived-result and evidence authorization | CASE-18/19 | F0002/F0018/F0065 S0005/F0026, v0.1 |
+52: | Evidence anchoring, selector shapes, declared precision, unresolved evidence | [Review Panel prototype](nebula-review-panel-live-files.html) | F0001 S0004/F0022, v0.1B |
+53: | Recorded execution traces: observed, used in answer, considered not used, not instrumented; a learning run with zero canonical change | [EX-OBS-001/002](graph-observatory-2d-options.html) (synthetic; fixtures embedded in the page, validated against the draft [trace schema](../schemas/semantic-execution-trace.schema.json)) | F0036/F0038/F0041 carry-ins, F0067, v0.2; proposed ADR-0071/ADR-0072 |
+54: | Open statements, typed assertions, signature alignment, implication rules | [EX-SEM-001/002](statements-time-and-governance.md#open-statements-and-alignment) | F0006 storage, v0.1A; F0066 alignment, v0.2B; ADR-0063 |
+55: | Time mentions, document time context, resolution grade, precision, unknown ends, temporal kind | [EX-SEM-003/004](statements-time-and-governance.md#time-interpretation); F0008 contract cases in [contract-examples.json](../features/archive/F0008-bitemporal-canonical-facts/contract-examples.json) | F0004/F0008/F0016/F0019/F0025, v0.1; ADR-0064; F0008 design ADR-0078 (Proposed) |
+108: | Retrieval mode; projection compatibility and fallback | [EX-RET-006](governed-evidence-retrieval.md#ex-ret-006--projection-compatibility-and-fallback) | F0033–F0035 RET-33-03, RET-34-02/04, RET-35-04/05/08; F0068 RET-68-01/02/04; ADR-0076; v0.2A and conditional v0.4+ |
+109: 
+110: ## F0018 canonical commit planning draft
+111: 
+112: The [F0018 expected examples](../features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md) define and exercise the source-policy/referral basis (EX-COMMIT-001–003, S0001–S0004), atomic semantic result and replay (EX-COMMIT-003, S0005), outbox recovery (EX-COMMIT-004, S0006), exact derivation dependencies (EX-COMMIT-005, S0007), lifecycle/tombstone hooks (EX-COMMIT-006, S0008) and actual-role row isolation (EX-COMMIT-007, S0009). They link governing definitions and existing contracts; the Architect binds new release/referral/audit contracts in Phase B. S0010 owns later observed reproduction. All examples are synthetic extensions of EX-GL-001 outside the frozen holdout. Operator Q1/Q2 clarification is recorded in the PRD; Phase A is approved by operator token `approve-phase-a` and Phase B is approved by operator token `approve-phase-b` (2026-12-27); this entry claims no runtime delivery.
+113: 
+114: ## Review Panel prototype
+115: 
+116: [`nebula-review-panel-live-files.html`](nebula-review-panel-live-files.html) is a self-contained page that embeds four real files — a declarations PDF, an endorsement DOCX, an SOV XLSX, and a loss-run CSV — and parses them in the browser at load: pdf.js reads the PDF, fflate unzips the OOXML, `TextDecoder` handles the CSV. Every coordinate, paragraph path, cell reference, and character offset it displays is derived from the bytes at runtime, including the anchoring failures. It also accepts a dropped file of your own, and its anchor probe shows the locator any piece of text in that file resolves to.
+124: From the repository root, run `python3 scripts/validation/validate_semantic_examples.py`. It validates the educational JSON against its local schema and checks record and planning references. Reviewers still judge the meaning, the accuracy of expected outcomes, and completeness of concept coverage. The product checklist makes that review explicit.
+125: 
+126: F0018 Phase B binds these concepts to [glossary definitions](../domain/glossary.md#f0018-proposed-commit-boundary-refinements), [ten new design schemas and producers/consumers](../features/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml) and [synthetic structural cases](../features/F0018-canonical-commit-service-and-action-authorization/contract-examples.json). Structural validation is not current-authority/runtime proof. The feature action supplies F0011 cross-language and PostgreSQL evidence; Phase B design approved by operator token `approve-phase-b` on 2026-12-27 and amended by rework run `2026-12-28-1668e166`, re-approved by operator `approve-phase-b` on 2026-12-28.
+
+--- planning-mds/domain/glossary.md relevant entries ---
+87: ### Predicate Key
+88: **Type:** Value Object
+89: **Definition:** An opaque, namespaced, major-versioned FactSlot predicate reference such as `sys:hasLegalName@v1`. A pinned release reference is recorded beside it but is not identity. It is the key the ADR-0038 SourceAuthorityPolicy references (ADR-0077; F0012/F0013 register real predicates)
+90: 
+91: ### FactSlot Qualifier
+92: **Type:** Entity
+93: **Definition:** A typed, normalized part of a FactSlot's identity (for example basis or currency), stored as an authoritative row. An omitted qualifier contributes nothing; an explicit null is rejected (ADR-0077)
+284: | Term | Meaning in the Brain | Concrete example / boundary | Owning feature |
+285: |---|---|---|---|
+286: | Neurosymbolic processing | Neural interpretation and explicit symbolic representations/rules participate in one governed workflow | EX-GL-001: model extracts the limit; accepted typed facts feed a deterministic rule | F0015/F0016/F0018/F0065 |
+287: | Concept | A versioned definition of a kind of thing, distinct from an instance | insurance.coverage defines the kind; EX-COV-001 identifies one coverage | F0012/F0013 |
+288: | Guideline rule version | Immutable, reviewed operation with scoped inputs, authority, and effective/release context | EX-RULE-001-v1 compares a USD each-occurrence amount to a fictional minimum; no arbitrary logic strings | F0065 S0001 |
+289: | Assessment record | Immutable result of applying a selected rule to exact accepted inputs at a snapshot | EX-ASSESS-001 is BELOW_GUIDELINE; it does not reject the policy or become canonical automatically | F0065 S0002/S0003 |
+290: | Semantic snapshot | A consistent read basis for selected valid/known coordinates and versioned inputs | A concurrent endorsement cannot mix old and new inputs in one assessment | F0020/F0065 S0004 |
+472: An identifier expressed as (issuer or scheme, identifier type, value). Equal strings from different schemes are different identifiers (ADR-0039; F0007/F0013/F0017).
+473: 
+474: ### Source authority policy
+475: 
+476: A versioned rule set keyed by tenant, domain, FactSlot predicate, business context and effective interval that classifies each source family as authoritative, advisory or requested terms. It decides which assertion may become canonical; it never discards the others (EX-OWN-001; ADR-0038; F0018/F0024).
+477: 
+478: ### Requested terms
+479: 
+480: What a submission or broker correspondence asks for, kept as an assertion and shown beside the issued terms. Higher extraction confidence never promotes requested terms (EX-OWN-001; ADR-0038).
+481: 
+482: ### Deletion tombstone
+483: 
+484: The record left when an authorized deletion removes content: it keeps identity and audit but not the content, and a restore re-applies it before restored data becomes readable (EX-OWN-004; ADR-0043; F0018/F0026).
+485: 
+486: ### Constrained policy question
+487: 
+488: The v0.1C "chat with this policy" surface: a conversation rooted on one entitled policy that answers through typed fact queries with scope, time basis, information state, citations and abstention. It has no broad retrieval or learning (EX-OWN-005; F0069; ADR-0046 v0.1 subset).
+520: **Definition:** One of four distinct events — source withdrawal, canonical retraction, access revocation, authorized deletion — each with separate effects on evidence, versions, derived results and reads (ADR-0043 rule 2). [EX-CHG-004](../features/archive/F0010-change-and-retraction-semantics/worked-examples.md), F0010-S0004; [schema](../schemas/lifecycle-event-v1.schema.json).
+521: 
+522: ## F0018 proposed commit-boundary refinements
+523: 
+524: ### Source-family attestation
+525: 
+526: A separate explicit authorized operator record binding an exact immutable source/document version to its source family and business context, with owner, actor/time and approval reference. Document classification or confidence cannot create it. Current validity and read authority are checked at commit; revocation appends an event. F0018-S0001/S0002, proposed ADR-0086; [source-attestation/v1](../schemas/source-attestation-v1.schema.json), [EX-COMMIT-001](../features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md#ex-commit-001--requested-versus-issued).
+527: 
+528: ### Source policy activation
+529: 
+530: The separate operator decision that makes one approved source-authority release apply to new commits. Releasing a policy does not activate it. Activation, replacement, rollback and deactivation are append-only events and never change accepted facts. F0018-S0001, proposed ADR-0086; [commit design](../features/F0018-canonical-commit-service-and-action-authorization/commit-design.md#policy-activation).
+531: 
+532: ### Canonical commit attempt and referral
+533: 
+534: An attributed payload-bound attempt and append-only outcome record, separate from an accepted semantic commit. A referral retains an authorized non-acceptance reason for review; an ordinary review never overrides missing/conflicting source authority. A matching approved and activated policy and fresh authorization are required for later acceptance. A referral is identified by the proposal's content, not its idempotency key, and closes when the proposal is accepted, corrected or rejected. F0018-S0003–S0005, [outcome contract](../schemas/canonical-commit-outcome-v1.schema.json), [EX-COMMIT-003](../features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md#ex-commit-003--failure-refusal-and-replay).
+535: 
+536: ### Consumer delivery receipt
+537: 
+538: A durable idempotent acknowledgement of an exact immutable outbox event for a named consumer/version/rebuild generation. One consumer's watermark does not consume another's work. F0018 supplies an identifier-only receiver; it is not an AGE/vector business projection. F0018-S0006, [event contract](../schemas/semantic-commit-event-v1.schema.json), [EX-COMMIT-004](../features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md#ex-commit-004--interrupted-projection-delivery).
+539: 
+540: ### Exact derivation dependency
+541: 
+542: An immutable link from an existing accepted result to exact accepted input version/slot IDs and rule/version/decision evidence. Current access inherits all restrictions; unavailable producers remain explicitly unsupported. F0018-S0007, [dependency contract](../schemas/derivation-dependencies-v1.schema.json), [EX-COMMIT-005](../features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md#ex-commit-005--exact-derivation-basis). Automatic invalidation is F0056; assessment producer/interaction is F0065.

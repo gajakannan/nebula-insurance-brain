@@ -1,0 +1,175 @@
+1: # F0018 commit, policy and outcome design
+2: 
+3: **Authority:** approved Phase A PRD/70 ACs; proposed ADR-0086. Phase B design approved by operator `approve-phase-b` on 2026-12-27. All code signatures below are design, not runtime implementation.
+4: 
+5: **Amendment, plan run `2026-12-28-1668e166`:** repairs plan-review `2026-12-28-6df3cc9a` findings ARCH-001 to ARCH-006 and ARCH-008. Amended design re-approved by operator `approve-phase-b` on 2026-12-28. The 70 Phase A ACs are unchanged.
+6: 
+7: **Amendment, plan run `2026-12-28-75fa138e`:** repairs plan-review `2026-12-28-667ff1ed` findings CR-001 and CR-002: [request contract version](#request-contract-version) and [durability](#durability). Re-approved by operator `approve-phase-b` on 2026-12-28.
+8: 
+9: ## Application interfaces and carriers
+10: 
+11: `brain_domain/commits.py` contains frozen carriers with UUID IDs, UTC aware datetimes and tuple collections. No SQL or contracts import enters the domain. JSON Schemas give the complete serialized shapes; these service signatures define ownership.
+12: 
+13: ```python
+14: @dataclass(frozen=True)
+15: class CommitIdentity:
+16:     tenant_id: UUID
+17:     knowledge_base_id: UUID
+18:     principal_id: UUID
+19:     slot_id: UUID
+20:     idempotency_key: str
+21: 
+22: @dataclass(frozen=True)
+23: class SourcePolicySelection:
+24:     policy_id: UUID
+25:     version: int
+26:     rule_id: str
+27:     attestation_ids: tuple[UUID, ...]
+28:     disposition: Literal['AUTHORITATIVE', 'ADVISORY', 'REQUESTED_TERMS']
+29: 
+30: @dataclass(frozen=True)
+31: class CommitAttemptResult:
+32:     attempt_id: UUID
+33:     outcome: Literal['ACCEPTED', 'REPLAYED', 'REVIEW_REQUIRED', 'REFUSED']
+34:     reason_code: str | None
+35:     commit_result: CommitResult | None
+36:     referral_id: UUID | None
+37: 
+38: class CanonicalCommitCoordinator:
+39:     async def submit(self, principal: Principal, proposal: CommitProposal,
+40:                      basis: CommitBasis | None, *, trace_id: str) -> CommitAttemptResult: ...
+41:     async def read_attempt(self, principal: Principal, attempt_id: UUID,
+42:                            *, trace_id: str) -> CommitAttemptResult: ...
+43:     async def read_basis(self, principal: Principal, proposal: CommitProposal,
+44:                          *, trace_id: str) -> CommitBasis: ...
+45: 
+46: class SourceAuthorityPolicyService:
+47:     async def release(self, operator: VerifiedOperatorContext,
+48:                       candidate: SourcePolicyRelease) -> UUID: ...
+49:     async def activate(self, operator: VerifiedOperatorContext, release: PolicyVersionRef,
+50:                        expected_active: PolicyVersionRef | None) -> UUID: ...
+51:     async def deactivate(self, operator: VerifiedOperatorContext, release: PolicyVersionRef,
+52:                          reason: str) -> UUID: ...
+53:     async def attest(self, operator: VerifiedOperatorContext,
+54:                      source: SourceAttestation) -> UUID: ...
+55:     async def revoke_attestation(self, operator: VerifiedOperatorContext, attestation_id: UUID,
+56:                                  reason: str) -> UUID: ...
+57:     async def bind_context(self, operator: VerifiedOperatorContext, slot_id: UUID,
+58:                            context_key: str, attestation_id: UUID) -> UUID: ...
+59:     async def select(self, scope: AuthorizedMutation, proposal: CommitProposal,
+60:                      basis: CommitBasis) -> SourcePolicySelection: ...
+61: 
+62: class DerivationRecorder:
+63:     async def record(self, context: AuthorizedMutation, result: ResultRef,
+64:                      dependencies: DerivationDependencies) -> UUID: ...
+65: 
+66: class LifecycleRecorder:
+67:     async def record(self, operator: VerifiedOperatorContext,
+68:                      request: LifecycleRecordRequest) -> UUID: ...
+69: 
+70: class CommitStore(Protocol):
+71:     async def reserve_attempt(self, identity: CommitIdentity, normalized: bytes) -> AttemptReservation: ...
+72:     async def lock_basis(self, proposal: CommitProposal, basis: CommitBasis | None) -> PreparedCommit: ...
+73:     async def persist_outcome(self, outcome: CommitAttemptResult, audit_ids: tuple[UUID, ...]) -> None: ...
+74:     async def record_failed_attempt(self, metadata: RefusalMetadata, decisions: tuple[AuthorizationDecision, ...]) -> None: ...
+75: ```
+76: 
+77: `VerifiedOperatorContext` is created only by the configured operator authority adapter: verified principal, explicit provisioned action/tenant/KB ceiling, authority revision and trace. `brain_operator` database EXECUTE privilege is necessary but not sufficient. The provisioned `operator_capability` row supplies one or more actions from the closed list in [Operator commands and capabilities](#operator-commands-and-capabilities), exact target/tenant/KB and expiry; never derive these from a persona, request body or ordinary role. The same operator-provisioned capability registry supplies a separate deny-by-default `execute_canonical_commit` ceiling for the specifically designated commit-service principal. This is conjunctive with existing fact_slot:commit permission and is never provisioned for extraction-worker principals. It confers none of the policy/attestation/lifecycle administration actions. Provision/revoke this table only through the separate offline administration path, `scripts/ops/provision_capability.py` (see [Capability provisioning](#capability-provisioning)). The CLI obtains verified service/user identity through existing verification/resolution and applies the same target checks; no browser permission or endpoint is added.
+78: 
+79: ## Source policy and attestation
+80: 
+81: The operator publishes immutable releases and append-only activation events. Releasing a policy never activates it. Only an activated release can match; see [Policy activation](#policy-activation). Each rule is exact on tenant/KB, domain, stored major-versioned predicate and opaque `context_key`. The context is server-bound to a slot in `commit_context`; the operator provisions that binding with an attested source, and an existing binding is changed only by an attributed new context event. A caller's basis is an expected value, never the source of truth. Semantic kinds such as issued terms versus requested terms use different context identifiers. A source attestation binds an exact immutable document version, not all versions of a document. Retiring/revoking an attestation appends an event; its earlier content is not rewritten.
+82: 
+83: Policy effective ranges are half-open business-time intervals and must cover the entire proposed valid range. An ETERNAL proposal needs an unbounded policy interval; an unknown/unattested bound cannot silently select a finite rule. If zero rules apply, return `source_authority_no_rule`; if contradictory matches or competing authoritative assertions remain unresolved, return `source_authority_conflict`. These are referrals, not precedence decisions. A policy correction/new release resolves the conflict; annotations cannot override it. Multiple evidence sources supporting one identical answer are permitted when every source is entitled, bound and allowed under the selected policy. Requested/advisory assertions remain stored and cannot be promoted as issued truth.
+84: 
+85: Initial GL release is an operator-reviewed candidate constructed with the real installed GL predicate keys and context bindings. It implements the ADR-0038 matrix exactly: issued limits/terms/attached endorsements require AUTHENTICATED_ISSUED_PACKAGE; SUBMISSION/BROKER_CORRESPONDENCE remain REQUESTED_TERMS; issuance observations have no producer in v0.1; underwriter decisions require an authorized decision record. No catch-all predicate, term or tenant is seeded. The design/example policy below is synthetic and not a deployed policy approval. Actual first release approval is an operator action during feature delivery and F0024 carries integrated proof.
+86: 
+87: ### Policy activation
+88: 
+89: `release-policy` stores an immutable approved version. `activate-policy` and `deactivate-policy` are separate, separately authorized operator commands. Each appends one `source_authority_selection` event (`ACTIVATED` or `DEACTIVATED`) with sequence, release reference, actor, time and approval reference. A release is active when its latest event is `ACTIVATED`.
+90: 
+91: - **Applicability key:** `(tenant, KB, domain, predicate_key, context_key)`. Evaluation takes a shared transaction advisory lock on this key at the policy position in the lock order. Activation and deactivation take the exclusive lock, so a commit sees the state before or after the change, never a mixture.
+92: - **First activation:** `expected_active` is null. If an active release for the key already covers any part of the interval, refuse with `policy_activation_conflict`.
+93: - **Replacement:** `expected_active` names the active version. The command appends `DEACTIVATED` for it and `ACTIVATED` for the new version in one transaction. If the named version is not the active one, refuse with `policy_activation_stale`.
+94: - **Rollback:** activate the earlier version again, naming the current one as `expected_active`. No release row changes.
+95: - **Deactivation without replacement:** later proposals for the key return `source_authority_no_rule`. Accepted facts are not changed.
+96: - **Overlap:** two releases with non-overlapping intervals may be active for one key. The service checks overlap under the exclusive lock, and an insert trigger repeats the check. A release whose rules name one `source_family` twice is refused at release time.
+97: - **Conflict handling stays:** the evaluator still returns `source_authority_conflict` if more than one release or disposition applies, or if authoritative assertions disagree. It never picks a winner by order.
+98: 
+99: Every policy activation is an operator decision. No migration, seed or release command activates a policy.
+100: 
+101: ## Commit transaction and lock order
+102: 
+103: 1. Verify identity; require the current explicit execute_canonical_commit service ceiling as well as the existing fact_slot:commit grant (Reviewer and extraction-worker principals have neither implied authority nor this ceiling); obtain a scoped ticket from the trusted adapter and bind it to the data transaction. Resolve root owner as metadata only. Keep the existing non-disclosing authorization evaluation and grant/restriction locks.
+104: 2. Canonicalize request shape locally through F0011 before protected payload reads. An absent `basis` is structurally compatible but never authorizes acceptance after cutover. An inaccessible root/source is always a non-disclosing 404 before any business/referral reason.
+105: 3. Prepare the idempotency identity and canonical bytes before reservation. Reservation uses a database transaction advisory lock and unique constraint after the policy/context locks in step 4. Normalize the complete original request, slot and expected semantic basis into bounded canonical JSON bytes. Store and compare bytes plus the JCS/SHA-256 lookup digest. These attempt bytes include value/state/scope, time fields, evidence/decision refs, the idempotency key and semantic expectations; they exclude transport trace and server evaluation time. Referrals use the separate proposal fingerprint defined under [Referral identity](#referral-identity). Sort set-valued refs, preserve ordered data, and use the shipped exact decimal representation. Input schema size/length limits apply before canonicalization.
+106: 4. Resolve the complete input slot/resource set. First lock all authority/resource revisions; next the policy-selection and source-attestation/context rows; then reserve the attempt identity; finally lock all slot IDs in deterministic order. Do not acquire an earlier-order slot after locking a later one: changed dependency closure yields retryable 409. Preserve the temporal service's slot lock/exclusion backstop.
+107: 5. Extend AuthorizationExecution.mutate with optional `prepare_reads` (after primary allow, before mutation, same UoW), `emission_reads(result)` and a typed `refusal_sink` callback. `prepare_reads` loads/locks the prepared basis and returns the complete source/review/input closure. It does not call a nested facade. Existing callers keep defaults and their existing behavior.
+108: 6. If the reserved identity already holds an accepted result for the same bytes, go to the replay path in step 10. Otherwise check expected assertion revision, admitted kind/mood/evidence, ontology release, installed contract bundle digest, context, approved policy version and current source attestation. Review CORRECT/REJECT must retain ADR-0083 action/content/temporal binding. Source policy for a reviewed retraction uses the original attested source and exact decision; empty positive evidence never fabricates an explicit negative. A missing basis is a non-applying referral; a stale basis is a 409 `source_basis_stale` with no referral; malformed/ineligible domain data retains shipped 422 codes. Every code is classified under [Refusal taxonomy](#refusal-taxonomy).
+109: 7. Re-derive slot restrictions from the complete evidence/dependency closure and validate the accepting actor against the tightened envelope before writing. Preserve every existing restriction; new evidence adds conjunctive requirements. Never create a permissive grant. Remainder and attestation-source checks cover all returned versions, including predecessors' copied dates.
+110: 8. For a new admitted proposal, invoke CanonicalCommitService with a prepared, transaction-local acceptance proof. Introduce a required internal `acceptance_proof` argument at this seam; only the coordinator creates it, and the SQL adapter verifies its attempt/authorization linkage before any insert. No public route, worker or import calls the low-level service directly. Package-private typing is a misuse guard, not a replacement for primary authorization/RLS. Update all existing tests/callers to the coordinator or an explicitly unit-only fake proof.
+111: 9. Write temporal versions/remainders/change rows with the shipped algorithm; exact review link; canonical_commit ownership row; source-policy/attestation basis; optional derivation inputs; success attempt event/result; authorization/audit and versioned outbox event in one transaction. `emission_reads` verifies the final source closure; any newly inaccessible/changed basis rolls back the entire operation. Recheck expiry immediately before effect and response emission; revocation serialization retains ADR-0062 semantics.
+112: 10. Validate response through the F0011 response guard inside the mutation, then commit once through the facade. New accepted commits use 201; matching replay returns 200 and the exact original result identifiers after current disclosure checks. Replays write only current decision audit, never another success commit/outbox. A replay is a historical result read, not reacceptance under a new source policy.
+113: 
+114: Authority locks precede policy/context locks, then the attempt key and sorted slots in the implementation lock plan. Step 3's attempt reservation is taken only after the complete root authority lock set has been acquired; step 4 may expand metadata discovery, but must release/retry instead of taking an earlier-order authority lock. Keep this global order consistent in policy activation and revocation. An incomplete locked closure causes 409, never an optimistic acceptance.
+115: 
+116: ## Non-applying outcomes and failure durability
+117: 
+118: Typed `CommitRefused` carries an allowlisted machine code, safe owner/attempt/slot references and referral eligibility; it carries no source text, SQL details or credentials. The facade rolls back business writes first, then invokes `refusal_sink` with the evaluated decisions. In a new scoped transaction it reacquires current authority and source access, writes failed audit plus attempt event and (if still entitled and eligible) one referral atomically. If current access has disappeared, return the generic denial and no evidence-bearing referral. A prior completed attempt is immutable; later reevaluations append attempt events. A key reused with different bytes appends a `KEY_MISMATCH` event to the existing attempt and returns 409 `idempotency_payload_mismatch`.
+119: 
+120: Referral identity, review item, and closure follow the three sections below; different proposal revisions remain attributable. The referral's review item registers trusted resource_access restrictions for every cited source. An accepting service without review_task:read gets no referral ID or review payload in its response. Resolve/read a referral through existing entitled review flows; F0022 owns display. To retry after an approved policy correction, the caller explicitly submits refreshed expected basis and a new idempotency key; no background job replays the old request. Temporal/business 422 and concurrency 409 keep their HTTP status/code, with safe attempt correlation where possible. Unauthenticated, malformed and denied/missing-resource requests never produce actionable referrals.
+121: 
+122: ### Refusal taxonomy
+123: 
+124: Every refusal reached after authorized proposal resolution writes an attempt event with its code. Only the codes marked *Yes* create a referral. A code missing from this table is a build error: a unit test compares it with the shipped enums and the outcome schema.
+125: 
+126: | Codes | Status | Referral | Reason family |
+127: |---|---|---|---|
+128: | Authentication failures; `not_found`; malformed body rejected before resolution | 401 / 404 / 400 | No; no attempt event either, existing audit only | — |
+129: | `invalid_request`, `invalid_range` raised after resolution | 400 | No | — |
+130: | `source_authority_required`, `source_authority_no_rule`, `source_attestation_required`, `source_withdrawn`, `source_authority_conflict`, `source_not_authoritative` | 202 | **Yes** | `SOURCE_AUTHORITY` |
+131: | `start_unattested`, `attestation_mismatch`, `succession_start_unanchored`, `state_supersession_refused`, `eternal_conflict` | 422 | **Yes** | `TEMPORAL_ADJUDICATION` |
+132: | `temporal_fields_required`, `granularity_invalid`, `time_zone_invalid`, `bound_not_truncated`, `end_state_invalid`, `start_basis_invalid`, `kind_shape_mismatch` | 422 | No: request shape | — |
+133: | `change_reason_reserved`, `change_reason_not_available`, `change_reason_required`, `change_reason_decision_mismatch`, `correction_content_mismatch`, `review_decision_required`, `review_decision_invalid`, `retraction_state_invalid`, `retraction_range_mismatch`, `retraction_predecessor_not_present`, `retraction_legacy_slot` | 422 | No: the existing review path governs these | — |
+134: | All `AnswerReason` codes, `ASSERTION_INELIGIBLE`, `derivation_closure_refused` | 422 | No: invalid content | — |
+135: | `stale_version`, `concurrent_commit`, `temporal_conflict`, `source_basis_stale`, `idempotency_payload_mismatch` | 409 | No: caller refreshes and resubmits | — |
+136: | `unavailable`, `contract_invariant_failed` | 503 / 500 | No | — |
+137: 
+138: The five temporal codes qualify because a person reading the evidence can settle them: they concern what a document says about a date, or which of two values is right. The 422 response keeps its shipped shape and does not carry the referral ID; an entitled caller gets it from `read_attempt`.
+139: 
+140: Source-authority codes are returned in this order: basis absent (`source_authority_required`); any supplied expectation differs (`source_basis_stale`); no context binding or no active release covering the interval (`source_authority_no_rule`); no current attestation (`source_attestation_required`); cited source withdrawn (`source_withdrawn`); contradiction (`source_authority_conflict`); no authoritative source (`source_not_authoritative`).
+141: 
+142: ### Referral identity
+143: 
+144: The **proposal fingerprint** is the RFC 8785 canonical form of slot, value/state/scope, temporal block, change reason, review decision, sorted evidence refs, the server-resolved revision of each cited assertion and the four source timestamps. It excludes the idempotency key, trace, `expected_current_version_id` and all other `basis` members. Store the bytes and their SHA-256; compare the bytes.
+145: 
+146: One referral exists per `(tenant, KB, principal, slot, fingerprint, reason_family, generation)`, enforced by a unique constraint and a key lock. A repeat of the same refused proposal, under any idempotency key, links its attempt to the existing referral. If only the reason code changes within the family, append a `REASON_CHANGED` event. A changed value or assertion revision is a different fingerprint and gets its own referral.
+147: 
+148: ### Referral review item
+149: 
+150: Each referral creates one `review_item` of the new additive type `COMMIT_REFERRAL`, status `open`.
+151: 
+152: - **Anchor:** the item's required assertion is the cited assertion that caused the refusal. If several did, or none in particular did, use the lowest assertion UUID. The anchor is a display entry point and carries no precedence.
+153: - **Several assertions:** `commit_review_referral_assertion` lists every cited assertion and revision. The item's resource access depends on every source document, so a reviewer who cannot read one of them cannot read the item.
+154: - **No cited assertion:** for a reviewed retraction, use the assertion of the named review decision. For a derived result, use the lowest assertion in the evidence closure of its input versions. Any other empty-evidence proposal is already refused as `ASSERTION_INELIGIBLE`, so an anchor always exists.
+155: 
+156: ### Referral closure
+157: 
+158: `commit_referral_event` is append-only and is the authority on referral state.
+159: 
+160: | Trigger | Event | Referral | Review item |
+161: |---|---|---|---|
+162: | Referral created | `OPENED` | Open | `open` |
+163: | Reviewer submits ACCEPT | `ANNOTATED` | Stays open. ACCEPT records an opinion and grants nothing (Q2) | `decided` |
+164: | Reviewer submits CORRECT | `CLOSED_CORRECTED` | Closed. The corrected assertion is a new proposal | `decided` |
+165: | Reviewer submits REJECT | `CLOSED_REJECTED` | Closed. The same fingerprint opens no further task | `decided` |
+166: | Reviewer submits BLOCKED | `ANNOTATED` | Stays open | unchanged, as shipped |
+167: | Reviewer decided on an old assertion version | `ITEM_REPLACED` | Stays open and links the new item | new item, as shipped |
+168: | Coordinator accepts a proposal with the same fingerprint | `CLOSED_ACCEPTED` with commit ID, in the commit transaction | Closed | `stale` if not already `decided` |
+169: 
+170: A refusal after `CLOSED_ACCEPTED` opens a new generation, because circumstances changed after acceptance. Acceptance always needs a fresh evaluation against an active matching policy; no referral event or review decision substitutes for it. A REJECT on a `COMMIT_REFERRAL` item judges the proposal, not the evidence, so `resolve_review_decision` refuses it as a retraction basis with `review_decision_invalid`. A CORRECT keeps its shipped meaning. Review events are written in the same transaction as the decision.
+171: 
+172: ### Obtaining the commit basis
+173: 
+174: `canonical-commit-basis/v1` allows null for `context_key` and `expected_source_policy`. Null means "I expect none", so a caller can state that no policy or binding exists.
+175: 

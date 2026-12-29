@@ -1,0 +1,317 @@
+
+--- contract-inventory.yaml ---
+1: feature: F0018
+2: status: Phase A approved (2026-12-27); Phase B amended by plan run 2026-12-28-1668e166 re-approved 2026-12-28 with approve-phase-b; amended by plan run 2026-12-28-75fa138e, re-approved 2026-12-28 with approve-phase-b; no installed runtime changes
+3: contracts:
+4: - id: source-authority-policy/v1
+5:   schema: planning-mds/schemas/source-authority-policy-v1.schema.json
+6:   producer: SourceAuthorityPolicyService.release/select
+7:   consumer: brain_commits.operator_cli release-policy
+8:   delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+9:     bundle in feature action only
+10:   conformance:
+11:   - positive persisted shape
+12:   - missing required field
+13:   - unknown extra property
+14:   - invalid UUID/date/enum
+15:   - owner/revision/current-authority semantic negatives
+16: - id: source-attestation/v1
+17:   schema: planning-mds/schemas/source-attestation-v1.schema.json
+18:   producer: SourceAuthorityPolicyService.attest/select
+19:   consumer: brain_commits.operator_cli attest-source
+20:   delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+21:     bundle in feature action only
+22:   conformance:
+23:   - positive persisted shape
+24:   - missing required field
+25:   - unknown extra property
+26:   - invalid UUID/date/enum
+27:   - owner/revision/current-authority semantic negatives
+28: - id: canonical-commit-basis/v1
+29:   schema: planning-mds/schemas/canonical-commit-basis-v1.schema.json
+30:   producer: existing fact commit request parser
+31:   consumer: CanonicalCommitCoordinator.submit
+32:   delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+33:     bundle in feature action only
+34:   conformance:
+35:   - positive persisted shape
+36:   - missing required field
+37:   - unknown extra property
+38:   - invalid UUID/date/enum
+39:   - owner/revision/current-authority semantic negatives
+40: - id: canonical-commit-outcome/v1
+41:   schema: planning-mds/schemas/canonical-commit-outcome-v1.schema.json
+42:   producer: CanonicalCommitCoordinator.submit
+43:   consumer: existing fact commit HTTP serializer
+44:   delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+45:     bundle in feature action only
+46:   conformance:
+47:   - positive persisted shape
+48:   - missing required field
+49:   - unknown extra property
+50:   - invalid UUID/date/enum
+51:   - owner/revision/current-authority semantic negatives
+52: - id: semantic-commit-event/v1
+53:   schema: planning-mds/schemas/semantic-commit-event-v1.schema.json
+54:   producer: coordinator/operator mutation outbox writer
+55:   consumer: OutboxDeliveryService and canonical-identifiers/v1 receiver
+56:   delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+57:     bundle in feature action only
+58:   conformance:
+59:   - positive persisted shape
+60:   - missing required field
+61:   - unknown extra property
+62:   - invalid UUID/date/enum
+63:   - owner/revision/current-authority semantic negatives
+64: - id: derivation-dependencies/v1
+65:   schema: planning-mds/schemas/derivation-dependencies-v1.schema.json
+66:   producer: registered derived result proposal
+67:   consumer: DerivationRecorder.record
+68:   delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+69:     bundle in feature action only
+70:   conformance:
+71:   - positive persisted shape
+72:   - missing required field
+73:   - unknown extra property
+74:   - invalid UUID/date/enum
+75:   - owner/revision/current-authority semantic negatives
+76: - id: lifecycle-record/v1
+77:   schema: planning-mds/schemas/lifecycle-record-v1.schema.json
+78:   producer: LifecycleRecorder.record
+79:   consumer: operator lifecycle receipt / F0026 later consumer
+80:   delivery: F0011 authored design source -> sources.yaml -> generated root snapshot -> offline Python/Pydantic/AJV
+81:     bundle in feature action only
+82:   conformance:
+83:   - positive persisted shape
+84:   - missing required field
+85:   - unknown extra property
+86:   - invalid UUID/date/enum
+87:   - owner/revision/current-authority semantic negatives
+88: - id: operator-command/v1
+89:   schema: planning-mds/schemas/operator-command-v1.schema.json
+90:   producer: verified operator request-file CLI
+91:   consumer: SourceAuthorityPolicyService / LifecycleRecorder; operator receipt uses $defs/receipt
+92:   delivery: F0011 pipeline during feature action
+93:   conformance:
+94:   - all seven command variants and receipt
+95:   - supplied actor rejected
+96:   - unknown operation
+97:   - unentitled capability semantic refusal
+98: - id: canonical-commit-basis-problem/v1
+99:   schema: planning-mds/schemas/canonical-commit-basis-problem-v1.schema.json
+100:   producer: existing fact commit HTTP serializer (409 source_basis_stale)
+101:   consumer: HTTP commit callers
+102:   delivery: F0011 pipeline during feature action
+103:   conformance:
+104:   - positive shape
+105:   - missing current_basis
+106:   - rule content rejected
+107:   - unentitled caller receives 404 without a basis
+108: - id: canonical-commit-request/v2
+109:   schema: planning-mds/schemas/canonical-commit-request-v2.schema.json
+110:   producer: HTTP commit callers
+111:   consumer: brain_api.schemas.facts.CommitProposalIn, then CanonicalCommitCoordinator.submit
+112:   delivery: F0011 pipeline during feature action
+113:   conformance:
+114:   - every valid version 1 body accepted
+115:   - basis accepted; empty evidence_refs accepted structurally
+116:   - unknown extra property
+117:   - missing required field
+118:   - both or neither of valid_from and temporal rejected
+119:   - reason-aware evidence and current-authority semantic negatives
+120: changed_existing:
+121: - schema: planning-mds/api/brain-api.yaml
+122:   design: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-api-design.yaml
+123:   changes:
+124:   - commitFact 409/422/503 codes; ReviewItem type gains COMMIT_REFERRAL
+125:   - duplicate 503 and BadRequest keys removed; effective BadRequest unchanged
+126:   consumers:
+127:   - brain_api review routes and brain_domain.review.ReviewItemType
+128:   - generated Python, OpenAPI and experience contract snapshots (F0011 pipeline; no hand edit)
+129: retained_unchanged:
+130: - schema: planning-mds/schemas/canonical-commit-request.schema.json
+131:   version: '1'
+132:   source_sha256: fd45ed9285848950b0043db87e719803967beb22bbc6b4eb0b066b9c4fa73285
+133:   selector: explicit ContractRef only; no route selects it after cutover
+134: request_v2_migration:
+135:   selector: commitFact in brain-api 0.9.0 selects version 2; no body marker, payload inspection or fallback
+136:   same_change:
+137:   - path: scripts/contracts/sources.yaml
+138:     change: >-
+139:       add canonical-commit-request-v2 (version '2', owner facts, disposition adopt) and the other nine new schemas;
+140:       keep the version 1 identity, source and digest, and update only its selector and consumer notes to say it is retained
+141:   - path: planning-mds/api/brain-api.yaml
+142:     change: apply commit-api-design.yaml; the commitFact request body references version 2
+143:   - path: engine/apps/api/src/brain_api/schemas/facts.py
+144:     change: CommitProposalIn gains optional basis and names version 2; the one-time-shape rule is unchanged
+145:   - path: engine/packages/brain-domain/src/brain_domain/facts.py
+146:     change: CommitProposal docstring names version 2
+147:   - path: scripts/contracts/cases.json
+148:     change: keep all version 1 cases; add version 2 cases, including every valid version 1 body
+149:   - path: engine/packages/brain-temporal/tests/test_contract_examples.py
+150:     change: run the request examples against both versions
+151:   - path: engine/tests/integration/test_f0010_migration.py
+152:     change: the ADR-0083 change_reason agreement test covers both versions
+153:   - path: schemas/contracts/v1, engine/packages/brain-contracts, experience/src/generated/contracts/v1
+154:     change: regenerated by scripts/contracts/generate.py; never edited by hand
+155:   proofs:
+156:   - version 1 source bytes and digest equal the released values
+157:   - every valid version 1 body is valid under version 2
+158:   - a version 1 body reaches commitFact, passes structure checks and is referred for its missing basis
+159:   - a body with basis is refused by version 1 and accepted structurally by version 2
+160: operator_inputs:
+161:   envelope:
+162:   - operation
+163:   - idempotency_key
+164:   - payload
+165:   server_owned:
+166:     source-authority-policy-v1:
+167:     - approval
+168:     source-attestation-v1:
+169:     - actor_principal_id
+170:     - attested_at
+171:     lifecycle-record-v1:
+172:     - actor_principal_id
+173:     - recorded_at
+174:     - stage
+175:   rule: reject supplied server-owned fields; derive persisted attribution from verified context; current owner/target
+176:     checks before mutation
+177:   schema: planning-mds/schemas/operator-command-v1.schema.json
+178: outbox_contract: planning-mds/api/brain-commit-events.yaml
+
+--- commit-api-design.yaml ---
+1: # F0018 proposed changes to planning-mds/api/brain-api.yaml. Design only, not installed.
+2: # That file is an input to the generated F0011 bundle, so the feature action applies these
+3: # changes there together with the regenerated bundle. $ref paths are relative to it.
+4: feature: F0018
+5: target: planning-mds/api/brain-api.yaml
+6: info_version:
+7:   from: 0.8.0
+8:   to: 0.9.0
+9: replace_operation:
+10:   path: /facts/{factSlotId}/commits
+11:   method: post
+12:   operation:
+13:     summary: Propose a canonical commit for a FactSlot
+14:     description: 'Executes master blueprint section 109.2 in one transaction (F0001-S0005). F0006 approved design
+15:       adds source eligibility checks before any canonical effect: attributable v2 evidence and review/correction
+16:       lineage retain kind, mood and verified evidence-origin restrictions. Current source READ and fact-slot COMMIT
+17:       decisions share one unit of work. No new grants or required request fields; legacy pilot compatibility remains
+18:       as documented in ADR-0075. Phase B design approved by operator 2026-11-01; runtime not claimed. F0007 Phase
+19:       B design (ADR-0077; approved by operator 2026-11-09; runtime not claimed): for identity-v1 slots the value
+20:       must be a fact-answer/v1 envelope, validated and canonicalized before any effect; absence-scope artifacts
+21:       and name-evidence sources join the same-UoW source READ checks. A PRESENT member answer must retain its immutable
+22:       canonical member key. Decimal input and canonical output are bounded to 64 total characters; oversized exponent
+23:       expansions are rejected before allocation. Legacy pilot slots are unchanged. F0008 (ADR-0078, Accepted): identity-v1
+24:       slots require the fact-temporal/v1 block (per-bound granularity and IANA zone, end state OPEN/BOUNDED/UNKNOWN,
+25:       start basis); attestation bounds are derived from F0004 document-date selections on the evidence. Split remainders
+26:       keep their predecessor''s payload, evidence and timestamps. Only closing an open recorded interval may update
+27:       a historical version (database-enforced). Grade-C or attestation-floor starts and SUPERSEDED non-PRESENT answers
+28:       cannot close a PRESENT value. Accepted ADR-0083 permits the explicitly reviewed CORRECTED/RETRACTED missing-answer
+29:       exception with exact decision/content and copied temporal metadata. Legacy pilot slots keep the pilot temporal
+30:       request shape. F0008 remediation (S0002 AC7): a fact-temporal/v1 commit response adds `versions` with each
+31:       written version''s temporal block; a legacy pilot commit response is unchanged. F0018 proposed ADR-0086 adds
+32:       exact source-policy/operator-attestation basis, durable payload-bound idempotency, safe authorized referrals,
+33:       full current evidence closure and actual-role isolation. Missing basis never bypasses authority after cutover;
+34:       it produces an authorized review outcome. Phase A approved 2026-12-27; Phase B design approved 2026-12-27,
+35:       runtime unchanged by planning.'
+36:     operationId: commitFact
+37:     tags:
+38:     - Facts
+39:     parameters:
+40:     - name: factSlotId
+41:       in: path
+42:       required: true
+43:       schema:
+44:         type: string
+45:         format: uuid
+46:     requestBody:
+47:       required: true
+48:       content:
+49:         application/json:
+50:           schema:
+51:             $ref: ../schemas/canonical-commit-request-v2.schema.json
+52:     responses:
+53:       '200':
+54:         description: Matching idempotent replay after current authorization; no new canonical effects
+55:         content:
+56:           application/json:
+57:             schema:
+58:               $ref: ../schemas/canonical-commit-response.schema.json
+59:       '202':
+60:         description: Authorized source-authority review referral persisted; no canonical acceptance
+61:         content:
+62:           application/json:
+63:             schema:
+64:               $ref: ../schemas/canonical-commit-outcome-v1.schema.json
+65:       '201':
+66:         description: Committed
+67:         content:
+68:           application/json:
+69:             schema:
+70:               $ref: ../schemas/canonical-commit-response.schema.json
+71:       '400':
+72:         $ref: '#/components/responses/BadRequest'
+73:       '401':
+74:         $ref: '#/components/responses/Unauthenticated'
+75:       '403':
+76:         description: Reserved by the shared error catalog. These resource operations return 404 for authorization
+77:           denial to conceal existence.
+78:         content:
+79:           application/problem+json:
+80:             schema:
+81:               $ref: '#/components/schemas/ProblemDetails'
+82:       '404':
+83:         $ref: '#/components/responses/NotFound'
+84:       '409':
+85:         description: No canonical effect. Shipped codes stale_version, concurrent_commit and temporal_conflict are
+86:           unchanged. F0018 design adds idempotency_payload_mismatch (the key was already used for a different proposal)
+87:           and source_basis_stale (a supplied basis value is not current; `current_basis` carries the current one
+88:           and is returned only after every submit authorization check passes). Resubmit with a new idempotency key.
+89:         content:
+90:           application/problem+json:
+91:             schema:
+92:               oneOf:
+93:               - $ref: '#/components/schemas/ProblemDetails'
+94:               - $ref: ../schemas/canonical-commit-basis-problem-v1.schema.json
+95:       '422':
+96:         description: Authorized request references an ineligible or inconsistent assertion source; code ASSERTION_INELIGIBLE.
+97:           No canonical mutation and no protected source excerpt. F0007 design (identity-v1 slots only) adds the
+98:           lowercase answer-rejection codes listed in ADR-0077 D5 (for example state_value_mismatch, absence_scope_required,
+99:           money_float_rejected, name_evidence_required, member_value_mismatch, decimal_invalid) with no detail text.
+100:           F0013 adds basis_qualifier_mismatch when a present money value disagrees with its slot's declared basis
+101:           qualifier; authorization precedes the check and rejection writes no version. The shared ProblemDetails
+102:           shape is unchanged. F0008 (ADR-0078, Accepted) adds temporal_fields_required, granularity_invalid, time_zone_invalid,
+103:           bound_not_truncated, end_state_invalid, start_unattested, attestation_mismatch, start_basis_invalid, succession_start_unanchored
+104:           and state_supersession_refused. F0012 (ADR-0081 D7) adds kind_shape_mismatch (the temporal shape does
+105:           not match the predicate's ETERNAL, EVENT or STATE kind) and eternal_conflict (another value for a SINGLE
+106:           ETERNAL slot). F0018 design adds derivation_closure_refused (an input dependency is missing, foreign,
+107:           cyclic or beyond the closure bound).
+108:         content:
+109:           application/problem+json:
+110:             schema:
+111:               $ref: '#/components/schemas/ProblemDetails'
+112:       '503':
+113:         description: Current authority, required audit, referral or storage is unavailable; no protected operation
+114:           succeeds and no success or referral durability is claimed. The commit outcome may be unknown. To settle
+115:           it, the caller deliberately resends the identical request with the same idempotency key under fresh authorization;
+116:           a completed commit returns 200 with its original identifiers. Clients, proxies and jobs must not resend
+117:           automatically, and a new key must not be used until the outcome is known.
+118:         content:
+119:           application/problem+json:
+120:             schema:
+121:               $ref: '#/components/schemas/ProblemDetails'
+122:       '500':
+123:         description: Internal normalized-carrier or response-schema invariant failed; the operation is refused before
+124:           an outer mutation commits. Public code contract_invariant_failed, with no schema pointer, payload value
+125:           or protected source detail.
+126:         content:
+127:           application/problem+json:
+128:             schema:
+129:               $ref: '#/components/schemas/ProblemDetails'
+130:     x-authorization-contract: 'F0002: trusted resource hydration, current complete grant slices, mandatory parent/classification/source/dependency
+131:       constraints, bounded delegation and durable audit; no client-supplied trusted context.'
+132: review_item_type_added:
+133: - COMMIT_REFERRAL
+134: remove_duplicate_response: 'components.responses.BadRequest: delete the first of the two entries (application/json);
+135:   parsers already use the second (application/problem+json)'

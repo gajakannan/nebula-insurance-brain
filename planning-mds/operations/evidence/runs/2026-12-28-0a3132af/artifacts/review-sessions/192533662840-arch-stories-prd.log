@@ -1,0 +1,435 @@
+--- PRD ---
+1: # F0018 — Canonical commit service + action authorization and policy-version audit
+2: 
+3: **Feature ID:** F0018
+4: **Feature Name:** Canonical commit service + action authorization and policy-version audit
+5: **Priority:** Critical
+6: **Phase:** MVP — v0.1B
+7: **Status:** Phase A approved by operator `approve-phase-a` (2026-12-27); Phase B approved by operator `approve-phase-b` (2026-12-27); implementation Not Started
+8: **Plan Run:** `2026-12-27-ac7e0cbd` (A+B, new)
+9: 
+10: ## Feature Statement
+11: 
+12: **As a** knowledge worker relying on accepted insurance facts
+13: **I want** one canonical acceptance boundary with current authorization, evidence, source authority and durable outcomes
+14: **So that** accepted truth is attributable, temporally consistent and recoverable without elevating a document claim or review annotation into authority.
+15: 
+16: ## Business Objective
+17: 
+18: Goal: complete the canonical commit boundary assigned by master blueprint §§66, 88, 106.3, 107.1 and 109. Baseline: the shipped F0002/F0007–F0011 kernel already authorizes protected consumers, validates typed answers, preserves close-only bitemporal history and records correction/retraction lineage. It lacks the complete source-authority release/evaluation, operator source attestation and referral contract, full commit orchestration, persisted business refusal reasons, complete derivation/lifecycle hooks, and runtime-role/RLS remediation.
+19: 
+20: Target: all 70 numbered ACs in ten stories are observed in the later feature action; zero unauthorized payloads/mutations in the scoped negative suite; one semantic result per matching retry; no partial accepted state after injected failure; at least 80% changed executable-line coverage. Planning supplies expected behavior, not runtime proof.
+21: 
+22: ## Problem Statement
+23: 
+24: The existing commit proof is insufficient as the sole enterprise write path while the trusted source-family attestation basis has no implementation, business refusals lose their reason after rollback, and runtime connections can bypass history triggers. Source authority, review authority, extraction confidence and permission to read/commit answer different questions. F0018 must preserve all four distinctions and reuse the accepted slot/time/change contracts.
+25: 
+26: ## Scope & Boundaries
+27: 
+28: **In Scope — MVP:**
+29: 
+30: 1. Versioned operator-approved SourceAuthorityPolicy releases keyed by tenant, domain, stored predicate, business context and effective interval; per-source AUTHORITATIVE/ADVISORY/REQUESTED_TERMS outcomes and exact applied rule audit. A separate explicit authorized operator attestation binds the exact source/document version to its source family and business context; document classification alone confers no authority.
+31: 2. Current actor/action, structural owner, parent/classification/source and complete evidence checks at the sole canonical acceptance boundary; current assertion/ontology/contract basis; restrictions re-derived when evidence changes.
+32: 3. Explicit review-to-commit orchestration without treating annotation as approval; consume the shipped corrected/retracted decision/content binding and information-state/time rules.
+33: 4. Durable per-refusal business/temporal reasons and authorized review referrals, with zero success effects for denied/refused proposals.
+34: 5. Atomic canonical history, review linkage, audit and outbox; idempotency, concurrency, safe result replay and canonical read-your-write.
+35: 6. Recoverable idempotent outbox delivery and reserved AGE identifiers; exact derivation input/rule/evidence links for later producers.
+36: 7. Distinct lifecycle-event recording and content-free deletion/revocation tombstone hooks, consuming F0010 vocabulary.
+37: 8. Actual non-superuser/non-owner application and worker roles, complete tenant-owned row-security inventory/pattern, migration separation and local/CI proofs.
+38: 9. Compatible F0011 contract delivery, independent expected examples, PostgreSQL regression/failure/isolation proofs and measured implementation coverage.
+39: 
+40: **Out of Scope / Future owners:**
+41: 
+42: - F0017 entity matching/merge behavior; F0019/F0025 endorsement business flow and integrated temporal acceptance.
+43: - F0015/F0016 extraction/profile/run producers; no reparse, model call, automatic decider or new extraction activation.
+44: - F0020 new graph/temporal/history query surfaces; F0022/F0023 review/360 UI, source-policy display and user initiation; F0021 session transport remains the shipped contract.
+45: - F0065 guideline rule authoring/evaluation/assessment initiation. Its plan-review H1–H3 and fact-answer/precision rework remain pending in a separate authorized plan run; this run only defines compatible hooks.
+46: - F0033/F0034 graph/vector implementation; F0041/F0042 learning/promotion; F0056 propagation/recomputation; generalized conflict engine, decision ledger, execution gate or delegated agent writes.
+47: - F0026 full deletion dependency purge, backup-restore reapplication, production isolation qualification, cross-runtime policy parity, retention/legal-hold schedules and production deployment.
+48: - Jurisdiction-specific legal precedence, authenticity scoring, multi-carrier policies, new external broker/MGA access, new end-user roles/grants or administrative UI.
+49: 
+50: ## Personas
+51: 
+52: Reuse six established personas in [personas.md](personas.md): Priya (underwriter), Rosa (reviewer), Sameer (domain steward), Dana (platform engineer), Ingrid (persistence engineer) and Noor (security administrator). Personas describe needs and confer no security role. The source-policy release approver is the operator under ADR-0038.
+53: 
+54: ## Acceptance Criteria Overview
+55: 
+56: - [ ] Apply only an exact approved source-authority rule; preserve competing claims and requested-versus-issued meaning (S0001).
+57: - [ ] Reauthorize every accepted/returned dependency and current semantic basis (S0002).
+58: - [ ] Keep review adjudication and canonical acceptance independently attributable (S0003).
+59: - [ ] Retain each reached refusal code and eligible referral durably without success effects (S0004).
+60: - [ ] Prove atomicity, safe replay, one concurrent winner and unchanged accepted temporal rules (S0005).
+61: - [ ] Recover outbox delivery without duplicate logical effects or making projections authoritative (S0006).
+62: - [ ] Retain exact derivation dependencies with inherited access restrictions (S0007).
+63: - [ ] Record distinct lifecycle intent and content-free tombstones without claiming purge completion (S0008).
+64: - [ ] Prove scope isolation and history guards under actual runtime roles (S0009).
+65: - [ ] Reproduce all ACs and compatible contracts in the feature action (S0010).
+66: 
+67: ## UX / Screens
+68: 
+69: No new or materially changed screen. Existing API/service callers submit an authorized proposal and receive an accepted/replayed result, review referral or non-applying failure. Existing review submission records adjudication; an explicitly authorized commit invocation independently accepts the exact result. Trusted operator operations release source policy and record lifecycle events; the Architect specifies their transport after Phase A approval. New frontend editing/display/initiation belongs to F0022/F0023 and F0065.
+70: 
+71: Workflow: approved policy + trusted source basis → authorized proposal → evidence/current-revision checks → accepted atomic commit or durable refusal/referral → canonical fresh read → asynchronous delivery. A review referral is a persisted non-acceptance outcome. Rendering or logging alone cannot satisfy its persistence requirement.
+72: 
+73: ## Screen Layouts (ASCII)
+74: 
+75: No UI — backend commit/policy/lifecycle operations and runtime isolation. Desktop and narrow wireframes do not apply. Existing shell/review layouts are not modified.
+76: 
+77: ## Data Requirements
+78: 
+79: | Concept | Required meaning |
+80: |---|---|
+81: | Authorization envelope | Verified actor, current memberships/grant revision, tenant/KB, actual resource/parent/classification/source constraints, action/purpose and authorization-policy revision; business time does not restore old access |
+82: | Source-authority rule | Immutable approved ID/version, exact applicability key/interval and source-family outcome; distinct from access policy and extraction confidence |
+83: | Trusted source basis | Attributable classification of source family/business context; document profile/classification alone cannot authenticate an issued package; explicit authorized operator attestation of the exact source/document version and context, with ownership, actor and time (Q1) |
+84: | Proposal/decision basis | Exact assertion, ontology, contract and review revisions; normalized typed value/state/scope, slot qualifiers, expected version and source/evidence closure |
+85: | Commit/result | Semantic commit and version IDs, full valid/recorded metadata, four separate timestamps, reason/decision links, canonical changes |
+86: | Refusal/referral | Attributed attempt, machine reason/outcome, policy basis if known and deduplicated eligible review reference; no protected text in audit |
+87: | Outbox/projection hook | Stable event, source commit/version, consumer and projection identity, durable watermark/failure/rebuild basis |
+88: | Derivation dependency | Exact accepted input versions, rule/release and evidence references; inherited restrictions; no fabricated producer |
+89: | Lifecycle/tombstone | Shipped event type, target owner/identity, explicit authority/reason/time, content-free tombstone and honest downstream completion state |
+90: | Runtime isolation | Actual role privilege and tenant-owned table/policy inventory, secure transaction scope and separate migration identity |
+91: 
+92: These are semantic requirements. Physical tables, field schemas, paths, new contract versions, transport/status choices and migration sequence belong to Phase B. Existing facts and constraints remain authoritative until an explicitly reviewed compatible change.
+93: 
+94: ## Role-Based Access
+95: 
+96: | Principal / existing role | Read | Review / propose | Canonical acceptance / administration |
+97: |---|---|---|---|
+98: | TenantMember | Only current explicitly granted content/review/fact resources and every dependency | No annotation/ingestion from this role | No commit, source-policy approval, deletion or revocation grant |
+99: | Reviewer | Only current explicit review/evidence reads; no automatic TenantMember permissions | Existing scoped review_task:annotate; verified reviewer identity | Review alone never commits or approves source policy |
+100: | ServicePrincipal / commit caller | Explicit current read grants over all required sources/results | Propose only within its own explicit action/scope grants | Existing fact_slot:commit where granted; no blanket administration |
+101: | Extraction worker | Existing bounded ingestion/interpretation and evidence scope | Assertions/proposals through allowed engine services | No new canonical/business-write grant; never direct canonical SQL |
+102: | Trusted operator | Explicitly authorized target/policy operations only | Approves each source-authority release; lifecycle operation subject to target authority | Provisioned separately; persona/principal kind is not a grant; exact permission transport is Phase B |
+103: | Unverified, no grant, cross-tenant/KB, external broker/MGA | No new access | No new action | No access introduced |
+104: 
+105: The source-policy operator is not silently added to Casbin roles. Current restrictions remain conjunctive. Any new resource/action permissions proposed by architecture require explicit review before implementation. Authentication failures retain existing behavior; missing and denied protected resources stay non-disclosing 404. Authorization denial never becomes an information state or a leaking review task.
+106: 
+107: ## Success Criteria
+108: 
+109: Ten Not Started stories, 70 numbered ACs, expected examples and an AC-to-proof checklist. All require later observed evidence; no story is completed by this plan. PostgreSQL proves atomicity/concurrency/history under actual runtime roles. F0024/F0025 and F0026 retain their separate integration/qualification obligations. Implementation measures latency and projection lag; this PRD does not invent a production latency budget.
+110: 
+111: ## Risks, Open Decisions & Assumptions
+112: 
+113: **Q1 — trusted source provenance (confirmed 2026-12-27):** the operator answered “yes to both,” selecting explicit authorized operator attestation of source family/business context, separate from F0014 declared document classification. The attestation binds the exact source/document version and tenant/KB, retains actor/time and is revalidated at commit. No document label, profile or model output substitutes for the attestation. The Architect specifies the transport and persistence after G3.
+114: 
+115: **Q2 — authority referral resolution (confirmed 2026-12-27):** the same “yes to both” response requires a matching corrected/new operator-approved source-authority policy before accepting a referred proposal. Re-evaluate the exact proposal under that policy and current authorization. An ordinary extraction reviewer cannot override missing or conflicting source authority, and no separate authority-override path is introduced in v0.1.
+116: 
+117: **Existing decisions:** ADR-0038's GL matrix and operator ownership are already recorded; these questions clarify its enforcement, not whether confidence can override it. Accepted ADR-0077/0078/0083 control identity, temporal placement and reasons. Proposed ADR-0038/0042/0043/0052 retain their own cross-feature proof/acceptance gates.
+118: 
+119: **Architect decisions after G3:** authorization envelope, secure DB scope/bootstrap, complete RLS inventory and role cutover; policy/attestation release contracts and applicability conflicts; exact refusal/referral taxonomy; replay binding; outbox acknowledgements; derivation/lifecycle payloads; migration/legacy compatibility; AC-to-file/proof map. These cannot broaden the approved product outcomes or silently revise a PRD criterion.
+120: 
+121: **Scope reconciliation:** the reserved README's `Roadmap: Later` is stale; current shard/ROADMAP/BLUEPRINT place F0018 in Now. Update the authored README only; generated tracker regions are compiler-owned. An existing assembly plan does not exist, so there is no prior architecture to overwrite. No canonical/ontology shards are edited during Phase A under this operator contract.
+122: 
+123: ## Dependencies
+124: 
+125: Direct: archived F0002, F0007, F0008, F0009, F0010 and F0011. Scoped latest-run pointers and their manifests are approved (recorded in this run's artifact-trace.md); detailed runtime revalidation remains a feature-action audit. Existing F0006 admission and F0012/F0013 ontology contracts are transitive carry-ins, not new delivery dependencies. F0014 classification may supply descriptive metadata but does not authenticate source authority; Q1 chooses a separate operator attestation, so F0014 is not added as a direct delivery dependency.
+126: 
+127: Impacted: F0019/F0020/F0022/F0023/F0024/F0025/F0026/F0034/F0065 and F0069. They consume this boundary and do not become prerequisites for closing F0018's bounded scope. F0065 rework is coordinated by recording the hook contract; no second feature plan is executed implicitly.
+128: 
+129: ## Related Stories
+130: 
+131: | Story | Outcome | ACs | Implementation |
+132: |---|---|---|---|
+133: | [F0018-S0001](F0018-S0001-release-and-apply-source-authority-policy.md) | Release and apply source-authority policy | 7 | Not Started |
+134: | [F0018-S0002](F0018-S0002-enforce-current-authority-at-canonical-commit.md) | Enforce current authority at canonical commit | 7 | Not Started |
+135: | [F0018-S0003](F0018-S0003-revalidate-reviewed-proposals-before-acceptance.md) | Revalidate reviewed proposals before acceptance | 7 | Not Started |
+136: | [F0018-S0004](F0018-S0004-persist-refusal-reasons-and-review-referrals.md) | Persist refusal reasons and review referrals | 7 | Not Started |
+137: | [F0018-S0005](F0018-S0005-commit-atomically-under-retry-and-concurrency.md) | Commit atomically under retry and concurrency | 7 | Not Started |
+138: | [F0018-S0006](F0018-S0006-deliver-rebuildable-projections-from-outbox.md) | Deliver rebuildable projections from the outbox | 7 | Not Started |
+139: | [F0018-S0007](F0018-S0007-retain-exact-derivation-dependencies.md) | Retain exact derivation dependencies | 7 | Not Started |
+140: | [F0018-S0008](F0018-S0008-record-distinct-lifecycle-events-and-tombstones.md) | Record distinct lifecycle events and tombstones | 7 | Not Started |
+141: | [F0018-S0009](F0018-S0009-enforce-database-isolation-with-runtime-roles.md) | Enforce database isolation with runtime roles | 7 | Not Started |
+142: | [F0018-S0010](F0018-S0010-prove-compatible-canonical-commit-delivery.md) | Prove compatible canonical commit delivery | 7 | Not Started |
+143: 
+144: ## Rollout & Enablement
+145: 
+146: The operator resolved Q1/Q2; G1/G2 passed and the complete ten-story/70-AC requirements package received explicit G3 token `approve-phase-a` on 2026-12-27. This authorizes Phase B design. Phase B approved by `approve-phase-b` on 2026-12-27; implementation remains a separate feature action. Architecture starts only after that approval. G4 ontology synchronization and green G5 exit checks precede the separate explicit architecture approval. The plan manifest stays draft until the prescribed publisher completes. A fresh independent plan-review precedes F0018 feature entry, as required by the F0010 receiving obligations. No runtime migration, role deployment, production activation or formal ADR acceptance occurs in this planning action.
+147: 
+148: ## Sources
+149: 
+150: [BLUEPRINT](../../BLUEPRINT.md) §§0–4.22; [master blueprint](../../architecture/master-blueprint.md) §§66, 88, 106.3, 107.1, 109, 110, 120.4; dated ownership/carry-in amendments in [README](README.md); [ADR-0038](../../architecture/decisions/ADR-0038-semantic-authority-and-source-ownership.md), [ADR-0041](../../architecture/decisions/ADR-0041-atomic-semantic-commit-and-projection-delivery.md), [ADR-0042](../../architecture/decisions/ADR-0042-resource-and-derivation-authorization.md), [ADR-0043](../../architecture/decisions/ADR-0043-retention-and-revocation-lifecycle.md), [ADR-0052](../../architecture/decisions/ADR-0052-delegated-agents-and-review-authority.md), [ADR-0077](../../architecture/decisions/ADR-0077-factslot-identity-and-typed-answer-carriers.md), [ADR-0078](../../architecture/decisions/ADR-0078-bitemporal-version-contract-and-close-only-immutability.md), [ADR-0083](../../architecture/decisions/ADR-0083-reason-aware-change-semantics-and-lifecycle-events.md). These are system requirements; no external regulatory or legal claim is made.
+151: 
+152: ## Architecture Traceability (Phase B)
+153: 
+154: The [assembly plan](feature-assembly-plan.md), [commit design](commit-design.md), [database inventory](database-boundaries.md) and proposed [ADR-0086](../../architecture/decisions/ADR-0086-authorized-canonical-orchestration-and-runtime-isolation.md) bind all 70 approved ACs to six build steps, exact existing/proposed paths, service/mutation contracts and observed proof obligations. Eight new design schemas and the optional request basis are inventoried in contract-inventory.yaml. Phase B design approved by operator `approve-phase-b` on 2026-12-27; no runtime bundle, migration or role change is made by plan.
+
+--- F0018-S0001-release-and-apply-source-authority-policy.md ---
+21: ## Acceptance Criteria
+22: 
+23: - [ ] **AC1:** An approved release retains its exact tenant, domain, stored predicate key, business context, effective interval, ID/version and verified approval attribution. A draft, unknown or unapproved release cannot authorize promotion; changing rules creates a new release rather than rewriting a prior one.
+24: 
+25: - [ ] **AC2:** For the issued-limit worked case, evaluate the exact applicable approved rule at commit: authenticated issued-package evidence is AUTHORITATIVE, while submission/broker correspondence is REQUESTED_TERMS. Keep both assertions and their original lineage, even when the request has higher confidence.
+26: 
+27: - [ ] **AC3:** A rule for a different tenant, domain, predicate, business context or interval cannot match. No applicable rule yields a durable review referral with zero canonical effects and no invented issued answer.
+28: 
+29: - [ ] **AC4:** Two simultaneously applicable rules with contradictory outcomes cannot be silently resolved by iteration order, newest document, highest confidence or endorsement label. Preserve the conflict and route to review. Canonical acceptance requires a corrected/new operator-approved matching policy that resolves the conflict; ordinary review cannot override source authority (Q2).
+30: 
+31: - [ ] **AC5:** The GL baseline also preserves the ADR-0038 distinction for issuance status/transaction identifiers (no policy-administration observation in v0.1, therefore NOT_PROCESSED) and underwriter judgments (require an authorized decision record, never infer from document text). Unsupported predicates have no implicit default rule.
+32: 
+33: - [ ] **AC6:** A caller-supplied document label or model output alone cannot establish the authenticated-issued source family. An authorized operator explicitly attests the exact source/document version’s source family and business context, separately from document classification, with tenant/KB, attesting actor and time retained. Only a valid current attestation can establish the positive source-family basis; missing, denied, revoked or mismatched attestations cannot authorize promotion (Q1).
+34: 
+35: - [ ] **AC7:** Every applied evaluation is correlated with the authorization audit and records the selected source-authority policy ID/version and rule outcome. A release denied by current permission produces no policy change; tokens and source text never enter the audit.
+57: ## Dependencies
+58: 
+59: F0007 predicate identity; F0011 contract delivery; existing ADR-0038 operator decision. Related: S0002, S0004.
+60: 
+61: ## Out of Scope
+62: 
+63: New UI, business-role grants, source precedence outside the approved GL policy, parsing/model activation, automatic reasoning/learning, full graph/vector projection, production rollout and the F0026 deletion/restore/parity qualification. See PRD for per-owner boundaries.
+64: 
+65: ## Questions & Assumptions
+66: 
+67: Q1 requires explicit authorized operator attestation separate from classification. Q2 requires a matching approved policy before referred acceptance and allows no ordinary-review authority override. The exact release/approval transport is Architect-owned after G3. The operator resolved Q1/Q2 with “yes to both” on 2026-12-27. That response confirms the two requirements; the complete requirements package subsequently received explicit G3 token `approve-phase-a`. Phase B subsequently received operator token `approve-phase-b` on 2026-12-27; runtime delivery and formal ADR acceptance remain separate. Existing accepted identity/time/change contracts remain controlling.
+
+--- F0018-S0002-enforce-current-authority-at-canonical-commit.md ---
+21: ## Acceptance Criteria
+22: 
+23: - [ ] **AC1:** A verified principal must satisfy current tenant/KB membership, explicit action permission, actual parent, classification, source and resource restrictions conjunctively at commit. A broad entity grant or role allow cannot replace any narrower requirement.
+24: 
+25: - [ ] **AC2:** Discover and authorize all sources required by the accepted value and returned metadata, including correction ancestry, supporting/ending evidence and copied predecessor attestation. A denied or unavailable required source refuses the whole commit with the existing non-disclosing 404 and zero canonical effects.
+26: 
+27: - [ ] **AC3:** Re-derive the effective slot restrictions when later evidence arrives. Adding a restricted source cannot leave an earlier broad slot grant sufficient; remainders and relationship/MULTI member versions obey the same evidence-access requirement.
+28: 
+29: - [ ] **AC4:** Validate the exact submitted assertion revision, predicate/ontology release, typed answer, qualifiers and contract revision against the server-resolved current commit basis. A stale, unknown, incompatible or inadmissible basis is refused or referred to review with a durable reason; do not substitute a newer claim silently.
+30: 
+31: - [ ] **AC5:** Revalidate current authorization, source-authority applicability and relevant revisions within the mutation boundary before accepting and before returning protected metadata. Revocation or a changed basis between preflight and mutation cannot result in an accepted or disclosing response.
+32: 
+33: - [ ] **AC6:** Typed assertions satisfying the shipped admission/mood/evidence rules may be proposed; unsupported open statements, missing evidence, confidence scores and package completeness alone confer no canonical authority. Extraction workers receive no new canonical or business-write grant.
+34: 
+35: - [ ] **AC7:** Successful audit correlates the actor, scope, grant revision, authorization-policy revision, source-authority policy ID/version, source/decision references, semantic commit ID and outcomes. Audit or outbox persistence failure rolls back canonical effects.
+57: ## Dependencies
+58: 
+59: F0002 current authorization; F0007/F0008 slots/time; F0009 lineage; F0010 reason guards; F0011 validation. Related: S0001, S0003–S0005.
+60: 
+61: ## Out of Scope
+62: 
+63: New UI, business-role grants, source precedence outside the approved GL policy, parsing/model activation, automatic reasoning/learning, full graph/vector projection, production rollout and the F0026 deletion/restore/parity qualification. See PRD for per-owner boundaries.
+64: 
+65: ## Questions & Assumptions
+66: 
+67: Q1 requires a valid separately attributed operator source-family/context attestation. Q2 requires a matching approved source-authority rule before acceptance and excludes ordinary-review override. The Architect chooses the authorization envelope and exact internal seam without changing these outcomes. The operator resolved Q1/Q2 with “yes to both” on 2026-12-27. That response confirms the two requirements; the complete requirements package subsequently received explicit G3 token `approve-phase-a`. Phase B subsequently received operator token `approve-phase-b` on 2026-12-27; runtime delivery and formal ADR acceptance remain separate. Existing accepted identity/time/change contracts remain controlling.
+
+--- F0018-S0003-revalidate-reviewed-proposals-before-acceptance.md ---
+21: ## Acceptance Criteria
+22: 
+23: - [ ] **AC1:** Submitting ACCEPT, CORRECT or REJECT records the review result and applicable correction lineage without automatically writing a fact version. The Reviewer role alone cannot commit canonical truth.
+24: 
+25: - [ ] **AC2:** The later commit authenticates its own actor and rechecks current action permission, every required evidence source, the assertion revision and ontology basis; a prior reviewer allow is never reused as a commit allow.
+26: 
+27: - [ ] **AC3:** A proposed corrected/retracted answer must use the shipped ADR-0083 decision action and normalized content binding. Wrong-tenant/KB, unrelated-slot, missing, stale or mismatched decisions are rejected with no canonical effect and retain the existing refusal semantics.
+28: 
+29: - [ ] **AC4:** A reviewed missing successor preserves the shipped predecessor temporal range, precision, basis and attestation metadata, with current read checks over copied sources. SUPERSEDED retains its PRESENT-to-missing refusal; review does not redefine information states or change reasons.
+30: 
+31: - [ ] **AC5:** A duplicate effective review decision produces no second corrected assertion or learning-candidate reservation; competing review submissions keep their shipped applied/non-applied attribution. Duplicate canonical acceptance obeys S0005 independently.
+32: 
+33: - [ ] **AC6:** A source-authority referral retains the original proposal, policy basis and exact review reason. Review annotation alone does not establish that a requested source was issued; a referred proposal may be accepted only after re-evaluation against a matching corrected/new operator-approved policy. No ordinary-review override is allowed (Q2).
+34: 
+35: - [ ] **AC7:** Reloaded review, assertion, commit and audit records identify the original reviewer separately from the accepting actor and preserve links to the exact reviewed evidence. Failed commit authorization adds no successful commit audit, fact change or outbox event.
+57: ## Dependencies
+58: 
+59: F0002; F0009 effective corrections and learning reservation; F0010 decision/content binding. Related: S0002, S0004, S0005. F0022 owns new UI.
+60: 
+61: ## Out of Scope
+62: 
+63: New UI, business-role grants, source precedence outside the approved GL policy, parsing/model activation, automatic reasoning/learning, full graph/vector projection, production rollout and the F0026 deletion/restore/parity qualification. See PRD for per-owner boundaries.
+64: 
+65: ## Questions & Assumptions
+66: 
+67: Q2 is settled: a matching approved policy is required before referred canonical acceptance, with no ordinary-review override. It cannot relax the existing distinction between annotation and canonical commit. The operator resolved Q1/Q2 with “yes to both” on 2026-12-27. That response confirms the two requirements; the complete requirements package subsequently received explicit G3 token `approve-phase-a`. Phase B subsequently received operator token `approve-phase-b` on 2026-12-27; runtime delivery and formal ADR acceptance remain separate. Existing accepted identity/time/change contracts remain controlling.
+
+--- F0018-S0004-persist-refusal-reasons-and-review-referrals.md ---
+21: ## Acceptance Criteria
+22: 
+23: - [ ] **AC1:** Each temporal/business refusal reached after authorized proposal resolution persists its machine-readable reason beside the correlated authorization decision/attempt, even when the canonical transaction rolls back. Preserve existing HTTP 422 code semantics and 409 stale/concurrency semantics.
+24: 
+25: - [ ] **AC2:** No matching source-authority rule and unresolved source-authority conflict create a durable review referral with proposal, policy basis and reason, while leaving fact versions, changes, semantic commits and success outbox events unchanged.
+26: 
+27: - [ ] **AC3:** Temporal refusals eligible for human adjudication produce a review referral with their original code and basis. Malformed, unauthenticated, missing-resource and authorization-denied requests produce no actionable review task containing protected material; existing authentication and non-disclosing denial responses remain.
+28: 
+29: - [ ] **AC4:** A repeated identical refused attempt can be correlated without duplicate actionable review items; a different proposal revision is separately attributable. Retry cannot convert a stored refusal into canonical success without re-evaluation under current authority.
+30: 
+31: - [ ] **AC5:** Review payloads and outcome reads require current access to the complete referenced evidence. Public failure responses do not expose internal grants, hidden resource existence, source excerpts or private policy details.
+32: 
+33: - [ ] **AC6:** An authorized fresh read distinguishes failed/referral outcomes from accepted/replayed commits. Refusal logging or referral persistence failure cannot report a successful review referral or canonical mutation; failure injection proves zero success effects.
+34: 
+35: - [ ] **AC7:** Refusal records are append-only, keep actor/time/trace and the selected policy versions when available, and contain no credentials or copied evidence text. Losing concurrency attempts retain their failed audit attribution.
+57: ## Dependencies
+58: 
+59: F0002 durable decision audit; F0008 temporal reasons; F0009 review persistence; F0010 reason policy. Related: S0001–S0003, S0005.
+60: 
+61: ## Out of Scope
+62: 
+63: New UI, business-role grants, source precedence outside the approved GL policy, parsing/model activation, automatic reasoning/learning, full graph/vector projection, production rollout and the F0026 deletion/restore/parity qualification. See PRD for per-owner boundaries.
+64: 
+65: ## Questions & Assumptions
+66: 
+67: The Architect specifies reason taxonomy, authorized referral ownership and retry keys. Q2 requires a matching approved source-authority policy before any referred proposal can be accepted; ordinary annotation cannot override the rule. The operator resolved Q1/Q2 with “yes to both” on 2026-12-27. That response confirms the two requirements; the complete requirements package subsequently received explicit G3 token `approve-phase-a`. Phase B subsequently received operator token `approve-phase-b` on 2026-12-27; runtime delivery and formal ADR acceptance remain separate. Existing accepted identity/time/change contracts remain controlling.
+
+--- F0018-S0005-commit-atomically-under-retry-and-concurrency.md ---
+21: ## Acceptance Criteria
+22: 
+23: - [ ] **AC1:** Acceptance commits fact versions, canonical changes, review linkage, semantic commit, required authorization/source-policy audit and outbox in one atomic boundary. Inject failure at each write and prove none of that attempt’s success effects remain.
+24: 
+25: - [ ] **AC2:** Matching retries return the original semantic commit and resulting version IDs with zero additional canonical changes or duplicate success events. Reusing the key with a different normalized proposal is rejected instead of silently returning or applying a different value.
+26: 
+27: - [ ] **AC3:** A replay still checks current authority over the original result and all returned sources. Revoked access refuses disclosure; idempotency cannot restore a past grant or replay an automatic mutation after re-authentication.
+28: 
+29: - [ ] **AC4:** Two independent concurrent proposals with the same expected current revision produce exactly one winner and one 409 stale/conflict refusal. The losing attempt writes no successful commit/change/outbox effects and keeps its failed audit/reason.
+30: 
+31: - [ ] **AC5:** Retroactive STATE and EVENT changes preserve valid/recorded coordinates, unaffected remainders and exact source payloads. ETERNAL facts and RELATIONSHIP/MULTI member slots follow the shipped kind/reason rules rather than an alternative mutation algorithm.
+32: 
+33: - [ ] **AC6:** The close-only recorded-upper-bound update remains the only permitted historical-version update. DELETE/TRUNCATE, other version rewrites and cross-slot split lineage are rejected by database constraints/triggers under the actual runtime roles.
+34: 
+35: - [ ] **AC7:** Source receipt, artifact creation, assertion creation and canonical acceptance remain separate timestamps. A fresh authorized read exposes the committed answer immediately from canonical storage without waiting for a projection; prior recorded coordinates retain the prior answer.
+57: ## Dependencies
+58: 
+59: F0007/F0008 shipped identity/time; F0009 review links; F0010 changes; F0011 schema conformance. Related: S0002–S0004, S0006.
+60: 
+61: ## Out of Scope
+62: 
+63: New UI, business-role grants, source precedence outside the approved GL policy, parsing/model activation, automatic reasoning/learning, full graph/vector projection, production rollout and the F0026 deletion/restore/parity qualification. See PRD for per-owner boundaries.
+64: 
+65: ## Questions & Assumptions
+66: 
+67: Architect settles replay-key scope, mismatch response and transactional ordering while preserving the existing successful result contract. The operator resolved Q1/Q2 with “yes to both” on 2026-12-27. That response confirms the two requirements; the complete requirements package subsequently received explicit G3 token `approve-phase-a`. Phase B subsequently received operator token `approve-phase-b` on 2026-12-27; runtime delivery and formal ADR acceptance remain separate. Existing accepted identity/time/change contracts remain controlling.
+
+--- F0018-S0006-deliver-rebuildable-projections-from-outbox.md ---
+21: ## Acceptance Criteria
+22: 
+23: - [ ] **AC1:** A successful semantic commit stores a versioned outbox event correlated to its semantic commit, fact versions and tenant/KB. Projection delivery is asynchronous; a failed external projection cannot unaccept committed truth.
+24: 
+25: - [ ] **AC2:** Terminate a worker after commit before delivery; restart and process the event. The canonical answer remains readable throughout and the final projection effect occurs once for that event/consumer.
+26: 
+27: - [ ] **AC3:** Terminate delivery after the effect but before acknowledgement; redelivery converges without a duplicate logical effect. Acknowledgement is durable and consumer-specific, so one consumer cannot consume another consumer’s work.
+28: 
+29: - [ ] **AC4:** Failure/retry state and processed watermark remain inspectable to an authorized operator. A failed consumer cannot mark an event delivered, lose it, or cause a second canonical commit.
+30: 
+31: - [ ] **AC5:** Outbox events reserve stable source-commit and AGE projection identifiers sufficient for later F0034 adoption. F0018 does not deliver an AGE graph, graph query, vector index, or historical graph traversal.
+32: 
+33: - [ ] **AC6:** Rebuild/replay starts from authoritative canonical history and event identity rather than treating a projection as truth. Unauthorized reads are denied under current grants even when the projection predates revocation; immediate read-your-write uses canonical storage.
+34: 
+35: - [ ] **AC7:** Workers use their own bounded current service scope and the S0009 runtime-role protections. Audit and logs identify event/consumer/outcome without copying protected content or credentials.
+57: ## Dependencies
+58: 
+59: F0008 commit/outbox; F0002 worker scope. Related: S0005, S0008. F0033/F0034 remain later projection producers.
+60: 
+61: ## Out of Scope
+62: 
+63: New UI, business-role grants, source precedence outside the approved GL policy, parsing/model activation, automatic reasoning/learning, full graph/vector projection, production rollout and the F0026 deletion/restore/parity qualification. See PRD for per-owner boundaries.
+64: 
+65: ## Questions & Assumptions
+66: 
+67: Architect settles event contract/version, consumer acknowledgement semantics, canonical fallback and measured lag reporting. No production latency/lag budget is invented in Phase A. The operator resolved Q1/Q2 with “yes to both” on 2026-12-27. That response confirms the two requirements; the complete requirements package subsequently received explicit G3 token `approve-phase-a`. Phase B subsequently received operator token `approve-phase-b` on 2026-12-27; runtime delivery and formal ADR acceptance remain separate. Existing accepted identity/time/change contracts remain controlling.
+
+--- F0018-S0007-retain-exact-derivation-dependencies.md ---
+21: ## Acceptance Criteria
+22: 
+23: - [ ] **AC1:** A supplied derivation records exact input fact-version IDs, producing result/commit and rule/release identity. A current slot ID alone cannot replace an exact version, and later changes do not rewrite stored dependency links.
+24: 
+25: - [ ] **AC2:** References must exist and match the result’s structural tenant/KB ownership and declared kind. Missing, cross-owner, incompatible or cyclic dependencies are rejected before a successful result is committed.
+26: 
+27: - [ ] **AC3:** Current read authority is required for every evidence/input dependency before accepting or exposing a derived result; one restricted dependency denies the complete result. No implicit declassification or aggregation exception is introduced.
+28: 
+29: - [ ] **AC4:** Dependency links and their required audit/outbox records commit atomically with the result. Retry creates no second logical derivation link, and failure injection leaves no orphan accepted result or partial dependency set.
+30: 
+31: - [ ] **AC5:** The commit hook preserves the versioned rule/fact/evidence reference basis needed by F0065 without implementing assessment, a guideline rule editor, or an initiation interaction.
+32: 
+33: - [ ] **AC6:** No delivered derivation producer is fabricated. Legacy/direct-source results retain their explicit provenance form; unavailable dependency metadata is marked incomplete rather than backfilled with guessed current facts.
+34: 
+35: - [ ] **AC7:** A synthetic fixture changes an input after a result is recorded and proves the old exact dependency remains. Automatic invalidation/recomputation, learning jobs and Golden Corpus/holdout writes remain zero.
+57: ## Dependencies
+58: 
+59: F0008 exact versions; F0009 lineage; F0011 schemas. Related: S0002, S0005. F0065 owns assessment evaluation and initiation.
+60: 
+61: ## Out of Scope
+62: 
+63: New UI, business-role grants, source precedence outside the approved GL policy, parsing/model activation, automatic reasoning/learning, full graph/vector projection, production rollout and the F0026 deletion/restore/parity qualification. See PRD for per-owner boundaries.
+64: 
+65: ## Questions & Assumptions
+66: 
+67: Architect settles the forward-compatible input/result reference contract with F0065; this run does not amend or reapprove F0065. The operator resolved Q1/Q2 with “yes to both” on 2026-12-27. That response confirms the two requirements; the complete requirements package subsequently received explicit G3 token `approve-phase-a`. Phase B subsequently received operator token `approve-phase-b` on 2026-12-27; runtime delivery and formal ADR acceptance remain separate. Existing accepted identity/time/change contracts remain controlling.
+
+--- F0018-S0008-record-distinct-lifecycle-events-and-tombstones.md ---
+21: ## Acceptance Criteria
+22: 
+23: - [ ] **AC1:** Record SOURCE_WITHDRAWN, CANONICAL_RETRACTED, ACCESS_REVOKED and AUTHORIZED_DELETION according to the shipped lifecycle-event/v1 meanings and effects. Reject event substitution and unknown payloads before any successful lifecycle effect.
+24: 
+25: - [ ] **AC2:** Source withdrawal records source eligibility intent without pretending the source content was deleted. Access revocation records the exact affected authority and never retracts another principal’s canonical history.
+26: 
+27: - [ ] **AC3:** An authorized-deletion tombstone retains target identity, actor/authority, reason, time and dependency/audit references but contains no deleted source content. The record truthfully distinguishes requested/recorded intent from downstream purge completion.
+28: 
+29: - [ ] **AC4:** Event, tombstone where required, audit and outbox are atomic and idempotent per logical request. Failure injection and retry prove no duplicate logical event or falsely completed deletion.
+30: 
+31: - [ ] **AC5:** A current revocation or deletion/tombstone restriction prevents subsequent protected reads/commits from exposing the affected material, including a dependent result and an idempotent replay. Old business/recorded dates cannot revive current access.
+32: 
+33: - [ ] **AC6:** Recording lifecycle intent requires verified explicit operator authority on the target; an ordinary Reviewer/TenantMember grant cannot delete, revoke or override retention. Denied/missing targets retain non-disclosing behavior and zero lifecycle effects.
+34: 
+35: - [ ] **AC7:** Export the content-free record and dependency hook needed by F0026’s operator deletion and restore reapplication. Full dependency purge, backup restore drill, retention schedules/legal holds and offline-copy recall are not claimed as F0018 completion.
+57: ## Dependencies
+58: 
+59: F0010 shipped lifecycle-event/v1; F0002 scope/audit. Related: S0004–S0007. F0026 owns delete/restore workflow qualification.
+60: 
+61: ## Out of Scope
+62: 
+63: New UI, business-role grants, source precedence outside the approved GL policy, parsing/model activation, automatic reasoning/learning, full graph/vector projection, production rollout and the F0026 deletion/restore/parity qualification. See PRD for per-owner boundaries.
+64: 
+65: ## Questions & Assumptions
+66: 
+67: Architect settles trusted operator permission and event/tombstone transport; no new end-user role or automatic retention schedule is implied. The operator resolved Q1/Q2 with “yes to both” on 2026-12-27. That response confirms the two requirements; the complete requirements package subsequently received explicit G3 token `approve-phase-a`. Phase B subsequently received operator token `approve-phase-b` on 2026-12-27; runtime delivery and formal ADR acceptance remain separate. Existing accepted identity/time/change contracts remain controlling.
+
+--- F0018-S0009-enforce-database-isolation-with-runtime-roles.md ---
+21: ## Acceptance Criteria
+22: 
+23: - [ ] **AC1:** API and worker use explicit runtime identities that are neither superuser, BYPASSRLS nor table owner. Migration/owner credentials are separate and are absent from API/worker runtime configuration in local development and CI.
+24: 
+25: - [ ] **AC2:** Under each real runtime identity, normal authorized reads/writes succeed while attempts to disable immutability enforcement or rewrite/delete/truncate canonical history are rejected. The proof uses the actual connection roles, not an administrative session posing as a runtime test.
+26: 
+27: - [ ] **AC3:** The tenant-owned table inventory covers the existing authoritative kernel and F0018 additions, explicitly including fact_slot, fact_slot_qualifier, canonical_fact_version and canonical_fact_change. Each row names ownership basis, policy and proof, or a justified non-tenant/control-table exception.
+28: 
+29: - [ ] **AC4:** For each inventoried policy, two tenants and two KBs prove own-scope access and zero cross-scope rows/writes under API and worker identities. Link tables inherit verified parent ownership; joins and foreign keys cannot bypass the owner boundary.
+30: 
+31: - [ ] **AC5:** Missing, invalid or stale transaction scope fails closed. Pool reuse and a worker switching tenants cannot inherit prior transaction authority; client tenant headers or payload fields alone never establish the trusted database context.
+32: 
+33: - [ ] **AC6:** Identity resolution and current membership/grant lookup still function through a documented bounded bootstrap path without giving runtime roles unrestricted protected-data access. Application authorization remains mandatory in addition to row policies.
+34: 
+35: - [ ] **AC7:** Migration and deployment preflight report incompatible existing ownership/privileges without silently repairing or fabricating provenance. Upgrade preserves history and prior IDs; unsafe downgrade or a role/policy setup failure refuses runtime startup. Correlatable audit and regression evidence prove the resulting behavior.
+57: ## Dependencies
+58: 
+59: F0002 ownership; F0007 fact_slot/qualifiers; F0008 canonical versions/changes; F0010 immutability; existing database deployment. Related: all commit stories.
+60: 
+61: ## Out of Scope
+62: 
+63: New UI, business-role grants, source precedence outside the approved GL policy, parsing/model activation, automatic reasoning/learning, full graph/vector projection, production rollout and the F0026 deletion/restore/parity qualification. See PRD for per-owner boundaries.
+64: 
+65: ## Questions & Assumptions
+66: 
+67: Architect owns the complete existing/new-table inventory, bootstrap exceptions, secure context-setting pattern and migration/rollback sequence; missing inventory entries block Phase B readiness. The operator resolved Q1/Q2 with “yes to both” on 2026-12-27. That response confirms the two requirements; the complete requirements package subsequently received explicit G3 token `approve-phase-a`. Phase B subsequently received operator token `approve-phase-b` on 2026-12-27; runtime delivery and formal ADR acceptance remain separate. Existing accepted identity/time/change contracts remain controlling.
+
+--- F0018-S0010-prove-compatible-canonical-commit-delivery.md ---
+21: ## Acceptance Criteria
+22: 
+23: - [ ] **AC1:** Adopt every new/changed payload through the F0011 authored-source, generated offline-bundle and shared Python/Pydantic/AJV conformance pipeline. Inventory exact producers/consumers and prove they agree on accepted/rejected boundary cases.
+24: 
+25: - [ ] **AC2:** Reproduce the synthetic $5M-request/$2M-issued case through the F0018 commit path and prove both assertions remain, only the authoritative issued answer is promoted, and the exact source-policy version is audited. This is development proof; F0024 owns the real interpretation-to-display integration.
+26: 
+27: - [ ] **AC3:** Run current-authorization, revoked-source, copied-attestation, review/content-binding, typed money/identifier, information-state and all temporal-kind regression cases through existing protected entry points. No unauthorized payload or mutation is allowed in the scoped negative matrix.
+28: 
+29: - [ ] **AC4:** Observe atomic rollback, payload-mismatch retry, concurrent winner/loser, outbox crash/redelivery, runtime-role RLS and lifecycle/dependency hook cases on PostgreSQL with explicit before/after row counts and authorized fresh reads.
+30: 
+31: - [ ] **AC5:** Legacy records keep IDs/history and their explicit incomplete provenance. Unknown authority is not backfilled from current document labels, old rows are not silently promoted, and the migration/rollback/activation procedure identifies incompatible legacy writes for operator reconciliation.
+32: 
+33: - [ ] **AC6:** All story ACs have observed evidence and required independent signoff in the later feature run, with at least 80% changed executable-line coverage. Measure latency, query and delivery behavior without claiming an unapproved production service-level target.
+34: 
+35: - [ ] **AC7:** Planning/example fixtures remain synthetic and outside frozen holdout; runtime code, installed schema snapshots and deployed grants change only in the feature action. Phase B may author design schemas and proposed permission contracts. F0018 feature entry requires a fresh plan-review and the F0010 hint/blast receiving checks; no implementation or formal ADR acceptance is claimed by this plan.
+57: ## Dependencies
+58: 
+59: F0011 offline bundle; S0001–S0009. Downstream F0019/F0020/F0022/F0065 are consumers, not delivery prerequisites.
+60: 
+61: ## Out of Scope
+62: 
+63: New UI, business-role grants, source precedence outside the approved GL policy, parsing/model activation, automatic reasoning/learning, full graph/vector projection, production rollout and the F0026 deletion/restore/parity qualification. See PRD for per-owner boundaries.
+64: 
+65: ## Questions & Assumptions
+66: 
+67: Phase B selects exact schema/API compatibility rules, fixture files and verification commands. Production latency budgets remain unassigned until measured. The operator resolved Q1/Q2 with “yes to both” on 2026-12-27. That response confirms the two requirements; the complete requirements package subsequently received explicit G3 token `approve-phase-a`. Phase B subsequently received operator token `approve-phase-b` on 2026-12-27; runtime delivery and formal ADR acceptance remain separate. Existing accepted identity/time/change contracts remain controlling.

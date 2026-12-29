@@ -1,0 +1,665 @@
+
+--- planning-mds/architecture/SOLUTION-PATTERNS.md ---
+1: # SOLUTION-PATTERNS.md — Nebula Insurance Brain
+2: 
+3: Project-level implementation conventions every role follows. Seeded by the Architect at F0001 Phase B from the master blueprint and the accepted ADRs; changes go through an ADR first.
+4: 
+5: ## Metadata
+6: 
+7: - Project: Nebula Insurance Brain
+8: - Version: 0.1
+9: - Last Updated: 2026-09-28 (F0002: authorization enforcement point, ADR-0062)
+10: - Owners: Architect (patterns), Security (pattern 1 co-sign)
+11: - Scope: `engine/`, `neuron/`, `experience/` (from F0021), runtime assets, contracts under `planning-mds/`
+12: 
+13: ## Pattern Categories
+14: 
+15: - `MUST` - mandatory convention for this solution
+16: - `SHOULD` - recommended convention unless a documented exception exists
+17: - `MAY` - optional convention based on feature needs
+18: 
+19: ## Pattern Scope Labels
+20: 
+21: - `Universal` - technology-agnostic rule expected in any stack
+22: - `Stack-Specific` - tied to a concrete framework/tool choice
+23: - `Hybrid` - universal policy with stack-specific implementation details
+24: 
+25: ---
+26: 
+27: ## 1. Authorization Pattern
+28: 
+29: ### Scope
+30: - Label: `Hybrid`
+31: - Stack context: authentik OIDC, native Casbin adapter in `brain_security`, PostgreSQL-backed principals and memberships
+32: 
+33: ### Decision
+34: - Policy model: verified `(issuer, subject)` → stable internal principal; structural tenancy (tenant, knowledge base) resolved from current grants; Casbin evaluates `(role, resource type, action, condition)` over server-hydrated typed attributes; authorization is the conjunction of membership, action, resource or parent scope, classification, and delegation limits.
+35: - Enforcement point: every API route authenticates through `brain_api.deps.current_principal` and runs its protected operation through `brain_security.execution.AuthorizationExecution` (`read` / `mutate`), which locks current authority, evaluates with the pure `brain_security.evaluation.evaluate`, and commits the decision audit before any payload or together with the mutation. Background workers use the same `execution.decide` orchestration over a sync store. No consumer assembles its own resource snapshot. Commit services run inside the facade's unit of work. Search, vector, and graph paths filter before rows, counts, facets, and snippets; MCP uses the same path.
+36: 
+37: ### Rationale
+38: - Master blueprint sections 66, 118 to 120; ADR-0030; proposed ADR-0049, ADR-0050, ADR-0053. The CRM gaps in section 119 are not copied.
+39: 
+40: ### Applied In
+41: - Backend: `brain_security` (verifier, identity profile, resolver, Casbin adapter, evaluator, execution facade, delegation rules, audit); trusted state in `brain_persistence` (`authx`, `tenancy`, `identity`, `grants`); routes in `brain_api.routes.*`
+42: - Frontend: renders what the API returns; never derives permissions client-side (F0021)
+43: - AI layer: `neuron/` calls the engine as the acting principal; the model server receives no identity data
+44: 
+45: ### Enforcement Level
+46: - `MUST`
+47: 
+48: ### Example
+49: 
+50: ```text
+51: p, TenantMember, content_artifact, read, r.obj.knowledge_base_id == r.sub.knowledge_base_id
+52: p, Reviewer, review_task, annotate, r.obj.knowledge_base_id == r.sub.knowledge_base_id
+53: p, ServicePrincipal, fact_slot, commit, r.obj.knowledge_base_id == r.sub.knowledge_base_id
+54: ```
+55: 
+56: Denials are reported as 404; reason codes live only in `audit_event`.
+57: 
+58: ---
+59: 
+60: ## 2. Audit and Timeline Pattern
+61: 
+62: ### Scope
+63: - Label: `Hybrid`
+64: - Stack context: PostgreSQL append-only tables written inside the same transaction as the change
+65: 
+66: ### Decision
+67: - What gets logged: every authorization decision (policy hash, grant revision, actor and delegate, resource, action, decision, reason code, trace id); every canonical commit (commit id, fact versions, change reason, evidence); every review decision; every interpretation run.
+68: - Event immutability policy: `audit_event`, `outbox_event`, `canonical_fact_change`, `review_event`, and `review_decision` are append-only; corrections create new rows linked to the originals (ADR-0037).
+69: 
+70: ### Rationale
+71: - Sections 17, 66, 109.3; ADR-0009, ADR-0010, ADR-0037; proposed ADR-0041.
+72: 
+73: ### Applied In
+74: - Data model: `audit_event`, `outbox_event`, `canonical_fact_change`, `review_event`
+75: - Workflow engine: none in v0.1; Temporal (F0050) proposes state changes only through commit services (ADR-0028)
+76: 
+77: ### Enforcement Level
+78: - `MUST`
+79: 
+80: ### Example
+81: 
+82: ```json
+83: {"actor_principal_id": "…", "resource_type": "fact_slot", "action": "commit", "decision": "allow", "policy_hash": "sha256:…", "grant_revision": 7, "trace_id": "…"}
+84: ```
+85: 
+86: ---
+87: 
+88: ## 3. API Design Pattern
+89: 
+90: ### Scope
+91: - Label: `Hybrid`
+92: - Stack context: FastAPI, OpenAPI 3.1 contract in `planning-mds/api/brain-api.yaml`, JSON Schema 2020-12 in `planning-mds/schemas/`
+93: 
+94: ### Decision
+95: - API style: REST over root resource paths (`/content/{id}`, `/facts/{id}`, `/reviews/{id}`); no `/api` prefix; nouns only; versioning by OpenAPI `info.version` until a breaking change forces a path version.
+96: - Error format: RFC 9457 `ProblemDetails` with a stable `code` and a `traceId` extension member (the one camelCase field, required by the framework API contract validator), media type `application/problem+json`.
+97: - Pagination approach: cursor-based (`cursor`, `limit` up to 100) for list endpoints (none in F0001).
+98: - Time coordinates: `validAsOf` and `knownAsOf` query parameters on canonical reads, defaulting to now.
+99: 
+100: ### Rationale
+101: - Section 68; ADR-0013; the framework API validator rejects `/api` prefixes and requires ProblemDetails on error responses.
+102: 
+103: ### Applied In
+104: - API contracts: `planning-mds/api/brain-api.yaml`
+105: - Service endpoints: `brain_api.routes.*`
+106: 
+107: ### Enforcement Level
+108: - `MUST`
+109: 
+110: ### Example
+111: 
+112: ```http
+113: GET /facts/8b2c…?validAsOf=2026-07-01T00:00:00Z&knownAsOf=2026-06-05T00:00:00Z
+114: ```
+115: 
+116: ---
+117: 
+118: ## 4. Clean Architecture Pattern
+119: 
+120: ### Scope
+121: - Label: `Hybrid`
+122: - Stack context: Python packages under `engine/packages/` and `neuron/packages/`
+123: 
+124: ### Decision
+125: - Layer boundaries: `brain_domain` (frozen dataclasses, enums, invariants, no I/O) → application packages (`brain_security`, `brain_temporal`, `brain_review`, `brain_content` ports) → infrastructure adapters (`brain_persistence`, local filesystem content adapter) → `brain_api` and `brain_worker`.
+126: - Dependency direction: inward only; adapters implement `Protocol` ports declared in application packages; `brain_api` wires them in `create_app()`.
+127: - `neuron/` mirrors the split: `brain_interpretation` (models, ports) → `brain_ingestion` (bundle writer and durable publication callback) and `brain_extraction` (the pipeline-neutral extraction port, the direct-baseline adapter, and result/evidence mapping). ADR-0060's Docling-Graph target was Rejected on 2026-11-08. Keep any pipeline-specific IDs and output directories outside domain contracts.
+128: 
+129: ### Rationale
+130: - Master blueprint section 114.3 (package list as code boundaries); BLUEPRINT 2.3 boundary rules.
+131: 
+132: ### Applied In
+133: - `engine/`: as above
+134: - `neuron/`: as above; writes to canonical truth only through engine commit services (section 64)
+135: 
+136: ### Enforcement Level
+137: - `MUST`
+138: 
+139: ### Example
+140: 
+141: ```text
+142: brain_domain -> brain_temporal (port: CanonicalFactRepository) -> brain_persistence (SQLAlchemy) -> brain_api
+143: ```
+144: 
+145: ---
+146: 
+147: ## 5. Frontend Pattern
+148: 
+149: ### Scope
+150: - Label: `Stack-Specific`
+151: - Stack context: React, TypeScript, Vite, TanStack Query, React Hook Form, AJV (BLUEPRINT 2.1)
+152: 
+153: ### Decision
+154: - Form strategy: React Hook Form with AJV validation against the shared JSON Schemas.
+155: - Data-fetching strategy: TanStack Query over the OpenAPI contract; no client-side permission derivation.
+156: - Validation strategy: the same JSON Schema files the backend validates against (ADR-0013).
+157: 
+158: ### Rationale
+159: - ADR-0013, ADR-0036; the semantic-first UX in section 72.
+160: 
+161: ### Applied In
+162: - `experience/`: from F0021; feature-slice folders `src/features/<feature>/`
+163: 
+164: ### Enforcement Level
+165: - `SHOULD` until F0021 lands, then `MUST`
+166: 
+167: ### Example
+168: 
+169: ```text
+170: React Hook Form + AJV (draft 2020-12) + TanStack Query, semantic theme tokens only
+171: ```
+172: 
+173: ---
+174: 
+175: ## 6. Data Modeling Pattern
+176: 
+177: ### Scope
+178: - Label: `Hybrid`
+179: - Stack context: PostgreSQL 18, SQLAlchemy 2, Alembic, range types with btree_gist
+180: 
+181: ### Decision
+182: - Entity identity strategy: UUID primary keys; external identifiers scoped by namespace and version (section 107.3); every authoritative row carries `tenant_id` and `knowledge_base_id` (ADR-0030).
+183: - Soft delete policy: canonical facts are never deleted or soft-deleted; they end with a change reason (ADR-0009); governed retention and deletion arrive with F0026 (proposed ADR-0043).
+184: - Temporal/audit fields: canonical fact and relationship versions carry `valid tstzrange` and `recorded tstzrange` with a two-range GiST exclusion; `source_received_at`, `artifact_created_at`, `assertion_created_at`, `canonical_accepted_at` are stored separately; all rows carry `created_at`.
+185: 
+186: ### Rationale
+187: - Sections 13 to 16, 78, 109.1, 109.2; ADR-0006 to ADR-0009.
+188: 
+189: ### Applied In
+190: - Entity model docs: `planning-mds/architecture/data-model.md`
+191: - Migrations: `engine/migrations/versions/`
+192: 
+193: ### Enforcement Level
+194: - `MUST`
+195: 
+196: ### Example
+197: 
+198: ```sql
+199: canonical_fact_version(id, slot_id, tenant_id, knowledge_base_id, value jsonb, valid tstzrange, recorded tstzrange, change_reason, commit_id,
+200:   EXCLUDE USING gist (slot_id WITH =, valid WITH &&, recorded WITH &&))
+201: ```
+202: 
+203: ---
+204: 
+205: ## 7. Testing Pattern
+206: 
+207: ### Scope
+208: - Label: `Hybrid`
+209: - Stack context: pytest with coverage for `engine/` and `neuron/`; Playwright for `experience/` (from F0021)
+210: 
+211: ### Decision
+212: - Unit/integration/e2e split: unit tests own domain invariants and pure logic; integration tests run against the Compose stack (database, object store, authentik); evaluation tests run against the Golden Corpus fixtures; contract tests validate JSON Schemas and the OpenAPI document.
+213: - Coverage targets: 80% line coverage per workspace (framework evidence contract); severe-error rate and precision/recall reported with sample sizes (section 115.2).
+214: - Test data policy: synthetic or licensed fixtures only; no production documents; fixture text never enters telemetry.
+215: 
+216: ### Rationale
+217: - Sections 96 to 98, 115; framework feature evidence contract.
+218: 
+219: ### Applied In
+220: - Test plans: per feature under the run's `test-plan.md`
+221: - CI checks: `.github/workflows/ci-gates.yml` product-gates job
+222: 
+223: ### Enforcement Level
+224: - `MUST`
+225: 
+226: ### Example
+227: 
+228: ```text
+229: Unit: brain_domain, range splitting, context guard
+230: Integration: verifier, commit, review round trip, stack health
+231: Evaluation: parse once and reinterpret on the GL fixture
+232: ```
+233: 
+234: ---
+235: 
+236: ## 8. Workflow Pattern
+237: 
+238: ### Scope
+239: - Label: `Universal`
+240: 
+241: ### Decision
+242: - State model: three separate state families, never conflated: canonical (accepted truth), observed (what a system reports), execution (Temporal from F0050); every state transition of canonical state is a canonical commit.
+243: - Transition constraints: proposals pass authorization, validation, and evidence requirements before commit; review decisions and commits are append-only.
+244: - Compensation/retry rules: PostgreSQL-backed jobs with idempotency keys, attempts, lease and heartbeat, and a transactional outbox; retries never create duplicate accepted effects (section 114.1).
+245: 
+246: ### Rationale
+247: - Sections 59 to 62, 109, 114.1; ADR-0028.
+248: 
+249: ### Applied In
+250: - Workflow specs: `planning-mds/kg-source/nodes/workflows/`
+251: - Orchestration services: `brain_temporal.commit`, `brain_worker`
+252: 
+253: ### Enforcement Level
+254: - `MUST`
+255: 
+256: ### Example
+257: 
+258: ```text
+259: Interpretation: received -> parsed -> (interpreted | partial | failed)
+260: Review: open -> task_created -> (decided | stale)
+261: Commit: proposed -> authorized -> committed -> projected
+262: ```
+263: 
+264: ---
+265: 
+266: ## 9. Cross-Cutting Pattern
+267: 
+268: ### Scope
+269: - Label: `Hybrid`
+270: - Stack context: structlog-style JSON logs, OpenTelemetry-compatible trace ids, pydantic settings
+271: 
+272: ### Decision
+273: - Observability defaults: structured logs with `trace_id`, principal id, resource ids, model id, token counts, latency, and status; never full prompts, full model responses, fixture text, or PII (section 114.2).
+274: - Error handling standard: typed `BrainError(code)` hierarchy mapped to ProblemDetails; no stack traces in responses.
+275: - Configuration strategy: committed, non-secret local defaults live in `config/local.yaml`; the composition root loads that file without requiring storage environment variables. Deployment-specific overrides and secrets remain outside the repository and are introduced only where a future integration requires them.
+276: 
+277: ### Rationale
+278: - Sections 110.4, 114.2; ADR-0055 client conventions.
+279: 
+280: ### Applied In
+281: - All services and runtimes
+282: 
+283: ### Enforcement Level
+284: - `MUST`
+285: 
+286: ### Example
+287: 
+288: ```text
+289: {"trace_id": "…", "principal_id": "…", "model_id": "microsoft/Phi-4-mini-instruct", "prompt_tokens": 2810, "latency_ms": 412, "status": "complete"}
+290: ```
+291: 
+292: ---
+293: 
+294: ## 10. DevOps Pattern
+295: 
+296: ### Scope
+297: - Label: `Stack-Specific`
+298: - Stack context: Docker Compose, custom PostgreSQL image, host-GPU vLLM, GitHub Actions
+299: 
+300: ### Decision
+301: - Container strategy: Compose for the local stack with pinned tags or digests; the PostgreSQL image is built from `docker/postgres/Dockerfile`; the inference service runs on the host per the runbook (ADR-0054, ADR-0055).
+302: - Environment promotion model: local Compose now; the production host is an open decision settled by F0026 (section 117.1).
+303: - Secrets handling: never in the repository; committed local configuration contains no credentials. Future deployment integrations use platform secret management.
+304: 
+305: ### Rationale
+306: - Sections 114.3, 117.1; ADR-0054.
+307: 
+308: ### Applied In
+309: - Dockerfiles: `docker/postgres/Dockerfile`
+310: - Compose: `docker-compose.yml`; runbook `docker/local-inference-runbook.md`
+311: 
+312: ### Enforcement Level
+313: - `MUST`
+314: 
+315: ### Example
+316: 
+317: ```text
+318: docker compose up -d; scripts/dev/check_pins.py; backup and restore drill per scripts/ops/
+319: ```
+320: 
+321: ---
+322: 
+323: ## Pattern Update Process
+324: 
+325: 1. Propose changes via ADR or architecture note.
+326: 2. Review impact across backend, AI runtime, frontend, test, and devops.
+327: 3. Update this file with rationale and enforcement level.
+328: 4. Communicate changes before implementation begins.
+329: 
+330: ## Change Log
+331: 
+332: - 2026-09-06: Initial project-specific pattern set created at F0001 Phase B.
+333: 
+334: 
+335: ## F0005 candidate composition — 2026-09-20
+336: 
+337: The opt-in `brain_ingestion.worker_cli` composes engine-owned jobs/authorization and result import with neuron-owned conversion/extraction activities. `brain-contracts` holds the shared result DTO; engine code does not import the AI runtime. Publication is manifest-last and fenced by the current artifact lease. Missing files under an accepted manifest are corruption, never a cache miss. A completion outbox imports the result and acknowledges delivery in one database transaction; retries do not promote or duplicate canonical facts.
+338: 
+339: Scalar values receive independent native selectors or remain unresolved. Unhandled entity/relationship output fails closed. Production compilation and targeted evolution remain in F0015/F0032.
+340: 
+341: **As built (F0005, 2026-10-28).**
+342: - **Pipeline:** the committed `extraction.pipeline: direct-baseline` (the F0001 one-call prompt, through the bounded client) is the default and is pinned per job. Graph dense was qualified live and **rejected** (ADR-0060 stays Proposed). The v2 writer stays disabled.
+343: - **Execution controls,** accepted in [ADR-0074](decisions/ADR-0074-local-document-job-execution-controls.md):
+344:   - a supervised conversion-only child with a 300 s parent-owned deadline;
+345:   - one host worker per inference endpoint, with a durable in-flight marker and confirmed provider quiescence;
+346:   - closed failure-reason vocabulary (migrations 0009/0010), reconvert at most once (checked before launch);
+347:   - a bounded submission queue.
+348: - **Patterns to reuse:**
+349:   - every model-call rejection, dispatched or not, is recorded and fails the run;
+350:   - host or provider faults stop the worker rather than fail jobs;
+351:   - a genuine model failure is recorded before stopping.
+
+--- planning-mds/architecture/decisions/ADR-0003-one-time-content-extraction.md ---
+1: # ADR-0003: One-Time Content Extraction
+2: 
+3: ## Status
+4: 
+5: - [ ] Proposed
+6: - [x] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+9: 
+10: **Date:** 2026-09-05 (record created from the master blueprint baseline; the original decision is undated)
+11: **Deciders:** Architecture baseline (master blueprint)
+12: **Source:** `planning-mds/architecture/master-blueprint.md` section 76
+13: 
+14: ## Context
+15: 
+16: Baseline architecture decision carried verbatim from the master blueprint. The surrounding design and the use case that motivated it are in the master blueprint sections referenced from `planning-mds/BLUEPRINT.md`; this record is the working copy that later ADRs supersede or refine.
+17: 
+18: ## Decision
+19: 
+20: **Decision:** Each document version is physically parsed once. Persist canonical content artifacts. Future learning operates on persisted content.
+21: 
+22: **Use case:** Add `AttorneyRepresentation` six months later without reparsing 4,000 casualty loss-run PDFs.
+23: 
+24: ```text
+25: PDF
+26:  │
+27:  ▼
+28: Parse Once
+29:  │
+30:  ▼
+31: Canonical Content
+32:  │
+33:  ├── interpretation v1
+34:  ├── interpretation v2
+35:  ├── conversation learning
+36:  └── future enrichment
+37: ```
+38: 
+39: ## Consequences
+40: 
+41: - Accepted as a baseline decision on 2026-09-05. Change it only through a superseding ADR that links back here; never edit the decision text in place.
+42: - Implementation features that depend on this decision cite `adr:0003` in their kg-source shards.
+43: - [ADR-0059](ADR-0059-provider-neutral-content-artifact-storage.md) defines the storage boundary for the persisted artifact bundle without changing the parse-once rule.
+44: 
+45: ## References
+46: 
+47: - `planning-mds/architecture/master-blueprint.md` section 76
+48: 
+49: ## Refinement — 2026-09-15
+50: 
+51: [ADR-0060](ADR-0060-docling-graph-document-pipeline-orchestration.md) proposes Docling-Graph document pipeline orchestration. Docling-Graph coordinates conversion through Docling and subsequent extraction. A durable content checkpoint remains mandatory; later interpretations perform zero physical conversion/OCR. F0005 proves the new integration.
+
+--- planning-mds/architecture/decisions/ADR-0007-full-bitemporality.md ---
+1: # ADR-0007: Full Bitemporality
+2: 
+3: ## Status
+4: 
+5: - [ ] Proposed
+6: - [x] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+9: 
+10: **Date:** 2026-09-05 (record created from the master blueprint baseline; the original decision is undated)
+11: **Deciders:** Architecture baseline (master blueprint)
+12: **Source:** `planning-mds/architecture/master-blueprint.md` section 76
+13: 
+14: ## Context
+15: 
+16: Baseline architecture decision carried verbatim from the master blueprint. The surrounding design and the use case that motivated it are in the master blueprint sections referenced from `planning-mds/BLUEPRINT.md`; this record is the working copy that later ADRs supersede or refine.
+17: 
+18: ## Decision
+19: 
+20: **Decision:** Canonical facts maintain both valid and recorded periods.
+21: 
+22: **Use case:** Endorsement effective June 1 received June 12.
+23: 
+24: ## Consequences
+25: 
+26: - Accepted as a baseline decision on 2026-09-05. Change it only through a superseding ADR that links back here; never edit the decision text in place.
+27: - Implementation features that depend on this decision cite `adr:0007` in their kg-source shards.
+28: 
+29: ## References
+30: 
+31: - `planning-mds/architecture/master-blueprint.md` section 76
+
+--- planning-mds/architecture/decisions/ADR-0010-provenance-is-mandatory.md ---
+1: # ADR-0010: Provenance Is Mandatory
+2: 
+3: ## Status
+4: 
+5: - [ ] Proposed
+6: - [x] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+9: 
+10: **Date:** 2026-09-05 (record created from the master blueprint baseline; the original decision is undated)
+11: **Deciders:** Architecture baseline (master blueprint)
+12: **Source:** `planning-mds/architecture/master-blueprint.md` section 76
+13: 
+14: ## Context
+15: 
+16: Baseline architecture decision carried verbatim from the master blueprint. The surrounding design and the use case that motivated it are in the master blueprint sections referenced from `planning-mds/BLUEPRINT.md`; this record is the working copy that later ADRs supersede or refine.
+17: 
+18: ## Decision
+19: 
+20: **Decision:** No authoritative fact without source evidence or derivation lineage.
+21: 
+22: **Use case:** "Why do we believe this?"
+23: 
+24: ## Consequences
+25: 
+26: - Accepted as a baseline decision on 2026-09-05. Change it only through a superseding ADR that links back here; never edit the decision text in place.
+27: - Implementation features that depend on this decision cite `adr:0010` in their kg-source shards.
+28: 
+29: ## References
+30: 
+31: - `planning-mds/architecture/master-blueprint.md` section 76
+
+--- planning-mds/architecture/decisions/ADR-0038-semantic-authority-and-source-ownership.md ---
+1: # ADR-0038: Semantic Authority and Source Ownership
+2: 
+3: ## Status
+4: 
+5: - [x] Proposed
+6: - [ ] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+9: 
+10: **Date:** 2026-09-05 (record created from the master blueprint baseline)
+11: **Decision recorded:** 2026-11-08 by the operator (blueprint requirement-ownership amendment). Features plan against the decision below. The status stays Proposed under the section 106 decision posture until the proof below is recorded.
+12: **Owner:** Architect (record); operator (approves each released source-authority policy)
+13: **Proving features:** F0018 (policy evaluation at commit), F0024 (GL acceptance example)
+14: **Formal acceptance:** the F0024 requested-versus-issued case passes through the F0018 commit path with the policy version recorded in the audit event, and the first GL policy release carries the operator's approval.
+15: **Source:** `planning-mds/architecture/master-blueprint.md` sections 107.1 and 116
+16: 
+17: ## Context
+18: 
+19: The Brain is the authority for its governed semantic representation. It is not automatically the transactional system of record for issuance, claim payments, billing or broker management. No global rule such as "the newest document wins" or "endorsement always wins" is sufficient (section 107.1). The v0.1B stage in section 115.3 requires a source-resolution minimum, and section 117.1 item 1 requires a named owner.
+20: 
+21: ## Decision
+22: 
+23: 1. **Authority is field- and context-specific.** A versioned `SourceAuthorityPolicy` is keyed by tenant, domain, predicate (FactSlot), business context, effective interval and policy version. Each rule classifies a source family as `AUTHORITATIVE`, `ADVISORY` or `REQUESTED_TERMS` for that key.
+24: 2. **Assertions are never discarded by the policy.** The policy decides which assertion may be promoted to the canonical value. Every competing assertion stays in the assertion plane with its lineage.
+25: 3. **Confidence never substitutes for authority.** A higher extraction confidence does not promote a source that the policy classifies as advisory or requested terms.
+26: 4. **The commit records the basis.** F0018 evaluates the policy at commit and records the policy ID and version in the commit audit. A commit with no applicable rule goes to review; it is not auto-promoted.
+27: 5. **v0.1 GL policy (initial release, operator-approved):**
+28: 
+29:    | Information | Authoritative source family | Other families |
+30:    | --- | --- | --- |
+31:    | Issued limits, coverage terms, attached endorsements | Authenticated issued policy package | Submission and broker correspondence are `REQUESTED_TERMS` |
+32:    | Issuance status and policy transaction identifier | Policy administration observation (none in v0.1; recorded as `NOT_PROCESSED`) | Documents are advisory and are reconciled against it later |
+33:    | Underwriter judgment or exception | Authorized decision record with actor, authority, scope, reason and evidence | Not inferable from documents |
+34: 
+35: 6. **Out of scope for v0.1:** jurisdiction-specific precedence, authenticity scoring, and multi-carrier rules. These come with their own policy releases.
+36: 
+37: ## Consequences
+38: 
+39: - F0007 FactSlot definitions carry the predicate key that the policy references.
+40: - F0018 owns policy storage, evaluation and audit; F0022 shows reviewers which policy rule applied.
+41: - F0024 proves the acceptance example: a broker requests a $5M limit, the issued policy records $2M, both assertions stay, the answer shows requested versus issued terms, and the request is not promoted.
+42: 
+43: ## References
+44: 
+45: - `planning-mds/architecture/master-blueprint.md` sections 106.3, 107.1, 115.3, 116 and 117.1
+
+--- planning-mds/architecture/decisions/ADR-0042-resource-and-derivation-authorization.md ---
+1: # ADR-0042: Resource and Derivation Authorization
+2: 
+3: ## Status
+4: 
+5: - [x] Proposed
+6: - [ ] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+9: 
+10: **Date:** 2026-09-05 (record created from the master blueprint baseline)
+11: **Decision recorded:** 2026-11-08 by the operator (blueprint requirement-ownership amendment). Features plan against the decision below. The status stays Proposed under the section 106 decision posture until the proof below is recorded.
+12: **Owner:** Architect + Security Reviewer
+13: **Proving features:** F0002 (resource scope, parent/classification conjunction; delivered for its bounded scope), F0018 (authorization envelope at commit), F0020/F0023 (query and display), F0065 (derived assessments), F0026 (isolation proof)
+14: **Formal acceptance:** the section 110.2 restricted-note case and the section 121.2 items 4 and 5 projection-leakage cases pass in F0026, with PostgreSQL row security tested under the actual application and worker roles.
+15: **Source:** `planning-mds/architecture/master-blueprint.md` sections 110.1, 110.2 and 116
+16: 
+17: ## Context
+18: 
+19: Tenant IDs are necessary but insufficient. Entity visibility does not imply access to every fact about the entity, and derived results can leak the restricted material they were computed from (sections 110.1 and 110.2).
+20: 
+21: ## Decision
+22: 
+23: 1. **One authorization envelope** carries principal, tenant, knowledge-base grants, resource restrictions, purpose and the current authorization-policy revision through every enforcement point: API, worker, commit, query, review, export, model context and cache.
+24: 2. **Ownership binding.** Every child row and foreign key binds to its tenant owner. Object-store reads, exports and review tasks go through the same envelope.
+25: 3. **Row security is defense in depth, not the boundary.** New tenant-owned tables enable PostgreSQL row-level security policies tested under the real application and worker roles (no superuser, `BYPASSRLS` or table-owner shortcuts). Application authorization remains the primary control.
+26: 4. **Derived results inherit restrictions.** A user receives a derived result only if entitled to all of its evidence dependencies, unless an explicit, authorized declassification or aggregation policy applies. This covers titles, counts, embeddings, summaries and assessments.
+27: 5. **Caches are partitioned** by effective authorization context and invalidated on grant revision.
+28: 6. **Recheck before emission.** Authorization is checked again before content goes to a model, an answer is returned, or evidence is opened.
+29: 
+30: ## Consequences
+31: 
+32: - F0018 Phase B designs the envelope and the row-security policy pattern for new tables; F0026 proves isolation.
+33: - F0065 assessments and F0069 answers record their evidence dependencies so that rule 4 can be enforced.
+34: - Graph and vector projections (F0033/F0034) must validate their own query paths; relational policies are not assumed to cover AGE traversals.
+35: 
+36: ## References
+37: 
+38: - `planning-mds/architecture/master-blueprint.md` sections 106.3, 110.1, 110.2, 116, 120.3 and 121.2
+
+--- planning-mds/architecture/decisions/ADR-0043-retention-and-revocation-lifecycle.md ---
+1: # ADR-0043: Retention and Revocation Lifecycle
+2: 
+3: ## Status
+4: 
+5: - [x] Proposed
+6: - [ ] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+9: 
+10: **Date:** 2026-09-05 (record created from the master blueprint baseline)
+11: **Decision recorded:** 2026-11-08 by the operator (blueprint requirement-ownership amendment). Features plan against the decision below. The status stays Proposed under the section 106 decision posture until the proof below is recorded.
+12: **Owner:** Architect + Security Reviewer; records/legal owners supply retention schedules before a production pilot
+13: **Proving features:** F0010 (distinct lifecycle events), F0018 (tombstone hook), F0026 (deletion and restore drill)
+14: **Formal acceptance:** F0026 deletes a source through the operator workflow, restores a backup taken before the deletion, and shows that the deletion is re-applied and the source and its dependants stay unavailable.
+15: **Source:** `planning-mds/architecture/master-blueprint.md` sections 110.3 and 116
+16: 
+17: ## Context
+18: 
+19: Sections 0 and 5 use indefinite-preservation language while section 94 defers verifiable forgetting. Section 110.3 requires a practical delete, revoke and restore contract before a production pilot. Retention schedules are jurisdiction-specific and are not yet available (section 117.1 item 7).
+20: 
+21: ## Decision
+22: 
+23: 1. **Wording.** Preserve immutable evidence for its authorized retention period; apply approved hold, deletion and access policies across dependent representations.
+24: 2. **Four distinct events.** Source withdrawal, canonical retraction, access revocation and authorized deletion are separate event types with separate effects. None is modelled as another.
+25: 3. **v0.1 minimum (operator-initiated deletion only).** No automatic schedule-driven deletion in v0.1. An operator deletion request:
+26:    - builds a dependency inventory across original files, content artifacts, assertions, facts, review records, chat history, embeddings, derived results, caches and exports;
+27:    - removes or tombstones each dependant (tombstones keep identity and audit, not content);
+28:    - records a deletion record that a restore re-applies before the restored data becomes readable.
+29: 4. **Schedules later.** Retention schedules and legal holds become versioned policy inputs before a production pilot. The deletion workflow is designed so that a schedule can trigger it later without changing it.
+30: 5. **Offline copies.** The service cannot recall material already downloaded; that treatment is a separate policy decision.
+31: 
+32: ## Consequences
+33: 
+34: - F0010 defines the four event types; F0018 records deletion and revocation through the commit audit with tombstones.
+35: - F0026 runs the deletion and restore drill together with the existing ADR-0073 restore drill.
+36: - Section 117.1 item 7 stays open for production; it does not block v0.1.
+37: 
+38: ## References
+39: 
+40: - `planning-mds/architecture/master-blueprint.md` sections 106.3, 110.3, 116 and 117.1
+
+--- planning-mds/architecture/decisions/ADR-0086-authorized-canonical-orchestration-and-runtime-isolation.md ---
+1: # ADR-0086: Authorized canonical orchestration and runtime isolation
+2: 
+3: ## Status
+4: 
+5: - [x] Proposed
+6: - [ ] Accepted
+7: - [ ] Superseded
+8: - [ ] Rejected
+9: 
+10: **Date:** 2026-12-27
+11: **Owner:** Architect; Security Reviewer co-reviews the runtime boundary during feature delivery.
+12: **Planning run:** 2026-12-27-ac7e0cbd. Phase A approved with `approve-phase-a`; Phase B design approved with `approve-phase-b` on 2026-12-27. The ADR remains Proposed until its runtime proofs and separate formal acceptance.
+13: 
+14: **Amendment:** plan run 2026-12-28-1668e166 adds decisions 9–12 after plan-review 2026-12-28-6df3cc9a; Phase B design re-approved by operator `approve-phase-b` on 2026-12-28. The ADR itself remains Proposed.
+15: 
+16: ## Context
+17: 
+18: F0018 completes ADR-0038/0042/0043 commit obligations without replacing accepted ADR-0041/0062/0077/0078/0083. The shipped temporal service does not durably bind proposal idempotency to its payload. Its current projector only updates one processed_at watermark. The API and workers also retain administrative connection defaults. These are implementation gaps to address in the later feature action, not runtime work performed by this plan.
+19: 
+20: ## Decision
+21: 
+22: 1. Add `brain-commits` as the application coordinator; keep temporal placement in `brain_temporal.CanonicalCommitService`. Every public/in-process acceptance enters the coordinator and the existing AuthorizationExecution mutation facade. Temporal code never commits the unit of work.
+23: 2. Apply the exact approved source-authority release and separately attributed operator source/document-version attestation. Match tenant/KB, domain, predicate, context and full proposed business interval. Unknown or conflicting authority produces an authorized referral; ordinary review has no override. Source-family attestation is a human assertion of authenticity, not automated authenticity scoring.
+24: 3. Bind `(tenant, KB, accepting principal, slot, idempotency_key)` to canonical normalized proposal bytes and their SHA-256/JCS lookup digest. Compare bytes as well as digest. Preserve accepted result IDs; each replay performs current disclosure checks. Store reached failure reason and eligible referral in the facade's post-rollback audit transaction, never in a failed canonical transaction.
+25: 4. Separate immutable outbox producer events from consumer-specific delivery rows and idempotent receiver receipts. F0018 delivers a local identifier-receipt consumer; AGE/vector business projections remain later. A receipt and delivery acknowledgement share the receiver transaction; any later external receiver must honor the same event/generation key before its adapter is enabled.
+26: 5. Persist exact derivation input-version links and four-event lifecycle records/content-free tombstones. No speculative assessment, scheduled learning, physical purge or backup-restore completion is claimed.
+27: 6. Separate runtime roles (`brain_app`, `brain_worker`), the authority adapter (`brain_scope_issuer`), explicit operator functions (`brain_operator`) and schema owner/migrator. None of the runtime/issuer/operator roles is superuser, BYPASSRLS or table owner. NOLOGIN guard owners expose only fixed, parameterized functions with a fixed search_path and revoked PUBLIC execution. No application identity can SET ROLE to an owner. brain_worker cannot write canonical tables, and extraction principals have no operator-provisioned execute_canonical_commit ceiling. The designated accepting principal needs that explicit ceiling in addition to its existing scoped commit grant; no new end-user role is created.
+28: 7. RLS uses an opaque, short-lived, single-use scope ticket issued only by the trusted authority adapter after credential verification/current-scope resolution. `bind_scope(ticket)` consumes it on the intended backend/transaction/role and holds the authority revision lock until commit. Policies call a protected transaction-context function, not client-settable GUCs. App/worker cannot mint tickets or write context rows. Connection-pool reuse has no valid context after transaction end. This separates runtime SQL credentials from the authority issuer; compromise of the whole verified-identity adapter remains inside the trusted computing base.
+29: 8. Existing global identity/session/throttle/audit/control tables are function-only bootstrap surfaces, never unrestricted runtime tables. Tenant-owned data uses ENABLE + FORCE RLS with both USING and WITH CHECK; parent-owned tables use exact owner joins. The exhaustive inventory and cutover are in F0018/database-boundaries.md.
+30: 
+31: 9. Releasing and activating a source policy are separate operator decisions with separate capabilities. Activation is an append-only event under an exclusive lock on the applicability key; replacement and rollback name the version they replace.
+32: 10. Operator capabilities are granted only by an offline tool using the narrow `brain_provisioner` role. Every operator command maps to exactly one capability and has durable payload-bound idempotency.
+33: 11. A closed table classifies every refusal code as referral or not. A referral creates one `COMMIT_REFERRAL` review item, is identified by proposal content rather than idempotency key, and closes through append-only events. No review decision on it grants source authority. Source withdrawal blocks new acceptance but never changes reads (ADR-0083 D7).
+34: 12. Workers prove identity with a verified service credential. Cross-tenant work is found by a guard function that returns only the next KB for that principal, in fair rotation; all row access then happens inside that KB's ticket. The document worker under `neuron/` is part of the cutover.
+35: 
+36: ```text
+37: verified identity -> narrow authority adapter -> scoped transaction ticket
+38:                                                    |
+39: proposal -> authorization facade -> commit coordinator -> temporal algorithm
+40:                                   | policy/attestation | exact dependencies
+41:                                   + versions + audit + attempt/result + outbox
+42:                                                        |
+43:                                         consumer receipt + acknowledgement
+44: ```
+45: 
+46: ## Alternatives and consequences
+47: 
+48: - Replacing temporal placement would discard proven close-only/remainder/retraction behavior; extend around it.
+49: - A raw SET LOCAL tenant identifier cannot authenticate transaction scope; use the protected ticket/context bridge.
+50: - One global outbox watermark cannot represent independent consumers; preserve legacy processed_at as a compatibility diagnostic only.
+51: - Auto-promoting reviews or silently trusting declared document kind contradicts the operator's Q1/Q2 decisions.
+52: - Letting the worker keep one cross-tenant connection for claiming would preserve an RLS bypass in the process that handles untrusted documents; dispatch-then-ticket costs one extra short transaction per claim.
+53: - The authority-adapter connection is a distinct narrowly privileged credential in the existing process, not a new service. Its secrets are supplied only at runtime and never printed or committed. The startup check refuses accidental owner/issuer credentials on ordinary data pools.
+54: - Source-policy publication and trusted operator administration use explicit provisioned operator capabilities; no new browser route, business role or Casbin end-user grant is introduced.
+55: 
+56: ## Acceptance proofs
+57: 
+58: Remain Proposed until all F0018 ACs, actual-role PostgreSQL proofs, rollback/replay/race and delivery crash proofs, F0011 conformance and independent signoffs pass and the operator separately accepts this ADR. ADR-0038 still needs F0024's integrated requested-versus-issued proof; ADR-0042/0043 retain F0026 isolation/delete/restore gates. Planning approval does not accept any of these ADRs.
+59: 
+60: ## References
+61: 
+62: [Assembly plan](../../features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md), [database boundaries](../../features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md), [commit design](../../features/F0018-canonical-commit-service-and-action-authorization/commit-design.md).

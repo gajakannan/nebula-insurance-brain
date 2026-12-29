@@ -1,0 +1,284 @@
+
+--- planning-mds/operations/evidence/runs/2026-12-28-75fa138e/evidence-manifest.json ---
+1: {
+2:   "schema_version": 1,
+3:   "feature_id": "F0018",
+4:   "feature_slug": "canonical-commit-service-and-action-authorization",
+5:   "run_id": "2026-12-28-75fa138e",
+6:   "status": "approved",
+7:   "recorded_on": "2026-12-28",
+8:   "contract_version": "2026-12-05",
+9:   "contract_effective_date": "2026-12-05",
+10:   "feature_path_at_run_start": "planning-mds/features/F0018-canonical-commit-service-and-action-authorization",
+11:   "feature_path_at_closeout": null,
+12:   "feature_state": "In Progress",
+13:   "rerun_of": null,
+14:   "changed_paths": [
+15:     "planning-mds/features/F0018-canonical-commit-service-and-action-authorization"
+16:   ],
+17:   "scm": {
+18:     "base_ref": "main",
+19:     "head_ref": "feature/F####-{slug}",
+20:     "diff_artifact": "artifacts/diffs/changed-files.txt"
+21:   },
+22:   "runtime_bearing": false,
+23:   "deployment_config_changed": false,
+24:   "frontend_in_scope": false,
+25:   "security_sensitive_scope": false,
+26:   "required_roles": [
+27:     "Quality Engineer",
+28:     "Code Reviewer"
+29:   ],
+30:   "gate_results": {
+31:     "assembly_plan_validation": {
+32:       "required": true,
+33:       "result": "PASS",
+34:       "artifact": "g0-assembly-plan-validation.md"
+35:     }
+36:   },
+37:   "files": {
+38:     "readme": "README.md",
+39:     "action_context": "action-context.md",
+40:     "artifact_trace": "artifact-trace.md",
+41:     "gate_decisions": "gate-decisions.md",
+42:     "commands_log": "commands.log",
+43:     "lifecycle_gates_log": "lifecycle-gates.log",
+44:     "assembly_plan_validation": "g0-assembly-plan-validation.md"
+45:   },
+46:   "role_results": {},
+47:   "token_usage": {
+48:     "artifact": "token-usage.json",
+49:     "agent_tool": null,
+50:     "turns": null,
+51:     "context_tokens": null,
+52:     "uncached_input_tokens": null,
+53:     "cached_input_tokens": null,
+54:     "cache_creation_input_tokens": null,
+55:     "cache_creation_1h_input_tokens": null,
+56:     "cache_creation_5m_input_tokens": null,
+57:     "output_tokens": null,
+58:     "cache_hit_ratio": null,
+59:     "compactions": null
+60:   },
+61:   "security_scans": {
+62:     "dependency": {},
+63:     "secrets": {},
+64:     "sast": {},
+65:     "dast": {}
+66:   },
+67:   "omissions": [],
+68:   "waivers": {},
+69:   "global_evidence_refs": {},
+70:   "action": "plan",
+71:   "run_scope": "base-run-only",
+72:   "plan_phase": "B",
+73:   "supersedes": [
+74:     "2026-12-28-1668e166"
+75:   ],
+76:   "approval": {
+77:     "checkpoint_id": "approve-phase-b",
+78:     "actor": "operator",
+79:     "role": "architect",
+80:     "timestamp": "2026-12-28T18:19:48-05:00",
+81:     "evidence": [
+82:       {
+83:         "path": "gate-decisions.md",
+84:         "sha256": "c7d9215075157de73cb8ac533ef9927eac98fe25d8ae99007c616e6b396aaf20"
+85:       }
+86:     ]
+87:   },
+88:   "approved_phases": [
+89:     "B"
+90:   ]
+91: }
+
+--- planning-mds/operations/evidence/runs/2026-12-28-75fa138e/gate-decisions.md ---
+1: # Gate Decisions — F0018 plan run 2026-12-28-75fa138e
+2: 
+3: **NEBULA_PRODUCT_ROOT:** `/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain`
+4: **Action / phase / scope:** plan / B / base-run-only
+5: 
+6: ## Gate Decisions
+7: 
+8: | Gate | Decision | Decider | Date | Rationale | Blocking | Follow-up |
+9: |---|---|---|---|---|---|---|
+10: | G1–G3 | NOT APPLICABLE | - | 2026-12-28 | PHASE=B. Phase A approval of run 2026-12-27-ac7e0cbd still covers the unchanged requirements | No | - |
+11: | G4 | PASS | Architect | 2026-12-28 | KG source updated and compiled; drift check passed | No | - |
+12: | G5 | PASS | Operator / Architect | 2026-12-28 | All exit checks passed before the explicit operator token approve-phase-b | No | Attestation, final refresh and publication are recorded in gate-state.json; the manifest is authoritative |
+13: 
+14: ## Finding repairs
+15: 
+16: | Finding | Severity | Repair | Where |
+17: |---|---|---|---|
+18: | CR-001 | High | New immutable contract `canonical-commit-request-v2`; version 1 unchanged; the operation selects the version; exact migration list | commit-design Request contract version; contract-inventory `request_v2_migration`; assembly plan R19 |
+19: | CR-002 | Medium | Uncertain commit settled by a deliberate resend of the identical request with the same key; attempt identity resolved before staleness checks; dropped-response proof added | commit-design Durability; commit-api-design 503; assembly plan R20, step 3, S0005 proofs |
+20: 
+21: ## Decisions approved by the operator
+22: 
+23: 1. **New version, not an edit:** the changed commit request is version 2. Version 1 stays published and never changes.
+24: 2. **The endpoint selects the version:** the existing POST uses version 2 only, with no version marker in the body and no fallback.
+25: 3. **Existing callers keep their request format,** but after cutover a request without `basis` goes to review instead of being accepted (already approved behavior, now stated for callers).
+26: 4. **Uncertain commits:** the caller resends the same request with the same key; nothing resends automatically. Keys used before cutover have no record, so operators settle uncertain commits before cutover.
+27: 
+28: ## Outside this run
+29: 
+30: F0014 (`1fd85ee`) updated two existing digests in `scripts/contracts/sources.yaml` in place, one after adding a field to `ontology-release-manifest-v1`. Whether that met the F0011 rule is not assessed here.
+31: 
+32: ## Approval tokens
+33: 
+34: - **Phase B / G5:** exact operator response **`approve-phase-b`**, received after the exit checks passed and after the four decisions above were presented. Recorded at 2026-12-28T23:19:48.016176+00:00; actor: operator; attesting role: architect. It does not accept ADR-0086, sign off Security, or replace the follow-up plan-review.
+
+--- commit-design.md ---
+187: | `expected_source_policy` | the active release for the applicability key covering the interval |
+188: 
+189: ### Durability
+190: 
+191: Failure in the post-rollback audit/referral transaction yields sanitized 503 and no claim that a referral was recorded. Failed-write audit is distinct from successful mutation audit.
+192: 
+193: **Uncertain commit.** After a 503, timeout or dropped connection, the caller may not know whether the commit landed. The caller settles it by deliberately resending the identical request with the same idempotency key under fresh authorization. No lookup endpoint exists or is needed; `read_attempt` stays an internal read for callers that already hold an attempt ID.
+194: 
+195: | State of the first request | Result of the resend |
+196: |---|---|
+197: | Committed | 200 with the original commit and version IDs after current disclosure checks; no second effect |
+198: | Still running | Waits on the reservation lock, then follows one of the other rows |
+199: | Never recorded | Evaluated as a first submission |
+200: | Recorded without acceptance | Re-evaluated under current authority; the new outcome is appended to the attempt |
+201: | Access since revoked | The existing non-disclosing 404 |
+202: 
+203: The coordinator resolves the attempt identity before it checks expected revisions or basis. Otherwise a commit that landed would make its own resend look stale. Nothing resends automatically: not the client library, a proxy, a job or a re-authentication flow. The caller uses a new key only after a definite answer that calls for a changed proposal, such as 409 `source_basis_stale`.
+204: 
+205: ## Derivation and lifecycle hooks
+206: 
+207: `DerivationRecorder.record` validates exact version/slot pairs, same owner, rule/version and authorized decision record, bounded cycle-safe closure (maximum depth 8, 256 references; exceeding either refuses `derivation_closure_refused`). The result must already exist in the same UoW and satisfy the registered ResultRef resolver. FACT_VERSION is supported; future ASSESSMENT resolvers are explicitly unsupported until F0065 supplies its producer. No dependency is created for an absent producer. Record links atomically with the exact accepted result, never infer them from current slot values. A canonical derived result must also pass an applicable source-authority rule for its authorized decision/derivation basis; no inference bypass is created.
+208: 
+209: `LifecycleRecorder` consumes the shipped lifecycle-event/v1 validator above the domain layer. Read and commit effects of each event are fixed in the table below. SOURCE_WITHDRAWN appends eligibility metadata, preserving content and canonical history. ACCESS_REVOKED updates/revokes the specified current grant through the existing authority lock/revision mechanism and records the event; it does not revoke other principals. AUTHORIZED_DELETION records identity-only tombstones and immediately denies affected source/dependency reads; stage records only RESTRICTION_APPLIED, never PURGED. Full physical purge/restore remains F0026. CANONICAL_RETRACTED is generated only from the shipped reviewed canonical-retraction path, with its exact version/change/decision refs. Lifecycle events, restrictions, audit, owning semantic mutation registry row and outbox are atomic. Only grant state/revision and delivery/lease state are mutable; lifecycle intent, tombstones and historical facts remain immutable.
+210: 
+211: | Event | Reads of existing facts and evidence | New commits |
+212: |---|---|---|
+213: | `SOURCE_WITHDRAWN` | **Unchanged** until a reviewed retraction, as accepted ADR-0083 D7 requires. Replaying an earlier accepted commit also still works | A proposal citing the withdrawn document version is referred with `source_withdrawn`. A reviewed retraction of a fact that rests on it is allowed |
+214: | `ACCESS_REVOKED` | Denied for the named principal's grant only | Denied for that principal |
+215: | `AUTHORIZED_DELETION` | Denied for every principal, for the target and any result that depends on it | Refused as non-disclosing 404 |
+216: | `CANONICAL_RETRACTED` | Original at earlier recorded time; retracted state afterwards | Unchanged shipped rules |
+217: 
+218: Withdrawal is therefore never an input to read hydration or to the access evaluator; only the coordinator's source evaluation reads it. The vocabulary has no event that undoes a withdrawal: a corrected source arrives as a new document version with its own attestation. Tombstone `target_kind` is the closed list `DOCUMENT_VERSION`, `CONTENT_ARTIFACT`, `ASSERTION`, `FACT_VERSION`.
+219: 
+220: ## Outbox delivery
+221: 
+222: `OutboxDeliveryService.run_once(consumer, generation, scope, limit=100)` selects pending deliveries with SKIP LOCKED and a fenced lease. Each immutable event has a unique `(event_id, consumer_id, consumer_version, generation)` delivery identity and an AGE source-commit UUID reserved at production. The built-in `canonical-identifiers/v1` receiver writes `projection_receipt` containing event/commit/generation/digest only. The caller obtains each `scope` from the dispatch function described in [database-boundaries.md](database-boundaries.md#worker-identity-and-cross-tenant-dispatch). In one scoped transaction, insert receipt with unique key, append delivery attempt, then acknowledge; failure rolls back both. A crash after effect but before local acknowledgement is replay-safe through the unique receipt. Cross-transaction external receivers must implement a durable inbox with the same key; none is enabled by F0018. Existing processed_at remains only the legacy consumer diagnostic; it cannot suppress a new consumer's pending event. Payload mismatches for the same receipt identity are refused, not overwritten. No canonical write occurs in a receiver. Rebuild creates a new explicit generation and replays immutable events; read-your-write always uses canonical reads. Metrics report oldest pending age/attempts/failures; no unapproved production lag budget is claimed.
+223: 
+224: ## HTTP and operator boundaries
+225: 
+226: The proposed API changes are in [commit-api-design.yaml](commit-api-design.yaml) and the new request contract is [canonical-commit-request-v2](../../schemas/canonical-commit-request-v2.schema.json); the installed contracts stay unchanged until the feature action. Only the existing `POST /facts/{factSlotId}/commits` changes; no new public endpoint. Requests add optional `basis`. Responses: 201 accepted (existing response), 200 entitled matching replay (same response), 202 authorized source-policy referral (`canonical-commit-outcome/v1`), existing 400/401/404/409/422 ProblemDetails (409 adds `source_basis_stale` and `idempotency_payload_mismatch`; 422 adds `derivation_closure_refused`), 503 durable-audit/storage unavailable. Denied resources remain 404; 403 is not a new disclosure path. Existing GET fact responses and review submission shapes stay compatible. Native legacy records keep IDs/read shape; legacy write bodies without an attested current basis get a non-applying referral after cutover. No silent legacy bypass or backfill.
+227: 
+228: Trusted operator CLI at proposed `brain_commits.operator_cli` has the seven subcommands listed below, each requiring a local schema-validated request file, an operator OIDC token file, trace and idempotency key. It verifies the token and resolves the principal through the issuer adapter, as the shipped ontology release CLI does. JSON output contains record IDs/status only; errors use stable sanitized codes. Actor, approval attribution and owner are server-derived from VerifiedOperatorContext; file-supplied audit fields cannot impersonate the operator. Synthetic persisted-record schemas include those server-owned fields for interchange/conformance; command inputs omit them and the serializer rejects supplied attribution. Exact request envelope is `{operation, idempotency_key, payload}` (operator-command/v1; receipt uses its `$defs/receipt`) with operator-owned audit members removed from payload according to contract-inventory.yaml. No administration UI, automatic policy activation or new end-user grant.
+229: 
+230: ### Request contract version
+231: 
+232: F0011 does not allow a released identity to accept different payloads: "changed acceptance needs a new identity and explicit version selector". The changed request is therefore a new contract.
+233: 
+234: | | Version 1 | Version 2 |
+235: |---|---|---|
+236: | Identity | `canonical-commit-request.schema.json` | `canonical-commit-request-v2.schema.json` |
+237: | Status | Published; bytes, `$id` and digest never change | New in F0018 |
+238: | `basis` | Refused as an unknown property | Optional |
+239: | `evidence_refs` | At least one | May be empty; the service still enforces evidence by reason |
+240: 
+241: - **Selector:** the operation selects the version. `commitFact` in brain-api 0.9.0 validates against version 2 only. There is no marker in the body, no inspection of the payload to choose a version and no fallback to version 1. Version 1 is reachable only through an explicit `ContractRef`, for conformance tests.
+242: - **Existing callers:** version 2 accepts every valid version 1 body, so no caller changes its request format. Behavior does change at cutover: a body without `basis` is authorized and then referred to review instead of being accepted.
+243: - **Keys used before cutover:** no attempt record exists for them and none is backfilled. A resend after cutover is evaluated as a new proposal, so operators settle uncertain commits before cutover.
+244: - **Bundle digest:** installing version 2 changes `contract_bundle_sha256`. A basis built against the old digest gets 409 `source_basis_stale` with the current value.
+245: - **Later changes:** a request that is not a superset of version 2 needs another identity and a selector visible to the caller.
+246: 
+247: The exact files to change are in [contract-inventory.yaml](contract-inventory.yaml) under `request_v2_migration`.
+248: 
+249: ## Operator commands and capabilities
+250: 
+251: Every command needs exactly one capability on its exact tenant/KB. A capability may be narrowed further to one target ID.
+252: 
+253: | Command | Required capability | Record written | Event type |
+254: |---|---|---|---|
+255: | `release-policy` | `release_source_policy` | `source_authority_release` | `SOURCE_POLICY_RELEASED` |
+256: | `activate-policy` | `activate_source_policy` | `source_authority_selection` | `SOURCE_POLICY_ACTIVATED` |
+257: | `deactivate-policy` | `activate_source_policy` | `source_authority_selection` | `SOURCE_POLICY_DEACTIVATED` |
+258: | `attest-source` | `attest_source` | `source_attestation` | `SOURCE_ATTESTED` |
+259: | `revoke-attestation` | `revoke_attestation` | `source_attestation_event` | `SOURCE_ATTESTATION_REVOKED` |
+260: | `bind-context` | `bind_commit_context` | `commit_context` | `COMMIT_CONTEXT_BOUND` |
+261: | `record-lifecycle`, `SOURCE_WITHDRAWN` | `withdraw_source` | `lifecycle_record` | `LIFECYCLE_RECORDED` |
+262: | `record-lifecycle`, `ACCESS_REVOKED` | `revoke_access` | `lifecycle_record` | `LIFECYCLE_RECORDED` |
+263: | `record-lifecycle`, `AUTHORIZED_DELETION` | `record_deletion` | `lifecycle_record`, `source_tombstone` | `LIFECYCLE_RECORDED` |
+264: 
+265: `record-lifecycle` refuses `CANONICAL_RETRACTED`, which only the reviewed commit path produces. `execute_canonical_commit` is a commit ceiling, not an operator command. A replacing activation writes two selection rows and one `SOURCE_POLICY_ACTIVATED` event that references both.
+
+--- feature-assembly-plan.md ---
+182: ```
+183: 
+184: Feature G0 confirms these commands match then-current workspace markers/database fixture variables and records exact executable invocations; PostgreSQL-dependent tests must run rather than skip. Run the existing F0011 generation/conformance commands documented in its archived GETTING-STARTED, and the current product semantic/lifecycle checks. Contract snapshots and current source consumer manifests, not hand-edited generated models, are authoritative. All 70 ACs require independent observed evidence and >=80% changed executable lines before feature approval.
+185: 
+186: ## Reconciliations and scope limits
+187: 
+188: - R1: idempotency_key is present in the shipped request carrier, but no durable equality/reservation exists in the current temporal service. S0005 therefore adds a coordinator store instead of assuming it already works.
+189: - R2: the current worker only marks processed_at. S0006 adds the smallest functional identifier-receipt consumer and separate acknowledgements; it does not claim AGE/vector projection delivery.
+190: - R3: existing strict request schema says positive evidence minItems=1; the shipped reviewed retraction intentionally uses empty positive evidence. Version 2 of the request schema accepts an empty array structurally and delegates reason-aware nonempty/lineage enforcement to the preserved ADR-0083 path. This makes the description match the approved S0003/S0005 behavior rather than broadening authority.
+191: - R4: preserving legacy read/history shape does not allow unattended legacy writes without source authority. Structurally old bodies are routed to review after authorization and require an explicit refreshed basis/key to accept; no metadata is guessed.
+192: - R5: derived assessment creation/interaction and F0065 H1–H3 rework remain its separate plan. The exact-version ResultRef/permission hook is supplied here; absent assessment producers fail explicitly.
+193: - R6: no pre-existing F0018 assembly plan exists. All existing accepted temporal/review/authority ADRs remain in force; new ADR-0086 stays Proposed until its proof and separate acceptance.
+194: - R7: the framework's optional product API-profile/guide paths do not exist in this product; SOLUTION-PATTERNS pattern 3 and the existing OpenAPI contract govern the root paths/status/error behavior.
+195: - R8 (CR-001): the plan had no `neuron/` files and marked AI N/A. Steps 5a–5c, the file rows, the connection inventory and the AI Engineer assignment close this.
+196: - R9 (CR-001): cross-tenant claiming is replaced by `next_dispatch_scope` plus a scoped claim. Global oldest-first order becomes fair rotation across KBs. The host-wide queue limit, which row security would have silently narrowed, uses `active_job_count`.
+197: - R10 (ARCH-001): activation is a separate operator command with replacement, rollback and deactivation. Release never activates.
+198: - R11 (ARCH-002): seven commands map to capabilities, records and events; `operator_command` stores command idempotency; `provision_capability.py` grants capabilities.
+199: - R12 (ARCH-003): every refusal code is classified; referral item, anchor, assertions, identity and closure are defined. PRD "Architect decisions after G3" and S0004 delegate this taxonomy.
+200: - R13 (ARCH-004): basis fields may state "none expected"; `read_basis` and the 409 body supply the current basis without a new endpoint. A stale basis is a 409, not a referral; S0002 AC4 permits either.
+201: - R14 (ARCH-005): referral identity excludes the idempotency key.
+202: - R15 (ARCH-006): withdrawal never affects reads, as ADR-0083 D7 requires; it stops new acceptance.
+203: - R16 (ARCH-007): threat-model inputs are recorded in authorization-review.md, and independent Security review is a hard stop before 0022 code.
+204: - R17 (ARCH-008): the proposed commit API has one 503 entry and lists the new 409/422 codes. The older duplicate `BadRequest` entry, which parsers already ignored, is removed.
+205: - R18 (PR 96 CI): contract changes stay out of the installed sources during planning. The `brain-api.yaml` changes live in `commit-api-design.yaml`. `brain-api.yaml` is an input to the generated bundle; the request schema is pinned by digest.
+206: - R19 (CR-001 of plan-review `2026-12-28-667ff1ed`): the changed request is the new contract `canonical-commit-request-v2`, not an edit of the released one. Version 1 never changes. The operation selects the version. This replaces the earlier option of updating the version 1 pin, and nothing about it is left to G0.
+207: - R20 (CR-002 of the same review): an uncertain commit is settled by deliberately resending the identical request with the same key. The earlier text named a lookup that no HTTP caller could perform.
+208: 
+209: ## Retrieval receipt and risks
+210: 
+211: F0018 routing was partial and returned only its reserved feature path. Scoped discovery followed exact named dependencies and the CanonicalCommitService defines/callers query, then the actual facts route, facade, persistence models and outbox worker. Raw files establish the implementation gaps above; KG is routing only. New names must be checked with defines lookup before implementation and bindings added only after paths exist. The plan run stores retrieval/escalation evidence; feature G0 captures its own pre-build graph and hint/blast receipt.
+212: 
+213: The largest integration risk is 0022's global role/bootstrap cutover. The exhaustive inventory, narrow fixed functions, credential-purpose startup checks, consumer regression matrix and fail-closed preflight mitigate it. No rollback disables RLS/immutability. Source authority is explicitly attested by the operator, not proven by extraction. Production host, retention schedules and full isolation/delete/restore qualification stay with F0026. All open technical choices for this bounded feature are settled in the referenced design; the original Phase B was approved by operator `approve-phase-b` on 2026-12-27 after green G4/G5 pre-approval validation. The run journal/manifest record final publication.
+
+--- worked-examples.md ---
+28: Boundary: Rosa's Reviewer role alone cannot commit; a revoked source, stale revision or mismatched corrected value refuses acceptance. A reviewed missing answer preserves the shipped temporal metadata rather than fabricating a source statement or new range.
+29: 
+30: ## EX-COMMIT-003 — Failure, refusal and replay
+31: 
+32: A temporal guard refuses a proposal with its shipped machine code. The attempt's durable audit retains that code after rollback; eligible human adjudication creates one actionable referral. Repeating the same failed proposal, even under a new idempotency key, does not create duplicate actionable tasks. S0004.
+33: 
+34: Boundary: an authentication/authorization denial cannot create a leaking evidence-bearing referral. An outbox/audit write failure cannot leave accepted fact rows. Matching successful retries return the original semantic IDs only after current access checks; a mismatched proposal under the same key is rejected. Two sessions with one expected revision yield one winner and one 409 loser. S0005.
+35: 
+36: Dropped response: the commit lands but the connection fails before the 201 arrives. The caller resends the same request with the same key and gets 200 with the original IDs. The row counts do not change. Nothing resends it automatically. S0005.
+37: 
+38: ## EX-COMMIT-004 — Interrupted projection delivery
+39: 
+40: An accepted commit is readable from canonical storage while its outbox event is pending. Kill delivery before applying the effect, restart and converge; repeat the case with failure after applying the effect but before acknowledgement and converge without duplicate logical effects. Each consumer keeps its own durable acknowledgement. S0006.
+
+--- planning-mds/features/REGISTRY.md target references ---
+36: | F0018 | Canonical commit service + action authorization and policy-version audit | Planned | v0.1B | `F0018-canonical-commit-service-and-action-authorization/` |
+
+--- planning-mds/features/ROADMAP.md target references ---
+3: **Last Reviewed:** 2026-12-15 — product-manager roadmap review after F0013 closed. Now = F0014 + F0018 (F0018 pulled forward from Later: all its dependencies are archived and it gates F0019, F0020, F0022 and F0065). Next = F0017, F0015, F0020, F0016. See [Review History](#review-history) for earlier reviews.
+30: | [F0018 — Canonical commit service + action authorization and policy-version audit](./F0018-canonical-commit-service-and-action-authorization/README.md) | Planned | Now: Phase A approved 2026-12-27 with approve-phase-a and Phase B approved 2026-12-27 with approve-phase-b (10 stories / 70 ACs). Q1 requires explicit authorized operator source attestation; Q2 requires a matching approved source-authority policy before referred acceptance, without an ordinary-reviewer override. Approved design: coordinator around the shipped temporal algorithm, durable byte-bound retry/refusal/referral, independent outbox receipts, exact dependencies/lifecycle hooks and actual-role scope-ticket/bootstrap/RLS cutover. No runtime delivered. Phase B amended by run 2026-12-28-1668e166, re-approved 2026-12-28 with approve-phase-b; amended by run 2026-12-28-75fa138e, re-approved 2026-12-28 with approve-phase-b; follow-up plan-review precedes feature action. | Phase A/B operator approvals recorded in plan run 2026-12-27-ac7e0cbd; final G5 refresh/publication completed. Phase B rework run 2026-12-28-1668e166 re-approved 2026-12-28; second rework run 2026-12-28-75fa138e re-approved 2026-12-28 with approve-phase-b. Fresh plan-review READY (or explicitly accepted findings with owner/date) before feature G0; F0010 hint/blast receiving obligations remain. |
+40: | [F0020 — Minimal graph/temporal query API](./F0020-minimal-graph-and-temporal-query-api/README.md) | Planned | Next (2026-12-15 roadmap review): follows F0018 on the commit/temporal path and unblocks F0023 and the F0065 plan-review H1–H3 rework. A minimal graph and temporal query API answers the v0.1 acceptance questions as of valid time and recorded time (sections 20, 68, 87). | F0008 and F0018 complete; plan action Phase A and Phase B approved for this feature (Phase B can run alongside F0018 Phase B). |
+52: | [F0065 — Grounded GL guideline assessment](./F0065-grounded-gl-guideline-assessment/README.md) | Planned | Bounded neurosymbolic GL assessment: profile-guided model interpretation, governed canonical facts, and a versioned exact-decimal guideline comparison with snapshot/evidence lineage. After F0018–F0023; before F0024/F0025 integration and F0026 qualification. Phase A and B approved 2026-10-29 (plan run 2026-10-28-5f9c6d6f); runtime not started. Plan-review 2026-10-30-ff4c758d H1–H3 (completion depends on F0024/F0025, assessment trace operation absent from the shared schema, initiation interaction unassigned) need a targeted plan rework before implementation, scheduled with F0018/F0020 Phase B. |
+133: - 2026-12-19: F0014 closed (feature run `2026-12-18-bfac554b`) and moved to Completed; Now keeps F0018; F0015 is dependency-ready. Full roadmap re-review left to the next PM review.
+134: - 2026-12-15: product-manager roadmap review after F0013 closed. F0018 pulled forward from Later into Now beside F0014 (all dependencies archived; gates F0019, F0020, F0022, F0065). F0020 moved from Later into Next. F0017 entry dependencies are met. Completed-table hygiene: F0010 sorted by date, F0010/F0012 evidence summaries added.
+137: - 2026-11-30: F0010 completed and archived in feature run `2026-11-30-119eb5ab`, leaving Now = F0013, F0014; F0018 is unblocked on the temporal/commit path.
+
+--- planning-mds/features/STORY-INDEX.md target references ---
+191: ## F0018 — Canonical commit service + action authorization and policy-version audit
+195: | [F0018-S0001](./F0018-canonical-commit-service-and-action-authorization/F0018-S0001-release-and-apply-source-authority-policy.md) | Release and apply source-authority policy | Critical | MVP | Sameer the Domain Steward |
+196: | [F0018-S0002](./F0018-canonical-commit-service-and-action-authorization/F0018-S0002-enforce-current-authority-at-canonical-commit.md) | Enforce current authority at canonical commit | Critical | MVP | Priya the GL Underwriter |
+197: | [F0018-S0003](./F0018-canonical-commit-service-and-action-authorization/F0018-S0003-revalidate-reviewed-proposals-before-acceptance.md) | Revalidate reviewed proposals before acceptance | Critical | MVP | Rosa the Business Reviewer |
+198: | [F0018-S0004](./F0018-canonical-commit-service-and-action-authorization/F0018-S0004-persist-refusal-reasons-and-review-referrals.md) | Persist refusal reasons and review referrals | Critical | MVP | Dana the Platform Engineer |
+199: | [F0018-S0005](./F0018-canonical-commit-service-and-action-authorization/F0018-S0005-commit-atomically-under-retry-and-concurrency.md) | Commit atomically under retry and concurrency | Critical | MVP | Ingrid the Persistence Engineer |
+200: | [F0018-S0006](./F0018-canonical-commit-service-and-action-authorization/F0018-S0006-deliver-rebuildable-projections-from-outbox.md) | Deliver rebuildable projections from the outbox | Critical | MVP | Dana the Platform Engineer |
+201: | [F0018-S0007](./F0018-canonical-commit-service-and-action-authorization/F0018-S0007-retain-exact-derivation-dependencies.md) | Retain exact derivation dependencies | Critical | MVP | Priya the GL Underwriter |
+202: | [F0018-S0008](./F0018-canonical-commit-service-and-action-authorization/F0018-S0008-record-distinct-lifecycle-events-and-tombstones.md) | Record distinct lifecycle events and tombstones | Critical | MVP | Noor the Security Administrator |
+203: | [F0018-S0009](./F0018-canonical-commit-service-and-action-authorization/F0018-S0009-enforce-database-isolation-with-runtime-roles.md) | Enforce database isolation with runtime roles | Critical | MVP | Ingrid the Persistence Engineer |
+204: | [F0018-S0010](./F0018-canonical-commit-service-and-action-authorization/F0018-S0010-prove-compatible-canonical-commit-delivery.md) | Prove compatible canonical commit delivery | Critical | MVP | Dana the Platform Engineer |

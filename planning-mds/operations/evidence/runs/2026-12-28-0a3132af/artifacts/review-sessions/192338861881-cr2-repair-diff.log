@@ -1,0 +1,542 @@
+diff --git a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/GETTING-STARTED.md b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/GETTING-STARTED.md
+index 7b041a2..4c1558c 100644
+--- a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/GETTING-STARTED.md
++++ b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/GETTING-STARTED.md
+@@ -1,6 +1,6 @@
+ # F0018 — Getting started
+ 
+-**Status:** Phase A approved (run `2026-12-27-ac7e0cbd`); Phase B amended by run `2026-12-28-1668e166`, re-approved by operator `approve-phase-b` on 2026-12-28. No implementation is delivered here. A fresh plan-review precedes the feature action.
++**Status:** Phase A approved (run `2026-12-27-ac7e0cbd`); Phase B amended by run `2026-12-28-1668e166`, re-approved by operator `approve-phase-b` on 2026-12-28, and by run `2026-12-28-75fa138e`, re-approved by operator `approve-phase-b` on 2026-12-28. No implementation is delivered here. A fresh plan-review precedes the feature action.
+ 
+ ## Planning entry
+ 
+@@ -13,7 +13,7 @@ NEBULA_PRODUCT_ROOT=/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain
+ Pass that absolute path explicitly to every product-aware framework script. Resume the same run with:
+ 
+ ```bash
+-python3 agents/scripts/resume-brief.py --product-root /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain --run-id 2026-12-28-1668e166
++python3 agents/scripts/resume-brief.py --product-root /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain --run-id 2026-12-28-75fa138e
+ python3 agents/scripts/project_context.py --product-root /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain --action plan
+ ```
+ 
+diff --git a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/README.md b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/README.md
+index 746fb8d..33fccf9 100644
+--- a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/README.md
++++ b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/README.md
+@@ -1,6 +1,6 @@
+ # F0018 — Canonical commit service + action authorization and policy-version audit
+ 
+-**Status:** Planned — Phase A approved; Phase B amended by plan run `2026-12-28-1668e166` after plan-review `2026-12-28-6df3cc9a`, re-approved by operator `approve-phase-b` on 2026-12-28
++**Status:** Planned — Phase A approved; Phase B amended by plan run `2026-12-28-1668e166` after plan-review `2026-12-28-6df3cc9a`, re-approved by operator `approve-phase-b` on 2026-12-28; amended by run `2026-12-28-75fa138e` after plan-review `2026-12-28-667ff1ed`, re-approved by operator `approve-phase-b` on 2026-12-28
+ **Phase:** v0.1B
+ **Roadmap:** Now (per the current roadmap; reserved-header drift reconciled 2026-12-27)
+ 
+diff --git a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/STATUS.md b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/STATUS.md
+index cac94bc..e374907 100644
+--- a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/STATUS.md
++++ b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/STATUS.md
+@@ -2,10 +2,11 @@
+ 
+ **Overall Status:** Draft
+ **Last Updated:** 2026-12-28
+-**Planning Run:** `2026-12-28-1668e166` (Phase B rework; original run `2026-12-27-ac7e0cbd`)
++**Planning Run:** `2026-12-28-75fa138e` (second Phase B rework; earlier runs `2026-12-28-1668e166` and `2026-12-27-ac7e0cbd`)
+ **Phase A:** APPROVED — G1/G2 PASS; operator G3 token `approve-phase-a` on 2026-12-27; ten stories / 70 ACs, Q1/Q2 confirmed.
+ **Phase B:** APPROVED — operator exact token `approve-phase-b` on 2026-12-27, after green G4 and all seven G5 pre-approval operations. Final graph refresh/publication is recorded by this run’s gate-state.json and manifest; no implementation signoff is implied.
+-**Phase B rework:** plan-review `2026-12-28-6df3cc9a` returned NOT READY (4 High, 5 Medium, 1 Low). Run `2026-12-28-1668e166` repairs all ten findings; re-approved by operator `approve-phase-b` on 2026-12-28. A fresh plan-review and the independent Security design review are still outstanding. Requirements and all 70 ACs are unchanged.
++**Phase B rework:** plan-review `2026-12-28-6df3cc9a` returned NOT READY (4 High, 5 Medium, 1 Low). Run `2026-12-28-1668e166` repairs all ten findings; re-approved by operator `approve-phase-b` on 2026-12-28. Requirements and all 70 ACs are unchanged.
++**Second Phase B rework:** plan-review `2026-12-28-667ff1ed` returned CONDITIONALLY READY (1 High, 1 Medium). Run `2026-12-28-75fa138e` repairs both: a new immutable request contract version, and same-key resend for uncertain commits. Re-approved by operator `approve-phase-b` on 2026-12-28. A follow-up plan-review and the independent Security design review are still outstanding.
+ **Implementation:** Not started; requires approved plan and fresh plan-review.
+ 
+ ## Story Checklist
+diff --git a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-api-design.yaml b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-api-design.yaml
+index 1f03dc0..5a54e27 100644
+--- a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-api-design.yaml
++++ b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-api-design.yaml
+@@ -1,5 +1,5 @@
+ # F0018 proposed changes to planning-mds/api/brain-api.yaml. Design only, not installed.
+-# That file is a pinned F0011 contract source, so the feature action applies these
++# That file is an input to the generated F0011 bundle, so the feature action applies these
+ # changes there together with the regenerated bundle. $ref paths are relative to it.
+ feature: F0018
+ target: planning-mds/api/brain-api.yaml
+@@ -48,7 +48,7 @@ replace_operation:
+       content:
+         application/json:
+           schema:
+-            $ref: ../schemas/canonical-commit-request.schema.json
++            $ref: ../schemas/canonical-commit-request-v2.schema.json
+     responses:
+       '200':
+         description: Matching idempotent replay after current authorization; no new canonical effects
+@@ -111,9 +111,10 @@ replace_operation:
+               $ref: '#/components/schemas/ProblemDetails'
+       '503':
+         description: Current authority, required audit, referral or storage is unavailable; no protected operation
+-          succeeds and no success or referral durability is claimed. Retry only after resolving availability; do
+-          not automatically replay writes. To settle an uncertain commit, query the idempotency identity under fresh
+-          authorization.
++          succeeds and no success or referral durability is claimed. The commit outcome may be unknown. To settle
++          it, the caller deliberately resends the identical request with the same idempotency key under fresh authorization;
++          a completed commit returns 200 with its original identifiers. Clients, proxies and jobs must not resend
++          automatically, and a new key must not be used until the outcome is known.
+         content:
+           application/problem+json:
+             schema:
+diff --git a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-design.md b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-design.md
+index 19be51f..8366339 100644
+--- a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-design.md
++++ b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-design.md
+@@ -4,6 +4,8 @@
+ 
+ **Amendment, plan run `2026-12-28-1668e166`:** repairs plan-review `2026-12-28-6df3cc9a` findings ARCH-001 to ARCH-006 and ARCH-008. Amended design re-approved by operator `approve-phase-b` on 2026-12-28. The 70 Phase A ACs are unchanged.
+ 
++**Amendment, plan run `2026-12-28-75fa138e`:** repairs plan-review `2026-12-28-667ff1ed` findings CR-001 and CR-002: [request contract version](#request-contract-version) and [durability](#durability). Re-approved by operator `approve-phase-b` on 2026-12-28.
++
+ ## Application interfaces and carriers
+ 
+ `brain_domain/commits.py` contains frozen carriers with UUID IDs, UTC aware datetimes and tuple collections. No SQL or contracts import enters the domain. JSON Schemas give the complete serialized shapes; these service signatures define ownership.
+@@ -103,7 +105,7 @@ Every policy activation is an operator decision. No migration, seed or release c
+ 3. Prepare the idempotency identity and canonical bytes before reservation. Reservation uses a database transaction advisory lock and unique constraint after the policy/context locks in step 4. Normalize the complete original request, slot and expected semantic basis into bounded canonical JSON bytes. Store and compare bytes plus the JCS/SHA-256 lookup digest. These attempt bytes include value/state/scope, time fields, evidence/decision refs, the idempotency key and semantic expectations; they exclude transport trace and server evaluation time. Referrals use the separate proposal fingerprint defined under [Referral identity](#referral-identity). Sort set-valued refs, preserve ordered data, and use the shipped exact decimal representation. Input schema size/length limits apply before canonicalization.
+ 4. Resolve the complete input slot/resource set. First lock all authority/resource revisions; next the policy-selection and source-attestation/context rows; then reserve the attempt identity; finally lock all slot IDs in deterministic order. Do not acquire an earlier-order slot after locking a later one: changed dependency closure yields retryable 409. Preserve the temporal service's slot lock/exclusion backstop.
+ 5. Extend AuthorizationExecution.mutate with optional `prepare_reads` (after primary allow, before mutation, same UoW), `emission_reads(result)` and a typed `refusal_sink` callback. `prepare_reads` loads/locks the prepared basis and returns the complete source/review/input closure. It does not call a nested facade. Existing callers keep defaults and their existing behavior.
+-6. Check expected assertion revision, admitted kind/mood/evidence, ontology release, installed contract bundle digest, context, approved policy version and current source attestation. Review CORRECT/REJECT must retain ADR-0083 action/content/temporal binding. Source policy for a reviewed retraction uses the original attested source and exact decision; empty positive evidence never fabricates an explicit negative. A missing basis is a non-applying referral; a stale basis is a 409 `source_basis_stale` with no referral; malformed/ineligible domain data retains shipped 422 codes. Every code is classified under [Refusal taxonomy](#refusal-taxonomy).
++6. If the reserved identity already holds an accepted result for the same bytes, go to the replay path in step 10. Otherwise check expected assertion revision, admitted kind/mood/evidence, ontology release, installed contract bundle digest, context, approved policy version and current source attestation. Review CORRECT/REJECT must retain ADR-0083 action/content/temporal binding. Source policy for a reviewed retraction uses the original attested source and exact decision; empty positive evidence never fabricates an explicit negative. A missing basis is a non-applying referral; a stale basis is a 409 `source_basis_stale` with no referral; malformed/ineligible domain data retains shipped 422 codes. Every code is classified under [Refusal taxonomy](#refusal-taxonomy).
+ 7. Re-derive slot restrictions from the complete evidence/dependency closure and validate the accepting actor against the tightened envelope before writing. Preserve every existing restriction; new evidence adds conjunctive requirements. Never create a permissive grant. Remainder and attestation-source checks cover all returned versions, including predecessors' copied dates.
+ 8. For a new admitted proposal, invoke CanonicalCommitService with a prepared, transaction-local acceptance proof. Introduce a required internal `acceptance_proof` argument at this seam; only the coordinator creates it, and the SQL adapter verifies its attempt/authorization linkage before any insert. No public route, worker or import calls the low-level service directly. Package-private typing is a misuse guard, not a replacement for primary authorization/RLS. Update all existing tests/callers to the coordinator or an explicitly unit-only fake proof.
+ 9. Write temporal versions/remainders/change rows with the shipped algorithm; exact review link; canonical_commit ownership row; source-policy/attestation basis; optional derivation inputs; success attempt event/result; authorization/audit and versioned outbox event in one transaction. `emission_reads` verifies the final source closure; any newly inaccessible/changed basis rolls back the entire operation. Recheck expiry immediately before effect and response emission; revocation serialization retains ADR-0062 semantics.
+@@ -186,7 +188,19 @@ A refusal after `CLOSED_ACCEPTED` opens a new generation, because circumstances
+ 
+ ### Durability
+ 
+-Failure in the post-rollback audit/referral transaction yields sanitized 503 and no claim that a referral was recorded. A database commit uncertainty is resolved only by querying the idempotency identity under fresh authorization; never dispatch an automatic second mutation. Failed-write audit is distinct from successful mutation audit.
++Failure in the post-rollback audit/referral transaction yields sanitized 503 and no claim that a referral was recorded. Failed-write audit is distinct from successful mutation audit.
++
++**Uncertain commit.** After a 503, timeout or dropped connection, the caller may not know whether the commit landed. The caller settles it by deliberately resending the identical request with the same idempotency key under fresh authorization. No lookup endpoint exists or is needed; `read_attempt` stays an internal read for callers that already hold an attempt ID.
++
++| State of the first request | Result of the resend |
++|---|---|
++| Committed | 200 with the original commit and version IDs after current disclosure checks; no second effect |
++| Still running | Waits on the reservation lock, then follows one of the other rows |
++| Never recorded | Evaluated as a first submission |
++| Recorded without acceptance | Re-evaluated under current authority; the new outcome is appended to the attempt |
++| Access since revoked | The existing non-disclosing 404 |
++
++The coordinator resolves the attempt identity before it checks expected revisions or basis. Otherwise a commit that landed would make its own resend look stale. Nothing resends automatically: not the client library, a proxy, a job or a re-authentication flow. The caller uses a new key only after a definite answer that calls for a changed proposal, such as 409 `source_basis_stale`.
+ 
+ ## Derivation and lifecycle hooks
+ 
+@@ -209,10 +223,29 @@ Withdrawal is therefore never an input to read hydration or to the access evalua
+ 
+ ## HTTP and operator boundaries
+ 
+-The proposed API and request changes are in [commit-api-design.yaml](commit-api-design.yaml) and [canonical-commit-request-design.schema.json](canonical-commit-request-design.schema.json); the installed contracts stay unchanged until the feature action. Only the existing `POST /facts/{factSlotId}/commits` changes; no new public endpoint. Requests add optional `basis`. Responses: 201 accepted (existing response), 200 entitled matching replay (same response), 202 authorized source-policy referral (`canonical-commit-outcome/v1`), existing 400/401/404/409/422 ProblemDetails (409 adds `source_basis_stale` and `idempotency_payload_mismatch`; 422 adds `derivation_closure_refused`), 503 durable-audit/storage unavailable. Denied resources remain 404; 403 is not a new disclosure path. Existing GET fact responses and review submission shapes stay compatible. Native legacy records keep IDs/read shape; legacy write bodies without an attested current basis get a non-applying referral after cutover. No silent legacy bypass or backfill.
++The proposed API changes are in [commit-api-design.yaml](commit-api-design.yaml) and the new request contract is [canonical-commit-request-v2](../../schemas/canonical-commit-request-v2.schema.json); the installed contracts stay unchanged until the feature action. Only the existing `POST /facts/{factSlotId}/commits` changes; no new public endpoint. Requests add optional `basis`. Responses: 201 accepted (existing response), 200 entitled matching replay (same response), 202 authorized source-policy referral (`canonical-commit-outcome/v1`), existing 400/401/404/409/422 ProblemDetails (409 adds `source_basis_stale` and `idempotency_payload_mismatch`; 422 adds `derivation_closure_refused`), 503 durable-audit/storage unavailable. Denied resources remain 404; 403 is not a new disclosure path. Existing GET fact responses and review submission shapes stay compatible. Native legacy records keep IDs/read shape; legacy write bodies without an attested current basis get a non-applying referral after cutover. No silent legacy bypass or backfill.
+ 
+ Trusted operator CLI at proposed `brain_commits.operator_cli` has the seven subcommands listed below, each requiring a local schema-validated request file, an operator OIDC token file, trace and idempotency key. It verifies the token and resolves the principal through the issuer adapter, as the shipped ontology release CLI does. JSON output contains record IDs/status only; errors use stable sanitized codes. Actor, approval attribution and owner are server-derived from VerifiedOperatorContext; file-supplied audit fields cannot impersonate the operator. Synthetic persisted-record schemas include those server-owned fields for interchange/conformance; command inputs omit them and the serializer rejects supplied attribution. Exact request envelope is `{operation, idempotency_key, payload}` (operator-command/v1; receipt uses its `$defs/receipt`) with operator-owned audit members removed from payload according to contract-inventory.yaml. No administration UI, automatic policy activation or new end-user grant.
+ 
++### Request contract version
++
++F0011 does not allow a released identity to accept different payloads: "changed acceptance needs a new identity and explicit version selector". The changed request is therefore a new contract.
++
++| | Version 1 | Version 2 |
++|---|---|---|
++| Identity | `canonical-commit-request.schema.json` | `canonical-commit-request-v2.schema.json` |
++| Status | Published; bytes, `$id` and digest never change | New in F0018 |
++| `basis` | Refused as an unknown property | Optional |
++| `evidence_refs` | At least one | May be empty; the service still enforces evidence by reason |
++
++- **Selector:** the operation selects the version. `commitFact` in brain-api 0.9.0 validates against version 2 only. There is no marker in the body, no inspection of the payload to choose a version and no fallback to version 1. Version 1 is reachable only through an explicit `ContractRef`, for conformance tests.
++- **Existing callers:** version 2 accepts every valid version 1 body, so no caller changes its request format. Behavior does change at cutover: a body without `basis` is authorized and then referred to review instead of being accepted.
++- **Keys used before cutover:** no attempt record exists for them and none is backfilled. A resend after cutover is evaluated as a new proposal, so operators settle uncertain commits before cutover.
++- **Bundle digest:** installing version 2 changes `contract_bundle_sha256`. A basis built against the old digest gets 409 `source_basis_stale` with the current value.
++- **Later changes:** a request that is not a superset of version 2 needs another identity and a selector visible to the caller.
++
++The exact files to change are in [contract-inventory.yaml](contract-inventory.yaml) under `request_v2_migration`.
++
+ ## Operator commands and capabilities
+ 
+ Every command needs exactly one capability on its exact tenant/KB. A capability may be narrowed further to one target ID.
+diff --git a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-examples.json b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-examples.json
+index 4557c54..45093d7 100644
+--- a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-examples.json
++++ b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-examples.json
+@@ -771,6 +771,184 @@
+           }
+         ]
+       }
++    },
++    {
++      "id": "canonical-commit-request-v2-version-1-body",
++      "schema": "canonical-commit-request-v2.schema.json",
++      "valid": true,
++      "data": {
++        "value": {
++          "limit": "synthetic"
++        },
++        "valid_from": "2026-01-05T00:00:00Z",
++        "evidence_refs": [
++          "00000000-0000-4000-8000-000000000001"
++        ],
++        "source_received_at": "2026-01-05T00:00:00Z",
++        "artifact_created_at": "2026-01-05T00:00:00Z",
++        "assertion_created_at": "2026-01-05T00:00:00Z",
++        "idempotency_key": "synthetic-key-0001"
++      }
++    },
++    {
++      "id": "canonical-commit-request-v1-same-body",
++      "schema": "canonical-commit-request.schema.json",
++      "valid": true,
++      "data": {
++        "value": {
++          "limit": "synthetic"
++        },
++        "valid_from": "2026-01-05T00:00:00Z",
++        "evidence_refs": [
++          "00000000-0000-4000-8000-000000000001"
++        ],
++        "source_received_at": "2026-01-05T00:00:00Z",
++        "artifact_created_at": "2026-01-05T00:00:00Z",
++        "assertion_created_at": "2026-01-05T00:00:00Z",
++        "idempotency_key": "synthetic-key-0001"
++      }
++    },
++    {
++      "id": "canonical-commit-request-v2-with-basis",
++      "schema": "canonical-commit-request-v2.schema.json",
++      "valid": true,
++      "data": {
++        "value": {
++          "limit": "synthetic"
++        },
++        "valid_from": "2026-01-05T00:00:00Z",
++        "evidence_refs": [
++          "00000000-0000-4000-8000-000000000001"
++        ],
++        "source_received_at": "2026-01-05T00:00:00Z",
++        "artifact_created_at": "2026-01-05T00:00:00Z",
++        "assertion_created_at": "2026-01-05T00:00:00Z",
++        "idempotency_key": "synthetic-key-0001",
++        "basis": {
++          "contract": "canonical-commit-basis/v1",
++          "context_key": "EX-GL-001:issued-terms",
++          "assertions": [
++            {
++              "assertion_id": "11111111-1111-4111-8111-111111111111",
++              "revision": 1
++            }
++          ],
++          "ontology_release_ref": "ontrel:sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
++          "contract_bundle_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++          "source_attestation_ids": [
++            "11111111-1111-4111-8111-111111111111"
++          ],
++          "expected_source_policy": {
++            "policy_id": "11111111-1111-4111-8111-111111111111",
++            "version": 1
++          }
++        }
++      }
++    },
++    {
++      "id": "canonical-commit-request-v1-refuses-basis",
++      "schema": "canonical-commit-request.schema.json",
++      "valid": false,
++      "data": {
++        "value": {
++          "limit": "synthetic"
++        },
++        "valid_from": "2026-01-05T00:00:00Z",
++        "evidence_refs": [
++          "00000000-0000-4000-8000-000000000001"
++        ],
++        "source_received_at": "2026-01-05T00:00:00Z",
++        "artifact_created_at": "2026-01-05T00:00:00Z",
++        "assertion_created_at": "2026-01-05T00:00:00Z",
++        "idempotency_key": "synthetic-key-0001",
++        "basis": {
++          "contract": "canonical-commit-basis/v1",
++          "context_key": "EX-GL-001:issued-terms",
++          "assertions": [
++            {
++              "assertion_id": "11111111-1111-4111-8111-111111111111",
++              "revision": 1
++            }
++          ],
++          "ontology_release_ref": "ontrel:sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
++          "contract_bundle_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++          "source_attestation_ids": [
++            "11111111-1111-4111-8111-111111111111"
++          ],
++          "expected_source_policy": {
++            "policy_id": "11111111-1111-4111-8111-111111111111",
++            "version": 1
++          }
++        }
++      }
++    },
++    {
++      "id": "canonical-commit-request-v2-empty-evidence",
++      "schema": "canonical-commit-request-v2.schema.json",
++      "valid": true,
++      "data": {
++        "value": {
++          "limit": "synthetic"
++        },
++        "valid_from": "2026-01-05T00:00:00Z",
++        "evidence_refs": [],
++        "source_received_at": "2026-01-05T00:00:00Z",
++        "artifact_created_at": "2026-01-05T00:00:00Z",
++        "assertion_created_at": "2026-01-05T00:00:00Z",
++        "idempotency_key": "synthetic-key-0001"
++      }
++    },
++    {
++      "id": "canonical-commit-request-v1-refuses-empty-evidence",
++      "schema": "canonical-commit-request.schema.json",
++      "valid": false,
++      "data": {
++        "value": {
++          "limit": "synthetic"
++        },
++        "valid_from": "2026-01-05T00:00:00Z",
++        "evidence_refs": [],
++        "source_received_at": "2026-01-05T00:00:00Z",
++        "artifact_created_at": "2026-01-05T00:00:00Z",
++        "assertion_created_at": "2026-01-05T00:00:00Z",
++        "idempotency_key": "synthetic-key-0001"
++      }
++    },
++    {
++      "id": "canonical-commit-request-v2-extra-property",
++      "schema": "canonical-commit-request-v2.schema.json",
++      "valid": false,
++      "data": {
++        "value": {
++          "limit": "synthetic"
++        },
++        "valid_from": "2026-01-05T00:00:00Z",
++        "evidence_refs": [
++          "00000000-0000-4000-8000-000000000001"
++        ],
++        "source_received_at": "2026-01-05T00:00:00Z",
++        "artifact_created_at": "2026-01-05T00:00:00Z",
++        "assertion_created_at": "2026-01-05T00:00:00Z",
++        "idempotency_key": "synthetic-key-0001",
++        "actor": "forged"
++      }
++    },
++    {
++      "id": "canonical-commit-request-v2-missing-required",
++      "schema": "canonical-commit-request-v2.schema.json",
++      "valid": false,
++      "data": {
++        "value": {
++          "limit": "synthetic"
++        },
++        "valid_from": "2026-01-05T00:00:00Z",
++        "evidence_refs": [
++          "00000000-0000-4000-8000-000000000001"
++        ],
++        "source_received_at": "2026-01-05T00:00:00Z",
++        "artifact_created_at": "2026-01-05T00:00:00Z",
++        "assertion_created_at": "2026-01-05T00:00:00Z"
++      }
+     }
+   ]
+ }
+diff --git a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
+index fda056c..7f784e7 100644
+--- a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
++++ b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
+@@ -1,5 +1,5 @@
+ feature: F0018
+-status: Phase A approved (2026-12-27); Phase B amended by plan run 2026-12-28-1668e166 re-approved 2026-12-28 with approve-phase-b; no installed runtime changes
++status: Phase A approved (2026-12-27); Phase B amended by plan run 2026-12-28-1668e166 re-approved 2026-12-28 with approve-phase-b; amended by plan run 2026-12-28-75fa138e, re-approved 2026-12-28 with approve-phase-b; no installed runtime changes
+ contracts:
+ - id: source-authority-policy/v1
+   schema: planning-mds/schemas/source-authority-policy-v1.schema.json
+@@ -105,6 +105,18 @@ contracts:
+   - missing current_basis
+   - rule content rejected
+   - unentitled caller receives 404 without a basis
++- id: canonical-commit-request/v2
++  schema: planning-mds/schemas/canonical-commit-request-v2.schema.json
++  producer: HTTP commit callers
++  consumer: brain_api.schemas.facts.CommitProposalIn, then CanonicalCommitCoordinator.submit
++  delivery: F0011 pipeline during feature action
++  conformance:
++  - every valid version 1 body accepted
++  - basis accepted; empty evidence_refs accepted structurally
++  - unknown extra property
++  - missing required field
++  - both or neither of valid_from and temporal rejected
++  - reason-aware evidence and current-authority semantic negatives
+ changed_existing:
+ - schema: planning-mds/api/brain-api.yaml
+   design: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-api-design.yaml
+@@ -114,15 +126,37 @@ changed_existing:
+   consumers:
+   - brain_api review routes and brain_domain.review.ReviewItemType
+   - generated Python, OpenAPI and experience contract snapshots (F0011 pipeline; no hand edit)
++retained_unchanged:
+ - schema: planning-mds/schemas/canonical-commit-request.schema.json
+-  design: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/canonical-commit-request-design.schema.json
+-  changes:
+-  - optional basis reference
+-  - empty positive evidence structurally allowed; reason-aware service guard remains mandatory
+-  consumers:
+-  - brain_api.schemas.facts.CommitProposalIn
+-  - coordinator
+-  - existing integration fixtures and F0011 code generation
++  version: '1'
++  source_sha256: fd45ed9285848950b0043db87e719803967beb22bbc6b4eb0b066b9c4fa73285
++  selector: explicit ContractRef only; no route selects it after cutover
++request_v2_migration:
++  selector: commitFact in brain-api 0.9.0 selects version 2; no body marker, payload inspection or fallback
++  same_change:
++  - path: scripts/contracts/sources.yaml
++    change: >-
++      add canonical-commit-request-v2 (version '2', owner facts, disposition adopt) and the other nine new schemas;
++      keep the version 1 identity, source and digest, and update only its selector and consumer notes to say it is retained
++  - path: planning-mds/api/brain-api.yaml
++    change: apply commit-api-design.yaml; the commitFact request body references version 2
++  - path: engine/apps/api/src/brain_api/schemas/facts.py
++    change: CommitProposalIn gains optional basis and names version 2; the one-time-shape rule is unchanged
++  - path: engine/packages/brain-domain/src/brain_domain/facts.py
++    change: CommitProposal docstring names version 2
++  - path: scripts/contracts/cases.json
++    change: keep all version 1 cases; add version 2 cases, including every valid version 1 body
++  - path: engine/packages/brain-temporal/tests/test_contract_examples.py
++    change: run the request examples against both versions
++  - path: engine/tests/integration/test_f0010_migration.py
++    change: the ADR-0083 change_reason agreement test covers both versions
++  - path: schemas/contracts/v1, engine/packages/brain-contracts, experience/src/generated/contracts/v1
++    change: regenerated by scripts/contracts/generate.py; never edited by hand
++  proofs:
++  - version 1 source bytes and digest equal the released values
++  - every valid version 1 body is valid under version 2
++  - a version 1 body reaches commitFact, passes structure checks and is referred for its missing basis
++  - a body with basis is refused by version 1 and accepted structurally by version 2
+ operator_inputs:
+   envelope:
+   - operation
+diff --git a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+index f0ce6a1..ed17978 100644
+--- a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
++++ b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+@@ -3,6 +3,8 @@
+ **NEBULA_PRODUCT_ROOT:** `/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain`
+ **Plan run:** `2026-12-27-ac7e0cbd` — Phase A approved `approve-phase-a`; Phase B approved by operator `approve-phase-b` on 2026-12-27.
+ **Rework run:** `2026-12-28-1668e166` (Phase B) repairs plan-review `2026-12-28-6df3cc9a` (NOT READY). Re-approved by operator `approve-phase-b` on 2026-12-28; reconciliations R8–R17 list each change.
++
++**Second rework run:** `2026-12-28-75fa138e` (Phase B) repairs plan-review `2026-12-28-667ff1ed` (CONDITIONALLY READY; CR-001 and CR-002). See R18–R20. Re-approved by operator `approve-phase-b` on 2026-12-28.
+ **Governing new decision:** proposed ADR-0086; accepted ADR-0041/0062/0077/0078/0083 remain controlling.
+ 
+ ## Overview and topology
+@@ -66,7 +68,9 @@ This plan is implementation-ready design, not source implementation or completio
+ | `engine/apps/api/pyproject.toml` | Depend on brain-commits; keep domain dependency direction. |
+ | `docker-compose.yml` | Inject distinct runtime roles and issuer configuration using existing secret conventions; no new container. |
+ | `.github/workflows/ci-gates.yml` | Actual-role migration/rollback/isolation and all affected consumer regressions before feature signoff. |
+-| `scripts/contracts/sources.yaml` | Adopt design schemas through F0011 at feature time; validate exact actual inventory path at G0. |
++| `scripts/contracts/sources.yaml` | Add rows for the ten new schemas. Keep the released `canonical-commit-request` identity, source and digest unchanged. |
++| `scripts/contracts/cases.json` | Add version 2 request cases, including every valid version 1 body; keep the version 1 cases. |
++| `engine/packages/brain-temporal/tests/test_contract_examples.py`, `engine/tests/integration/test_f0010_migration.py` | Cover both request versions. |
+ 
+ ## New files (proposed until implementation; never put absent paths in live KG bindings)
+ 
+@@ -101,7 +105,7 @@ This plan is implementation-ready design, not source implementation or completio
+ 
+ ## Detailed behavior, model and contracts
+ 
+-[commit-design.md](commit-design.md) specifies full application carriers/signatures, source selection, transaction/lock ordering, current evidence closure, retry/refusal flow, derivation/lifecycle semantics, HTTP statuses and the operator interface. [database-boundaries.md](database-boundaries.md) enumerates every existing table, new table/keys, role privileges, protected transaction binding, SQL policy template, bootstrap exceptions, migrations and safe cutover. These files are part of this assembly plan's implementation specification, not optional background. [contract-inventory.yaml](contract-inventory.yaml) binds all nine new schemas plus the changed commit request to exact producers and consumers; [contract-examples.json](contract-examples.json) contains structural positive/negative cases. No API/schema content is regenerated into runtime packages during plan.
++[commit-design.md](commit-design.md) specifies full application carriers/signatures, source selection, transaction/lock ordering, current evidence closure, retry/refusal flow, derivation/lifecycle semantics, HTTP statuses and the operator interface. [database-boundaries.md](database-boundaries.md) enumerates every existing table, new table/keys, role privileges, protected transaction binding, SQL policy template, bootstrap exceptions, migrations and safe cutover. These files are part of this assembly plan's implementation specification, not optional background. [contract-inventory.yaml](contract-inventory.yaml) binds all ten new schemas, including version 2 of the commit request, to exact producers and consumers and lists the request migration; [contract-examples.json](contract-examples.json) contains structural positive/negative cases. No API/schema content is regenerated into runtime packages during plan.
+ 
+ ## Per-step logic and checkpoints
+ 
+@@ -115,7 +119,7 @@ Wire CanonicalCommitCoordinator at every persistent acceptance caller. Existing
+ 
+ ### Step 3 — durable non-application and retry (S0004/S0005)
+ 
+-Add attempt identity unique constraints and canonical byte equality, safe 200 result replay, 409 key/payload mismatch, 202 authorized source referral, 409 stale basis with the current basis, and typed post-rollback refusal sink. Keep original temporal 422/409 semantics. Failure/referral persistence reacquires current authority, writes minimal failed decisions and one actionable referral atomically, and cannot report a referral if that transaction fails. Checkpoint: failures at each write leave zero success effects; two sessions yield one winner; duplicate key/payload returns the original IDs without duplicate events; revoked replay denies; the same refused proposal under two different keys creates one task with separate attempt attribution; each code in the refusal table produces its stated status and referral outcome; each closure row is observed.
++Add attempt identity unique constraints and canonical byte equality, safe 200 result replay, 409 key/payload mismatch, 202 authorized source referral, 409 stale basis with the current basis, and typed post-rollback refusal sink. Keep original temporal 422/409 semantics. Failure/referral persistence reacquires current authority, writes minimal failed decisions and one actionable referral atomically, and cannot report a referral if that transaction fails. Checkpoint: failures at each write leave zero success effects; two sessions yield one winner; duplicate key/payload returns the original IDs without duplicate events; revoked replay denies; the same refused proposal under two different keys creates one task with separate attempt attribution; each code in the refusal table produces its stated status and referral outcome; each closure row is observed; when the response is dropped after the database commit, resending the same request returns the original IDs with no second effect, even though the expected revision is now stale.
+ 
+ ### Step 4 — events, dependencies and lifecycle (S0006–S0008)
+ 
+@@ -129,7 +133,7 @@ Install 0022 only after adapters are compatible; use the complete inventory and
+ 
+ ### Step 6 — delivery and receiving obligations (S0010)
+ 
+-Adopt schemas through the F0011 source manifest and generated snapshots/offline bundles. Refresh the consumer map and shared Python JSON Schema/generated Pydantic/AJV cases; run all changed API/service fast tests plus existing compatible suites, real PostgreSQL migration/security/integration proofs and >=80% changed executable-line coverage. No runtime proof is claimed by plan. Before feature G0 require fresh plan-review and Architect hint/blast receiving checks from F0010. Feature G0 must verify actual files/migration head/role inventory and amend this plan explicitly if they changed; never silently substitute schemas/authority rules.
++Adopt schemas through the F0011 source manifest and generated snapshots/offline bundles, following `request_v2_migration` in contract-inventory.yaml as one change. Prove that the version 1 source still has its released digest. Refresh the consumer map and shared Python JSON Schema/generated Pydantic/AJV cases; run all changed API/service fast tests plus existing compatible suites, real PostgreSQL migration/security/integration proofs and >=80% changed executable-line coverage. No runtime proof is claimed by plan. Before feature G0 require fresh plan-review and Architect hint/blast receiving checks from F0010. Feature G0 must verify actual files/migration head/role inventory and amend this plan explicitly if they changed; never silently substitute schemas/authority rules.
+ 
+ ## Mutation traceability
+ 
+@@ -158,12 +162,12 @@ Every range below expands to the seven separately numbered criteria in that exac
+ | S0002 | 2 / test_f0018_commits.py | conjunctive grants; complete source closure; later-evidence restriction; exact revisions/admission; mid-operation revocation; no confidence/mood/completeness authority; full audit atomicity |
+ | S0003 | 2 / test_f0018_commits.py | no auto acceptance; separate actor allow; reviewed action/content binding; missing-answer temporal metadata; review replay/reservation; approved policy before referral resolution; reviewer/acceptor attribution |
+ | S0004 | 3 / test_f0018_commits.py | persisted temporal code; durable no-rule/conflict task; every row of the refusal table; task dedup across keys and generations; current disclosure; sink-failure zero success; append-only losing-attempt audit |
+-| S0005 | 3 / test_f0018_commits.py | failure at every write; replay and mismatched bytes; revoked replay; two-session one winner; kind/member/remainder matrix; actual-role immutability; four timestamps/read-your-write |
++| S0005 | 3 / test_f0018_commits.py | failure at every write; replay, dropped response after commit, and mismatched bytes; revoked replay; two-session one winner; kind/member/remainder matrix; actual-role immutability; four timestamps/read-your-write |
+ | S0006 | 4 / test_f0018_delivery.py | atomic producer event; kill before effect; kill after effect; failed consumer durability; reserved AGE IDs only; rebuild/current grants; actual worker scope/log hygiene |
+ | S0007 | 4 / test_f0018_dependencies_lifecycle.py | exact V1/rule links; missing/foreign/cycle; all-input current read; rollback/no duplicate; F0065 contract hook; no absent producer/backfill; V2 leaves V1 links/no learning |
+ | S0008 | 4 / test_f0018_dependencies_lifecycle.py | four-type substitution; withdrawal/revocation distinction; content-free identity tombstone; event atomicity/retry; current dependent refusal; operator denial by missing, expired and wrong-command capability; F0026 hook without purge/restore claim |
+ | S0009 | 5a–5c / test_f0018_runtime_roles.py + test_f0018_migration.py + neuron test_f0018_worker_scope.py | role flags for API, worker, issuer, operator and provisioner; trigger enforcement; exhaustive table inventory; every-table two tenants/two KBs; context/pool reuse and worker tenant switch; bounded bootstrap and dispatch; preflight/preserved IDs/unsafe rollback |
+-| S0010 | 6 / shared contract harness + all F0018 proof files | F0011 consumers/conformance; observed GL example; all shipped semantic negatives; PostgreSQL failure matrix; legacy no-fabrication/cutover; all-AC signoff/coverage; holdout/plan-review/hint-blast receiving obligations |
++| S0010 | 6 / shared contract harness + all F0018 proof files | F0011 consumers/conformance, including both request versions and the unchanged version 1 digest; observed GL example; all shipped semantic negatives; PostgreSQL failure matrix; legacy no-fabrication/cutover; all-AC signoff/coverage; holdout/plan-review/hint-blast receiving obligations |
+ 
+ ## Verification commands and owners
+ 
+@@ -183,7 +187,7 @@ Feature G0 confirms these commands match then-current workspace markers/database
+ 
+ - R1: idempotency_key is present in the shipped request carrier, but no durable equality/reservation exists in the current temporal service. S0005 therefore adds a coordinator store instead of assuming it already works.
+ - R2: the current worker only marks processed_at. S0006 adds the smallest functional identifier-receipt consumer and separate acknowledgements; it does not claim AGE/vector projection delivery.
+-- R3: existing strict request schema says positive evidence minItems=1; the shipped reviewed retraction intentionally uses empty positive evidence. The schema now accepts an empty array structurally and delegates reason-aware nonempty/lineage enforcement to the preserved ADR-0083 path. This makes the description match the approved S0003/S0005 behavior rather than broadening authority.
++- R3: existing strict request schema says positive evidence minItems=1; the shipped reviewed retraction intentionally uses empty positive evidence. Version 2 of the request schema accepts an empty array structurally and delegates reason-aware nonempty/lineage enforcement to the preserved ADR-0083 path. This makes the description match the approved S0003/S0005 behavior rather than broadening authority.
+ - R4: preserving legacy read/history shape does not allow unattended legacy writes without source authority. Structurally old bodies are routed to review after authorization and require an explicit refreshed basis/key to accept; no metadata is guessed.
+ - R5: derived assessment creation/interaction and F0065 H1–H3 rework remain its separate plan. The exact-version ResultRef/permission hook is supplied here; absent assessment producers fail explicitly.
+ - R6: no pre-existing F0018 assembly plan exists. All existing accepted temporal/review/authority ADRs remain in force; new ADR-0086 stays Proposed until its proof and separate acceptance.
+@@ -198,7 +202,9 @@ Feature G0 confirms these commands match then-current workspace markers/database
+ - R15 (ARCH-006): withdrawal never affects reads, as ADR-0083 D7 requires; it stops new acceptance.
+ - R16 (ARCH-007): threat-model inputs are recorded in authorization-review.md, and independent Security review is a hard stop before 0022 code.
+ - R17 (ARCH-008): the proposed commit API has one 503 entry and lists the new 409/422 codes. The older duplicate `BadRequest` entry, which parsers already ignored, is removed.
+-- R18 (PR 96 CI, after approval): the plan had edited `brain-api.yaml` and `canonical-commit-request.schema.json` in place. Both are pinned F0011 sources, so the `contracts` gate refused the PR. They are restored, and the same approved changes now live in `commit-api-design.yaml` and `canonical-commit-request-design.schema.json`. In step 6 the feature action applies them, updates the pins in `scripts/contracts/sources.yaml` and regenerates the bundle in one change. The gate message asks for a new identity or version when a pinned schema changes; feature G0 decides between that and an in-place pin update.
++- R18 (PR 96 CI): contract changes stay out of the installed sources during planning. The `brain-api.yaml` changes live in `commit-api-design.yaml`. `brain-api.yaml` is an input to the generated bundle; the request schema is pinned by digest.
++- R19 (CR-001 of plan-review `2026-12-28-667ff1ed`): the changed request is the new contract `canonical-commit-request-v2`, not an edit of the released one. Version 1 never changes. The operation selects the version. This replaces the earlier option of updating the version 1 pin, and nothing about it is left to G0.
++- R20 (CR-002 of the same review): an uncertain commit is settled by deliberately resending the identical request with the same key. The earlier text named a lookup that no HTTP caller could perform.
+ 
+ ## Retrieval receipt and risks
+ 
+diff --git a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md
+index 531f5af..9c3fd3b 100644
+--- a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md
++++ b/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/worked-examples.md
+@@ -33,6 +33,8 @@ A temporal guard refuses a proposal with its shipped machine code. The attempt's
+ 
+ Boundary: an authentication/authorization denial cannot create a leaking evidence-bearing referral. An outbox/audit write failure cannot leave accepted fact rows. Matching successful retries return the original semantic IDs only after current access checks; a mismatched proposal under the same key is rejected. Two sessions with one expected revision yield one winner and one 409 loser. S0005.
+ 
++Dropped response: the commit lands but the connection fails before the 201 arrives. The caller resends the same request with the same key and gets 200 with the original IDs. The row counts do not change. Nothing resends it automatically. S0005.
++
+ ## EX-COMMIT-004 — Interrupted projection delivery
+ 
+ An accepted commit is readable from canonical storage while its outbox event is pending. Kill delivery before applying the effect, restart and converge; repeat the case with failure after applying the effect but before acknowledgement and converge without duplicate logical effects. Each consumer keeps its own durable acknowledgement. S0006.
+diff --git a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/canonical-commit-request-design.schema.json b/planning-mds/schemas/canonical-commit-request-v2.schema.json
+similarity index 80%
+rename from planning-mds/features/F0018-canonical-commit-service-and-action-authorization/canonical-commit-request-design.schema.json
+rename to planning-mds/schemas/canonical-commit-request-v2.schema.json
+index f24adfa..43ccf49 100644
+--- a/planning-mds/features/F0018-canonical-commit-service-and-action-authorization/canonical-commit-request-design.schema.json
++++ b/planning-mds/schemas/canonical-commit-request-v2.schema.json
+@@ -1,8 +1,8 @@
+ {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+-  "$id": "https://nebula.local/schemas/canonical-commit-request.schema.json",
+-  "title": "CanonicalCommitRequest",
+-  "description": "Proposal for one canonical fact commit (master blueprint section 109.2; F0001-S0005). F0008 design: exactly one of valid_from (legacy pilot slots) or temporal (identity-v1 slots) is present. F0018 design: optional basis carries expected revisions; service validation requires positive source evidence except the shipped reviewed-retraction path or an admitted derivation. Empty references do not confer authority. No runtime bundle is changed by plan.",
++  "$id": "https://nebula.local/schemas/canonical-commit-request-v2.schema.json",
++  "title": "CanonicalCommitRequestV2",
++  "description": "F0018 design: version 2 of the commit proposal. Accepts every valid version 1 body, plus an optional basis and an empty evidence_refs array. Exactly one of valid_from (legacy pilot slots) or temporal (identity-v1 slots) is present. Service validation still requires positive source evidence except on the shipped reviewed-retraction path or an admitted derivation; empty references confer no authority. The commitFact operation selects this version; version 1 stays published unchanged. Not installed by planning.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [

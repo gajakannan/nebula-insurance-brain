@@ -1,0 +1,133 @@
+148: ### Referral review item
+149: 
+150: Each referral creates one `review_item` of the new additive type `COMMIT_REFERRAL`, status `open`.
+151: 
+152: - **Anchor:** the item's required assertion is the cited assertion that caused the refusal. If several did, or none in particular did, use the lowest assertion UUID. The anchor is a display entry point and carries no precedence.
+153: - **Several assertions:** `commit_review_referral_assertion` lists every cited assertion and revision. The item's resource access depends on every source document, so a reviewer who cannot read one of them cannot read the item.
+154: - **No cited assertion:** for a reviewed retraction, use the assertion of the named review decision. For a derived result, use the lowest assertion in the evidence closure of its input versions. Any other empty-evidence proposal is already refused as `ASSERTION_INELIGIBLE`, so an anchor always exists.
+155: 
+156: ### Referral closure
+157: 
+158: `commit_referral_event` is append-only and is the authority on referral state.
+159: 
+160: | Trigger | Event | Referral | Review item |
+161: |---|---|---|---|
+162: | Referral created | `OPENED` | Open | `open` |
+163: | Reviewer submits ACCEPT | `ANNOTATED` | Stays open. ACCEPT records an opinion and grants nothing (Q2) | `decided` |
+164: | Reviewer submits CORRECT | `CLOSED_CORRECTED` | Closed. The corrected assertion is a new proposal | `decided` |
+165: | Reviewer submits REJECT | `CLOSED_REJECTED` | Closed. The same fingerprint opens no further task | `decided` |
+166: | Reviewer submits BLOCKED | `ANNOTATED` | Stays open | unchanged, as shipped |
+167: | Reviewer decided on an old assertion version | `ITEM_REPLACED` | Stays open and links the new item | new item, as shipped |
+168: | Coordinator accepts a proposal with the same fingerprint | `CLOSED_ACCEPTED` with commit ID, in the commit transaction | Closed | `stale` if not already `decided` |
+169: 
+170: A refusal after `CLOSED_ACCEPTED` opens a new generation, because circumstances changed after acceptance. Acceptance always needs a fresh evaluation against an active matching policy; no referral event or review decision substitutes for it. A REJECT on a `COMMIT_REFERRAL` item judges the proposal, not the evidence, so `resolve_review_decision` refuses it as a retraction basis with `review_decision_invalid`. A CORRECT keeps its shipped meaning. Review events are written in the same transaction as the decision.
+171: 
+172: ### Obtaining the commit basis
+173: 
+174: `canonical-commit-basis/v1` allows null for `context_key` and `expected_source_policy`. Null means "I expect none", so a caller can state that no policy or binding exists.
+175: 
+176: - **In-process callers** use `read_basis`, which runs the same authorization as `submit`, takes no commit locks and writes only the read audit.
+177: - **HTTP callers** submit with their expected values, or with nulls and an empty attestation list. If any differs from the server's current value, the response is 409 `source_basis_stale` with `current_basis` ([schema](../../schemas/canonical-commit-basis-problem-v1.schema.json)). Resubmit it with a new idempotency key. If nothing exists on the server either, evaluation continues and returns `source_authority_no_rule`. This needs no new endpoint and creates no referral.
+178: - **Disclosure:** `current_basis` holds identifiers and versions only, never rule content or source text. It is returned only after the caller passes every check that `submit` requires, including the `execute_canonical_commit` ceiling and READ on every cited source. All others get the existing 404.
+179: 
+180: | Field | Server source |
+181: |---|---|
+182: | `context_key` | latest `commit_context` binding for the slot |
+183: | `assertions` | current revision of each assertion behind `evidence_refs` |
+184: | `ontology_release_ref` | the KB's active ontology release selection |
+185: | `contract_bundle_sha256` | installed F0011 bundle digest |
+186: | `source_attestation_ids` | current attestations of the cited document versions for the context |
+187: | `expected_source_policy` | the active release for the applicability key covering the interval |
+188: 
+189: ### Durability
+190: 
+191: Failure in the post-rollback audit/referral transaction yields sanitized 503 and no claim that a referral was recorded. Failed-write audit is distinct from successful mutation audit.
+192: 
+193: **Uncertain commit.** After a 503, timeout or dropped connection, the caller may not know whether the commit landed. The caller settles it by deliberately resending the identical request with the same idempotency key under fresh authorization. No lookup endpoint exists or is needed; `read_attempt` stays an internal read for callers that already hold an attempt ID.
+194: 
+195: | State of the first request | Result of the resend |
+196: |---|---|
+197: | Committed | 200 with the original commit and version IDs after current disclosure checks; no second effect |
+198: | Still running | Waits on the reservation lock, then follows one of the other rows |
+199: | Never recorded | Evaluated as a first submission |
+200: | Recorded without acceptance | Re-evaluated under current authority; the new outcome is appended to the attempt |
+201: | Access since revoked | The existing non-disclosing 404 |
+202: 
+203: The coordinator resolves the attempt identity before it checks expected revisions or basis. Otherwise a commit that landed would make its own resend look stale. Nothing resends automatically: not the client library, a proxy, a job or a re-authentication flow. The caller uses a new key only after a definite answer that calls for a changed proposal, such as 409 `source_basis_stale`.
+204: 
+205: ## Derivation and lifecycle hooks
+206: 
+207: `DerivationRecorder.record` validates exact version/slot pairs, same owner, rule/version and authorized decision record, bounded cycle-safe closure (maximum depth 8, 256 references; exceeding either refuses `derivation_closure_refused`). The result must already exist in the same UoW and satisfy the registered ResultRef resolver. FACT_VERSION is supported; future ASSESSMENT resolvers are explicitly unsupported until F0065 supplies its producer. No dependency is created for an absent producer. Record links atomically with the exact accepted result, never infer them from current slot values. A canonical derived result must also pass an applicable source-authority rule for its authorized decision/derivation basis; no inference bypass is created.
+208: 
+209: `LifecycleRecorder` consumes the shipped lifecycle-event/v1 validator above the domain layer. Read and commit effects of each event are fixed in the table below. SOURCE_WITHDRAWN appends eligibility metadata, preserving content and canonical history. ACCESS_REVOKED updates/revokes the specified current grant through the existing authority lock/revision mechanism and records the event; it does not revoke other principals. AUTHORIZED_DELETION records identity-only tombstones and immediately denies affected source/dependency reads; stage records only RESTRICTION_APPLIED, never PURGED. Full physical purge/restore remains F0026. CANONICAL_RETRACTED is generated only from the shipped reviewed canonical-retraction path, with its exact version/change/decision refs. Lifecycle events, restrictions, audit, owning semantic mutation registry row and outbox are atomic. Only grant state/revision and delivery/lease state are mutable; lifecycle intent, tombstones and historical facts remain immutable.
+210: 
+211: | Event | Reads of existing facts and evidence | New commits |
+212: |---|---|---|
+213: | `SOURCE_WITHDRAWN` | **Unchanged** until a reviewed retraction, as accepted ADR-0083 D7 requires. Replaying an earlier accepted commit also still works | A proposal citing the withdrawn document version is referred with `source_withdrawn`. A reviewed retraction of a fact that rests on it is allowed |
+214: | `ACCESS_REVOKED` | Denied for the named principal's grant only | Denied for that principal |
+215: | `AUTHORIZED_DELETION` | Denied for every principal, for the target and any result that depends on it | Refused as non-disclosing 404 |
+216: | `CANONICAL_RETRACTED` | Original at earlier recorded time; retracted state afterwards | Unchanged shipped rules |
+217: 
+218: Withdrawal is therefore never an input to read hydration or to the access evaluator; only the coordinator's source evaluation reads it. The vocabulary has no event that undoes a withdrawal: a corrected source arrives as a new document version with its own attestation. Tombstone `target_kind` is the closed list `DOCUMENT_VERSION`, `CONTENT_ARTIFACT`, `ASSERTION`, `FACT_VERSION`.
+219: 
+220: ## Outbox delivery
+221: 
+222: `OutboxDeliveryService.run_once(consumer, generation, scope, limit=100)` selects pending deliveries with SKIP LOCKED and a fenced lease. Each immutable event has a unique `(event_id, consumer_id, consumer_version, generation)` delivery identity and an AGE source-commit UUID reserved at production. The built-in `canonical-identifiers/v1` receiver writes `projection_receipt` containing event/commit/generation/digest only. The caller obtains each `scope` from the dispatch function described in [database-boundaries.md](database-boundaries.md#worker-identity-and-cross-tenant-dispatch). In one scoped transaction, insert receipt with unique key, append delivery attempt, then acknowledge; failure rolls back both. A crash after effect but before local acknowledgement is replay-safe through the unique receipt. Cross-transaction external receivers must implement a durable inbox with the same key; none is enabled by F0018. Existing processed_at remains only the legacy consumer diagnostic; it cannot suppress a new consumer's pending event. Payload mismatches for the same receipt identity are refused, not overwritten. No canonical write occurs in a receiver. Rebuild creates a new explicit generation and replays immutable events; read-your-write always uses canonical reads. Metrics report oldest pending age/attempts/failures; no unapproved production lag budget is claimed.
+223: 
+224: ## HTTP and operator boundaries
+225: 
+226: The proposed API changes are in [commit-api-design.yaml](commit-api-design.yaml) and the new request contract is [canonical-commit-request-v2](../../schemas/canonical-commit-request-v2.schema.json); the installed contracts stay unchanged until the feature action. Only the existing `POST /facts/{factSlotId}/commits` changes; no new public endpoint. Requests add optional `basis`. Responses: 201 accepted (existing response), 200 entitled matching replay (same response), 202 authorized source-policy referral (`canonical-commit-outcome/v1`), existing 400/401/404/409/422 ProblemDetails (409 adds `source_basis_stale` and `idempotency_payload_mismatch`; 422 adds `derivation_closure_refused`), 503 durable-audit/storage unavailable. Denied resources remain 404; 403 is not a new disclosure path. Existing GET fact responses and review submission shapes stay compatible. Native legacy records keep IDs/read shape; legacy write bodies without an attested current basis get a non-applying referral after cutover. No silent legacy bypass or backfill.
+227: 
+228: Trusted operator CLI at proposed `brain_commits.operator_cli` has the seven subcommands listed below, each requiring a local schema-validated request file, an operator OIDC token file, trace and idempotency key. It verifies the token and resolves the principal through the issuer adapter, as the shipped ontology release CLI does. JSON output contains record IDs/status only; errors use stable sanitized codes. Actor, approval attribution and owner are server-derived from VerifiedOperatorContext; file-supplied audit fields cannot impersonate the operator. Synthetic persisted-record schemas include those server-owned fields for interchange/conformance; command inputs omit them and the serializer rejects supplied attribution. Exact request envelope is `{operation, idempotency_key, payload}` (operator-command/v1; receipt uses its `$defs/receipt`) with operator-owned audit members removed from payload according to contract-inventory.yaml. No administration UI, automatic policy activation or new end-user grant.
+229: 
+230: ### Request contract version
+231: 
+232: F0011 does not allow a released identity to accept different payloads: "changed acceptance needs a new identity and explicit version selector". The changed request is therefore a new contract.
+233: 
+234: | | Version 1 | Version 2 |
+235: |---|---|---|
+236: | Identity | `canonical-commit-request.schema.json` | `canonical-commit-request-v2.schema.json` |
+237: | Status | Published; bytes, `$id` and digest never change | New in F0018 |
+238: | `basis` | Refused as an unknown property | Optional |
+239: | `evidence_refs` | At least one | May be empty; the service still enforces evidence by reason |
+240: 
+241: - **Selector:** the operation selects the version. `commitFact` in brain-api 0.9.0 validates against version 2 only. There is no marker in the body, no inspection of the payload to choose a version and no fallback to version 1. Version 1 is reachable only through an explicit `ContractRef`, for conformance tests.
+242: - **Existing callers:** version 2 accepts every valid version 1 body, so no caller changes its request format. Behavior does change at cutover: a body without `basis` is authorized and then referred to review instead of being accepted.
+243: - **Keys used before cutover:** no attempt record exists for them and none is backfilled. A resend after cutover is evaluated as a new proposal, so operators settle uncertain commits before cutover.
+244: - **Bundle digest:** installing version 2 changes `contract_bundle_sha256`. A basis built against the old digest gets 409 `source_basis_stale` with the current value.
+245: - **Later changes:** a request that is not a superset of version 2 needs another identity and a selector visible to the caller.
+246: 
+247: The exact files to change are in [contract-inventory.yaml](contract-inventory.yaml) under `request_v2_migration`.
+248: 
+249: ## Operator commands and capabilities
+250: 
+251: Every command needs exactly one capability on its exact tenant/KB. A capability may be narrowed further to one target ID.
+252: 
+253: | Command | Required capability | Record written | Event type |
+254: |---|---|---|---|
+255: | `release-policy` | `release_source_policy` | `source_authority_release` | `SOURCE_POLICY_RELEASED` |
+256: | `activate-policy` | `activate_source_policy` | `source_authority_selection` | `SOURCE_POLICY_ACTIVATED` |
+257: | `deactivate-policy` | `activate_source_policy` | `source_authority_selection` | `SOURCE_POLICY_DEACTIVATED` |
+258: | `attest-source` | `attest_source` | `source_attestation` | `SOURCE_ATTESTED` |
+259: | `revoke-attestation` | `revoke_attestation` | `source_attestation_event` | `SOURCE_ATTESTATION_REVOKED` |
+260: | `bind-context` | `bind_commit_context` | `commit_context` | `COMMIT_CONTEXT_BOUND` |
+261: | `record-lifecycle`, `SOURCE_WITHDRAWN` | `withdraw_source` | `lifecycle_record` | `LIFECYCLE_RECORDED` |
+262: | `record-lifecycle`, `ACCESS_REVOKED` | `revoke_access` | `lifecycle_record` | `LIFECYCLE_RECORDED` |
+263: | `record-lifecycle`, `AUTHORIZED_DELETION` | `record_deletion` | `lifecycle_record`, `source_tombstone` | `LIFECYCLE_RECORDED` |
+264: 
+265: `record-lifecycle` refuses `CANONICAL_RETRACTED`, which only the reviewed commit path produces. `execute_canonical_commit` is a commit ceiling, not an operator command. A replacing activation writes two selection rows and one `SOURCE_POLICY_ACTIVATED` event that references both.
+266: 
+267: **Command order:** verify the token; check and lock the capability; reserve the command key; write the record, audit, outbox event and receipt data in one transaction. A denied command writes only the failed authorization decision and never reserves a key.
+268: 
+269: **Command idempotency:** `operator_command` is unique on `(tenant, KB, actor, operation, idempotency_key)` and stores the canonical payload bytes and digest with the resulting `record_id` and `event_id`. The same key and bytes return the original receipt as `REPLAYED` after a fresh capability check. The same key with different bytes is refused with `idempotency_payload_mismatch` and changes nothing.
+270: 
+271: ## Capability provisioning
+272: 
+273: `scripts/ops/provision_capability.py` has `grant`, `revoke` and `list`. It follows the shipped `scripts/dev/provision_delegation.py` pattern: OS access plus a dedicated credential is the trusted control, and there is no web endpoint, implied role or automatic renewal.
+274: 
+275: - **Credential:** `BRAIN_PROVISIONER_DATABASE_URL` for the login role `brain_provisioner`. That role can only execute the three provisioning functions; it has no table privileges. The credential is never present in API, worker or operator CLI configuration.
+276: - **Grant inputs:** principal, tenant, KB, action, optional target ID, expiry, provisioning operator and approval reference. Expiry is mandatory and must be in the future. The function refuses an unknown or inactive principal, a KB outside the tenant, an unknown action, and `execute_canonical_commit` for a principal provisioned for extraction.
+277: - **Audit:** each change bumps the capability revision and appends an `operator_capability_event` in the same transaction. The provisioning operator is recorded as asserted by the credential holder, not as a verified identity.
+278: - **Revocation:** takes effect at the next capability check. Commits and commands lock the capability row until they finish, so none can succeed after the revocation commits.
+279: - **First use:** after 0022, DevOps grants `execute_canonical_commit` to the designated commit service principal and the operator actions to the named operator, each with Security's approval reference. Until then every commit is denied, which is the intended default.
+280: - **Owners:** Backend builds the functions and tool, DevOps runs it, Security approves each grant.
