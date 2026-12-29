@@ -111,6 +111,9 @@ bindings:
     - engine/tests/fixtures/temporal/harness.py
     - engine/tests/integration/test_temporal_v1_commit.py
     - engine/tests/integration/test_temporal_concurrency.py
+    # As-built F0018 feature run 2026-12-28-90eafada (G7).
+    - engine/tests/integration/test_bitemporal_commit.py
+    - engine/tests/integration/test_commit_concurrency.py
 - id: capability:credential-verification-and-principal-resolution
   paths:
     backend:
@@ -120,6 +123,9 @@ bindings:
     - engine/packages/brain-persistence/src/brain_persistence/identity.py
     infra:
     - config/authx-identity-profile.yaml
+    tests:
+    # As-built F0018 feature run 2026-12-28-90eafada (G7).
+    - engine/tests/security/test_authx_principals.py
 - id: capability:authorization-enforcement
   paths:
     backend:
@@ -128,10 +134,17 @@ bindings:
     - engine/packages/brain-domain/src/brain_domain/authx.py
     infra:
     - planning-mds/security/policies/**
+    tests:
+    # As-built F0018 feature run 2026-12-28-90eafada (G7).
+    - engine/tests/security/conftest.py
+    - engine/tests/security/test_authx_consumers.py
+    - engine/tests/security/test_authx_restrictions.py
 - id: capability:backup-and-restore
   paths:
     infra:
     - scripts/ops/**
     - docker/content-integrity-runbook.md
+    # As-built F0018 feature run 2026-12-28-90eafada (G7).
+    - scripts/dev/seed_restore_drill_fixture.py
     tests:
     - engine/tests/integration/test_content_restore_v2.py

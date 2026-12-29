@@ -69,10 +69,15 @@ node_bindings:
         - engine/packages/brain-security/src/brain_security/evaluation.py
       infra:
         - planning-mds/security/policies/**
+      tests:
+        - engine/tests/security/conftest.py
+        - engine/tests/security/test_authx_consumers.py
+        - engine/tests/security/test_authx_restrictions.py
   - id: capability:backup-and-restore
     paths:
       infra:
         - docker/content-integrity-runbook.md
+        - scripts/dev/seed_restore_drill_fixture.py
         - scripts/ops/**
       tests:
         - engine/tests/integration/test_content_restore_v2.py
@@ -93,6 +98,8 @@ node_bindings:
         - engine/packages/brain-temporal/tests/test_contract_examples.py
         - engine/packages/brain-temporal/tests/test_temporal_service.py
         - engine/tests/fixtures/temporal/harness.py
+        - engine/tests/integration/test_bitemporal_commit.py
+        - engine/tests/integration/test_commit_concurrency.py
         - engine/tests/integration/test_temporal_concurrency.py
         - engine/tests/integration/test_temporal_v1_commit.py
   - id: capability:bounded-delegation
@@ -101,6 +108,8 @@ node_bindings:
         - engine/packages/brain-security/src/brain_security/delegation.py
       infra:
         - scripts/dev/provision_delegation.py
+      tests:
+        - engine/tests/security/test_authx_delegation.py
   - id: capability:browser-session-bff
     paths:
       backend:
@@ -181,11 +190,29 @@ node_bindings:
     paths:
       architecture:
         - planning-mds/architecture/decisions/ADR-0086-authorized-canonical-orchestration-and-runtime-isolation.md
-        - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      backend:
+        - engine/apps/api/src/brain_api/contract_guards.py
+        - engine/apps/api/src/brain_api/routes/facts.py
+        - engine/packages/brain-commits/src/brain_commits/__init__.py
+        - engine/packages/brain-commits/src/brain_commits/coordinator.py
+        - engine/packages/brain-commits/src/brain_commits/ports.py
+        - engine/packages/brain-domain/src/brain_domain/commits.py
+        - engine/packages/brain-persistence/src/brain_persistence/commit_models.py
+        - engine/packages/brain-persistence/src/brain_persistence/commit_runtime.py
+        - engine/packages/brain-persistence/src/brain_persistence/commits.py
       schemas:
         - planning-mds/schemas/canonical-commit-basis-problem-v1.schema.json
         - planning-mds/schemas/canonical-commit-basis-v1.schema.json
         - planning-mds/schemas/canonical-commit-outcome-v1.schema.json
+        - planning-mds/schemas/canonical-commit-request-v2.schema.json
+      tests:
+        - engine/benchmarks/f0018_commit_measurements.py
+        - engine/packages/brain-commits/tests/test_coordinator.py
+        - engine/packages/brain-testing/src/brain_testing/commits.py
+        - engine/tests/fixtures/commits/__init__.py
+        - engine/tests/fixtures/commits/harness.py
+        - engine/tests/integration/test_f0018_commits.py
+        - engine/tests/integration/test_f0018_source_statements.py
   - id: capability:change-history-reader
     paths:
       architecture:
@@ -222,8 +249,15 @@ node_bindings:
     paths:
       architecture:
         - planning-mds/api/brain-commit-events.yaml
+      backend:
+        - engine/apps/worker/src/brain_worker/outbox_projector.py
+        - engine/packages/brain-commits/src/brain_commits/delivery.py
+        - engine/packages/brain-persistence/src/brain_persistence/commit_delivery.py
       schemas:
         - planning-mds/schemas/semantic-commit-event-v1.schema.json
+      tests:
+        - engine/tests/integration/test_f0018_delivery.py
+        - engine/tests/integration/test_outbox_replay.py
   - id: capability:credential-rejection-throttle
     paths:
       backend:
@@ -239,6 +273,8 @@ node_bindings:
         - engine/packages/brain-security/src/brain_security/verification.py
       infra:
         - config/authx-identity-profile.yaml
+      tests:
+        - engine/tests/security/test_authx_principals.py
   - id: capability:cross-language-contract-validation
     paths:
       architecture:
@@ -308,6 +344,9 @@ node_bindings:
         - engine/packages/brain-persistence/src/brain_persistence/grants.py
       infra:
         - scripts/dev/revoke_membership.py
+      tests:
+        - engine/tests/security/test_authx_scope.py
+        - engine/tests/security/test_revocation_propagation.py
   - id: capability:document-date-provenance
     paths:
       backend:
@@ -394,6 +433,7 @@ node_bindings:
       tests:
         - engine/packages/brain-security/tests/test_execution.py
         - engine/packages/brain-security/tests/test_payload_reads.py
+        - engine/tests/security/test_authx_audit.py
   - id: capability:evidence-review-round-trip
     paths:
       backend:
@@ -405,8 +445,12 @@ node_bindings:
         - engine/packages/brain-review/tests/**
   - id: capability:exact-derivation-dependencies
     paths:
+      backend:
+        - engine/packages/brain-commits/src/brain_commits/derivations.py
       schemas:
         - planning-mds/schemas/derivation-dependencies-v1.schema.json
+      tests:
+        - engine/tests/integration/test_f0018_dependencies_lifecycle.py
   - id: capability:factslot-identity-resolution
     paths:
       architecture:
@@ -514,8 +558,12 @@ node_bindings:
         - engine/packages/brain-domain/tests/test_lifecycle.py
   - id: capability:lifecycle-tombstone-recording
     paths:
+      backend:
+        - engine/packages/brain-commits/src/brain_commits/lifecycle.py
       schemas:
         - planning-mds/schemas/lifecycle-record-v1.schema.json
+      tests:
+        - engine/tests/integration/test_f0018_dependencies_lifecycle.py
   - id: capability:local-dependency-stack
     paths:
       infra:
@@ -703,6 +751,7 @@ node_bindings:
   - id: capability:postgresql-persistence-contract
     paths:
       backend:
+        - engine/packages/brain-persistence/src/brain_persistence/base.py
         - engine/tests/integration/test_persistence_contract.py
   - id: capability:project-check-ci-enforcement
     paths:
@@ -753,6 +802,7 @@ node_bindings:
       backend:
         - engine/apps/api/src/brain_api/routes/reviews.py
         - engine/apps/api/src/brain_api/schemas/review.py
+        - engine/packages/brain-domain/src/brain_domain/review.py
         - engine/packages/brain-persistence/src/brain_persistence/provenance_models.py
         - engine/packages/brain-persistence/src/brain_persistence/repositories.py
         - engine/packages/brain-review/src/brain_review/decisions.py
@@ -775,8 +825,26 @@ node_bindings:
         - engine/packages/brain-testing/src/brain_testing/fixtures.py
   - id: capability:runtime-row-isolation
     paths:
-      architecture:
-        - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
+      ai:
+        - neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py
+        - neuron/packages/brain-ingestion/src/brain_ingestion/integrity_sweep.py
+        - neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py
+      backend:
+        - engine/apps/worker/src/brain_worker/identity.py
+        - engine/migrations/env.py
+        - engine/packages/brain-persistence/src/brain_persistence/guarded.py
+        - engine/packages/brain-persistence/src/brain_persistence/runtime_scope.py
+        - engine/packages/brain-security/src/brain_security/service_credentials.py
+      infra:
+        - docker/postgres/init/01-databases.sh
+        - docker/runtime-roles-runbook.md
+        - scripts/dev/enable_local_logins.py
+      tests:
+        - engine/packages/brain-security/tests/test_service_credentials.py
+        - engine/packages/brain-testing/src/brain_testing/runtime_roles.py
+        - engine/tests/integration/test_f0018_process_configuration.py
+        - engine/tests/security/test_f0018_runtime_roles.py
+        - neuron/tests/integration/test_f0018_worker_scope.py
   - id: capability:semantic-example-validation
     paths:
       examples:
@@ -824,12 +892,23 @@ node_bindings:
         - experience/scripts/check-bundle-budget.mjs
   - id: capability:source-authority-policy
     paths:
-      architecture:
-        - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-design.md
+      backend:
+        - engine/packages/brain-commits/src/brain_commits/commands.py
+        - engine/packages/brain-commits/src/brain_commits/operator_cli.py
+        - engine/packages/brain-commits/src/brain_commits/policy.py
+        - engine/packages/brain-persistence/src/brain_persistence/operator_capabilities.py
+        - engine/packages/brain-persistence/src/brain_persistence/operator_commands.py
+        - engine/packages/brain-persistence/src/brain_persistence/operator_runtime.py
+      infra:
+        - scripts/ops/provision_capability.py
       schemas:
         - planning-mds/schemas/operator-command-v1.schema.json
         - planning-mds/schemas/source-attestation-v1.schema.json
         - planning-mds/schemas/source-authority-policy-v1.schema.json
+      tests:
+        - engine/packages/brain-commits/tests/test_policy.py
+        - engine/packages/brain-commits/tests/test_window.py
+        - engine/tests/integration/test_f0018_operator.py
   - id: capability:spectral-retrieval-experiments
     paths:
       architecture:
@@ -870,6 +949,8 @@ node_bindings:
         - engine/packages/brain-persistence/src/brain_persistence/tenancy.py
       infra:
         - scripts/dev/reconcile_authx.py
+      tests:
+        - engine/tests/integration/test_authx_migration.py
   - id: capability:temporal-fact-resolution
     paths:
       architecture:
@@ -881,7 +962,6 @@ node_bindings:
       schemas:
         - planning-mds/schemas/fact-temporal-v1.schema.json
       tests:
-        - engine/apps/api/tests/test_facts_temporal_helpers.py
         - engine/tests/integration/test_temporal_reads.py
   - id: capability:typed-fact-answer
     paths:
@@ -1120,6 +1200,19 @@ node_bindings:
     paths:
       backend:
         - engine/migrations/versions/0020_f0014_document_profiles.py
+  - id: migration:f0018-commit-governance
+    paths:
+      backend:
+        - engine/migrations/versions/0021_f0018_commit_governance.py
+      tests:
+        - engine/tests/integration/test_f0018_migration.py
+  - id: migration:f0018-runtime-isolation
+    paths:
+      backend:
+        - engine/migrations/versions/0022_f0018_guard_functions.sql
+        - engine/migrations/versions/0022_f0018_runtime_isolation.py
+      tests:
+        - engine/tests/integration/test_f0018_migration.py
   - id: migration:f0021-browser-sessions
     paths:
       backend:

@@ -16,19 +16,20 @@ import pytest
 from brain_domain.principal import PrincipalKind
 from cryptography.hazmat.primitives.asymmetric import rsa
 from jsonschema import Draft202012Validator, FormatChecker
-from sqlalchemy import event, text
+from sqlalchemy import text
 
 from .conftest import (
     FailOn,
     bearer,
     decisions_for,
+    governed,
+    instrumented,
     make_token,
     seed_content_artifact,
     seed_fact_slot,
     seed_grant,
     seed_principal,
     seed_review_item_in_batch,
-    sync_engine_of,
 )
 
 SCHEMA = json.loads(
@@ -123,14 +124,18 @@ async def test_allowed_and_denied_calls_leave_matching_non_secret_audit(
     await check(await client.get(f"/content/{artifact}", headers=reviewer_h), artifact, False)
     await check(
         await client.post(
-            f"/facts/{slot}/commits", headers=service_h, json={**PROPOSAL, "idempotency_key": "a1"}
+            f"/facts/{slot}/commits",
+            headers=service_h,
+            json=await governed(client, service, slot, PROPOSAL, key="a1-commit"),
         ),
         slot,
         True,
     )
     await check(
         await client.post(
-            f"/facts/{slot}/commits", headers=reviewer_h, json={**PROPOSAL, "idempotency_key": "a2"}
+            f"/facts/{slot}/commits",
+            headers=reviewer_h,
+            json=await governed(client, reviewer, slot, PROPOSAL, key="a2-commit"),
         ),
         slot,
         False,
@@ -177,17 +182,16 @@ async def test_audit_persistence_failure_never_yields_an_unaudited_success(
     _t, _kb, service, reviewer, artifact, slot, item, batch = await _world(client)
     service_h = bearer(rsa_key, await _subject(client, service))
     reviewer_h = bearer(rsa_key, await _subject(client, reviewer))
-    hook = FailOn("insert into audit_event")
-    engine = sync_engine_of(client.session_factory)
-    event.listen(engine, "before_cursor_execute", hook)
-    try:
+    commit_body = await governed(client, service, slot, PROPOSAL, key="fail-audit")
+    hook = FailOn("select * from brain_guard.append_decision")
+    with instrumented(client, hook):
         if consumer == "content":
             response = await client.get(f"/content/{artifact}/files/source.pdf", headers=service_h)
         elif consumer == "commit":
             response = await client.post(
                 f"/facts/{slot}/commits",
                 headers=service_h,
-                json={**PROPOSAL, "idempotency_key": "fail-audit"},
+                json=commit_body,
             )
         else:
             response = await client.post(
@@ -199,8 +203,6 @@ async def test_audit_persistence_failure_never_yields_an_unaudited_success(
                     ]
                 },
             )
-    finally:
-        event.remove(engine, "before_cursor_execute", hook)
     assert response.status_code == 503
     assert response.json() == {**response.json(), "code": "unavailable", "detail": None}
     assert b"PDF" not in response.content

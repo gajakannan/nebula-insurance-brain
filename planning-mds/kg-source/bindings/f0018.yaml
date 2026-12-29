@@ -1,37 +1,114 @@
-# Planning artifacts only. Proposed runtime paths stay in the assembly plan until implemented.
+# F0018 bindings. As-built code bound by the Architect at feature G7 (run 2026-12-28-90eafada, base e85b165).
+# Literal code paths: wildcards resolve only against git-tracked files. Feature-folder documents are not bound here;
+# the feature shard's path covers them across the G8 archive move. Shared files keep their earlier bindings as well.
 node_bindings:
 - id: capability:source-authority-policy
   paths:
-    architecture:
-    - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-design.md
     schemas:
     - planning-mds/schemas/source-authority-policy-v1.schema.json
     - planning-mds/schemas/source-attestation-v1.schema.json
     - planning-mds/schemas/operator-command-v1.schema.json
+    backend:
+    - engine/packages/brain-commits/src/brain_commits/policy.py
+    - engine/packages/brain-commits/src/brain_commits/commands.py
+    - engine/packages/brain-commits/src/brain_commits/operator_cli.py
+    - engine/packages/brain-persistence/src/brain_persistence/operator_capabilities.py
+    - engine/packages/brain-persistence/src/brain_persistence/operator_commands.py
+    - engine/packages/brain-persistence/src/brain_persistence/operator_runtime.py
+    infra:
+    - scripts/ops/provision_capability.py
+    tests:
+    - engine/packages/brain-commits/tests/test_policy.py
+    - engine/packages/brain-commits/tests/test_window.py
+    - engine/tests/integration/test_f0018_operator.py
 - id: capability:canonical-commit-orchestration
   paths:
     architecture:
-    - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
     - planning-mds/architecture/decisions/ADR-0086-authorized-canonical-orchestration-and-runtime-isolation.md
     schemas:
     - planning-mds/schemas/canonical-commit-basis-v1.schema.json
     - planning-mds/schemas/canonical-commit-basis-problem-v1.schema.json
     - planning-mds/schemas/canonical-commit-outcome-v1.schema.json
+    - planning-mds/schemas/canonical-commit-request-v2.schema.json
+    backend:
+    - engine/packages/brain-commits/src/brain_commits/__init__.py
+    - engine/packages/brain-commits/src/brain_commits/coordinator.py
+    - engine/packages/brain-commits/src/brain_commits/ports.py
+    - engine/packages/brain-domain/src/brain_domain/commits.py
+    - engine/packages/brain-persistence/src/brain_persistence/commits.py
+    - engine/packages/brain-persistence/src/brain_persistence/commit_runtime.py
+    - engine/packages/brain-persistence/src/brain_persistence/commit_models.py
+    - engine/apps/api/src/brain_api/routes/facts.py
+    - engine/apps/api/src/brain_api/contract_guards.py
+    tests:
+    - engine/packages/brain-commits/tests/test_coordinator.py
+    - engine/tests/integration/test_f0018_commits.py
+    - engine/tests/integration/test_f0018_source_statements.py
+    - engine/tests/fixtures/commits/__init__.py
+    - engine/tests/fixtures/commits/harness.py
+    - engine/packages/brain-testing/src/brain_testing/commits.py
+    - engine/benchmarks/f0018_commit_measurements.py
 - id: capability:consumer-outbox-delivery
   paths:
     architecture:
     - planning-mds/api/brain-commit-events.yaml
     schemas:
     - planning-mds/schemas/semantic-commit-event-v1.schema.json
+    backend:
+    - engine/packages/brain-commits/src/brain_commits/delivery.py
+    - engine/packages/brain-persistence/src/brain_persistence/commit_delivery.py
+    - engine/apps/worker/src/brain_worker/outbox_projector.py
+    tests:
+    - engine/tests/integration/test_f0018_delivery.py
+    - engine/tests/integration/test_outbox_replay.py
 - id: capability:exact-derivation-dependencies
   paths:
     schemas:
     - planning-mds/schemas/derivation-dependencies-v1.schema.json
+    backend:
+    - engine/packages/brain-commits/src/brain_commits/derivations.py
+    tests:
+    - engine/tests/integration/test_f0018_dependencies_lifecycle.py
 - id: capability:lifecycle-tombstone-recording
   paths:
     schemas:
     - planning-mds/schemas/lifecycle-record-v1.schema.json
+    backend:
+    - engine/packages/brain-commits/src/brain_commits/lifecycle.py
+    tests:
+    - engine/tests/integration/test_f0018_dependencies_lifecycle.py
 - id: capability:runtime-row-isolation
   paths:
-    architecture:
-    - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
+    backend:
+    - engine/packages/brain-persistence/src/brain_persistence/runtime_scope.py
+    - engine/packages/brain-persistence/src/brain_persistence/guarded.py
+    - engine/packages/brain-security/src/brain_security/service_credentials.py
+    - engine/apps/worker/src/brain_worker/identity.py
+    - engine/migrations/env.py
+    ai:
+    - neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py
+    - neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py
+    - neuron/packages/brain-ingestion/src/brain_ingestion/integrity_sweep.py
+    infra:
+    - docker/runtime-roles-runbook.md
+    - docker/postgres/init/01-databases.sh
+    - scripts/dev/enable_local_logins.py
+    tests:
+    - engine/tests/security/test_f0018_runtime_roles.py
+    - engine/tests/integration/test_f0018_process_configuration.py
+    - engine/packages/brain-security/tests/test_service_credentials.py
+    - engine/packages/brain-testing/src/brain_testing/runtime_roles.py
+    - neuron/tests/integration/test_f0018_worker_scope.py
+- id: migration:f0018-commit-governance
+  paths:
+    backend:
+    - engine/migrations/versions/0021_f0018_commit_governance.py
+    tests:
+    - engine/tests/integration/test_f0018_migration.py
+- id: migration:f0018-runtime-isolation
+  paths:
+    backend:
+    - engine/migrations/versions/0022_f0018_runtime_isolation.py
+    - engine/migrations/versions/0022_f0018_guard_functions.sql
+    tests:
+    - engine/tests/integration/test_f0018_migration.py

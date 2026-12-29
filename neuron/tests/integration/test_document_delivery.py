@@ -326,19 +326,9 @@ def test_table_geometry_and_ambiguous_unlocated_cells() -> None:
 
 def _engine_schema(engine: Engine) -> None:
     from brain_persistence import models  # noqa: F401
-    from brain_persistence.base import Base
+    from brain_persistence.base import Base, sqlite_test_tables
 
-    # PostgreSQL-specific canonical tables are intentionally outside this importer.
-    excluded = {
-        "fact_slot",
-        "fact_slot_qualifier",
-        "canonical_fact_version",
-        "canonical_fact_change",
-        "outbox_event",
-    }
-    Base.metadata.create_all(
-        engine, tables=[t for t in Base.metadata.sorted_tables if t.name not in excluded]
-    )
+    Base.metadata.create_all(engine, tables=sqlite_test_tables())
 
 
 def test_job_authorization_reloads_revocations_and_audits_denials(tmp_path: Path) -> None:

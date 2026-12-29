@@ -64,11 +64,12 @@ async def test_normalized_contract_failure_leaves_no_business_write(world, monke
 
     w = world
     slot = await w.slot()
+    body = await w.prepared(slot, w.body(money("1000000.00"), start=bound("2026-06-01T05:00:00Z")))
     before = w.counts()
     outbox_before = w.scalar("SELECT count(*) FROM outbox_event")
     changes_before = w.scalar("SELECT count(*) FROM canonical_fact_change")
     monkeypatch.setattr(answers if boundary == "answer" else commit, "validate_contract", _fail)
-    response = await w.commit_v1(slot, money("1000000.00"), start=bound("2026-06-01T05:00:00Z"))
+    response = await w.post(slot, body)
     assert response.status_code == 500
     assert response.json()["code"] == "contract_invariant_failed"
     assert w.counts() == before
@@ -84,11 +85,12 @@ async def test_serialized_commit_guard_failure_rolls_back_effects_before_outer_c
 
     w = world
     slot = await w.slot()
+    body = await w.prepared(slot, w.body(money("1"), start=bound("2026-06-01T05:00:00Z")))
     before = w.counts()
     outbox_before = w.scalar("SELECT count(*) FROM outbox_event")
     changes_before = w.scalar("SELECT count(*) FROM canonical_fact_change")
     monkeypatch.setattr(facts, "guard_commit_response", _fail)
-    response = await w.commit_v1(slot, money("1"), start=bound("2026-06-01T05:00:00Z"))
+    response = await w.post(slot, body)
     assert response.status_code == 500
     assert response.json()["code"] == "contract_invariant_failed"
     assert w.counts() == before
@@ -261,13 +263,14 @@ async def test_commit_response_model_mismatch_is_invariant_failure_and_rolls_bac
 
     w = world
     slot = await w.slot()
+    body = await w.prepared(slot, w.body(money("1"), start=bound("2026-06-01T05:00:00Z")))
     before = w.counts()
     outbox_before = w.scalar("SELECT count(*) FROM outbox_event")
     changes_before = w.scalar("SELECT count(*) FROM canonical_fact_change")
     guard_calls = []
     monkeypatch.setattr(facts.CommitResponseOut, "from_domain", _model_mismatch)
     monkeypatch.setattr(facts, "guard_commit_response", lambda *a, **k: guard_calls.append(1))
-    response = await w.commit_v1(slot, money("1"), start=bound("2026-06-01T05:00:00Z"))
+    response = await w.post(slot, body)
     assert response.status_code == 500
     assert response.json()["code"] == "contract_invariant_failed"
     assert "could not represent" not in response.text

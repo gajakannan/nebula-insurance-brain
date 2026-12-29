@@ -1,0 +1,101 @@
+=== generate
+{"status": "pass", "artifacts": 170, "bundle_digest": "feb1fd49a4d8fe60b09f3ce9ccd4039124c56cd2c585e9c6ac79967d5f1d4fe9"}
+=== releases
+  "errors": [],
+  "release_ref": "ontrel:sha256-ca676e33bcae4e6654dd53c2a19ad09d748e8e6a710c61e83f631a1386cfe4bd",
+  "status": "pass"
+}
+insurance-gl 0
+{
+  "command": "compile --check",
+  "errors": [],
+  "release_ref": "ontrel:sha256-a9c4dbba7f80338d2023eebce0b36d24bcd1daa113eefc6884686551f14a81f1",
+  "status": "pass"
+}
+insurance-documents 0
+=== node
+  duration_ms: 407.122308
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1006.540355
+=== ajv
+$ node scripts/contracts/check.mjs --cases ../scripts/contracts/cases.json --output ../artifacts/contracts/ajv-results.json
+{"consumer":"ajv","total":663,"failed":0,"bundle_digest":"feb1fd49a4d8fe60b09f3ce9ccd4039124c56cd2c585e9c6ac79967d5f1d4fe9"}
+=== join
+{"status": "pass", "bundle_digest": "feb1fd49a4d8fe60b09f3ce9ccd4039124c56cd2c585e9c6ac79967d5f1d4fe9", "total_cases": 663, "total_results": 1989, "mismatches": [], "versions": {"python": {"python": "3.14.4", "jsonschema": "4.26.0", "pydantic": "2.13.5"}, "javascript": {"node": "22.23.1", "ajv": "8.20.0", "ajv_formats": "3.0.1", "jsonc_parser": "3.3.1"}}, "behavior_coverage": {"source_conditionals": 40, "behavior_entries": 85, "conditional_witnesses_executed": 139, "validation_keywords": ["additionalProperties", "allOf", "anyOf", "const", "contains", "else", "enum", "exclusiveMinimum", "format", "if", "items", "maxContains", "maxItems", "maxLength", "maxProperties", "maximum", "minContains", "minItems", "minLength", "minimum", "not", "oneOf", "pattern", "properties", "propertyNames", "required", "then", "type", "uniqueItems"], "formats": ["date", "date-time", "uri-reference", "uuid"]}}
+=== unit
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 27%]
+........................................................................ [ 37%]
+........................................................................ [ 46%]
+........................................................................ [ 55%]
+........................................................................ [ 65%]
+........................................................................ [ 74%]
+........................................................................ [ 83%]
+........................................................................ [ 92%]
+.......................................................                  [100%]
+775 passed in 38.82s
+=== smoke
+
+* Getting build dependencies for wheel...
+* Building wheel...
+warning: build_py: byte-compiling is disabled, skipping.
+
+warning: install_lib: byte-compiling is disabled, skipping.
+
+* Getting build dependencies for sdist...
+* Building sdist...
+warning: sdist: standard file not found: should have one of README, README.rst, README.txt, README.md
+
+{"status": "pass", "bundle_digest": "feb1fd49a4d8fe60b09f3ce9ccd4039124c56cd2c585e9c6ac79967d5f1d4fe9", "packages": ["brain-domain", "brain-contracts", "brain-content"], "locked_wheel_count": 16}
+=== probe
+ + jsonschema==4.26.0
+ + jsonschema-specifications==2025.9.1
+ + pydantic==2.13.5
+ + pydantic-core==2.46.5
+ + pyyaml==6.0.3
+ + referencing==0.37.0
+ + rfc3986-validator==0.1.1
+ + rfc8785==0.1.4
+ + rpds-py==2026.6.3
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.4
+{"status": "pass", "installations": {"wheel": {"status": "pass", "bundle_digest": "feb1fd49a4d8fe60b09f3ce9ccd4039124c56cd2c585e9c6ac79967d5f1d4fe9", "fixture_ids": ["F0011-C1000", "F0011-C1008", "F0011-C0128", "F0011-C0127", "F0011-C0001"], "native_readers": ["content-v1", "content-v2", "assertion-v1", "assertion-v2"], "installed_paths": {"brain_domain": "lib/python3.14/site-packages/brain_domain/__init__.py", "brain_content": "lib/python3.14/site-packages/brain_content/__init__.py", "brain_contracts": "lib/python3.14/site-packages/brain_contracts/__init__.py"}, "iso4217_minor_units": 178, "versions": {"brain-domain": "0.1.0", "brain-contracts": "0.1.0", "brain-content": "0.1.0", "pydantic": "2.13.5", "jsonschema": "4.26.0", "referencing": "0.37.0"}, "checkout_unavailable": true, "network_blocked": true}, "sdist": {"status": "pass", "bundle_digest": "feb1fd49a4d8fe60b09f3ce9ccd4039124c56cd2c585e9c6ac79967d5f1d4fe9", "fixture_ids": ["F0011-C1000", "F0011-C1008", "F0011-C0128", "F0011-C0127", "F0011-C0001"], "native_readers": ["content-v1", "content-v2", "assertion-v1", "assertion-v2"], "installed_paths": {"brain_domain": "lib/python3.14/site-packages/brain_domain/__init__.py", "brain_content": "lib/python3.14/site-packages/brain_content/__init__.py", "brain_contracts": "lib/python3.14/site-packages/brain_contracts/__init__.py"}, "iso4217_minor_units": 178, "versions": {"brain-domain": "0.1.0", "brain-contracts": "0.1.0", "brain-content": "0.1.0", "pydantic": "2.13.5", "jsonsc
+=== neuron
+........                                                                 [100%]
+8 passed in 2.61s
+=== semantic
+    + delimitedList(ParamList("expr", Expression))
+
+: 18 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/rdflib/plugins/sparql/parser.py:1553: PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+    return Query.parseString(q, parseAll=True)
+
+: 18 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/pyparsing/util.py:466: PyparsingDeprecationWarning: 'parseAll' argument is deprecated, use 'parse_all'
+    return fn(self, *args, **kwargs)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+99 passed, 616 warnings in 11.02s
+=== experience
+dist/assets/IdleDialog-sXLgiMMR.js                0.35 kB │ gzip:   0.26 kB
+dist/assets/SessionExpiredDialog-3LhWlhwB.js      1.60 kB │ gzip:   0.69 kB
+dist/assets/ReviewPanelRoute-ElRdl3aq.js          6.53 kB │ gzip:   2.73 kB
+dist/assets/Dialog-D49S0tst.js                   40.75 kB │ gzip:  13.78 kB
+dist/assets/pdfjs-CyniYFEE.js                   364.06 kB │ gzip: 107.37 kB
+dist/assets/index-CKm4yOf5.js                   522.89 kB │ gzip: 167.36 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.72s

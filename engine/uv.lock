@@ -15,6 +15,7 @@ exclude-newer-span = "P7D"
 members = [
     "brain-api",
     "brain-assertions",
+    "brain-commits",
     "brain-content",
     "brain-contracts",
     "brain-documents",
@@ -233,6 +234,7 @@ version = "0.1.0"
 source = { editable = "apps/api" }
 dependencies = [
     { name = "brain-assertions" },
+    { name = "brain-commits" },
     { name = "brain-content" },
     { name = "brain-documents" },
     { name = "brain-domain" },
@@ -252,6 +254,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "brain-assertions", editable = "packages/brain-assertions" },
+    { name = "brain-commits", editable = "packages/brain-commits" },
     { name = "brain-content", editable = "packages/brain-content" },
     { name = "brain-documents", editable = "packages/brain-documents" },
     { name = "brain-domain", editable = "packages/brain-domain" },
@@ -285,6 +288,36 @@ requires-dist = [
     { name = "brain-domain", editable = "packages/brain-domain" },
     { name = "brain-security", editable = "packages/brain-security" },
 ]
+
+[[package]]
+name = "brain-commits"
+version = "0.1.0"
+source = { editable = "packages/brain-commits" }
+dependencies = [
+    { name = "brain-contracts" },
+    { name = "brain-domain" },
+    { name = "brain-security" },
+    { name = "brain-temporal" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "pytest-cov" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "brain-contracts", editable = "packages/brain-contracts" },
+    { name = "brain-domain", editable = "packages/brain-domain" },
+    { name = "brain-security", editable = "packages/brain-security" },
+    { name = "brain-temporal", editable = "packages/brain-temporal" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.24" },
+    { name = "pytest-cov", marker = "extra == 'test'", specifier = ">=5.0" },
+]
+provides-extras = ["test"]
 
 [[package]]
 name = "brain-content"
@@ -392,6 +425,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "brain-api" },
     { name = "brain-assertions" },
+    { name = "brain-commits" },
     { name = "brain-content" },
     { name = "brain-documents" },
     { name = "brain-domain" },
@@ -431,6 +465,7 @@ dev = [
 requires-dist = [
     { name = "brain-api", editable = "apps/api" },
     { name = "brain-assertions", editable = "packages/brain-assertions" },
+    { name = "brain-commits", editable = "packages/brain-commits" },
     { name = "brain-content", editable = "packages/brain-content" },
     { name = "brain-documents", editable = "packages/brain-documents" },
     { name = "brain-domain", editable = "packages/brain-domain" },
@@ -550,6 +585,7 @@ source = { editable = "packages/brain-persistence" }
 dependencies = [
     { name = "asyncpg" },
     { name = "brain-assertions" },
+    { name = "brain-commits" },
     { name = "brain-content" },
     { name = "brain-contracts" },
     { name = "brain-domain" },
@@ -574,6 +610,7 @@ requires-dist = [
     { name = "aiosqlite", marker = "extra == 'test'", specifier = ">=0.20" },
     { name = "asyncpg", specifier = ">=0.30" },
     { name = "brain-assertions", editable = "packages/brain-assertions" },
+    { name = "brain-commits", editable = "packages/brain-commits" },
     { name = "brain-content", editable = "packages/brain-content" },
     { name = "brain-contracts", editable = "packages/brain-contracts" },
     { name = "brain-domain", editable = "packages/brain-domain" },
@@ -704,18 +741,22 @@ name = "brain-testing"
 version = "0.1.0"
 source = { editable = "packages/brain-testing" }
 dependencies = [
+    { name = "brain-commits" },
     { name = "brain-domain" },
     { name = "brain-factslots" },
     { name = "brain-persistence" },
     { name = "brain-security" },
+    { name = "brain-temporal" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "brain-commits", editable = "packages/brain-commits" },
     { name = "brain-domain", editable = "packages/brain-domain" },
     { name = "brain-factslots", editable = "packages/brain-factslots" },
     { name = "brain-persistence", editable = "packages/brain-persistence" },
     { name = "brain-security", editable = "packages/brain-security" },
+    { name = "brain-temporal", editable = "packages/brain-temporal" },
 ]
 
 [[package]]
@@ -724,6 +765,7 @@ version = "0.1.0"
 source = { editable = "apps/worker" }
 dependencies = [
     { name = "asyncpg" },
+    { name = "brain-commits" },
     { name = "brain-content" },
     { name = "brain-contracts" },
     { name = "brain-documents" },
@@ -747,6 +789,7 @@ test = [
 requires-dist = [
     { name = "aiosqlite", marker = "extra == 'test'", specifier = ">=0.20" },
     { name = "asyncpg", specifier = ">=0.30" },
+    { name = "brain-commits", editable = "packages/brain-commits" },
     { name = "brain-content", editable = "packages/brain-content" },
     { name = "brain-contracts", editable = "packages/brain-contracts" },
     { name = "brain-documents", editable = "packages/brain-documents" },

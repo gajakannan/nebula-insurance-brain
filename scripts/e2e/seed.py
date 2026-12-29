@@ -21,7 +21,7 @@ ITEMS_PER_PERSON = 10
 
 
 def main() -> None:
-    engine = create_engine(os.environ["BRAIN_DATABASE_URL"])
+    engine = create_engine(os.environ["BRAIN_MIGRATION_DATABASE_URL"])
     out: dict[str, object] = {}
     with Session(engine) as session:
         fixtures.activate_policy(session, POLICIES / "model.conf", POLICIES / "policy.csv")

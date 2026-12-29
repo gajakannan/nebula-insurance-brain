@@ -12,6 +12,9 @@ bindings:
     - engine/migrations/versions/0007_tenancy_authx_safeguards.py
     infra:
     - scripts/dev/reconcile_authx.py
+    tests:
+    # As-built F0018 feature run 2026-12-28-90eafada (G7).
+    - engine/tests/integration/test_authx_migration.py
 - id: capability:current-resource-scope
   paths:
     backend:
@@ -19,12 +22,19 @@ bindings:
     - engine/packages/brain-persistence/src/brain_persistence/grants.py
     infra:
     - scripts/dev/revoke_membership.py
+    tests:
+    # As-built F0018 feature run 2026-12-28-90eafada (G7).
+    - engine/tests/security/test_authx_scope.py
+    - engine/tests/security/test_revocation_propagation.py
 - id: capability:bounded-delegation
   paths:
     backend:
     - engine/packages/brain-security/src/brain_security/delegation.py
     infra:
     - scripts/dev/provision_delegation.py
+    tests:
+    # As-built F0018 feature run 2026-12-28-90eafada (G7).
+    - engine/tests/security/test_authx_delegation.py
 - id: capability:durable-authorization-decisions
   paths:
     backend:
@@ -40,3 +50,5 @@ bindings:
     tests:
     - engine/packages/brain-security/tests/test_execution.py
     - engine/packages/brain-security/tests/test_payload_reads.py
+    # As-built F0018 feature run 2026-12-28-90eafada (G7).
+    - engine/tests/security/test_authx_audit.py

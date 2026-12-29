@@ -68,7 +68,9 @@ services:
       context: .
       dockerfile: docker/e2e/engine.Dockerfile
     environment:
-      BRAIN_DATABASE_URL: postgresql+psycopg://brain:brain@postgres:5432/brain
+      # F0018: the API's own data login and its issuer login, nothing else.
+      BRAIN_DATABASE_URL: postgresql+psycopg://brain_app:${BRAIN_LOCAL_LOGIN_PASSWORD:?set by scripts/e2e/run.sh}@postgres:5432/brain
+      BRAIN_ISSUER_DATABASE_URL: postgresql+psycopg://brain_app_issuer:${BRAIN_LOCAL_LOGIN_PASSWORD}@postgres:5432/brain
       BRAIN_OIDC_ISSUER: http://localhost:9010/application/o/brain/
       BRAIN_OIDC_BACKCHANNEL_URL: http://idp-recorder:9021
       BRAIN_PUBLIC_ORIGIN: http://localhost:4173

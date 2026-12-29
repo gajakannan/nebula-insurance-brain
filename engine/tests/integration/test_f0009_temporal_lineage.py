@@ -30,27 +30,32 @@ CANONICAL = ("canonical_fact_version", "canonical_fact_change", "canonical_commi
 
 async def split_fixture(w, *, note_restrictions=None):  # type: ignore[no-untyped-def]
     """F0008 S0002 AC7 sequence: V1 then a later commit that splits V1 into a
-    bounded remainder R and a new version V2 with an UNKNOWN end and ending note."""
+    bounded remainder R and a new version V2 with an UNKNOWN end and ending note.
+    Written as before F0018, whose commits also tighten the slot to its sources."""
     slot = await w.slot()
     positive = w.evidence(("2026-06-01", "DAY"))
     note = w.evidence(("2026-08-02", "DAY"), **(note_restrictions or {}))
-    first = await w.commit_v1(
+    first = await w.seed_commit(
         slot,
-        money("2000000"),
-        start=bound("2026-01-01T06:00:00Z"),
-        evidence=[positive],
-        received="2026-01-08T15:00:00Z",
+        w.body(
+            money("2000000"),
+            start=bound("2026-01-01T06:00:00Z"),
+            evidence=[positive],
+            received="2026-01-08T15:00:00Z",
+        ),
     )
     assert first.status_code == 201, first.text
     (v1,) = first.json()["fact_version_ids"]
-    second = await w.commit_v1(
+    second = await w.seed_commit(
         slot,
-        money("5000000"),
-        start=bound("2026-03-01T06:00:00Z"),
-        evidence=[positive],
-        end_state="UNKNOWN",
-        attestation_zone=CHICAGO,
-        ending=[note],
+        w.body(
+            money("5000000"),
+            start=bound("2026-03-01T06:00:00Z"),
+            evidence=[positive],
+            end_state="UNKNOWN",
+            attestation_zone=CHICAGO,
+            ending=[note],
+        ),
     )
     assert second.status_code == 201, second.text
     remainder, v2 = second.json()["fact_version_ids"]
@@ -283,14 +288,18 @@ async def test_concurrent_change_between_discovery_and_load_is_unavailable(
 
     async def discover_then_race(self, query):  # type: ignore[no-untyped-def]
         plan = await original(self, query)
-        racing = await w.commit_v1(
+        # A governed commit locks the slot's access row and so waits for this read
+        # (F0018). The low-level service takes no such lock: the reader's own check answers.
+        await w.commit_at(
             slot,
-            money("3000000"),
-            start=bound("2026-03-01T06:00:00Z"),
-            evidence=[positive],
-            expected_current=UUID(v1),
+            w.body(
+                money("3000000"),
+                start=bound("2026-03-01T06:00:00Z"),
+                evidence=[positive],
+                expected_current=UUID(v1),
+            ),
+            h.now().isoformat(),
         )
-        assert racing.status_code == 201, racing.text
         return plan
 
     monkeypatch.setattr(SqlAlchemyProvenanceRepository, "discover", discover_then_race)

@@ -171,11 +171,12 @@ class Stack:
 
 
 @pytest.fixture
-async def stack(rsa_key, pg_session_factory):  # type: ignore[no-untyped-def]
+async def stack(rsa_key, pg_session_factory, api_pools):  # type: ignore[no-untyped-def]
     other = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     idp = FakeIdp(rsa_key, other)
     settings = Settings(
         database_url="x",
+        issuer_database_url="x",
         oidc_issuer=ISSUER,
         oidc_audience="brain",
         casbin_model_path="x",
@@ -195,7 +196,7 @@ async def stack(rsa_key, pg_session_factory):  # type: ignore[no-untyped-def]
     )
     bff = Bff(
         settings=settings,
-        store=BrowserSessionStore(pg_session_factory, cipher),
+        store=BrowserSessionStore(api_pools.identities, cipher),
         oidc=oidc,
         return_routes=ReturnRouteAllowlist(["^/$", f"^/reviews/{UUID}$"]),
         _id_token_keys=FixedKeys(rsa_key),
@@ -203,12 +204,12 @@ async def stack(rsa_key, pg_session_factory):  # type: ignore[no-untyped-def]
     app = create_app(enable_bff=True)
 
     async def db():  # type: ignore[no-untyped-def]
-        async with session_scope(pg_session_factory) as session:
+        async with api_pools.session() as session:
             yield session
 
     app.dependency_overrides[get_bff] = lambda: bff
     app.dependency_overrides[get_db_session] = db
-    app.dependency_overrides[get_session_factory] = lambda: pg_session_factory
+    app.dependency_overrides[get_session_factory] = lambda: api_pools.identities
     app.dependency_overrides[get_credential_verifier] = lambda: FakeVerifier(rsa_key)
     app.dependency_overrides[get_identity_profile] = lambda: IDENTITY_PROFILE
     transport = httpx.ASGITransport(app=app)

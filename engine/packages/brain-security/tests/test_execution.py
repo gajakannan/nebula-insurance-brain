@@ -38,6 +38,9 @@ class FakeStore:
         self.fail_reads = False
         self._pending: list = []
 
+    def open(self, principal_id, keys, delegation_id):  # type: ignore[no-untyped-def]
+        self.opened = (principal_id, tuple(keys), delegation_id)
+
     def current_policy_release(self):
         if self.fail_reads:
             raise OSError("authority storage down")
@@ -58,7 +61,7 @@ class FakeStore:
     def scope_slices(self, principal_id):
         return self.slices.get(principal_id, ())
 
-    def hydrate(self, key, *, require_record=True):
+    def hydrate(self, key, *, require_record=True, for_update=False):
         self.log.append(f"lock:resource:{key.id}")
         return self.resources.get(key)
 

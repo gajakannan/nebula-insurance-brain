@@ -16,7 +16,7 @@ from collections.abc import Iterator, Mapping
 from pathlib import Path
 from threading import BoundedSemaphore, Event
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 import pytest
@@ -33,7 +33,7 @@ from brain_extraction.vllm_graph_client import VllmGraphClient
 from brain_ingestion.document_worker import DocumentTask, DocumentWorker
 from brain_interpretation.parsed_content import ParseResult
 from brain_jobs.queue import DocumentJobQueue, JobLease, jobs, metadata, outbox
-from brain_persistence.base import Base
+from brain_persistence.base import Base, sqlite_test_tables
 from brain_persistence.models import (
     Assertion,
     AssertionEvidence,
@@ -43,7 +43,7 @@ from brain_persistence.models import (
     SemanticInterpretationRun,
 )
 from brain_security.casbin_adapter import CasbinAuthorizationAdapter
-from brain_testing import fixtures
+from brain_testing import fixtures, runtime_roles
 from brain_worker.content_publication import AuthorizedContentPublisher
 from brain_worker.document_delivery import (
     DocumentJobAuthorization,
@@ -52,7 +52,7 @@ from brain_worker.document_delivery import (
 from docling_core.types.doc import DocItemLabel, DoclingDocument
 from docling_core.types.doc.base import BoundingBox, CoordOrigin, Size
 from docling_core.types.doc.document import ProvenanceItem
-from sqlalchemy import create_engine, event, func, select, text
+from sqlalchemy import create_engine, event, func, select
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.orm import Session
 
@@ -60,52 +60,32 @@ ROOT = Path(__file__).resolve().parents[3]
 EXIT_CODE = 29
 
 
-def database(url: str, schema: str | None) -> Engine:
-    # No public fallback: create_all must not mistake migrated public tables for
-    # this proof's tables and accidentally share data between isolated cases.
-    options = {"options": f"-csearch_path={schema}"} if schema else {}
-    return create_engine(url, connect_args=options)
+def worker_engine(url: str, actor: UUID, scope: tuple[UUID, UUID]) -> Engine:
+    """The process under test: the real `brain_worker` login on PostgreSQL."""
+    if url.startswith("sqlite"):
+        return create_engine(url)
+    return runtime_roles.worker(url).scoped(actor, scope)
 
 
 @pytest.fixture(params=["sqlite", "postgresql"])
 def recovery_database(
     request: pytest.FixtureRequest, tmp_path: Path
-) -> Iterator[tuple[Engine, str, str | None]]:
-    schema = None
-    admin = None
-    if request.param == "postgresql":
-        url = os.environ.get("BRAIN_TEST_POSTGRES_URL")
-        if not url:
-            pytest.skip("set BRAIN_TEST_POSTGRES_URL for PostgreSQL process recovery")
-        if not url.startswith("postgresql+psycopg://"):
-            pytest.fail("BRAIN_TEST_POSTGRES_URL must use postgresql+psycopg")
-        schema = f"delivery_proof_{uuid4().hex}"
-        admin = create_engine(url)
-        with admin.begin() as conn:
-            conn.execute(text(f'CREATE SCHEMA "{schema}"'))
-    else:
+) -> Iterator[tuple[Engine, str]]:
+    if request.param == "sqlite":
         url = f"sqlite:///{tmp_path / 'recovery.db'}"
-    engine = database(url, schema)
-    try:
+        engine = create_engine(url)
         metadata.create_all(engine)
-        # Canonical promotion is outside this importer and has PG-only range types.
-        excluded = {
-            "fact_slot",
-            "fact_slot_qualifier",
-            "canonical_fact_version",
-            "canonical_fact_change",
-            "outbox_event",
-        }
-        Base.metadata.create_all(
-            engine, tables=[t for t in Base.metadata.sorted_tables if t.name not in excluded]
-        )
-        yield engine, url, schema
-    finally:
+        Base.metadata.create_all(engine, tables=sqlite_test_tables())
+        yield engine, url
         engine.dispose()
-        if admin:
-            with admin.begin() as conn:
-                conn.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
-            admin.dispose()
+        return
+    admin = os.environ.get("BRAIN_TEST_POSTGRES_URL")
+    if not admin:
+        pytest.skip("set BRAIN_TEST_POSTGRES_URL for PostgreSQL process recovery")
+    with runtime_roles.migrated_database(admin, ROOT / "engine/migrations/alembic.ini") as url:
+        engine = create_engine(url.replace("postgresql://", "postgresql+psycopg://"))
+        yield engine, url
+        engine.dispose()
 
 
 def components(
@@ -232,9 +212,9 @@ def components(
 
 @pytest.mark.parametrize("crash_at", ["bundle", "run", "completion", "import", "imported"])
 def test_process_recovery_delivers_one_reviewed_assertion(
-    recovery_database: tuple[Engine, str, str | None], tmp_path: Path, crash_at: str
+    recovery_database: tuple[Engine, str], tmp_path: Path, crash_at: str
 ) -> None:
-    engine, url, schema = recovery_database
+    engine, url = recovery_database
     tenant, kb, artifact = uuid4(), uuid4(), uuid4()
     policy = ROOT / "planning-mds/security/policies"
     with Session(engine) as session, session.begin():
@@ -264,7 +244,9 @@ def test_process_recovery_delivers_one_reviewed_assertion(
         actor_id=actor,
         correlation_id=uuid4(),
     )
-    worker, importer, store = components(engine, tmp_path)
+    if url.startswith("postgresql"):
+        runtime_roles.bind(url, "brain_worker_issuer", actor)
+    worker, importer, store = components(worker_engine(url, actor, (tenant, kb)), tmp_path)
     store.objects.create_exclusive(f"sources/{tenant}/{kb}/{task.source_sha256}.pdf", source)
     worker.queue.enqueue(
         tenant_id=tenant,
@@ -276,7 +258,8 @@ def test_process_recovery_delivers_one_reviewed_assertion(
     # The database credential stays in the child environment, not argv or fixture files.
     env = os.environ | {"RECOVERY_PROOF_DATABASE_URL": url}
     child = subprocess.run(
-        [sys.executable, str(Path(__file__).resolve()), str(tmp_path), schema or "", crash_at],
+        [sys.executable, str(Path(__file__).resolve()), str(tmp_path), crash_at]
+        + [str(actor), str(tenant), str(kb)],
         env=env,
         timeout=90,
         capture_output=True,
@@ -320,8 +303,9 @@ def test_process_recovery_delivers_one_reviewed_assertion(
 
 
 def child_main() -> None:
-    root, schema, crash_at = Path(sys.argv[1]), sys.argv[2] or None, sys.argv[3]
-    engine = database(os.environ["RECOVERY_PROOF_DATABASE_URL"], schema)
+    root, crash_at = Path(sys.argv[1]), sys.argv[2]
+    actor, tenant, kb = map(UUID, sys.argv[3:6])
+    engine = worker_engine(os.environ["RECOVERY_PROOF_DATABASE_URL"], actor, (tenant, kb))
     worker, importer, _ = components(engine, root, crash_at)
     if crash_at == "import":
 

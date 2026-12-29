@@ -14,6 +14,7 @@ from typing import Any
 
 import psycopg
 from alembic import command
+from brain_persistence import commit_models
 from brain_testing.factslots import EFFECTIVE_DATE
 from engine.tests.fixtures.factslots.harness import (
     FactSlotWorld,
@@ -50,6 +51,10 @@ LATER_TABLES = {
     "document_package_member",
     "package_completeness_result",
 }
+
+
+# F0018 (migration 0021) tables.
+LATER_TABLES |= {t.name for t in commit_models.TABLES}
 
 
 def checksums(url: str) -> dict[str, tuple[int, str]]:

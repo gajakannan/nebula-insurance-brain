@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import uuid
+from typing import Any
 
 from brain_content.manifest import ArtifactVersionUnsupported
 from brain_content.validation import ArtifactIntegrityError
@@ -37,6 +38,7 @@ class BrainError(Exception):
     code: str = "internal_error"
     title: str = "Internal Server Error"
     headers: dict[str, str] | None = None
+    extra: dict[str, Any] | None = None
 
     def __init__(self, detail: str | None = None) -> None:
         super().__init__(detail or self.title)
@@ -131,6 +133,38 @@ class TemporalConflictApiError(BrainError):
     title = "Temporal Conflict"
 
 
+class IdempotencyMismatchApiError(BrainError):
+    """F0018: the key was already used for a different proposal; nothing was written."""
+
+    status_code = status.HTTP_409_CONFLICT
+    code = "idempotency_payload_mismatch"
+    title = "Idempotency Key Reused"
+
+
+class SourceBasisStaleApiError(BrainError):
+    """F0018: a supplied basis value is not current. `current_basis` holds identifiers and
+    versions only, and is returned only after every submit authorization check."""
+
+    status_code = status.HTTP_409_CONFLICT
+    code = "source_basis_stale"
+    title = "Source Basis Stale"
+
+    def __init__(self, current_basis: dict[str, Any]) -> None:
+        super().__init__(None)
+        self.extra = {"current_basis": current_basis}
+
+
+class CommitRefusedApiError(BrainError):
+    """F0018: any other classified refusal: its stable code and status, no detail."""
+
+    title = "Commit Refused"
+
+    def __init__(self, code: str, status_code: int) -> None:
+        super().__init__(None)
+        self.code = code
+        self.status_code = status_code
+
+
 class ServiceUnavailableError(BrainError):
     """Current authority, identity or durable audit storage is unavailable
     (F0002-S0006). Sanitized: no reason, tenant, KB or resource detail."""
@@ -216,6 +250,7 @@ def _problem_response(
     instance: str | None,
     trace_id: str | None = None,
     headers: dict[str, str] | None = None,
+    extra: dict[str, Any] | None = None,
 ) -> JSONResponse:
     problem = ProblemDetails(
         type="about:blank",
@@ -228,7 +263,10 @@ def _problem_response(
     )
     return JSONResponse(
         status_code=status_code,
-        content=problem.model_dump(mode="json"),
+        # An extended problem follows its own contract, which has no null members.
+        content={**problem.model_dump(mode="json", exclude_none=True), **extra}
+        if extra
+        else problem.model_dump(mode="json"),
         media_type="application/problem+json",
         headers=headers,
     )
@@ -288,6 +326,7 @@ def install_problem_details_handlers(app: FastAPI) -> None:
             detail=exc.detail,
             instance=str(request.url.path),
             headers=exc.headers,
+            extra=exc.extra,
         )
 
     @app.exception_handler(AuthorizationDenied)

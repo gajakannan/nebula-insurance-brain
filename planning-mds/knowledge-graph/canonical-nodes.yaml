@@ -515,9 +515,10 @@ adrs:
   - id: adr:0086
     label: Authorized canonical orchestration and runtime isolation
     path: planning-mds/architecture/decisions/ADR-0086-authorized-canonical-orchestration-and-runtime-isolation.md
-    notes: Proposed ADR; architectural design approved for F0018 on 2026-12-27 with approve-phase-b after
-      Phase A approve-phase-a. Formal ADR acceptance and runtime proofs remain pending; plan run 2026-12-27-ac7e0cbd;
-      amended by run 2026-12-28-1668e166, re-approved 2026-12-28.
+    notes: Accepted by the operator 2026-12-29; design approved for F0018 on 2026-12-27 and re-approved
+      2026-12-28 (plan runs 2026-12-27-ac7e0cbd, 2026-12-28-1668e166, 2026-12-28-75fa138e). Runtime proofs
+      and independent reviews passed in feature run 2026-12-28-90eafada; neither migration has been applied
+      to a shared database.
     related_nodes:
       - adr:0038
       - adr:0041
@@ -629,10 +630,10 @@ capabilities:
       - schema:fact-temporal-v1
       - workflow:canonical-commit
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
       - planning-mds/features/archive/F0001-repository-and-engineering-foundation/F0001-S0005-proof-bitemporal-commit.md
       - planning-mds/features/archive/F0001-repository-and-engineering-foundation/PRD.md
       - planning-mds/features/archive/F0008-bitemporal-canonical-facts/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: capability:bounded-delegation
     label: Bounded delegation
     notes: 'Implemented in F0002 (run 2026-09-27-bb7c8d1d): server-owned expiring delegation bound to
@@ -709,7 +710,10 @@ capabilities:
       - planning-mds/features/F0036-evidence-aware-retrieval-and-grounded-generation/README.md
   - id: capability:canonical-commit-orchestration
     label: Current authorized canonical proposal orchestration and durable outcomes
-    notes: F0018 Phase B design only; no runtime delivery or ADR acceptance claimed.
+    notes: Implemented in feature run 2026-12-28-90eafada; ADR-0086 accepted by the operator 2026-12-29.
+      One coordinator for every acceptance. An accepted answer must be the answer its cited assertions
+      state (R47, R54, R56); extracted field names support no fact until F0024 maps them to predicate
+      keys, and a qualified assertion supports none.
     rationale:
       - adr: adr:0086
         section: Decision
@@ -719,9 +723,9 @@ capabilities:
       - capability:authorization-enforcement
       - capability:bitemporal-canonical-commit
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-design.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/commit-design.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: capability:change-history-reader
     label: Authorized change-history reader
     notes: 'Implemented in F0010 (feature run 2026-11-30-119eb5ab): internal unrouted ChangeHistoryReader
@@ -766,7 +770,9 @@ capabilities:
       - planning-mds/features/archive/F0010-change-and-retraction-semantics/feature-assembly-plan.md
   - id: capability:consumer-outbox-delivery
     label: Independent idempotent outbox consumer delivery
-    notes: F0018 Phase B design only; no runtime delivery or ADR acceptance claimed.
+    notes: Implemented in feature run 2026-12-28-90eafada; ADR-0086 accepted by the operator 2026-12-29.
+      Fenced delivery row per consumer, version and generation, with an identifier receipt. AGE and vector
+      projections remain later work. Replaced brain_temporal/outbox.py.
     rationale:
       - adr: adr:0086
         section: Decision
@@ -776,9 +782,9 @@ capabilities:
       - capability:authorization-enforcement
       - capability:bitemporal-canonical-commit
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-design.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/commit-design.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: capability:credential-rejection-throttle
     label: Rejected-credential throttle
     notes: 'Implemented in F0021 feature run 2026-11-28-47f4da29 (ADR-0082 D9, operator decision D4).
@@ -963,7 +969,9 @@ capabilities:
       - planning-mds/features/archive/F0001-repository-and-engineering-foundation/PRD.md
   - id: capability:exact-derivation-dependencies
     label: Exact accepted-result derivation dependencies
-    notes: F0018 Phase B design only; no runtime delivery or ADR acceptance claimed.
+    notes: Mechanism implemented in feature run 2026-12-28-90eafada; ADR-0086 accepted by the operator
+      2026-12-29. No rule ships, so every submitted derivation is refused until F0065 registers one (R55);
+      that rule needs its own Security review.
     rationale:
       - adr: adr:0086
         section: Decision
@@ -973,9 +981,9 @@ capabilities:
       - capability:authorization-enforcement
       - capability:bitemporal-canonical-commit
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-design.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/commit-design.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: capability:factslot-identity-resolution
     label: FactSlot identity resolution
     notes: Implemented (F0007 run 2026-11-09-b94cfa12) deterministic resolve-or-create of KB-owned FactSlots
@@ -1152,7 +1160,9 @@ capabilities:
       - planning-mds/features/archive/F0010-change-and-retraction-semantics/feature-assembly-plan.md
   - id: capability:lifecycle-tombstone-recording
     label: Distinct lifecycle records and content-free tombstone enforcement
-    notes: F0018 Phase B design only; no runtime delivery or ADR acceptance claimed.
+    notes: Implemented in feature run 2026-12-28-90eafada; ADR-0086 accepted by the operator 2026-12-29.
+      Records state intent and the restriction in force, never that content was purged (F0026). A source
+      deleted during a commit refuses that commit (R56).
     rationale:
       - adr: adr:0086
         section: Decision
@@ -1162,9 +1172,9 @@ capabilities:
       - capability:authorization-enforcement
       - capability:bitemporal-canonical-commit
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-design.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/commit-design.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: capability:local-dependency-stack
     label: Local dependency stack
     notes: 'Docker Compose stack: PostgreSQL 18 with pgvector, AGE, btree_gist; local filesystem content-artifact
@@ -1441,7 +1451,10 @@ capabilities:
       - planning-mds/features/archive/F0001-repository-and-engineering-foundation/PRD.md
   - id: capability:runtime-row-isolation
     label: Verified transaction scope and restricted runtime database roles
-    notes: F0018 Phase B design only; no runtime delivery or ADR acceptance claimed.
+    notes: Implemented in feature run 2026-12-28-90eafada; ADR-0086 accepted by the operator 2026-12-29.
+      Data roles reach tenant rows only under a scope their issuer login granted for one transaction;
+      control tables only through brain_guard functions. Applying 0022 to a shared database is a separate
+      operator decision under the conditions of the run's security review.
     rationale:
       - adr: adr:0086
         section: Decision
@@ -1451,9 +1464,9 @@ capabilities:
       - capability:authorization-enforcement
       - capability:bitemporal-canonical-commit
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-design.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/commit-design.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: capability:semantic-example-validation
     label: Teaching-example validation
     notes: 'Planning tooling, not runtime. validate_semantic_examples.py checks both teaching bundles
@@ -1517,7 +1530,9 @@ capabilities:
       - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/feature-assembly-plan.md
   - id: capability:source-authority-policy
     label: Versioned source authority and separately attested source families
-    notes: F0018 Phase B design only; no runtime delivery or ADR acceptance claimed.
+    notes: Implemented in feature run 2026-12-28-90eafada; ADR-0086 accepted by the operator 2026-12-29.
+      Exact evaluator plus operator commands under provisioned capabilities; more than one answer is a
+      conflict for a person, never a precedence choice. No policy release ships.
     rationale:
       - adr: adr:0086
         section: Decision
@@ -1527,9 +1542,9 @@ capabilities:
       - capability:authorization-enforcement
       - capability:bitemporal-canonical-commit
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-design.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/commit-design.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: capability:spectral-retrieval-experiments
     label: Conditional spectral graph retrieval experiments
     notes: Future conditional v0.4+ experiment only. Versioned sparse adjacency/eigenpairs, spectral/heat
@@ -1741,8 +1756,8 @@ endpoints:
     route: /facts/{factSlotId}/commits
     source_docs:
       - planning-mds/api/brain-api.yaml
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
       - planning-mds/features/archive/F0006-assertion-plane-origin-and-interpretation-basis/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: endpoint:fact-get
     label: GET /facts/{factSlotId}
     method: GET
@@ -2041,7 +2056,9 @@ entities:
       - planning-mds/features/archive/F0008-bitemporal-canonical-facts/feature-assembly-plan.md
   - id: entity:commit-attempt
     label: Attributed canonical commit attempt
-    notes: Proposed F0018 owned model; actual runtime paths are not bound until feature delivery.
+    notes: 'Implemented in feature run 2026-12-28-90eafada; ADR-0086 accepted by the operator 2026-12-29:
+      commit_attempt, commit_attempt_event, commit_source_basis, commit_context and the commit_review_referral
+      tables (migration 0021).'
     rationale:
       - adr: adr:0086
         section: Decision
@@ -2049,8 +2066,8 @@ entities:
     related_nodes:
       - adr:0086
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: entity:content-artifact
     label: Content artifact
     notes: 'Immutable parse-once bundle for one document version: docling-document.json, normalized.md,
@@ -2129,7 +2146,8 @@ entities:
       - planning-mds/features/archive/F0002-tenancy-aware-domain-kernel-and-principal-contracts/feature-assembly-plan.md
   - id: entity:derivation-dependency
     label: Exact derivation input link
-    notes: Proposed F0018 owned model; actual runtime paths are not bound until feature delivery.
+    notes: 'Implemented in feature run 2026-12-28-90eafada; ADR-0086 accepted by the operator 2026-12-29:
+      derivation_record and derivation_input (migration 0021).'
     rationale:
       - adr: adr:0086
         section: Decision
@@ -2137,8 +2155,8 @@ entities:
     related_nodes:
       - adr:0086
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: entity:document-classification
     label: Document classification
     notes: Implemented in F0014 feature run 2026-12-18-bfac554b (head a6e1746; ADR-0085 accepted by the
@@ -2387,7 +2405,8 @@ entities:
       - planning-mds/features/archive/F0009-provenance-and-human-correction-lineage/feature-assembly-plan.md
   - id: entity:lifecycle-tombstone
     label: Content-free lifecycle tombstone
-    notes: Proposed F0018 owned model; actual runtime paths are not bound until feature delivery.
+    notes: 'Implemented in feature run 2026-12-28-90eafada; ADR-0086 accepted by the operator 2026-12-29:
+      lifecycle_record and source_tombstone (migration 0021).'
     rationale:
       - adr: adr:0086
         section: Decision
@@ -2395,8 +2414,8 @@ entities:
     related_nodes:
       - adr:0086
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: entity:membership
     label: Membership
     notes: Proposed F0002 design; implementation pending. Current complete tenant/KB role and restriction
@@ -2496,7 +2515,8 @@ entities:
       - planning-mds/features/archive/F0013-insurance-core-gl-ontology/README.md
   - id: entity:outbox-delivery
     label: Consumer-specific delivery and receipt
-    notes: Proposed F0018 owned model; actual runtime paths are not bound until feature delivery.
+    notes: 'Implemented in feature run 2026-12-28-90eafada; ADR-0086 accepted by the operator 2026-12-29:
+      outbox_delivery, outbox_delivery_attempt and projection_receipt (migration 0021).'
     rationale:
       - adr: adr:0086
         section: Decision
@@ -2504,8 +2524,8 @@ entities:
     related_nodes:
       - adr:0086
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: entity:outbox-event
     label: Outbox event
     notes: Transactional outbox row written with every canonical commit and consumed idempotently by projectors;
@@ -2683,7 +2703,8 @@ entities:
       - planning-mds/features/archive/F0021-native-react-semantic-shell-and-oidc-session/migration-design.sql
   - id: entity:source-attestation
     label: Operator source-family attestation
-    notes: Proposed F0018 owned model; actual runtime paths are not bound until feature delivery.
+    notes: 'Implemented in feature run 2026-12-28-90eafada; ADR-0086 accepted by the operator 2026-12-29:
+      source_attestation and source_attestation_event (migration 0021).'
     rationale:
       - adr: adr:0086
         section: Decision
@@ -2691,11 +2712,13 @@ entities:
     related_nodes:
       - adr:0086
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: entity:source-authority-release
     label: Source-authority policy release
-    notes: Proposed F0018 owned model; actual runtime paths are not bound until feature delivery.
+    notes: 'Implemented in feature run 2026-12-28-90eafada; ADR-0086 accepted by the operator 2026-12-29:
+      source_authority_release and source_authority_selection (migration 0021); release and activation
+      are separate operator commands.'
     rationale:
       - adr: adr:0086
         section: Decision
@@ -2703,8 +2726,8 @@ entities:
     related_nodes:
       - adr:0086
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: entity:tenant
     label: Tenant
     notes: Proposed F0002 design; implementation pending. Structural tenancy root; no fabricated KB owner
@@ -2992,6 +3015,37 @@ migrations:
       - entity:document-profile
       - entity:document-profile-selection
       - entity:package-completeness-result
+  - id: migration:f0018-commit-governance
+    label: F0018 commit governance (revision 0021)
+    path: engine/migrations/versions/0021_f0018_commit_governance.py
+    notes: 'Additive: 21 tables for source policy, attestation, commit context and attempts, referrals,
+      operator capabilities and commands, derivations, lifecycle records, tombstones and consumer delivery.
+      Immutable records refuse UPDATE, DELETE and TRUNCATE. Activates no policy. Downgrade refuses while
+      any F0018 row exists. Implemented in feature run 2026-12-28-90eafada.'
+    related_nodes:
+      - adr:0086
+      - capability:canonical-commit-orchestration
+      - capability:consumer-outbox-delivery
+      - capability:exact-derivation-dependencies
+      - capability:lifecycle-tombstone-recording
+      - capability:source-authority-policy
+      - entity:commit-attempt
+      - entity:derivation-dependency
+      - entity:lifecycle-tombstone
+      - entity:outbox-delivery
+      - entity:source-attestation
+      - entity:source-authority-release
+  - id: migration:f0018-runtime-isolation
+    label: F0018 runtime isolation (revision 0022)
+    path: engine/migrations/versions/0022_f0018_runtime_isolation.py
+    notes: Creates the runtime, issuer, provisioning, migration and guard roles, the brain_guard functions
+      (0022_f0018_guard_functions.sql), forced row security and exact grants. The first run needs a superuser.
+      Roles belong to the cluster and stay after a downgrade. Security clearance holds only for the reviewed
+      file hashes. Implemented in feature run 2026-12-28-90eafada.
+    related_nodes:
+      - adr:0086
+      - capability:authorization-enforcement
+      - capability:runtime-row-isolation
   - id: migration:f0021-browser-sessions
     label: F0021 browser login attempts, server-side sessions, append-only session events and rejection
       windows (revision 0018)
@@ -3234,24 +3288,24 @@ schemas:
     related_nodes:
       - adr:0086
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: schema:canonical-commit-basis-v1
     label: canonical-commit-basis-v1
     path: planning-mds/schemas/canonical-commit-basis-v1.schema.json
     related_nodes:
       - adr:0086
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: schema:canonical-commit-outcome-v1
     label: canonical-commit-outcome-v1
     path: planning-mds/schemas/canonical-commit-outcome-v1.schema.json
     related_nodes:
       - adr:0086
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: schema:canonical-commit-request
     label: CanonicalCommitRequest
     path: planning-mds/schemas/canonical-commit-request.schema.json
@@ -3265,8 +3319,8 @@ schemas:
       - adr:0086
       - schema:canonical-commit-request
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: schema:canonical-commit-response
     label: CanonicalCommitResponse
     path: planning-mds/schemas/canonical-commit-response.schema.json
@@ -3356,8 +3410,8 @@ schemas:
     related_nodes:
       - adr:0086
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: schema:document-date-record
     label: Document Date Record
     path: planning-mds/schemas/document-date-record.schema.json
@@ -3507,8 +3561,8 @@ schemas:
     related_nodes:
       - adr:0086
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: schema:logout-result-v1
     label: Logout result with revocation outcome
     path: planning-mds/schemas/logout-result-v1.schema.json
@@ -3548,8 +3602,8 @@ schemas:
     related_nodes:
       - adr:0086
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: schema:package-completeness-v1
     label: Package completeness read payload
     path: planning-mds/schemas/package-completeness-v1.schema.json
@@ -3621,8 +3675,8 @@ schemas:
     related_nodes:
       - adr:0086
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: schema:semantic-example
     label: SemanticExample
     path: planning-mds/schemas/semantic-example.schema.json
@@ -3646,16 +3700,16 @@ schemas:
     related_nodes:
       - adr:0086
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
   - id: schema:source-authority-policy-v1
     label: source-authority-policy-v1
     path: planning-mds/schemas/source-authority-policy-v1.schema.json
     related_nodes:
       - adr:0086
     source_docs:
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
-      - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/contract-inventory.yaml
+      - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
 workflows:
   - id: workflow:canonical-commit
     label: Canonical commit lifecycle

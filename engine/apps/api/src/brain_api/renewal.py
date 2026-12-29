@@ -87,7 +87,7 @@ async def renew_if_needed(
                 return await _fail(locked, exc.kind, trace_id, moment)
             except CredentialError as exc:
                 return await _fail(locked, f"verify_{exc.code}", trace_id, moment)
-            locked.store_tokens(
+            await locked.store_tokens(
                 json.dumps(
                     {
                         "access_token": tokens.access_token,

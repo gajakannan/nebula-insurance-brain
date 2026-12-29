@@ -153,6 +153,7 @@ jobs:
           packages/brain-review/src packages/brain-temporal/src packages/brain-testing/src
           packages/brain-jobs/src packages/brain-contracts/src packages/brain-factslots/src
           packages/brain-provenance/src packages/brain-ontology/src packages/brain-documents/src
+          packages/brain-commits/src
       # F0013 RM-06: keep the byte-identical recompile proven on the host's minimum
       # interpreter (Python 3.13) as well as in the 3.14.4 contracts container.
       - name: engine/ — ontology release locks recompile byte-identically (host Python)
@@ -269,8 +270,17 @@ jobs:
       - name: Apply engine migrations to the disposable CI database
         working-directory: engine/migrations
         env:
-          BRAIN_DATABASE_URL: postgresql+psycopg://brain:brain@localhost:5432/brain
+          BRAIN_MIGRATION_DATABASE_URL: postgresql+psycopg://brain:brain@localhost:5432/brain
         run: ../.venv/bin/alembic upgrade head
+      # F0018 (SD-16): the runtime logins get local passwords and reach this database only.
+      - name: Enable the runtime logins and close the identity provider's database to them
+        env:
+          BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
+        run: |
+          BRAIN_LOCAL_LOGIN_PASSWORD="$(openssl rand -hex 16)" engine/.venv/bin/python scripts/dev/enable_local_logins.py
+          docker exec brain-postgres psql -U brain -d brain -qAt -c \
+            "SELECT count(*) FROM pg_database d, pg_roles r WHERE r.rolname LIKE 'brain\_%' AND r.rolcanlogin AND d.datname IN ('authentik', 'postgres', 'template1') AND has_database_privilege(r.oid, d.oid, 'CONNECT')" \
+            | grep -qx 0
       - name: Prove PostgreSQL document-job concurrency and fencing
         env:
           BRAIN_TEST_POSTGRES_URL: postgresql+psycopg://brain:brain@localhost:5432/brain
@@ -372,7 +382,6 @@ jobs:
         timeout-minutes: 10
         run: >
           docker run --rm --network host
-          -e BRAIN_DATABASE_URL=postgresql+asyncpg://brain:brain@localhost:5432/brain
           -e BRAIN_MIGRATION_ADMIN_URL=postgresql://brain:brain@localhost:5432/brain
           -e BRAIN_REQUIRE_POSTGRES=1
           brain-contracts-engine:ci
@@ -389,6 +398,21 @@ jobs:
           brain-contracts-engine:ci
           uv run --no-sync --project engine --group contract-build python -m pytest -c engine/pyproject.toml
           engine/tests/integration/test_f0013_gl_release.py -q
+      # F0018 (ADR-0086): the governed commit transaction, operator commands, delivery,
+      # migrations 0021/0022 and the database boundary, each on its own database and with
+      # the real runtime logins. Nothing here may skip.
+      - name: Prove F0018 governed commits and runtime isolation (>=80% brain_commits)
+        timeout-minutes: 15
+        env:
+          BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
+          BRAIN_REQUIRE_POSTGRES: "1"
+        run: >
+          engine/.venv/bin/python -m pytest
+          engine/packages/brain-commits/tests
+          engine/tests/integration/test_f0018_*.py
+          engine/tests/security/test_f0018_runtime_roles.py
+          --cov=brain_commits --cov-fail-under=80
+          --cov-report=term-missing --cov-report=xml:engine/coverage/commits.xml -q
       - name: Install the locked neuron dependencies for delivery recovery
         run: uv sync --locked --project neuron
       - name: Prove worker and importer recovery against PostgreSQL
@@ -418,7 +442,7 @@ jobs:
       # conversion and the S0008 package scenarios own their databases through
       # BRAIN_MIGRATION_ADMIN_URL and skip without it (FR-DEV-01); REQUIRE turns a
       # missing database into a failure, so this step can only pass by running them.
-      - name: Prove F0014 submission, content-only and package cases against PostgreSQL
+      - name: Prove F0014 submission and packages, and the F0018 worker scope, against PostgreSQL
         timeout-minutes: 15
         env:
           BRAIN_MIGRATION_ADMIN_URL: postgresql://brain:brain@localhost:5432/brain
@@ -428,7 +452,8 @@ jobs:
         run: >
           neuron/.venv/bin/python -m pytest
           neuron/tests/integration/test_f0014_submission.py
-          neuron/tests/integration/test_f0014_cases.py -q -rs
+          neuron/tests/integration/test_f0014_cases.py
+          neuron/tests/integration/test_f0018_worker_scope.py -q -rs
       # Server liveness does not imply that the worker has applied the custom blueprint,
       # and the worker can stall mid-queue while still healthy. The script restarts a
       # silent worker and applies the blueprint synchronously (at most twice).

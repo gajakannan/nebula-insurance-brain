@@ -19,6 +19,7 @@ from brain_persistence.ontology_releases import OntologyReleaseStore
 from brain_security.execution import AuthorizationDenied, AuthorizationExecution
 from engine.tests.fixtures import ontology as fx
 from engine.tests.fixtures.factslots.harness import _clean_fact_tables, database
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 onto_world = fx.onto_world
@@ -187,7 +188,16 @@ async def test_denied_install_is_audited_and_writes_nothing(onto_world: Any) -> 
         "'authorization_decision' AND action = 'install' "
         "ORDER BY occurred_at"
     )
-    assert [r[0] for r in denials] == ["policy_denied", "policy_denied", "no_membership"]
+    # To a principal of another tenant the scope does not exist (F0018); the audit keeps why.
+    assert [r[0] for r in denials] == ["policy_denied", "policy_denied", "missing_attributes"]
+    assert (
+        w.scalar(
+            "SELECT payload->>'denial_cause' FROM audit_event WHERE actor_principal_id = %s "
+            "AND event_type = 'authorization_decision'",
+            w.service_c.id,
+        )
+        == "not_a_member"
+    )
 
 
 async def test_unprovisioned_scope_fails_closed(onto_world: Any) -> None:
@@ -254,6 +264,9 @@ async def test_downgrade_refused_after_install(onto_world: Any) -> None:
     w = onto_world
     await w.install(fx.foundation())
     before = w.table_counts()
+    # 0022 also refuses while an issuer is bound; that refusal has its own test.
+    with w.sync_engine.begin() as connection:
+        connection.execute(text("DELETE FROM brain_guard.issuer_principal"))
     # Head is now 0018 (F0021); step back to 0017 so the refusal under test is 0017's own.
     command.downgrade(fx.configuration(), "0017")
     with pytest.raises(RuntimeError, match="0017 downgrade refused"):

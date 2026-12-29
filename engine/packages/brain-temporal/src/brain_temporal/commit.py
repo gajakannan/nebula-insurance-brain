@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Any, Protocol
 from uuid import UUID, uuid4
@@ -63,6 +63,10 @@ def returns_attestation(temporal: VersionTemporal | None) -> bool:
     )
 
 
+class AcceptanceRefused(Exception):
+    """A persistent commit without a coordinator acceptance. Always an internal fault."""
+
+
 class StaleVersionError(Exception):
     """`expected_current_version_id` no longer matches the slot's current
     version(s) — the optimistic half of F0001-S0005's concurrency proof."""
@@ -91,7 +95,25 @@ class CommitAnswerPolicy(Protocol):
     # the kind of the slot's pinned predicate contract. Without it, STATE.
 
 
+@dataclass(frozen=True, slots=True)
+class AcceptanceProof:
+    """F0018: the coordinator's evidence that this exact attempt was authorized in the
+    current transaction. The type is only a misuse guard; the repository verifies the
+    linkage against stored rows before any insert."""
+
+    attempt_id: UUID
+    authorization_decision_id: UUID
+    tenant_id: UUID
+    knowledge_base_id: UUID
+    slot_id: UUID
+
+
 class FactCommitRepository(Protocol):
+    async def verify_acceptance(self, proof: AcceptanceProof) -> None:
+        """Refuse (`AcceptanceRefused`) unless the attempt and its allowed commit
+        decision were both recorded in the current transaction for this slot."""
+        ...
+
     async def require_commit_sources(
         self,
         *,
@@ -196,6 +218,14 @@ def _state(value: Mapping[str, Any]) -> str | None:
     return state if isinstance(state, str) else None
 
 
+def is_reviewed_missing(reason: ChangeReason | None, value: Mapping[str, Any]) -> bool:
+    """A reviewed change to a missing answer: it asserts nothing positive, cites no
+    evidence and names its review decision (ADR-0083 D3)."""
+    return reason is ChangeReason.RETRACTED or (
+        reason is ChangeReason.CORRECTED and _state(value) in ("NOT_STATED", "NOT_FOUND")
+    )
+
+
 def _same_answer(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
     return dict(a) == dict(b)
 
@@ -251,12 +281,20 @@ class CanonicalCommitService:
         *,
         authorized_scope: tuple[UUID, UUID],
         authorization_decision_id: UUID | None,
+        acceptance_proof: AcceptanceProof,
         source_access: SourceAccessProof | None = None,
         disclosure_check: DisclosureCheck | None = None,
     ) -> CommitResult:
         locked = await self._repository.lock_slot(proposal.slot_id)
         if locked is None or locked != authorized_scope:
             raise FactSlotNotFound(str(proposal.slot_id))
+        if (
+            acceptance_proof.slot_id != proposal.slot_id
+            or acceptance_proof.authorization_decision_id != authorization_decision_id
+            or (acceptance_proof.tenant_id, acceptance_proof.knowledge_base_id) != locked
+        ):
+            raise AcceptanceRefused("acceptance does not match the commit")
+        await self._repository.verify_acceptance(acceptance_proof)
         identity = await self._repository.slot_identity_version(proposal.slot_id)
         if identity is None:
             return await self._commit_legacy(
@@ -273,6 +311,92 @@ class CanonicalCommitService:
             disclosure_check=disclosure_check,
         )
 
+    async def preflight(
+        self,
+        proposal: CommitProposal,
+        *,
+        authorized_scope: tuple[UUID, UUID],
+        source_access: SourceAccessProof | None = None,
+        check_sources: bool = True,
+    ) -> TimeRange | None:
+        """F0018: the valid time a source policy must cover, before any effect.
+
+        Raises the shipped refusal for a malformed shape or answer and for an
+        ineligible source, so invalid content never becomes a review task. Returns
+        None when only a person can place it (`start_unattested`,
+        `attestation_mismatch`); `commit` then raises that refusal itself. An end that
+        is OPEN or UNKNOWN is unbounded: a finite policy must not cover it."""
+        identity = await self._repository.slot_identity_version(proposal.slot_id)
+        if identity is None:
+            if proposal.temporal is not None:
+                raise LegacyTemporalUnsupported(str(proposal.slot_id))
+            if proposal.valid_from is None:
+                raise TemporalRejected(TemporalReason.TEMPORAL_FIELDS_REQUIRED)
+            valid = TimeRange(proposal.valid_from, proposal.valid_to)
+            await self._canonical_value(proposal, authorized_scope)
+            if check_sources:
+                await self._eligible(proposal, (), authorized_scope, source_access)
+            return valid
+        raw = proposal.temporal
+        if raw is None or proposal.valid_from is not None:
+            raise TemporalRejected(TemporalReason.TEMPORAL_FIELDS_REQUIRED)
+        value = await self._canonical_value(proposal, authorized_scope)
+        kind = await self._kind(proposal, authorized_scope)
+        if kind is TemporalKind.ETERNAL:
+            if not eternal_shape_ok(raw):
+                raise TemporalRejected(TemporalReason.KIND_SHAPE_MISMATCH)
+            if check_sources:
+                await self._eligible(proposal, (), authorized_scope, source_access)
+            return TimeRange(None, None)
+        declared = parse_commit_temporal(raw)
+        if check_sources:
+            await self._eligible(
+                proposal, declared.ending_evidence_refs, authorized_scope, source_access
+            )
+        if is_reviewed_missing(proposal.change_reason, value):
+            start, end = declared.valid_from, declared.valid_to
+            return TimeRange(start.instant, end.instant if end else None) if start else None
+        dates = await self._repository.evidence_document_dates(
+            ordered_refs(proposal.evidence_refs, declared.ending_evidence_refs),
+            authorized_scope=authorized_scope,
+        )
+        attestation = derive_attestation(
+            (dates.get(r) for r in proposal.evidence_refs),
+            (dates.get(r) for r in declared.ending_evidence_refs),
+        )
+        try:
+            check_expected(declared, attestation)
+            placement = place(declared, attestation)
+        except TemporalRejected as refused:
+            if refused.code in (
+                TemporalReason.START_UNATTESTED,
+                TemporalReason.ATTESTATION_MISMATCH,
+            ):
+                return None
+            raise
+        if kind is TemporalKind.EVENT and not _one_period(placement):
+            raise TemporalRejected(TemporalReason.KIND_SHAPE_MISMATCH)
+        bounded = placement.end if placement.end_state is EndState.BOUNDED else None
+        return TimeRange(placement.start.instant, bounded.instant if bounded else None)
+
+    async def _eligible(
+        self,
+        proposal: CommitProposal,
+        ending: Sequence[UUID],
+        scope: tuple[UUID, UUID],
+        source_access: SourceAccessProof | None,
+    ) -> None:
+        refs = ordered_refs(proposal.evidence_refs, ending)
+        if refs:
+            await self._repository.require_commit_sources(
+                evidence_refs=refs,
+                review_decision_id=proposal.review_decision_id,
+                authorized_scope=scope,
+                # `commit` repeats the check with the exact overlap.
+                closes_existing=False,
+                source_access=source_access,
+            )
+
     # --- shared helpers --------------------------------------------------
 
     async def _canonical_value(
@@ -286,6 +410,26 @@ class CanonicalCommitService:
             proposal.slot_id, proposal.value, authorized_scope=scope
         )
         return canonical if canonical is not None else proposal.value
+
+    async def answers(
+        self,
+        proposal: CommitProposal,
+        statements: Sequence[Mapping[str, Any]],
+        *,
+        authorized_scope: tuple[UUID, UUID],
+    ) -> tuple[Mapping[str, Any], tuple[Mapping[str, Any] | None, ...]]:
+        """The proposed answer and each cited statement in the slot's canonical form. A
+        statement that is no answer for this slot gives None (F0018-S0002 AC4)."""
+        proposed = await self._canonical_value(proposal, authorized_scope)
+        stated: list[Mapping[str, Any] | None] = []
+        for value in statements:
+            try:
+                stated.append(
+                    await self._canonical_value(replace(proposal, value=value), authorized_scope)
+                )
+            except FactAnswerRejected:
+                stated.append(None)
+        return proposed, tuple(stated)
 
     async def _current(self, proposal: CommitProposal) -> tuple[FactVersion, ...]:
         current = await self._repository.current_versions(proposal.slot_id)
@@ -586,10 +730,7 @@ class CanonicalCommitService:
             )
         # WHY: ADR-0083 D3 Rule R applies equally to a reviewed correction to a
         # missing answer: it changes recorded time and copies the whole temporal block.
-        if proposal.change_reason is ChangeReason.RETRACTED or (
-            proposal.change_reason is ChangeReason.CORRECTED
-            and _state(value) in ("NOT_STATED", "NOT_FOUND")
-        ):
+        if is_reviewed_missing(proposal.change_reason, value):
             return await self._commit_retraction(
                 proposal,
                 value,

@@ -290,7 +290,13 @@ class DocumentWorker:
         if reason in _PRE_PUBLICATION:
             # Count durable launches, not recorded reasons: a crash mid-conversion
             # records no reason but still spent a conversion (F0005 M2).
-            terminal = terminal or self.queue.conversion_launches(lease.job_id) >= _MAX_CONVERSIONS
+            try:
+                launches = self.queue.conversion_launches(lease.job_id)
+            except PermissionError:
+                # Access ended while the job ran. Whatever failed first, that is the reason.
+                self.last_reason = reason = "authorization_denied"
+                launches = _MAX_CONVERSIONS
+            terminal = terminal or launches >= _MAX_CONVERSIONS
         if terminal:
             self.queue.fail(lease, reason=reason)
         else:

@@ -1,0 +1,28 @@
+# Feature Evidence README — F0018-canonical-commit-service-and-action-authorization run 2026-12-28-90eafada
+
+## Run Summary
+
+Feature action for F0018 (clean mode), started 2026-12-28 from `main` at `e85b165`, closed 2026-12-29. All ten stories are Done and the feature is archived.
+
+## Status
+
+`approved`. G0 to G8 passed; the operator approved at G4.
+
+## Evidence Index
+
+- `evidence-manifest.json`, `action-context.md`, `artifact-trace.md`, `gate-decisions.md`, `commands.log`, `lifecycle-gates.log`
+- Gates: `g0-assembly-plan-validation.md`, `g1-runtime-preflight.md`, `g2-self-review.md`, `g2-deployability-check.md`, `g4-approval-request.md`, `signoff-ledger.md`, `feature-action-execution.md`, `kg-reconciliation.md`, `pm-closeout.md`
+- Role reports: `test-plan.md`, `test-execution-report.md`, `coverage-report.md`, `deployability-check.md`, `code-review-report.md`, `security-review-report.md`
+
+## Validation Summary
+
+See `lifecycle-gates.log` and `gate-state.json`.
+
+## After Closeout
+
+- 2026-12-29: the operator accepted ADR-0086. `pm-closeout.md`, `kg-reconciliation.md` and the G7 and G8 rows were written before that and still say Proposed.
+- 2026-12-29: the operator asked for a commit and a push to a feature branch. The gate records were written on the uncommitted working tree.
+
+## Open Follow-ups
+
+See `pm-closeout.md`, section "Deferred Follow-ups".

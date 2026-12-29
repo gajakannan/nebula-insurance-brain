@@ -1,0 +1,17 @@
+id: migration:f0018-commit-governance
+label: F0018 commit governance (revision 0021)
+path: engine/migrations/versions/0021_f0018_commit_governance.py
+notes: 'Additive: 21 tables for source policy, attestation, commit context and attempts, referrals, operator capabilities and commands, derivations, lifecycle records, tombstones and consumer delivery. Immutable records refuse UPDATE, DELETE and TRUNCATE. Activates no policy. Downgrade refuses while any F0018 row exists. Implemented in feature run 2026-12-28-90eafada.'
+related_nodes:
+- capability:source-authority-policy
+- capability:canonical-commit-orchestration
+- capability:consumer-outbox-delivery
+- capability:exact-derivation-dependencies
+- capability:lifecycle-tombstone-recording
+- entity:source-authority-release
+- entity:source-attestation
+- entity:commit-attempt
+- entity:derivation-dependency
+- entity:lifecycle-tombstone
+- entity:outbox-delivery
+- adr:0086

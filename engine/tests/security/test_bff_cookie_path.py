@@ -138,9 +138,10 @@ def _unsafe(created: CreatedSession, **headers: str) -> dict[str, str]:
 
 
 @pytest.fixture
-async def stack(rsa_key, pg_session_factory):  # type: ignore[no-untyped-def]
+async def stack(rsa_key, pg_session_factory, api_pools):  # type: ignore[no-untyped-def]
     settings = Settings(
         database_url="x",
+        issuer_database_url="x",
         oidc_issuer=ISSUER,
         oidc_audience="brain",
         casbin_model_path="x",
@@ -151,7 +152,7 @@ async def stack(rsa_key, pg_session_factory):  # type: ignore[no-untyped-def]
         session_keys=KeyRing.parse(generate_key_ring_entry("k1")),
     )
     idp = IdpStub()
-    store = BrowserSessionStore(pg_session_factory, TokenCipher(settings.session_keys))  # type: ignore[arg-type]
+    store = BrowserSessionStore(api_pools.identities, TokenCipher(settings.session_keys))  # type: ignore[arg-type]
     bff = Bff(
         settings=settings,
         store=store,
@@ -167,20 +168,20 @@ async def stack(rsa_key, pg_session_factory):  # type: ignore[no-untyped-def]
     app = create_app(enable_bff=True)
 
     async def db():  # type: ignore[no-untyped-def]
-        async with session_scope(pg_session_factory) as session:
+        async with api_pools.session() as session:
             yield session
 
     content = FakeContentStore(pg_session_factory)
     app.dependency_overrides[get_bff] = lambda: bff
     app.dependency_overrides[get_optional_bff] = lambda: bff
     app.dependency_overrides[get_db_session] = db
-    app.dependency_overrides[get_session_factory] = lambda: pg_session_factory
+    app.dependency_overrides[get_session_factory] = lambda: api_pools.identities
     app.dependency_overrides[get_credential_verifier] = lambda: FakeVerifier(rsa_key)
     app.dependency_overrides[get_identity_profile] = lambda: IDENTITY_PROFILE
     app.dependency_overrides[get_content_store] = lambda: content
     # A one-hour window keeps the counter deterministic: no test straddles a boundary.
     app.dependency_overrides[get_credential_throttle] = lambda: CredentialThrottle(
-        pg_session_factory, limit=LIMIT, window_seconds=3600
+        api_pools.identities, limit=LIMIT, window_seconds=3600
     )
     handled: list[str] = []
 

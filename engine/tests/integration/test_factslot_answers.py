@@ -134,8 +134,9 @@ async def test_s0003_ac3_absence_scope_required_and_owned(slot_world):
             "scope": _scope(w.b.artifact_id, pages=[1]),
         },
     )
-    assert response.status_code == 422
-    assert response.json()["code"] == "absence_scope_out_of_scope"
+    # F0018: one request reads one knowledge base. A source of another one does not exist
+    # for it, whatever the caller may read there.
+    assert response.status_code == 404
     assert w.counts() == before
 
 

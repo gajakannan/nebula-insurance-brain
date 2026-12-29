@@ -157,6 +157,10 @@ class OidcJwksVerifier:
         return cached is not None and any(key.key_id == key_id for key in cached.keys)
 
     async def verify(self, bearer_token: str) -> VerifiedCredential:
+        return self.verify_token(bearer_token)
+
+    def verify_token(self, bearer_token: str) -> VerifiedCredential:
+        """`verify` for a synchronous process, such as the document worker."""
         if not bearer_token or bearer_token.count(".") != 2:
             raise CredentialError("malformed", "not a compact JWS")
         try:

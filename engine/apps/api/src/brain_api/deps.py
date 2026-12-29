@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import cache
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
+from brain_commits.coordinator import CanonicalCommitCoordinator
+from brain_commits.derivations import DELIVERED_RULES
 from brain_content.config import load_local_object_store_config
 from brain_content.object_store import LocalFilesystemObjectStore
 from brain_content.store import ContentArtifactStore, LocalContentArtifactStore
@@ -21,6 +25,7 @@ from brain_persistence.browser_sessions import (
     SessionRecord,
 )
 from brain_persistence.change_history import SqlAlchemyChangeHistoryRepository
+from brain_persistence.commit_runtime import commit_coordinator
 from brain_persistence.credential_throttle import CredentialThrottle
 from brain_persistence.identity import (
     SqlAlchemyAuthenticationEventSink,
@@ -28,7 +33,7 @@ from brain_persistence.identity import (
 )
 from brain_persistence.ontology_releases import OntologyReleaseStore
 from brain_persistence.provenance import SqlAlchemyProvenanceRepository
-from brain_persistence.session import make_engine, make_session_factory
+from brain_persistence.runtime_scope import AsyncRuntime
 from brain_provenance import ProvenanceReader
 from brain_provenance.change_history import ChangeHistoryReader
 from brain_security.audit import AuthenticationEventSink
@@ -50,7 +55,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from brain_api.bff import Bff, build_bff
-from brain_api.config import Settings
+from brain_api.config import Settings, SettingsError
 from brain_api.errors import (
     AmbiguousCredentialsError,
     BrainError,
@@ -64,8 +69,6 @@ from brain_api.renewal import renew_if_needed
 logger = logging.getLogger(__name__)
 
 settings = Settings.from_env()
-_engine = make_engine(settings.database_url)
-_session_factory = make_session_factory(_engine)
 _identity_profile = load_identity_profile(settings.identity_profile_path)
 _issuer_profile = _identity_profile.for_issuer(settings.oidc_issuer)
 if _issuer_profile is None:
@@ -77,13 +80,39 @@ _jwks_url = origin_swap(
     settings.oidc_backchannel_url,
 )
 _credential_verifier = OidcJwksVerifier(profile=_issuer_profile, jwks_url=_jwks_url)
-_bff = build_bff(settings, _session_factory)
 _casbin_adapter = CasbinAuthorizationAdapter(
     settings.casbin_model_path, settings.casbin_policy_path
 )
 _content_store = LocalContentArtifactStore(
     LocalFilesystemObjectStore(load_local_object_store_config())
 )
+
+
+@cache
+def runtime() -> AsyncRuntime:
+    """The API's two database pools. Built on first use, so that composing the app (for
+    OpenAPI or a test with its own sessions) needs no database; `verify_startup` checks both
+    before the server accepts a request."""
+    if settings.database_url is None or settings.issuer_database_url is None:
+        raise SettingsError("BRAIN_DATABASE_URL and BRAIN_ISSUER_DATABASE_URL are required")
+    return AsyncRuntime("brain_app", settings.database_url, settings.issuer_database_url)
+
+
+@asynccontextmanager
+async def verify_startup(_app: object) -> AsyncIterator[None]:
+    """Refuse to serve with a wrong, privileged or swapped database login, or with a schema
+    whose isolation is missing (ADR-0086 D6)."""
+    pools = runtime()
+    try:
+        await pools.verify()
+        yield
+    finally:
+        await pools.dispose()
+
+
+@cache
+def _configured_bff() -> Bff | None:
+    return build_bff(settings, runtime().identities) if settings.bff_enabled else None
 
 
 class UnauthenticatedError(BrainError):
@@ -131,24 +160,35 @@ def _record_credential_failure(
 
 
 async def get_db_session() -> AsyncGenerator[AsyncSession]:
-    async with _session_factory() as session:
+    """The request's unit of work as `brain_app`. It can read nothing until the authorization
+    step names the principal and the resource whose knowledge base it opens."""
+    async with runtime().session() as session:
         yield session
 
 
 def get_session_factory() -> async_sessionmaker[AsyncSession]:
-    return _session_factory
+    """Short sessions of the issuer login: identity, browser sessions, rejected credentials."""
+    return runtime().identities
+
+
+async def get_identity_session(
+    session_factory: async_sessionmaker[AsyncSession] = Depends(get_session_factory),
+) -> AsyncGenerator[AsyncSession]:
+    async with session_factory() as session:
+        yield session
 
 
 def get_bff() -> Bff:
     """The browser-session BFF; routes that use it are mounted only when it is configured."""
-    if _bff is None:
+    bff = _configured_bff()
+    if bff is None:
         raise RuntimeError("the BFF is not configured")
-    return _bff
+    return bff
 
 
 def get_optional_bff() -> Bff | None:
     """The cookie path is on only when the BFF is configured (ADR-0082 D1)."""
-    return _bff
+    return _configured_bff()
 
 
 def get_credential_verifier() -> CredentialVerifier:
@@ -431,7 +471,7 @@ class BrowserContext:
 async def current_browser_session(
     request: Request,
     authorization: str | None = Header(default=None),
-    session: AsyncSession = Depends(get_db_session),
+    session: AsyncSession = Depends(get_identity_session),
     credential_verifier: CredentialVerifier = Depends(get_credential_verifier),
     identity_profile: IdentityProfile = Depends(get_identity_profile),
     rejector: Rejector = Depends(get_rejector),
@@ -455,7 +495,7 @@ async def current_browser_session(
 async def current_principal(
     request: Request,
     authorization: str | None = Header(default=None),
-    session: AsyncSession = Depends(get_db_session),
+    session: AsyncSession = Depends(get_identity_session),
     credential_verifier: CredentialVerifier = Depends(get_credential_verifier),
     identity_profile: IdentityProfile = Depends(get_identity_profile),
     rejector: Rejector = Depends(get_rejector),
@@ -488,6 +528,21 @@ async def get_authorization_execution(
     return AuthorizationExecution(
         SqlAlchemyAuthorityStore(session), casbin_adapter, casbin_adapter.release
     )
+
+
+def get_derivation_rules() -> frozenset[tuple[str, str]]:
+    """The delivered derivation producers: none before F0065."""
+    return DELIVERED_RULES
+
+
+async def get_commit_coordinator(
+    session: AsyncSession = Depends(get_db_session),
+    execution: AuthorizationExecution = Depends(get_authorization_execution),
+    registry: PredicateContractRegistry = Depends(get_predicate_registry),
+    rules: frozenset[tuple[str, str]] = Depends(get_derivation_rules),
+) -> CanonicalCommitCoordinator:
+    """The one persistent acceptance path (F0018), over the request's unit of work."""
+    return commit_coordinator(session, execution, registry, derivation_rules=rules)
 
 
 async def get_provenance_reader(

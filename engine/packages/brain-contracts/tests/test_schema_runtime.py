@@ -299,7 +299,9 @@ def test_installed_bundle_resource_count_and_identity():
     # F0012 adds the ontology module authoring, release manifest and impact report.
     # F0010 adds lifecycle-event, history v1/v2 and change-reason-policy.
     # F0014 adds document-profile-authoring, document-profile-read and package-completeness.
-    assert len(bundle._manifest["resources"]) == 39
+    # F0018 adds the ten commit-governance contracts (request v2, basis, basis problem,
+    # outcome, operator command, policy, attestation, derivation, event, lifecycle).
+    assert len(bundle._manifest["resources"]) == 49
     for name in (
         "ontology-module-authoring-v1",
         "ontology-release-manifest-v1",

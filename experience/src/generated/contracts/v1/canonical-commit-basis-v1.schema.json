@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/canonical-commit-basis-v1.schema.json",
+  "title": "canonical-commit-basis-v1",
+  "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract": {
+      "const": "canonical-commit-basis/v1"
+    },
+    "context_key": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "Null: the caller expects no context binding for the slot."
+    },
+    "assertions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "assertion_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "assertion_id",
+          "revision"
+        ]
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "ontology_release_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "contract_bundle_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_attestation_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "expected_source_policy": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "policy_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "policy_id",
+        "version"
+      ],
+      "description": "Null: the caller expects no active source policy."
+    },
+    "derivation": {
+      "$ref": "derivation-dependencies-v1.schema.json"
+    }
+  },
+  "required": [
+    "contract",
+    "context_key",
+    "assertions",
+    "ontology_release_ref",
+    "contract_bundle_sha256",
+    "source_attestation_ids",
+    "expected_source_policy"
+  ]
+}

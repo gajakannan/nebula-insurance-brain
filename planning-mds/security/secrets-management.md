@@ -1,7 +1,7 @@
 # Secrets Management — Nebula Insurance Brain
 
 Status: Baseline (v0.1 local scope)
-Last Updated: 2026-11-08
+Last Updated: 2026-12-28
 Owner: Security + DevOps
 
 ## Objective
@@ -13,7 +13,10 @@ Keep credentials out of the repository, out of logs and out of processes that do
 | Secret | Consumer | Local source |
 | --- | --- | --- |
 | `AUTHENTIK_SECRET_KEY`, `AUTHENTIK_BOOTSTRAP_PASSWORD` | authentik server and worker | `.env` (git-ignored); template in `.env.example` |
-| `BRAIN_DATABASE_URL`, `BRAIN_WORKER_DATABASE_URL`, `BRAIN_MIGRATION_ADMIN_URL` | API, worker, migrations | Environment; local defaults are non-secret development values |
+| `BRAIN_DATABASE_URL` and `BRAIN_ISSUER_DATABASE_URL`; the same pair for `BRAIN_WORKER_*`, `BRAIN_OPERATOR_*` and `BRAIN_ONTOLOGY_*` | One process each: API, worker, operator CLI, ontology CLI (F0018) | Environment of that process only; no default |
+| `BRAIN_WORKER_CREDENTIAL_FILE` | Worker → identity provider, as its service principal | File outside the repository, mode 0600, owned by the worker account |
+| `BRAIN_PROVISIONER_DATABASE_URL` | Offline capability and issuer-binding commands | Set for one command by the person who runs it |
+| `BRAIN_MIGRATION_DATABASE_URL`, `BRAIN_MIGRATION_ADMIN_URL` | Migrations and offline administration | Set for one command; never in a runtime process |
 | `BRAIN_INFERENCE_API_KEY` | Worker → local vLLM | `~/.brain-secrets` (mode 0600), never `.env` or the repo |
 | OIDC client configuration | API / future BFF (F0021) | authentik blueprint and environment |
 
@@ -27,6 +30,7 @@ Keep credentials out of the repository, out of logs and out of processes that do
 
 ## Rotation And Revocation
 
+- A database login is rotated with `ALTER ROLE … PASSWORD` and a restart of its one process. The data and issuer logins of a process are separate secrets; a stolen data login alone sees no row. See `docker/runtime-roles-runbook.md`.
 - Local development secrets are rotated by regenerating `.env` values and restarting the stack; authentik's key rotation follows its upstream procedure.
 - The inference key is rotated by replacing `~/.brain-secrets` and restarting vLLM and the worker.
 - Production rotation intervals, automated rotation and revocation runbooks are defined with the production secret store before a pilot.

@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/source-authority-policy-v1.schema.json",
+  "title": "source-authority-policy-v1",
+  "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract": {
+      "const": "source-authority-policy/v1"
+    },
+    "policy_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "knowledge_base_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "predicate_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "context_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "effective": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "source_family": {
+            "type": "string",
+            "enum": [
+              "AUTHENTICATED_ISSUED_PACKAGE",
+              "SUBMISSION",
+              "BROKER_CORRESPONDENCE",
+              "POLICY_ADMINISTRATION_OBSERVATION",
+              "AUTHORIZED_DECISION_RECORD"
+            ]
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "AUTHORITATIVE",
+              "ADVISORY",
+              "REQUESTED_TERMS"
+            ]
+          }
+        },
+        "required": [
+          "rule_id",
+          "source_family",
+          "disposition"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "principal_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "approval_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "principal_id",
+        "approved_at",
+        "approval_ref"
+      ]
+    }
+  },
+  "required": [
+    "contract",
+    "policy_id",
+    "tenant_id",
+    "knowledge_base_id",
+    "version",
+    "domain",
+    "predicate_key",
+    "context_key",
+    "effective",
+    "rules",
+    "approval"
+  ]
+}

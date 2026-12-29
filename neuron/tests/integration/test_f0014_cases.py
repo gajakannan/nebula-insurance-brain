@@ -74,7 +74,7 @@ def audit_types(env: Env) -> list[str]:
 
 def package(env: Env, members: list[Any], policy: str) -> Any:
     return declare_package(
-        env.engine,
+        env.data,
         env.authorization,
         tenant_id=env.tenant,
         knowledge_base_id=env.kb,
@@ -343,7 +343,7 @@ def test_ac2_package_cases(v2env: Env) -> None:
         package(env, [], "EMPTY-1")
     with pytest.raises(AuthorityDenied):
         declare_package(
-            env.engine,
+            env.data,
             env.authorization,
             tenant_id=env.tenant,
             knowledge_base_id=env.kb,

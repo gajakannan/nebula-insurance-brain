@@ -34,8 +34,8 @@ from brain_api.deps import (
     csrf_refusal_cause,
     get_bff,
     get_credential_verifier,
-    get_db_session,
     get_identity_profile,
+    get_identity_session,
     get_rejector,
     new_trace_id,
 )
@@ -108,7 +108,7 @@ async def callback(
     state: Annotated[str | None, Query(max_length=128)] = None,
     error: Annotated[str | None, Query(max_length=128)] = None,
     bff: Bff = Depends(get_bff),
-    session: AsyncSession = Depends(get_db_session),
+    session: AsyncSession = Depends(get_identity_session),
     verifier: CredentialVerifier = Depends(get_credential_verifier),
     profile: IdentityProfile = Depends(get_identity_profile),
     rejector: Rejector = Depends(get_rejector),
@@ -288,7 +288,7 @@ async def logout(
                 elif current is not None and current.end_reason == "logout":
                     revocation = {"status": "not_attempted", "reason": "session_already_ended"}
                 elif current is not None:
-                    locked.record_event(
+                    await locked.record_event(
                         "logout",
                         trace_id=trace_id,
                         payload={"revocation": revocation, "end_session": end_session},

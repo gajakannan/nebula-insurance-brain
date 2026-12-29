@@ -501,6 +501,8 @@ class OutboxEventRow(Base):
     (F0001-S0005 logic flow step 5); `processed_at` is the projector's watermark."""
 
     __tablename__ = "outbox_event"
+    # F0018: a row that names an event also proves which commit the event belongs to.
+    __table_args__ = (UniqueConstraint("id", "commit_id", name="uq_f0018_outbox_event_commit"),)
 
     id: Mapped[uuid.UUID] = mapped_column(_UUIDVariant, primary_key=True, default=uuid.uuid4)
     # Ownership comes from the commit's registry row (canonical_commit); existing
@@ -716,6 +718,7 @@ class CanonicalCommitRow(Base):
 # Register the additive F0004 Core tables after their parent models exist.
 from brain_persistence import assertion_models as _assertion_models  # noqa: E402, F401
 from brain_persistence import browser_session_models as _browser_session_models  # noqa: E402, F401
+from brain_persistence import commit_models as _commit_models  # noqa: E402, F401
 from brain_persistence import content_models as _content_models  # noqa: E402, F401
 from brain_persistence import document_models as _document_models  # noqa: E402, F401
 from brain_persistence import fact_slot_models as _fact_slot_models  # noqa: E402, F401

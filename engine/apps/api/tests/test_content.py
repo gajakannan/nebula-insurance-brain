@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import runpy
+from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
@@ -97,7 +98,7 @@ class _FakeVerifier:
 
 
 @pytest_asyncio.fixture
-async def client(rsa_key: rsa.RSAPrivateKey, tmp_path):
+async def client(rsa_key: rsa.RSAPrivateKey, tmp_path, monkeypatch):
     engine = make_engine("sqlite+aiosqlite:///:memory:")
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all, tables=sqlite_test_tables())
@@ -121,6 +122,8 @@ async def client(rsa_key: rsa.RSAPrivateKey, tmp_path):
     )
     app.dependency_overrides[get_content_store] = lambda: content
 
+    # The in-memory database has no runtime logins to verify at startup.
+    monkeypatch.setattr("brain_api.deps.verify_startup", lambda _app: nullcontext())
     with TestClient(app) as test_client:
         test_client.session_factory = session_factory  # type: ignore[attr-defined]
         test_client.content_store = content

@@ -17,20 +17,17 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from typing import Any, Literal, cast
+from typing import Any, Literal
 
 from brain_security.bff.token_crypto import DecryptionError, TokenCipher
-from sqlalchemy import CursorResult, delete, func, select, text, update
+from sqlalchemy import Integer, Interval, LargeBinary, Text, Uuid, select, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from brain_persistence.browser_session_models import (
-    BrowserLoginAttemptRow,
-    BrowserSessionRow,
-    SessionEventRow,
-)
+from brain_persistence import guarded
+from brain_persistence.browser_session_models import BrowserLoginAttemptRow, BrowserSessionRow
 
 ATTEMPT_LIFETIME = timedelta(minutes=10)
-ATTEMPT_RETENTION = timedelta(hours=1)  # expired attempts are kept this long, then purged
 IDLE_LIMIT = timedelta(minutes=30)  # operator decision D1; mirrored by the migration CHECK
 ABSOLUTE_LIMIT = timedelta(hours=8)
 TOUCH_INTERVAL = timedelta(seconds=30)
@@ -184,6 +181,22 @@ class BrowserSessionStore:
         self._factory = session_factory
         self._cipher = cipher
 
+    async def _call(self, name: str, **parameters: Any) -> Any:
+        """One guard function in its own transaction. The issuer login has no table access."""
+        async with self._factory() as session:
+            result = await session.scalar(*guarded.call(name, **parameters))
+            await session.commit()
+        return result
+
+    async def _row(self, model: Any, name: str, **parameters: Any) -> Any:
+        statement, values = guarded.call(name, **parameters)
+        async with self._factory() as session:
+            row = (
+                await session.execute(select(model).from_statement(statement), values)
+            ).scalar_one_or_none()
+            await session.commit()
+        return row
+
     # ---- login attempts (S0001) -------------------------------------------------------
 
     async def start_attempt(
@@ -201,35 +214,23 @@ class BrowserSessionStore:
         ciphertext, key_id = self._cipher.encrypt(
             started.code_verifier.encode("ascii"), row_id=attempt_id, purpose="pkce"
         )
-        async with self._factory() as session:
-            session.add(
-                BrowserLoginAttemptRow(
-                    id=attempt_id,
-                    state_digest=digest(started.state),
-                    binding_digest=digest(started.binding),
-                    nonce_digest=digest(started.nonce),
-                    code_verifier_ciphertext=ciphertext,
-                    key_id=key_id,
-                    mode=mode,
-                    reauth_ref=reauth_ref,
-                    return_to=return_to,
-                    prompt_login=prompt_login,
-                    created_at=created,
-                    expires_at=created + ATTEMPT_LIFETIME,
-                )
-            )
-            # `/auth/login` is open to anyone, so its rows must not accumulate: remove a bounded
-            # batch of attempts that expired more than an hour ago (indexed on `expires_at`).
-            await session.execute(
-                delete(BrowserLoginAttemptRow).where(
-                    BrowserLoginAttemptRow.id.in_(
-                        select(BrowserLoginAttemptRow.id)
-                        .where(BrowserLoginAttemptRow.expires_at < created - ATTEMPT_RETENTION)
-                        .limit(100)
-                    )
-                )
-            )
-            await session.commit()
+        # `/auth/login` is open to anyone, so its rows must not accumulate: the function also
+        # removes a bounded batch of attempts that expired more than an hour ago.
+        await self._call(
+            "start_login_attempt",
+            id=attempt_id,
+            state=digest(started.state),
+            binding=digest(started.binding),
+            nonce=digest(started.nonce),
+            verifier=ciphertext,
+            key=key_id,
+            mode=mode,
+            reauth=(reauth_ref, Text),
+            return_to=return_to,
+            prompt=prompt_login,
+            created=created,
+            expires=created + ATTEMPT_LIFETIME,
+        )
         return started
 
     async def consume_attempt(
@@ -240,20 +241,9 @@ class BrowserSessionStore:
         if not state:
             return "state_invalid"
         moment = now or _now()
-        async with self._factory() as session:
-            row = (
-                await session.execute(
-                    update(BrowserLoginAttemptRow)
-                    .where(
-                        BrowserLoginAttemptRow.state_digest == digest(state),
-                        BrowserLoginAttemptRow.consumed_at.is_(None),
-                        BrowserLoginAttemptRow.expires_at > moment,
-                    )
-                    .values(consumed_at=moment)
-                    .returning(BrowserLoginAttemptRow)
-                )
-            ).scalar_one_or_none()
-            await session.commit()
+        row = await self._row(
+            BrowserLoginAttemptRow, "consume_login_attempt", state=digest(state), now=moment
+        )
         if row is None:
             return "state_invalid"
         if not binding or not hmac.compare_digest(row.binding_digest, digest(binding)):
@@ -298,46 +288,28 @@ class BrowserSessionStore:
             csrf_secret.encode("ascii"), row_id=session_id, purpose="csrf", key_id=key_id
         )
         absolute = moment + ABSOLUTE_LIMIT
-        replaced: uuid.UUID | None = None
-        async with self._factory() as session:
-            if previous_cookie_value:
-                old = (
-                    await session.execute(
-                        select(BrowserSessionRow)
-                        .where(
-                            BrowserSessionRow.cookie_digest == digest(previous_cookie_value),
-                            BrowserSessionRow.ended_at.is_(None),
-                        )
-                        .with_for_update()
-                    )
-                ).scalar_one_or_none()
-                if old is not None:
-                    reason = "replaced" if old.principal_id == principal_id else "principal_changed"
-                    await self._end_row(session, old.id, reason, moment, trace_id)
-                    replaced = old.id
-            session.add(
-                BrowserSessionRow(
-                    id=session_id,
-                    cookie_digest=digest(cookie_value),
-                    principal_id=principal_id,
-                    issuer=issuer,
-                    subject=subject,
-                    display_name=display_name,
-                    created_at=moment,
-                    last_activity_at=moment,
-                    idle_expires_at=min(moment + IDLE_LIMIT, absolute),
-                    absolute_expires_at=absolute,
-                    access_expires_at=access_expires_at,
-                    token_ciphertext=token_ct,
-                    key_id=key_id,
-                    renewal_count=0,
-                    csrf_digest=digest(csrf_secret),
-                    csrf_ciphertext=csrf_ct,
-                )
-            )
-            await session.flush()
-            session.add(_event(session_id, principal_id, "session_created", trace_id, moment, {}))
-            await session.commit()
+        replaced = await self._call(
+            "create_session",
+            id=session_id,
+            cookie=digest(cookie_value),
+            principal=principal_id,
+            issuer=issuer,
+            subject=subject,
+            display_name=(display_name, Text),
+            tokens=token_ct,
+            key=key_id,
+            csrf_digest=digest(csrf_secret),
+            csrf=csrf_ct,
+            created=moment,
+            idle=min(moment + IDLE_LIMIT, absolute),
+            absolute=absolute,
+            access=access_expires_at,
+            previous=(
+                digest(previous_cookie_value) if previous_cookie_value else None,
+                LargeBinary,
+            ),
+            trace=trace_id,
+        )
         return CreatedSession(session_id, cookie_value, csrf_secret, replaced)
 
     async def lookup(
@@ -346,59 +318,29 @@ class BrowserSessionStore:
         """Find the session by cookie digest and enforce the idle and absolute limits
         (ADR-0082 D6): a live session past a limit is ended here, as `idle_timeout` or
         `absolute_timeout`, and returned ended so the caller answers `session_expired`."""
-        moment = now or _now()
-        async with self._factory() as session:
-            row = (
-                await session.execute(
-                    select(BrowserSessionRow).where(
-                        BrowserSessionRow.cookie_digest == digest(cookie_value)
-                    )
-                )
-            ).scalar_one_or_none()
-            if row is None:
-                return None
-            if row.ended_at is None:
-                reason: EndReason | None = None
-                if moment >= row.absolute_expires_at:
-                    reason = "absolute_timeout"
-                elif moment >= row.idle_expires_at:
-                    reason = "idle_timeout"
-                if reason is not None:
-                    await self._end_row(session, row.id, reason, moment, trace_id)
-                    await session.commit()
-                    row = (
-                        await session.execute(
-                            select(BrowserSessionRow).where(BrowserSessionRow.id == row.id)
-                        )
-                    ).scalar_one()
-            return _record(row)
+        row = await self._row(
+            BrowserSessionRow,
+            "find_session",
+            cookie=digest(cookie_value),
+            now=now or _now(),
+            trace=trace_id,
+        )
+        return _record(row) if row is not None else None
 
     async def get(self, session_id: uuid.UUID) -> SessionRecord | None:
-        async with self._factory() as session:
-            row = await session.get(BrowserSessionRow, session_id)
-            return _record(row) if row else None
+        row = await self._row(BrowserSessionRow, "get_session", session=session_id)
+        return _record(row) if row is not None else None
 
     async def touch(self, session_id: uuid.UUID, *, now: datetime | None = None) -> bool:
         """Extend the idle deadline, at most once every 30 s; the absolute limit is never
         extended. Returns whether a row changed."""
-        moment = now or _now()
-        async with self._factory() as session:
-            result = await session.execute(
-                update(BrowserSessionRow)
-                .where(
-                    BrowserSessionRow.id == session_id,
-                    BrowserSessionRow.ended_at.is_(None),
-                    BrowserSessionRow.last_activity_at <= moment - TOUCH_INTERVAL,
-                )
-                .values(
-                    last_activity_at=moment,
-                    idle_expires_at=func.least(
-                        moment + IDLE_LIMIT, BrowserSessionRow.absolute_expires_at
-                    ),
-                )
-            )
-            await session.commit()
-            return bool(cast(CursorResult[Any], result).rowcount)
+        return await self._call(
+            "touch_session",
+            session=session_id,
+            now=now or _now(),
+            interval=(TOUCH_INTERVAL, Interval),
+            idle=(IDLE_LIMIT, Interval),
+        )
 
     async def end(
         self,
@@ -429,28 +371,22 @@ class BrowserSessionStore:
     ) -> bool:
         """Conditional on `ended_at IS NULL`, so concurrent endings write one row and one event.
         An ended session holds no tokens and no CSRF secret (migration CHECKs)."""
-        principal_id = (
-            await session.execute(
-                update(BrowserSessionRow)
-                .where(BrowserSessionRow.id == session_id, BrowserSessionRow.ended_at.is_(None))
-                .values(
-                    ended_at=moment,
-                    end_reason=reason,
-                    token_ciphertext=None,
-                    key_id=None,
-                    csrf_ciphertext=None,
-                    access_expires_at=None,
-                )
-                .returning(BrowserSessionRow.principal_id)
-            )
-        ).scalar_one_or_none()
-        if principal_id is None:
-            return False
         kind = event_type or _END_EVENT.get(reason)
         if kind is None:
             raise ValueError(f"end reason {reason!r} needs an explicit event_type and payload")
-        session.add(_event(session_id, principal_id, kind, trace_id, moment, payload or {}))
-        return True
+        return bool(
+            await session.scalar(
+                *guarded.call(
+                    "end_session",
+                    session=session_id,
+                    reason=reason,
+                    type=kind,
+                    payload=(payload or {}, JSONB),
+                    trace=trace_id,
+                    now=moment,
+                )
+            )
+        )
 
     # ---- CSRF (S0002, S0006) ----------------------------------------------------------
 
@@ -502,14 +438,7 @@ class BrowserSessionStore:
                 {"ms": f"{int(RENEWAL_LOCK_TIMEOUT_MS)}ms"},
             )
             try:
-                row = (
-                    await session.execute(
-                        select(BrowserSessionRow)
-                        .where(BrowserSessionRow.id == session_id)
-                        .with_for_update()
-                        .execution_options(populate_existing=True)
-                    )
-                ).scalar_one_or_none()
+                row = await _locked_row(session, session_id)
             except Exception as exc:  # asyncpg LockNotAvailableError
                 if "lock timeout" in str(exc).lower() or "55P03" in str(exc):
                     raise LockTimeoutError from exc
@@ -528,21 +457,12 @@ class BrowserSessionStore:
         self, principal_id: uuid.UUID, *, now: datetime | None = None
     ) -> list[MembershipView]:
         """The principal's current (unrevoked, in-window) memberships with display names."""
-        moment = now or _now()
         async with self._factory() as session:
             rows = (
                 await session.execute(
-                    text(
-                        "SELECT m.id, m.tenant_id, m.knowledge_base_id, m.role, m.grant_revision, "
-                        "t.display_name, kb.display_name FROM membership m "
-                        "JOIN tenant t ON t.id = m.tenant_id "
-                        "JOIN knowledge_base kb ON kb.id = m.knowledge_base_id "
-                        "WHERE m.principal_id = :p AND m.revoked_at IS NULL "
-                        "AND m.valid_from <= :now "
-                        "AND (m.expires_at IS NULL OR m.expires_at > :now) "
-                        "ORDER BY m.tenant_id, m.knowledge_base_id, m.id"
-                    ),
-                    {"p": principal_id, "now": moment},
+                    *guarded.call(
+                        "principal_memberships", principal=principal_id, now=now or _now()
+                    )
                 )
             ).all()
         return [MembershipView(*row) for row in rows]
@@ -560,31 +480,14 @@ class BrowserSessionStore:
         tenant_id, kb_id = target if target else (None, None)
         if (record.active_tenant_id, record.active_knowledge_base_id) == (tenant_id, kb_id):
             return False
-        async with self._factory() as session:
-            changed = (
-                await session.execute(
-                    update(BrowserSessionRow)
-                    .where(BrowserSessionRow.id == record.id, BrowserSessionRow.ended_at.is_(None))
-                    .values(active_tenant_id=tenant_id, active_knowledge_base_id=kb_id)
-                    .returning(BrowserSessionRow.id)
-                )
-            ).scalar_one_or_none()
-            if changed is not None:
-                session.add(
-                    _event(
-                        record.id,
-                        record.principal_id,
-                        "active_knowledge_base_changed",
-                        trace_id,
-                        now or _now(),
-                        {
-                            "tenant_id": str(tenant_id) if tenant_id else None,
-                            "knowledge_base_id": str(kb_id) if kb_id else None,
-                        },
-                    )
-                )
-            await session.commit()
-            return changed is not None
+        return await self._call(
+            "set_active_knowledge_base",
+            session=record.id,
+            tenant=(tenant_id, Uuid),
+            kb=(kb_id, Uuid),
+            trace=trace_id,
+            now=now or _now(),
+        )
 
     # ---- events -----------------------------------------------------------------------
 
@@ -598,11 +501,14 @@ class BrowserSessionStore:
         payload: dict[str, Any] | None = None,
         now: datetime | None = None,
     ) -> None:
-        async with self._factory() as session:
-            session.add(
-                _event(session_id, principal_id, event_type, trace_id, now or _now(), payload or {})
-            )
-            await session.commit()
+        await self._call(
+            "append_session_event",
+            session=session_id,
+            type=event_type,
+            payload=(payload or {}, JSONB),
+            trace=trace_id,
+            at=now or _now(),
+        )
 
     # ---- end-session (S0005) ----------------------------------------------------------
 
@@ -614,46 +520,16 @@ class BrowserSessionStore:
         Valid on an ended session (logout ends it first). Returns None when an end-session was
         already started for this session (a double submit), so only one cookie is ever bound."""
         state = new_secret()
-        async with self._factory() as session:
-            started = (
-                await session.execute(
-                    update(BrowserSessionRow)
-                    .where(
-                        BrowserSessionRow.id == session_id,
-                        BrowserSessionRow.ended_at.is_not(None),
-                        BrowserSessionRow.end_session_outcome.is_(None),
-                    )
-                    .values(
-                        end_session_state_digest=digest(state),
-                        end_session_requested_at=now or _now(),
-                        end_session_outcome="pending",
-                    )
-                    .returning(BrowserSessionRow.id)
-                )
-            ).scalar_one_or_none()
-            await session.commit()
-        return state if started is not None else None
+        started = await self._call(
+            "begin_end_session", session=session_id, state=digest(state), now=now or _now()
+        )
+        return state if started else None
 
     async def mark_end_session_failed(
         self, session_id: uuid.UUID, *, now: datetime | None = None
     ) -> None:
         """No end-session endpoint: outcome is `failed` from the start."""
-        moment = now or _now()
-        async with self._factory() as session:
-            await session.execute(
-                update(BrowserSessionRow)
-                .where(
-                    BrowserSessionRow.id == session_id,
-                    BrowserSessionRow.ended_at.is_not(None),
-                    BrowserSessionRow.end_session_outcome.is_(None),
-                )
-                .values(
-                    end_session_requested_at=moment,
-                    end_session_outcome="failed",
-                    end_session_outcome_at=moment,
-                )
-            )
-            await session.commit()
+        await self._call("fail_end_session", session=session_id, now=now or _now())
 
     async def complete_end_session(
         self,
@@ -668,107 +544,39 @@ class BrowserSessionStore:
         later → `unconfirmed`. Returns None for an unknown or already-resolved state."""
         if not state:
             return None
-        moment = now or _now()
-        outcome = _end_session_outcome_sql(error, moment)
-        async with self._factory() as session:
-            row = (
-                await session.execute(
-                    update(BrowserSessionRow)
-                    .where(
-                        BrowserSessionRow.end_session_state_digest == digest(state),
-                        BrowserSessionRow.end_session_outcome == "pending",
-                    )
-                    .values(end_session_outcome=outcome, end_session_outcome_at=moment)
-                    .returning(
-                        BrowserSessionRow.id,
-                        BrowserSessionRow.principal_id,
-                        BrowserSessionRow.end_session_outcome,
-                        BrowserSessionRow.end_session_requested_at,
-                    )
-                )
-            ).one_or_none()
-            if row is None:
-                await session.commit()
-                return None
-            session.add(
-                _event(
-                    row.id,
-                    row.principal_id,
-                    f"end_session_{row.end_session_outcome}",
-                    trace_id,
-                    moment,
-                    {"requested_at": row.end_session_requested_at.isoformat()},
-                )
-            )
-            await session.commit()
-            return row.end_session_outcome
+        return await self._call(
+            "complete_end_session",
+            state=digest(state),
+            error=error,
+            now=now or _now(),
+            window=(END_SESSION_WINDOW, Interval),
+            trace=trace_id,
+        )
 
     async def sweep_unconfirmed(
         self, *, now: datetime | None = None, limit: int = 100, trace_id: str = "untraced"
     ) -> int:
         """Mark logouts whose end-session never returned `unconfirmed` after 2 minutes
         (`FOR UPDATE SKIP LOCKED`, so workers never double-write)."""
-        moment = now or _now()
-        async with self._factory() as session:
-            ids = (
-                (
-                    await session.execute(
-                        select(BrowserSessionRow.id)
-                        .where(
-                            BrowserSessionRow.end_session_outcome == "pending",
-                            BrowserSessionRow.end_session_requested_at
-                            < moment - END_SESSION_WINDOW,
-                        )
-                        .order_by(BrowserSessionRow.end_session_requested_at)
-                        .limit(limit)
-                        .with_for_update(skip_locked=True)
-                    )
-                )
-                .scalars()
-                .all()
-            )
-            if not ids:
-                await session.commit()
-                return 0
-            rows = (
-                await session.execute(
-                    update(BrowserSessionRow)
-                    .where(BrowserSessionRow.id.in_(ids))
-                    .values(end_session_outcome="unconfirmed", end_session_outcome_at=moment)
-                    .returning(
-                        BrowserSessionRow.id,
-                        BrowserSessionRow.principal_id,
-                        BrowserSessionRow.end_session_requested_at,
-                    )
-                )
-            ).all()
-            for row in rows:
-                session.add(
-                    _event(
-                        row.id,
-                        row.principal_id,
-                        "end_session_unconfirmed",
-                        trace_id,
-                        moment,
-                        {"requested_at": row.end_session_requested_at.isoformat()},
-                    )
-                )
-            await session.commit()
-            return len(rows)
+        return await self._call(
+            "sweep_end_sessions",
+            now=now or _now(),
+            window=(END_SESSION_WINDOW, Interval),
+            limit=(limit, Integer),
+            trace=trace_id,
+        )
 
 
-def _end_session_outcome_sql(error: bool, moment: datetime) -> Any:
-    from sqlalchemy import case, literal
-
-    if error:
-        return literal("failed")
-    return case(
-        (
-            moment <= BrowserSessionRow.end_session_requested_at + END_SESSION_WINDOW,
-            literal("completed"),
-        ),
-        else_=literal("unconfirmed"),
-    )
+async def _locked_row(session: AsyncSession, session_id: uuid.UUID) -> BrowserSessionRow | None:
+    """The session row FOR UPDATE until the transaction ends."""
+    statement, values = guarded.call("lock_session", session=session_id)
+    return (
+        await session.execute(
+            select(BrowserSessionRow).from_statement(statement),
+            values,
+            execution_options={"populate_existing": True},
+        )
+    ).scalar_one_or_none()
 
 
 class LockedSession:
@@ -793,7 +601,11 @@ class LockedSession:
             row.token_ciphertext, row_id=row.id, key_id=row.key_id, purpose="tokens"
         )
 
-    def store_tokens(
+    async def _reload(self) -> None:
+        assert self._row is not None
+        self._row = await _locked_row(self._session, self._row.id)
+
+    async def store_tokens(
         self,
         token_bundle: bytes,
         access_expires_at: datetime,
@@ -812,12 +624,21 @@ class LockedSession:
         )
         token_ct, key_id = cipher.encrypt(token_bundle, row_id=row.id, purpose="tokens")
         csrf_ct, _ = cipher.encrypt(csrf, row_id=row.id, purpose="csrf", key_id=key_id)
-        row.token_ciphertext, row.key_id, row.csrf_ciphertext = token_ct, key_id, csrf_ct
-        row.access_expires_at = access_expires_at
-        row.renewal_count += 1
-        self._session.add(_event(row.id, row.principal_id, "renewed", trace_id, now or _now(), {}))
+        await self._session.execute(
+            *guarded.call(
+                "renew_session",
+                session=row.id,
+                tokens=token_ct,
+                key=key_id,
+                csrf=csrf_ct,
+                access=access_expires_at,
+                trace=trace_id,
+                now=now or _now(),
+            )
+        )
+        await self._reload()
 
-    def record_event(
+    async def record_event(
         self,
         event_type: str,
         *,
@@ -830,8 +651,15 @@ class LockedSession:
         row = self._row
         if row is None:
             raise ValueError("no session row is locked")
-        self._session.add(
-            _event(row.id, row.principal_id, event_type, trace_id, now or _now(), payload or {})
+        await self._session.execute(
+            *guarded.call(
+                "append_session_event",
+                session=row.id,
+                type=event_type,
+                payload=(payload or {}, JSONB),
+                trace=trace_id,
+                at=now or _now(),
+            )
         )
 
     async def end(
@@ -849,25 +677,5 @@ class LockedSession:
         ended = await self._store._end_row(
             self._session, row.id, reason, now or _now(), trace_id, event_type, payload
         )
-        await self._session.flush()
-        await self._session.refresh(row)
+        await self._reload()
         return ended
-
-
-def _event(
-    session_id: uuid.UUID,
-    principal_id: uuid.UUID,
-    event_type: str,
-    trace_id: str,
-    occurred_at: datetime,
-    payload: dict[str, Any],
-) -> SessionEventRow:
-    return SessionEventRow(
-        event_id=uuid.uuid4(),
-        occurred_at=occurred_at,
-        session_id=session_id,
-        principal_id=principal_id,
-        event_type=event_type,
-        trace_id=trace_id,
-        payload=payload,
-    )

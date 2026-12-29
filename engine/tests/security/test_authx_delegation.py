@@ -9,7 +9,6 @@ rejected) and AC7 (both identities, delegation and revisions traceable).
 
 from __future__ import annotations
 
-import os
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
@@ -39,8 +38,10 @@ from brain_worker.document_delivery import DocumentJobAuthorization
 from .conftest import (
     ISSUER,
     POLICIES,
+    _database_url,
     bearer,
     decisions_for,
+    governed,
     run_sync,
     seed_content_artifact,
     seed_fact_slot,
@@ -222,10 +223,7 @@ async def test_issuance_refuses_wider_onward_expired_or_unregistered_ceilings(cl
 
 
 def _sync_engine():
-    url = os.environ.get(
-        "BRAIN_DATABASE_URL", "postgresql+asyncpg://brain:brain@localhost:5432/brain"
-    )
-    return create_engine(url.replace("postgresql+asyncpg://", "postgresql+psycopg://"))
+    return create_engine(_database_url().replace("+asyncpg", "+psycopg"))
 
 
 async def test_worker_steps_reauthorize_after_delegation_revocation(client) -> None:
@@ -343,7 +341,9 @@ async def test_autonomous_service_commits_under_its_own_grant_only(
         knowledge_base_id=kb,
         role="ServicePrincipal",
     )
-    await seed_principal(client.session_factory, subject="bare-agent", kind=PrincipalKind.AGENT)
+    agent = await seed_principal(
+        client.session_factory, subject="bare-agent", kind=PrincipalKind.AGENT
+    )
     slot = await seed_fact_slot(client.session_factory, tenant_id=tenant, knowledge_base_id=kb)
     other_slot = await seed_fact_slot(
         client.session_factory, tenant_id=uuid4(), knowledge_base_id=uuid4()
@@ -358,7 +358,11 @@ async def test_autonomous_service_commits_under_its_own_grant_only(
         "idempotency_key": "svc-commit-0001",
     }
     headers = bearer(rsa_key, "svc-committer")
-    response = await client.post(f"/facts/{slot}/commits", headers=headers, json=proposal)
+    response = await client.post(
+        f"/facts/{slot}/commits",
+        headers=headers,
+        json=await governed(client, service, slot, proposal),
+    )
     assert response.status_code == 201
     decision = (await decisions_for(client.session_factory, slot))[-1]
     assert decision["actor_kind"] == "service" and decision["actor_principal_id"] == str(service)
@@ -368,7 +372,7 @@ async def test_autonomous_service_commits_under_its_own_grant_only(
         await client.post(
             f"/facts/{other_slot}/commits",
             headers=headers,
-            json={**proposal, "idempotency_key": "svc-commit-0002"},
+            json=await governed(client, service, other_slot, proposal, key="svc-commit-0002"),
         )
     ).status_code == 404
     # An agent without delegation or grant commits nothing.
@@ -376,7 +380,7 @@ async def test_autonomous_service_commits_under_its_own_grant_only(
         await client.post(
             f"/facts/{slot}/commits",
             headers=bearer(rsa_key, "bare-agent"),
-            json={**proposal, "idempotency_key": "agent-commit"},
+            json=await governed(client, agent, slot, proposal, key="agent-commit"),
         )
     ).status_code == 404
 

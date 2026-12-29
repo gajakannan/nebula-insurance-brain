@@ -48,7 +48,9 @@ def fresh_db(monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
     url = f"{base}/{name}"
     with psycopg.connect(url, autocommit=True) as conn:
         conn.execute("CREATE EXTENSION IF NOT EXISTS btree_gist")
-    monkeypatch.setenv("BRAIN_DATABASE_URL", url.replace("postgresql://", "postgresql+psycopg://"))
+    monkeypatch.setenv(
+        "BRAIN_MIGRATION_DATABASE_URL", url.replace("postgresql://", "postgresql+psycopg://")
+    )
     try:
         yield url
     finally:
@@ -78,7 +80,9 @@ def version(url: str) -> str:
 
 
 def reconcile(url: str, mapping: Path, *extra: str) -> subprocess.CompletedProcess[str]:
-    env = os.environ | {"BRAIN_DATABASE_URL": url.replace("postgresql://", "postgresql+psycopg://")}
+    env = os.environ | {
+        "BRAIN_MIGRATION_DATABASE_URL": url.replace("postgresql://", "postgresql+psycopg://")
+    }
     return subprocess.run(
         [sys.executable, str(RECONCILE), "--mapping", str(mapping), *extra],
         cwd=REPO_ROOT,

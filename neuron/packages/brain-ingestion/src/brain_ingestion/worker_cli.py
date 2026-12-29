@@ -1,4 +1,7 @@
-"""Document worker CLI; credentials are read only from the environment.
+"""Document worker CLI; credentials are read only from the environment and its 0600 file.
+
+The process has two database logins and one verified service identity (F0018-S0009). It
+opens one knowledge base at a time, chosen by the database, and never reads across them.
 
 New submissions pin `extraction.pipeline` from the committed configuration
 (`direct-baseline` until F0005's recorded acceptance). Processing acquires the
@@ -10,6 +13,7 @@ from __future__ import annotations
 import argparse
 import os
 import signal
+import sys
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date
@@ -48,7 +52,7 @@ from brain_worker.document_delivery import (
     DocumentJobAuthorization,
     DocumentResultImporter,
 )
-from sqlalchemy import create_engine
+from brain_worker.identity import WorkerIdentityError, WorkerSession
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
@@ -68,6 +72,8 @@ from brain_ingestion.submission import (
 from brain_ingestion.worker_guard import GuardError, HostInferenceGuard, load_provider
 
 # The host guard directory is fixed by the account UID; configuration cannot move it.
+POLL_SECONDS = 1.0
+_POLL_STEPS = 5
 _FORBIDDEN_CONFIG_KEYS = ("inference_guard", "guard_directory", "inference_guard_directory")
 
 
@@ -229,18 +235,30 @@ def main() -> int:
     # Unknown pipeline values fail startup; there is no environment override.
     extraction = load_extraction_config()
     reject_guard_override()
-    database = os.environ["BRAIN_WORKER_DATABASE_URL"]
-    if not database.startswith("postgresql+psycopg://"):
-        parser.error("worker requires a postgresql+psycopg database URL")
-    engine = create_engine(database, pool_pre_ping=True)
+    try:
+        with WorkerSession.open() as session:
+            return run(parser, args, session, extraction.pipeline)
+    except WorkerIdentityError as exc:
+        print(exc)  # a fixed code; never a secret
+        return 7
+
+
+def run(
+    parser: argparse.ArgumentParser,
+    args: argparse.Namespace,
+    session: WorkerSession,
+    pipeline: str,
+) -> int:
     guard: HostInferenceGuard | None = None
     try:
-        parts = compose(engine, args.policy_dir)
         package_command = args.declare_package or args.add_member or args.recompute_package
         if package_command:
             if not args.tenant or not args.knowledge_base:
                 parser.error("package commands require --tenant and --knowledge-base")
-            actor = UUID(os.environ["BRAIN_WORKER_PRINCIPAL_ID"])
+            # Every transaction of the command is bound to this one knowledge base.
+            engine = session.scoped((args.tenant, args.knowledge_base))
+            parts = compose(engine, args.policy_dir)
+            actor = session.principal.id
             scope = {
                 "tenant_id": args.tenant,
                 "knowledge_base_id": args.knowledge_base,
@@ -299,7 +317,9 @@ def main() -> int:
                 parser.error(
                     "--correct-classification requires --change-reason corrected and --rationale"
                 )
-            actor = UUID(os.environ["BRAIN_WORKER_PRINCIPAL_ID"])
+            engine = session.scoped((args.tenant, args.knowledge_base))
+            parts = compose(engine, args.policy_dir)
+            actor = session.principal.id
             try:
                 submission = enqueue_document(
                     engine,
@@ -324,7 +344,7 @@ def main() -> int:
                     classifications=args.classification,
                     source_acl_ids=args.source_acl,
                     v2_writer_enabled=load_content_writer_config().v2_writer_enabled,
-                    pipeline=extraction.pipeline,
+                    pipeline=pipeline,
                 )
             except QueueFull as exc:
                 print(exc.code)
@@ -346,41 +366,71 @@ def main() -> int:
         stop = Event()
         for sig in (signal.SIGINT, signal.SIGTERM):
             signal.signal(sig, lambda *_: stop.set())
-        worker = None
+        supervisor: SupervisedConverter | None = None
         if not args.import_only:
-            endpoint = os.environ["BRAIN_INFERENCE_BASE_URL"]
-            guard = HostInferenceGuard(endpoint)
-            try:
-                # Before the first claim, conversion, coupled import or inference call.
-                guard.acquire()
-                worker = processing_worker(
-                    parts,
-                    provider_url=endpoint,
-                    api_key=os.environ["BRAIN_INFERENCE_API_KEY"],
-                    model=os.environ["BRAIN_INFERENCE_MODEL"],
-                    revision=os.environ["BRAIN_INFERENCE_MODEL_REVISION"],
-                    guard=guard,
-                )
-            except (GuardError, IsolationUnavailable) as exc:
-                print(exc.code)
-                return 2
+            guard = HostInferenceGuard(os.environ["BRAIN_INFERENCE_BASE_URL"])
+            # Before the first claim, conversion, coupled import or inference call.
+            guard.acquire()
+            guard.require_quiescent()
+            load_provider(guard)
+            supervisor = SupervisedConverter(guard.staging_root, limits=conversion_limits())
+            supervisor.reap_orphans()
+
+        def process(engine: Engine) -> bool:
+            assert guard is not None
+            return processing_worker(
+                compose(engine, args.policy_dir),
+                provider_url=os.environ["BRAIN_INFERENCE_BASE_URL"],
+                api_key=os.environ["BRAIN_INFERENCE_API_KEY"],
+                model=os.environ["BRAIN_INFERENCE_MODEL"],
+                revision=os.environ["BRAIN_INFERENCE_MODEL_REVISION"],
+                guard=guard,
+                supervisor=supervisor,
+            ).run_one()
+
+        def deliver(engine: Engine) -> bool:
+            return compose(engine, args.policy_dir).importer.run_one()
+
+        steps = [("document_import", deliver)]
+        if guard is not None:
+            steps.insert(0, ("document_job", process))
+        idle = 0
         # One host worker / one document / one model request at a time.
         while not stop.is_set():
+            offered = worked = False
             try:
-                worked = worker.run_one() if worker is not None else False
-            except WorkerStopped as exc:
-                print(exc.code)
-                return 3
-            imported = parts.importer.run_one()
+                for consumer, step in steps:
+                    # Each step opens the knowledge base served longest ago, so no tenant
+                    # with much work holds up another.
+                    opened = session.next(consumer)
+                    if opened is not None:
+                        offered = True
+                        worked = step(opened) or worked
+            except WorkerIdentityError as exc:
+                # Without a current identity nothing is claimed. A running lease expires.
+                if args.once:
+                    raise
+                print(exc, file=sys.stderr)
+                offered = worked = False
             if args.once:
                 break
-            if not worked and not imported:
-                stop.wait(1)
+            if worked:
+                idle = 0
+                continue
+            # Another worker may take offered work first: wait a growing moment, and the
+            # whole poll interval when there was none.
+            idle = min(idle + 1, _POLL_STEPS)
+            stop.wait(POLL_SECONDS * (idle / _POLL_STEPS if offered else 1))
         return 0
+    except (GuardError, IsolationUnavailable) as exc:
+        print(exc.code)
+        return 2
+    except WorkerStopped as exc:
+        print(exc.code)
+        return 3
     finally:
         if guard is not None:
             guard.release()
-        engine.dispose()
 
 
 if __name__ == "__main__":

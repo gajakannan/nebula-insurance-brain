@@ -46,10 +46,12 @@ def test_enum_agreement_three_ways() -> None:
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[3]
-    schema = json.loads(
-        (root / "planning-mds/schemas/canonical-commit-request.schema.json").read_text()
-    )
-    wire = set(schema["properties"]["change_reason"]["enum"]) - {None}
+    wires = []
+    for name in ("canonical-commit-request", "canonical-commit-request-v2"):
+        schema = json.loads((root / f"planning-mds/schemas/{name}.schema.json").read_text())
+        wires.append(set(schema["properties"]["change_reason"]["enum"]) - {None})
+    wire = wires[0]
+    assert wires[1] == wire
     spec = importlib.util.spec_from_file_location(
         "m0019", root / "engine/migrations/versions/0019_f0010_change_reason_check.py"
     )

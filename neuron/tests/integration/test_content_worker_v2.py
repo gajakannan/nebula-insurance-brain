@@ -29,6 +29,7 @@ from brain_jobs.queue import DocumentJobQueue, jobs
 from brain_persistence.content_models import content_block
 from brain_persistence.models import AuditEventRow, ContentArtifact, SemanticInterpretationRun
 from brain_security.casbin_adapter import CasbinAuthorizationAdapter
+from brain_testing import runtime_roles
 from brain_worker.content_access import SourceContentAccess
 from brain_worker.content_publication import AuthorizedContentPublisher
 from brain_worker.document_delivery import DocumentJobAuthorization, DocumentResultImporter
@@ -68,8 +69,10 @@ def components(
     AuthorizedContentPublisher,
     Callable[..., UUID],
 ]:
-    engine, _ = database
-    tenant, kb, actor = _seed(engine)
+    admin, url = database
+    tenant, kb, actor = _seed(admin)
+    # The administrator only inspects; every component runs as the real worker login.
+    engine = runtime_roles.worker(url).scoped(actor, (tenant, kb))
     queue = DocumentJobQueue(engine, lease_seconds=30)
     store = CheckpointStore(
         LocalFilesystemObjectStore(LocalObjectStoreConfig("filesystem", tmp_path / "objects", True))
@@ -102,7 +105,7 @@ def components(
             pipeline="graph-direct",
         )
 
-    return engine, queue, store, authorization, access, publisher, enqueue
+    return admin, queue, store, authorization, access, publisher, enqueue
 
 
 def client_factory(calls: list[httpx.Request]) -> Callable[[Event], VllmGraphClient]:
@@ -211,7 +214,7 @@ def test_publication_import_and_second_profile_reuse(
             )
         assert session.scalar(select(jobs.c.state).where(jobs.c.id == str(job))) == "complete"
     importer = DocumentResultImporter(
-        engine, store, authorization.for_job, read_artifact=access.read
+        queue.engine, store, authorization.for_job, read_artifact=access.read
     )
     assert importer.run_one()
     first = store.load_verified(key)

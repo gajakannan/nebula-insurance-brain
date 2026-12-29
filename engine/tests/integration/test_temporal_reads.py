@@ -312,12 +312,14 @@ async def test_legacy_slot_reads_keep_pilot_behaviour(world):
 
 
 async def _restricted_predecessor(w, *, end=None):  # type: ignore[no-untyped-def]
-    """A version on `w.a` attested only by a restricted document."""
+    """A version on `w.a` attested only by a restricted document, written before F0018: a
+    governed commit would have tightened the slot itself (F0018-S0002 AC3)."""
     slot = await w.slot()
     secret = w.evidence(("2026-01-05", "DAY"), classifications=("restricted",))
     kwargs = {"end_state": "BOUNDED", "end": bound(end)} if end else {}
-    created = await w.commit_v1(
-        slot, money("2000000"), start=bound("2026-01-01T06:00:00Z"), evidence=[secret], **kwargs
+    created = await w.seed_commit(
+        slot,
+        w.body(money("2000000"), start=bound("2026-01-01T06:00:00Z"), evidence=[secret], **kwargs),
     )
     assert created.status_code == 201, created.text
     with Session(w.sync_engine) as session, session.begin():

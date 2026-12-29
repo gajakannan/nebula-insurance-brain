@@ -54,6 +54,9 @@ def _registry() -> Registry:
     for name in (
         "fact-temporal-v1",
         "canonical-commit-request",
+        "canonical-commit-request-v2",
+        "canonical-commit-basis-v1",
+        "derivation-dependencies-v1",
         "canonical-commit-response",
         "fact-answer-v1",
     ):
@@ -68,9 +71,13 @@ TEMPORAL = json.loads((SCHEMAS / "fact-temporal-v1.schema.json").read_text())
 REQUEST = json.loads((SCHEMAS / "canonical-commit-request.schema.json").read_text())
 
 
+REQUEST_V2 = json.loads((SCHEMAS / "canonical-commit-request-v2.schema.json").read_text())
+
+
 def _validator(target: str) -> jsonschema.Draft202012Validator:
-    if target == "commit_request":
-        return jsonschema.Draft202012Validator(REQUEST, registry=REGISTRY)
+    if target in ("commit_request", "commit_request_v2"):
+        schema = REQUEST if target == "commit_request" else REQUEST_V2
+        return jsonschema.Draft202012Validator(schema, registry=REGISTRY)
     schema = {"$ref": f"fact-temporal-v1.schema.json#/$defs/{target}"}
     return jsonschema.Draft202012Validator(schema, registry=REGISTRY)
 
@@ -83,6 +90,21 @@ def test_twenty_cases_are_present() -> None:
 def test_schema_agrees_with_the_case(case: dict) -> None:
     errors = list(_validator(case["target"]).iter_errors(case["instance"]))
     assert (not errors) is case["valid"], [e.message for e in errors]
+
+
+@pytest.mark.parametrize(
+    "case",
+    [c for c in CASES if c["target"] == "commit_request"],
+    ids=[c["id"] for c in CASES if c["target"] == "commit_request"],
+)
+def test_request_version_2_decides_every_version_1_body_alike(case: dict) -> None:
+    """F0018 adds only the optional `basis`; a version 1 body keeps its verdict."""
+    second = _validator("commit_request_v2")
+    assert second.is_valid(case["instance"]) is case["valid"]
+    if case["valid"]:
+        extended = {**case["instance"], "basis": {"contract": "canonical-commit-basis/v1"}}
+        assert not second.is_valid(extended)  # an incomplete basis is not ignored
+        assert not _validator("commit_request").is_valid(extended)
 
 
 @pytest.mark.parametrize(

@@ -15,9 +15,9 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
+from brain_persistence.authx import decision_records
 from brain_persistence.models import (
     AssertionEvidence,
-    AuditEventRow,
     CanonicalCommitRow,
     CanonicalFactChangeRow,
     CanonicalFactVersionRow,
@@ -71,27 +71,23 @@ class SqlAlchemyChangeHistoryRepository:
         if not commit_ids:
             return {}
         actors: dict[UUID, set[tuple[UUID, str | None]]] = {}
-        for commit_id, actor_id, kind in (
+        for commit_id, decision_id in (
             await self._session.execute(
-                select(
-                    CanonicalCommitRow.id,
-                    AuditEventRow.actor_principal_id,
-                    AuditEventRow.payload["actor_kind"].as_string(),
-                )
-                .join(
-                    AuditEventRow,
-                    AuditEventRow.decision_id == CanonicalCommitRow.authorization_decision_id,
-                )
-                .where(
+                select(CanonicalCommitRow.id, CanonicalCommitRow.authorization_decision_id).where(
                     CanonicalCommitRow.id.in_(commit_ids),
-                    AuditEventRow.event_type == "authorization_decision",
-                    AuditEventRow.decision.is_(True),
-                    AuditEventRow.action == "commit",
-                    AuditEventRow.operation_outcome == "succeeded",
+                    CanonicalCommitRow.authorization_decision_id.is_not(None),
                 )
             )
         ).all():
-            actors.setdefault(commit_id, set()).add((actor_id, kind))
+            for record in await self._session.run_sync(decision_records, decision_id):
+                if (
+                    record.decision
+                    and record.action == "commit"
+                    and record.operation_outcome == "succeeded"
+                ):
+                    actors.setdefault(commit_id, set()).add(
+                        (record.actor_principal_id, record.actor_kind)
+                    )
         result: dict[UUID, str | None] = {}
         for commit_id in commit_ids:
             candidates = actors.get(commit_id, set())

@@ -27,7 +27,6 @@ F0035 Phase A can clarify the downstream problem first. F0033/F0034 projection/c
 <!-- generated:begin roadmap:now -->
 | Feature | Status | Why Now | Validation Gate |
 |---------|--------|---------|-----------------|
-| [F0018 — Canonical commit service + action authorization and policy-version audit](./F0018-canonical-commit-service-and-action-authorization/README.md) | Planned | Now: Phase A approved 2026-12-27 with approve-phase-a and Phase B approved 2026-12-27 with approve-phase-b (10 stories / 70 ACs). Q1 requires explicit authorized operator source attestation; Q2 requires a matching approved source-authority policy before referred acceptance, without an ordinary-reviewer override. Approved design: coordinator around the shipped temporal algorithm, durable byte-bound retry/refusal/referral, independent outbox receipts, exact dependencies/lifecycle hooks and actual-role scope-ticket/bootstrap/RLS cutover. No runtime delivered. Phase B amended by run 2026-12-28-1668e166, re-approved 2026-12-28 with approve-phase-b; amended by run 2026-12-28-75fa138e, re-approved 2026-12-28 with approve-phase-b; follow-up plan-review precedes feature action. | Phase A/B operator approvals recorded in plan run 2026-12-27-ac7e0cbd; final G5 refresh/publication completed. Phase B rework run 2026-12-28-1668e166 re-approved 2026-12-28; second rework run 2026-12-28-75fa138e re-approved 2026-12-28 with approve-phase-b. Fresh plan-review READY (or explicitly accepted findings with owner/date) before feature G0; F0010 hint/blast receiving obligations remain. |
 <!-- generated:end roadmap:now -->
 
 ## Next
@@ -124,12 +123,14 @@ F0035 Phase A can clarify the downstream problem first. F0033/F0034 projection/c
 | [F0010 — Change/retraction semantics](./archive/F0010-change-and-retraction-semantics/README.md) | 2026-11-30 | Done / Archived 2026-11-30 (feature run 2026-11-30-119eb5ab); reclosed after approved remediation 2026-12-07-f3dec3e8; ADR-0083 Accepted 2026-12-07. |
 | [F0013 — Insurance Core GL ontology](./archive/F0013-insurance-core-gl-ontology/README.md) | 2026-12-12 | Done / Archived; re-proved in drift-reconcile run 2026-12-13-bc44f6c0; F0013-SEC-01 resolved; caller trace F0013-SEC-02 resolved at G7. |
 | [F0014 — Document Profile model](./archive/F0014-document-profile-model/README.md) | 2026-12-19 | Done / Archived in feature run 2026-12-18-bfac554b; ADR-0085 Accepted 2026-12-19; follow-ups CR-F14-01 (F0015), SEC-F14-01/02 (F0026). |
+| [F0018 — Canonical commit service + action authorization and policy-version audit](./archive/F0018-canonical-commit-service-and-action-authorization/README.md) | 2026-12-29 | Done / Archived in feature run 2026-12-28-90eafada; 70/70 ACs; ADR-0086 Accepted 2026-12-29; follow-ups DEP-F18-01 (pypdf), OPS-F18-01 (delegated jobs), SEC-F18-03 (F0026). |
 <!-- generated:end roadmap:completed -->
 
 ## Review History
 
 Newest first. Each entry records why Now/Next changed at that review.
 
+- 2026-12-29: F0018 closed (feature run `2026-12-28-90eafada`) and moved to Completed, so Now is empty until the next roadmap review. The F0018 dependency of F0019, F0020, F0022 and F0065 is met. No feature was promoted here.
 - 2026-12-19: F0014 closed (feature run `2026-12-18-bfac554b`) and moved to Completed; Now keeps F0018; F0015 is dependency-ready. Full roadmap re-review left to the next PM review.
 - 2026-12-15: product-manager roadmap review after F0013 closed. F0018 pulled forward from Later into Now beside F0014 (all dependencies archived; gates F0019, F0020, F0022, F0065). F0020 moved from Later into Next. F0017 entry dependencies are met. Completed-table hygiene: F0010 sorted by date, F0010/F0012 evidence summaries added.
 - 2026-12-12: F0013 completed and archived in feature run `2026-12-11-b713d54f`; Now leaves F0014; Next/Later priorities unchanged.

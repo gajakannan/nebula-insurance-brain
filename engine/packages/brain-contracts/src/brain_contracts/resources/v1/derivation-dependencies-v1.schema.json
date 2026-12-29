@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/derivation-dependencies-v1.schema.json",
+  "title": "derivation-dependencies-v1",
+  "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract": {
+      "const": "derivation-dependencies/v1"
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "knowledge_base_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "rule_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "rule_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "decision_record_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slot_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "version_id",
+          "slot_id"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "contract",
+    "tenant_id",
+    "knowledge_base_id",
+    "rule_ref",
+    "rule_version",
+    "decision_record_id",
+    "inputs",
+    "evidence_refs"
+  ]
+}

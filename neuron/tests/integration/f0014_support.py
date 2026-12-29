@@ -13,7 +13,6 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import secrets
 import tempfile
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
@@ -24,10 +23,7 @@ from typing import Any, cast
 from uuid import UUID, uuid4
 
 import httpx
-import psycopg
 import pytest
-from alembic import command
-from alembic.config import Config
 from brain_content.checkpoints import CheckpointStore
 from brain_content.config import LocalObjectStoreConfig
 from brain_content.object_store import LocalFilesystemObjectStore
@@ -45,12 +41,11 @@ from brain_persistence.authx import SqlAlchemyAuthorityStore
 from brain_persistence.models import ContentArtifact, SemanticInterpretationRun
 from brain_security.casbin_adapter import CasbinAuthorizationAdapter
 from brain_security.execution import AuthorizationExecution
-from brain_testing import fixtures
+from brain_testing import fixtures, runtime_roles
 from brain_testing.documents import seed_documents_release
 from brain_worker.content_access import SourceContentAccess
 from brain_worker.content_publication import AuthorizedContentPublisher
 from brain_worker.document_delivery import DocumentJobAuthorization, DocumentResultImporter
-from psycopg import sql
 from reportlab.pdfgen.canvas import Canvas  # type: ignore[import-untyped]
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.engine import Engine
@@ -71,27 +66,10 @@ def database() -> Iterator[Engine]:
         if os.environ.get("BRAIN_REQUIRE_POSTGRES") == "1":
             pytest.fail("BRAIN_REQUIRE_POSTGRES=1 but BRAIN_MIGRATION_ADMIN_URL is unset")
         pytest.skip("set BRAIN_MIGRATION_ADMIN_URL for owned F0014 PostgreSQL databases")
-    admin = admin.replace("postgresql+psycopg://", "postgresql://")
-    name = "f0014_qe_" + secrets.token_hex(6)
-    with psycopg.connect(admin, autocommit=True) as connection:
-        connection.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
-    url = admin.rsplit("/", 1)[0] + "/" + name
-    os.environ["BRAIN_DATABASE_URL"] = url.replace("postgresql://", "postgresql+psycopg://")
-    try:
-        with psycopg.connect(url, autocommit=True) as connection:
-            connection.execute("CREATE EXTENSION IF NOT EXISTS btree_gist")
-        ini = ROOT / "engine/migrations/alembic.ini"
-        config = Config(str(ini))
-        config.set_main_option("script_location", str(ini.parent))
-        command.upgrade(config, "head")
+    with runtime_roles.migrated_database(admin, ROOT / "engine/migrations/alembic.ini") as url:
         engine = create_engine(url.replace("postgresql://", "postgresql+psycopg://"))
         yield engine
         engine.dispose()
-    finally:
-        with psycopg.connect(admin, autocommit=True) as connection:
-            connection.execute(
-                sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name))
-            )
 
 
 class InProcessSupervisor:
@@ -171,6 +149,7 @@ def recorded_model(calls: list[httpx.Request]):  # type: ignore[no-untyped-def]
 @dataclass
 class Env:
     engine: Engine
+    data: Engine
     url: str
     tenant: UUID
     kb: UUID
@@ -189,16 +168,20 @@ class Env:
     supervisor: InProcessSupervisor = field(default_factory=InProcessSupervisor)
 
     def submit(self, path: Path, declared: Declared, **kwargs: Any) -> Any:
+        tenant, kb = kwargs.pop("tenant", self.tenant), kwargs.pop("kb", self.kb)
+        actor = kwargs.pop("actor", self.actor)
+        # As the command line does: one engine per submission, bound to its own scope.
+        data = worker_engine(self.url, actor, (tenant, kb))
         return enqueue_document(
-            self.engine,
-            self.queue,
+            data,
+            DocumentJobQueue(data, lease_seconds=60),
             self.store,
-            self.authorization,
-            self.access,
+            DocumentJobAuthorization(data, POLICY / "model.conf", POLICY / "policy.csv"),
+            SourceContentAccess(data, self.store.verified, self.policy),
             source_path=path,
-            tenant_id=kwargs.pop("tenant", self.tenant),
-            knowledge_base_id=kwargs.pop("kb", self.kb),
-            actor_id=kwargs.pop("actor", self.actor),
+            tenant_id=tenant,
+            knowledge_base_id=kb,
+            actor_id=actor,
             declared=declared,
             classifications=["internal"],
             source_acl_ids=[],
@@ -210,7 +193,7 @@ class Env:
 
     def worker(self) -> DocumentWorker:
         def load_selection(selection_id: UUID) -> Any:
-            with Session(self.engine) as session:
+            with Session(self.data) as session:
                 return documents.selection_binding(session, selection_id)
 
         return DocumentWorker(
@@ -229,7 +212,7 @@ class Env:
         """Process every queued job and import every delivered result."""
         worker = self.worker()
         importer = DocumentResultImporter(
-            self.engine, self.store, self.authorization.for_job, read_artifact=self.access.read
+            self.data, self.store, self.authorization.for_job, read_artifact=self.access.read
         )
         while True:
             worked = worker.run_one()
@@ -409,6 +392,12 @@ def _probe(env: Env, artifact_id: UUID) -> Any:
     )
 
 
+def worker_engine(url: str, actor: UUID, scope: tuple[UUID, UUID]) -> Engine:
+    """The real `brain_worker` login, bound to one knowledge base for `actor`."""
+    runtime_roles.bind(url, "brain_worker_issuer", actor)
+    return runtime_roles.worker(url).scoped(actor, scope)
+
+
 def make_env(database: Engine, tmp_path: Path, *, v2: bool = False) -> Env:
     tenant, kb = uuid4(), uuid4()
     with Session(database) as session, session.begin():
@@ -426,20 +415,21 @@ def make_env(database: Engine, tmp_path: Path, *, v2: bool = False) -> Env:
         LocalFilesystemObjectStore(LocalObjectStoreConfig("filesystem", tmp_path / "objects", True))
     )
     policy = CasbinAuthorizationAdapter(POLICY / "model.conf", POLICY / "policy.csv")
-    queue = DocumentJobQueue(database, lease_seconds=60)
+    url = database.url.render_as_string(hide_password=False).replace("+psycopg", "")
+    data = worker_engine(url, service.id, (tenant, kb))
+    queue = DocumentJobQueue(data, lease_seconds=60)
     return Env(
         database,
-        database.url.render_as_string(hide_password=False).replace(
-            "postgresql+psycopg://", "postgresql://"
-        ),
+        data,
+        url,
         tenant,
         kb,
         service.id,
         operator.id,
         queue,
         store,
-        DocumentJobAuthorization(database, POLICY / "model.conf", POLICY / "policy.csv"),
-        SourceContentAccess(database, store.verified, policy),
+        DocumentJobAuthorization(data, POLICY / "model.conf", POLICY / "policy.csv"),
+        SourceContentAccess(data, store.verified, policy),
         AuthorizedContentPublisher(queue, store.verified, policy, objects=store.objects),
         policy,
         tmp_path,
@@ -453,4 +443,13 @@ def env(database: Engine, tmp_path: Path) -> Env:
     return make_env(database, tmp_path)
 
 
-__all__ = ["Env", "InProcessSupervisor", "database", "env", "make_env", "pdf", "recorded_model"]
+__all__ = [
+    "Env",
+    "InProcessSupervisor",
+    "database",
+    "env",
+    "make_env",
+    "pdf",
+    "recorded_model",
+    "worker_engine",
+]

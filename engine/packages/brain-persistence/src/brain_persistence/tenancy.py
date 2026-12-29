@@ -23,6 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from brain_persistence import guarded
 from brain_persistence.authx import append_audit_event
 from brain_persistence.models import (
     ContentArtifact,
@@ -35,6 +36,7 @@ from brain_persistence.models import (
     TenantRow,
     WorkspaceRow,
 )
+from brain_persistence.runtime_scope import scope_handle
 
 NOT_AN_AUTHORIZATION = "n/a"
 
@@ -384,6 +386,11 @@ def provision_resource_access(
         current = {name: getattr(existing, name) for name in values}
         if current != values:
             raise OwnershipConflict("resource security metadata differs from the trusted record")
+        return
+    if scope_handle(session) is not None:
+        # The database repeats every check against the bound scope and writes the audit row.
+        session.flush()
+        guarded.register_resource_access(session, key, values, at)
         return
     session.add(
         ResourceAccessRow(

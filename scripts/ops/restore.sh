@@ -46,8 +46,35 @@ else
   RESTORE_PORT="$(docker port "$RESTORE_CONTAINER" 5432/tcp)"
   RESTORE_PORT="${RESTORE_PORT##*:}"
 fi
+sql() { docker exec -i -e PGPASSWORD=brain "$RESTORE_CONTAINER" psql -qX -v ON_ERROR_STOP=1 -U brain -d brain "$@"; }
+# The image's first start already created the extensions in this database, and the dump
+# creates them itself. Start from an empty one, with the search path of docker/postgres/init.
+docker exec -i -e PGPASSWORD=brain "$RESTORE_CONTAINER" psql -qX -v ON_ERROR_STOP=1 -U brain -d postgres <<'SQL'
+DROP DATABASE brain WITH (FORCE);
+CREATE DATABASE brain TEMPLATE template0;
+ALTER DATABASE brain SET search_path = "$user", public, ag_catalog;
+SQL
+# F0018: roles first. Owners are restored too: a guard function owned by the restoring
+# superuser would bypass the row security it is meant to respect. Logins have no password.
+if [ -s "$BACKUP_DIR/roles.sql" ]; then sql < "$BACKUP_DIR/roles.sql"; fi
 docker exec -i -e PGPASSWORD=brain "$RESTORE_CONTAINER" \
-  pg_restore -U brain -d brain --no-owner --exit-on-error < "$BACKUP_DIR/db.dump"
+  pg_restore -U brain -d brain --exit-on-error < "$BACKUP_DIR/db.dump"
+# pg_restore does not restore the privileges of the database itself, and no ticket of the
+# old server may be used on the new one.
+if [ -s "$BACKUP_DIR/roles.sql" ]; then
+  sql <<'SQL'
+DO $$
+DECLARE login name;
+BEGIN
+  IF to_regnamespace('brain_guard') IS NULL THEN RETURN; END IF;
+  TRUNCATE brain_guard.scope_ticket, brain_guard.runtime_transaction_context;
+  EXECUTE format('REVOKE CONNECT, TEMPORARY ON DATABASE %I FROM PUBLIC', current_database());
+  FOR login IN SELECT rolname FROM pg_roles WHERE rolcanlogin AND rolname LIKE 'brain\_%' LOOP
+    EXECUTE format('GRANT CONNECT ON DATABASE %I TO %I', current_database(), login);
+  END LOOP;
+END $$;
+SQL
+fi
 python3 "$REPO_ROOT/scripts/ops/backup_inventory.py" extract "$BACKUP_DIR" \
   --destination "$RESTORE_CONTENT_ROOT"
 ops_python() {

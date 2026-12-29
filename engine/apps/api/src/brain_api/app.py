@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from contextlib import AbstractAsyncContextManager
+
 from fastapi import FastAPI
 
 from brain_api.contract_openapi import install_contract_openapi
@@ -12,11 +14,18 @@ from brain_api.routes.reviews import router as reviews_router
 from brain_api.security_headers import CookieResponseMiddleware, SecurityHeadersMiddleware
 
 
+def _lifespan(app: FastAPI) -> AbstractAsyncContextManager[None]:
+    from brain_api.deps import verify_startup
+
+    return verify_startup(app)
+
+
 def create_app(*, enable_bff: bool | None = None) -> FastAPI:
     app = FastAPI(
         title="Nebula Insurance Brain API",
         version="0.1.0",
         openapi_url="/openapi.json",
+        lifespan=_lifespan,
     )
     install_problem_details_handlers(app)
     app.add_middleware(CookieResponseMiddleware)

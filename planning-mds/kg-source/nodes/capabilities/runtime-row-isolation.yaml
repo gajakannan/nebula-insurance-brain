@@ -1,6 +1,6 @@
 id: capability:runtime-row-isolation
 label: Verified transaction scope and restricted runtime database roles
-notes: F0018 Phase B design only; no runtime delivery or ADR acceptance claimed.
+notes: 'Implemented in feature run 2026-12-28-90eafada; ADR-0086 accepted by the operator 2026-12-29. Data roles reach tenant rows only under a scope their issuer login granted for one transaction; control tables only through brain_guard functions. Applying 0022 to a shared database is a separate operator decision under the conditions of the run''s security review.'
 source_docs:
 - F0018/feature-assembly-plan.md
 - F0018/commit-design.md

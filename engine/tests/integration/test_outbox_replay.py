@@ -1,8 +1,8 @@
 """Live-Postgres proof for F0001-S0005: outbox replay after a simulated worker
 kill processes each event exactly once. The commit transaction itself (fact
 version + `canonical_fact_change` + `audit_event` + `outbox_event`) is proven
-elsewhere; this proves the read side — `SqlAlchemyOutboxReader` +
-`OutboxProjector` — against the real `outbox_event` table.
+elsewhere; this proves the read side against the real `outbox_event` table. Since
+F0018 a consumer's own receipt marks an event as done; `processed_at` stays as it was.
 """
 
 from __future__ import annotations
@@ -10,10 +10,13 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
+from brain_commits.delivery import CANONICAL_IDENTIFIERS, OutboxDeliveryService
 from brain_domain.facts import CommitProposal
-from brain_persistence.repositories import SqlAlchemyFactCommitRepository, SqlAlchemyOutboxReader
+from brain_persistence.commit_delivery import SqlAlchemyDeliveryStore
+from brain_persistence.models import OutboxEventRow
 from brain_temporal.commit import CanonicalCommitService
-from brain_temporal.outbox import OutboxProjector
+from brain_testing.commits import UnverifiedCommitRepository, acceptance
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 
@@ -27,7 +30,7 @@ async def test_replay_after_a_simulated_worker_kill_processes_each_event_once(
     slot_id: UUID,
 ) -> None:
     async with pg_session_factory() as session:
-        repository = SqlAlchemyFactCommitRepository(session)
+        repository = UnverifiedCommitRepository(session)
         service = CanonicalCommitService(repository)
         result = await service.commit(
             CommitProposal(
@@ -44,33 +47,27 @@ async def test_replay_after_a_simulated_worker_kill_processes_each_event_once(
                 expected_current_version_id=None,
                 idempotency_key=f"commit-{uuid4()}",
             ),
-            authorized_scope=owner,
-            authorization_decision_id=None,
+            **acceptance(slot_id, owner),
         )
         # Commits the fact version, the change record, the audit event, and the
         # outbox event together — simulating the worker being killed right after
         # this point, before any projector ever ran.
         await session.commit()
 
-    # First run: processes the one outbox event the commit above produced.
-    async with pg_session_factory() as session:
-        reader = SqlAlchemyOutboxReader(session)
-        projector = OutboxProjector(reader)
-        first_run = await projector.run_once(now=datetime.now(UTC))
-        await session.commit()
-    assert first_run == 1
+    def now() -> datetime:
+        return datetime.now(UTC)
 
-    # Replay (the worker restarts and polls again): the event is already
-    # watermarked, so it is not reprocessed.
-    async with pg_session_factory() as session:
-        reader = SqlAlchemyOutboxReader(session)
-        projector = OutboxProjector(reader)
-        second_run = await projector.run_once(now=datetime.now(UTC))
-    assert second_run == 0
+    # First run: delivers the one outbox event the commit above produced.
+    first = OutboxDeliveryService(SqlAlchemyDeliveryStore(pg_session_factory, clock=now), now)
+    assert (await first.run_once(CANONICAL_IDENTIFIERS, 1, owner)).delivered == 1
+
+    # Replay (the worker restarts and polls again): the event is acknowledged for this
+    # consumer, so it is not delivered again.
+    second = OutboxDeliveryService(SqlAlchemyDeliveryStore(pg_session_factory, clock=now), now)
+    assert (await second.run_once(CANONICAL_IDENTIFIERS, 1, owner)).delivered == 0
+    assert (await second.backlog(CANONICAL_IDENTIFIERS, 1, owner)).pending == 0
 
     async with pg_session_factory() as session:
-        reader = SqlAlchemyOutboxReader(session)
-        unprocessed = await reader.unprocessed()
-        assert unprocessed == ()
+        assert await session.scalar(select(OutboxEventRow.processed_at)) is None
 
     assert result.fact_version_ids  # sanity: the commit that produced the event

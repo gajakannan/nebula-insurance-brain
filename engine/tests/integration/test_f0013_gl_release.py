@@ -224,7 +224,7 @@ async def test_gl_exact_money_readback_and_currency_remain_separate(onto_world: 
         answer = read.json()["value"]
         assert answer["value"] == money(amount.removesuffix(".00"), currency, basis)
         assert w.scalar("SELECT predicate_release_ref FROM fact_slot WHERE id = %s", slot) == gl.ref
-    assert w.scalar("SELECT count(*) FROM canonical_commit") == 3
+    assert w.fact_commits() == 3
     # FR-QE-05 (S0004 AC5): each stored GL money version sits under its own
     # commit, and that commit's authorization decision is an allowed audit row.
     linked = w.rows(

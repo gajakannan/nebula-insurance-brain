@@ -1307,6 +1307,184 @@
         "title": "Browser session v1",
         "type": "object"
       },
+      "ContractCanonicalCommitBasisProblemV1": {
+        "additionalProperties": false,
+        "description": "F0018 Phase B design; not an installed runtime schema. RFC 9457 problem returned as 409 when a supplied basis differs from the current one. Issued only after every authorization check that commit submission requires; identifiers and versions only.",
+        "properties": {
+          "code": {
+            "const": "source_basis_stale"
+          },
+          "current_basis": {
+            "$ref": "#/components/schemas/ContractCanonicalCommitBasisV1"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "format": "uri-reference",
+            "type": "string"
+          },
+          "status": {
+            "const": 409
+          },
+          "title": {
+            "type": "string"
+          },
+          "traceId": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": {
+            "format": "uri-reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "traceId",
+          "current_basis"
+        ],
+        "title": "canonical-commit-basis-problem-v1",
+        "type": "object"
+      },
+      "ContractCanonicalCommitBasisV1": {
+        "additionalProperties": false,
+        "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+        "properties": {
+          "assertions": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "assertion_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "revision": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "assertion_id",
+                "revision"
+              ],
+              "type": "object"
+            },
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "context_key": {
+            "description": "Null: the caller expects no context binding for the slot.",
+            "maxLength": 256,
+            "minLength": 1,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contract": {
+            "const": "canonical-commit-basis/v1"
+          },
+          "contract_bundle_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "derivation": {
+            "$ref": "#/components/schemas/ContractDerivationDependenciesV1"
+          },
+          "expected_source_policy": {
+            "additionalProperties": false,
+            "description": "Null: the caller expects no active source policy.",
+            "properties": {
+              "policy_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "version": {
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "policy_id",
+              "version"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "ontology_release_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "source_attestation_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "contract",
+          "context_key",
+          "assertions",
+          "ontology_release_ref",
+          "contract_bundle_sha256",
+          "source_attestation_ids",
+          "expected_source_policy"
+        ],
+        "title": "canonical-commit-basis-v1",
+        "type": "object"
+      },
+      "ContractCanonicalCommitOutcomeV1": {
+        "additionalProperties": false,
+        "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+        "properties": {
+          "attempt_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "code": {
+            "enum": [
+              "source_authority_required",
+              "source_authority_no_rule",
+              "source_attestation_required",
+              "source_withdrawn",
+              "source_authority_conflict",
+              "source_not_authoritative"
+            ],
+            "type": "string"
+          },
+          "contract": {
+            "const": "canonical-commit-outcome/v1"
+          },
+          "outcome": {
+            "const": "REVIEW_REQUIRED"
+          },
+          "referral_id": {
+            "description": "Present only when the caller may read the review task.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract",
+          "outcome",
+          "attempt_id",
+          "code"
+        ],
+        "title": "canonical-commit-outcome-v1",
+        "type": "object"
+      },
       "ContractCanonicalCommitRequest": {
         "additionalProperties": false,
         "description": "Proposal for one canonical fact commit (master blueprint section 109.2; F0001-S0005). F0008 design: exactly one of valid_from (legacy pilot slots) or temporal (identity-v1 slots) is present.",
@@ -1427,6 +1605,132 @@
           "idempotency_key"
         ],
         "title": "CanonicalCommitRequest",
+        "type": "object"
+      },
+      "ContractCanonicalCommitRequestV2": {
+        "additionalProperties": false,
+        "description": "F0018 design: version 2 of the commit proposal. Accepts every valid version 1 body, plus an optional basis and an empty evidence_refs array. Exactly one of valid_from (legacy pilot slots) or temporal (identity-v1 slots) is present. Service validation still requires positive source evidence except on the shipped reviewed-retraction path or an admitted derivation; empty references confer no authority. The commitFact operation selects this version; version 1 stays published unchanged. Not installed by planning.",
+        "oneOf": [
+          {
+            "not": {
+              "required": [
+                "temporal"
+              ]
+            },
+            "required": [
+              "valid_from"
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "not": {
+                  "required": [
+                    "valid_from"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "valid_to"
+                  ]
+                }
+              }
+            ],
+            "required": [
+              "temporal"
+            ]
+          }
+        ],
+        "properties": {
+          "artifact_created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "assertion_created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/ContractCanonicalCommitBasisV1",
+            "description": "Optional structural extension; after the F0018 cutover, absence is a non-applying authorized review referral, never an authority bypass."
+          },
+          "change_reason": {
+            "enum": [
+              "superseded",
+              "corrected",
+              "retracted",
+              "expired",
+              "invalidated",
+              "merged",
+              "split",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence_refs": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "minItems": 0,
+            "type": "array"
+          },
+          "expected_current_version_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "idempotency_key": {
+            "maxLength": 128,
+            "minLength": 8,
+            "type": "string"
+          },
+          "review_decision_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_received_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "temporal": {
+            "$ref": "#/components/schemas/ContractFactTemporalV1/$defs/commit_temporal",
+            "description": "F0008 (ADR-0078, Accepted): required for identity-v1 slots (rejected as temporal_fields_required when absent); omitted for legacy pilot slots, which keep valid_from/valid_to semantics. When present, valid_from/valid_to above must be omitted and are derived from this block."
+          },
+          "valid_from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "valid_to": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "value",
+          "evidence_refs",
+          "source_received_at",
+          "artifact_created_at",
+          "assertion_created_at",
+          "idempotency_key"
+        ],
+        "title": "CanonicalCommitRequestV2",
         "type": "object"
       },
       "ContractCanonicalCommitResponse": {
@@ -3721,6 +4025,81 @@
           }
         ],
         "title": "ContentRecordsV2"
+      },
+      "ContractDerivationDependenciesV1": {
+        "additionalProperties": false,
+        "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+        "properties": {
+          "contract": {
+            "const": "derivation-dependencies/v1"
+          },
+          "decision_record_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "evidence_refs": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "inputs": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "slot_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "version_id": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "version_id",
+                "slot_id"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "knowledge_base_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "rule_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "rule_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract",
+          "tenant_id",
+          "knowledge_base_id",
+          "rule_ref",
+          "rule_version",
+          "decision_record_id",
+          "inputs",
+          "evidence_refs"
+        ],
+        "title": "derivation-dependencies-v1",
+        "type": "object"
       },
       "ContractDocumentDateRecord": {
         "description": "Append-only candidates and explicit selections; no automatic precedence. HUMAN provenance needs a trusted verifier, not schema validity alone. In v0.1 every selection, including a clear, carries a verified human selection decision; a service principal may record candidates but cannot select. A null candidate explicitly clears the selected date; no selection means undated. YEAR/MONTH/DAY preserve supplied precision.",
@@ -7034,6 +7413,103 @@
         ],
         "title": "Lifecycle event vocabulary v1 (ADR-0083 D7)"
       },
+      "ContractLifecycleRecordV1": {
+        "additionalProperties": false,
+        "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+        "properties": {
+          "actor_principal_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "authorization_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "contract": {
+            "const": "lifecycle-record/v1"
+          },
+          "event": {
+            "$ref": "#/components/schemas/ContractLifecycleEventV1"
+          },
+          "knowledge_base_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "record_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "RECORDED",
+              "RESTRICTION_APPLIED"
+            ],
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "tombstones": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "target_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "target_kind": {
+                  "enum": [
+                    "DOCUMENT_VERSION",
+                    "CONTENT_ARTIFACT",
+                    "ASSERTION",
+                    "FACT_VERSION"
+                  ],
+                  "type": "string"
+                },
+                "tombstone_id": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tombstone_id",
+                "target_kind",
+                "target_id"
+              ],
+              "type": "object"
+            },
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "contract",
+          "record_id",
+          "tenant_id",
+          "knowledge_base_id",
+          "actor_principal_id",
+          "authorization_ref",
+          "reason",
+          "recorded_at",
+          "stage",
+          "event",
+          "tombstones"
+        ],
+        "title": "lifecycle-record-v1",
+        "type": "object"
+      },
       "ContractLogoutResultV1": {
         "additionalProperties": false,
         "description": "POST /auth/logout response (ADR-0082 D7, F0021-S0005). Reports the upstream revocation outcome truthfully; a failed revocation is never reported as success. end_session reports how the IdP end-session started: `pending` with the URL (client_id only; no id_token_hint, state or post_logout_redirect_uri, which authentik 2026.2 does not implement) and the __Host-nebula_logout cookie set on the same response, or `failed` when no end-session endpoint is available. The final outcome (completed, failed or unconfirmed) is recorded server-side by GET /auth/end-session/return (bound by that cookie) or the 2-minute sweep and shown on the signed-out page.",
@@ -8481,6 +8957,617 @@
         ],
         "title": "Ontology release manifest v1",
         "type": "object"
+      },
+      "ContractOperatorCommandV1": {
+        "$defs": {
+          "receipt": {
+            "additionalProperties": false,
+            "properties": {
+              "contract": {
+                "const": "operator-receipt/v1"
+              },
+              "event_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "record_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "RECORDED",
+                  "REPLAYED"
+                ]
+              }
+            },
+            "required": [
+              "contract",
+              "record_id",
+              "status",
+              "event_id"
+            ],
+            "type": "object"
+          }
+        },
+        "description": "Request file only; authenticated actor, authority and audit attribution are server-owned. The command schema grants no privilege.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "idempotency_key": {
+                "maxLength": 128,
+                "minLength": 8,
+                "type": "string"
+              },
+              "operation": {
+                "const": "release-policy"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "approval_ref": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "context_key": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "contract": {
+                    "const": "source-authority-policy/v1"
+                  },
+                  "domain": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "effective": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "from": {
+                        "format": "date-time",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "to": {
+                        "format": "date-time",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ],
+                    "type": "object"
+                  },
+                  "knowledge_base_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "policy_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "predicate_key": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "rules": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "disposition": {
+                          "enum": [
+                            "AUTHORITATIVE",
+                            "ADVISORY",
+                            "REQUESTED_TERMS"
+                          ],
+                          "type": "string"
+                        },
+                        "rule_id": {
+                          "maxLength": 256,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "source_family": {
+                          "enum": [
+                            "AUTHENTICATED_ISSUED_PACKAGE",
+                            "SUBMISSION",
+                            "BROKER_CORRESPONDENCE",
+                            "POLICY_ADMINISTRATION_OBSERVATION",
+                            "AUTHORIZED_DECISION_RECORD"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "rule_id",
+                        "source_family",
+                        "disposition"
+                      ],
+                      "type": "object"
+                    },
+                    "minItems": 1,
+                    "type": "array",
+                    "uniqueItems": true
+                  },
+                  "tenant_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "version": {
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "contract",
+                  "policy_id",
+                  "tenant_id",
+                  "knowledge_base_id",
+                  "version",
+                  "domain",
+                  "predicate_key",
+                  "context_key",
+                  "effective",
+                  "rules",
+                  "approval_ref"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "operation",
+              "idempotency_key",
+              "payload"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "idempotency_key": {
+                "maxLength": 128,
+                "minLength": 8,
+                "type": "string"
+              },
+              "operation": {
+                "const": "activate-policy"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "approval_ref": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "expected_active": {
+                    "description": "The version this activation replaces; null when none is expected to be active.",
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "policy_id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "version": {
+                            "minimum": 1,
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "policy_id",
+                          "version"
+                        ],
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "knowledge_base_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "release": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "policy_id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "version": {
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "policy_id",
+                      "version"
+                    ],
+                    "type": "object"
+                  },
+                  "tenant_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tenant_id",
+                  "knowledge_base_id",
+                  "release",
+                  "expected_active",
+                  "approval_ref"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "operation",
+              "idempotency_key",
+              "payload"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "idempotency_key": {
+                "maxLength": 128,
+                "minLength": 8,
+                "type": "string"
+              },
+              "operation": {
+                "const": "deactivate-policy"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "approval_ref": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "knowledge_base_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "release": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "policy_id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "version": {
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "policy_id",
+                      "version"
+                    ],
+                    "type": "object"
+                  },
+                  "tenant_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tenant_id",
+                  "knowledge_base_id",
+                  "release",
+                  "reason",
+                  "approval_ref"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "operation",
+              "idempotency_key",
+              "payload"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "idempotency_key": {
+                "maxLength": 128,
+                "minLength": 8,
+                "type": "string"
+              },
+              "operation": {
+                "const": "attest-source"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "approval_ref": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "attestation_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "context_key": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "contract": {
+                    "const": "source-attestation/v1"
+                  },
+                  "document_version_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "knowledge_base_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "source_family": {
+                    "enum": [
+                      "AUTHENTICATED_ISSUED_PACKAGE",
+                      "SUBMISSION",
+                      "BROKER_CORRESPONDENCE",
+                      "POLICY_ADMINISTRATION_OBSERVATION",
+                      "AUTHORIZED_DECISION_RECORD"
+                    ],
+                    "type": "string"
+                  },
+                  "tenant_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "contract",
+                  "attestation_id",
+                  "tenant_id",
+                  "knowledge_base_id",
+                  "document_version_id",
+                  "source_family",
+                  "context_key",
+                  "approval_ref"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "operation",
+              "idempotency_key",
+              "payload"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "idempotency_key": {
+                "maxLength": 128,
+                "minLength": 8,
+                "type": "string"
+              },
+              "operation": {
+                "const": "revoke-attestation"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "approval_ref": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "attestation_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "knowledge_base_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "tenant_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tenant_id",
+                  "knowledge_base_id",
+                  "attestation_id",
+                  "reason",
+                  "approval_ref"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "operation",
+              "idempotency_key",
+              "payload"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "idempotency_key": {
+                "maxLength": 128,
+                "minLength": 8,
+                "type": "string"
+              },
+              "operation": {
+                "const": "bind-context"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "approval_ref": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "attestation_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "context_key": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "knowledge_base_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "slot_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "tenant_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tenant_id",
+                  "knowledge_base_id",
+                  "slot_id",
+                  "context_key",
+                  "attestation_id",
+                  "approval_ref"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "operation",
+              "idempotency_key",
+              "payload"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "idempotency_key": {
+                "maxLength": 128,
+                "minLength": 8,
+                "type": "string"
+              },
+              "operation": {
+                "const": "record-lifecycle"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "contract": {
+                    "const": "lifecycle-record/v1"
+                  },
+                  "event": {
+                    "$ref": "#/components/schemas/ContractLifecycleEventV1"
+                  },
+                  "knowledge_base_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "record_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "tenant_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "tombstones": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "target_id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "target_kind": {
+                          "enum": [
+                            "DOCUMENT_VERSION",
+                            "CONTENT_ARTIFACT",
+                            "ASSERTION",
+                            "FACT_VERSION"
+                          ],
+                          "type": "string"
+                        },
+                        "tombstone_id": {
+                          "format": "uuid",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "tombstone_id",
+                        "target_kind",
+                        "target_id"
+                      ],
+                      "type": "object"
+                    },
+                    "minItems": 0,
+                    "type": "array",
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "contract",
+                  "record_id",
+                  "tenant_id",
+                  "knowledge_base_id",
+                  "reason",
+                  "event",
+                  "tombstones"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "operation",
+              "idempotency_key",
+              "payload"
+            ],
+            "type": "object"
+          }
+        ],
+        "title": "F0018 verified operator command"
       },
       "ContractPackageCompletenessV1": {
         "$defs": {
@@ -10726,6 +11813,302 @@
         "x-nebula-concept": "scoped-identifier",
         "x-nebula-display-name": "ScopedIdentifierV1"
       },
+      "ContractSemanticCommitEventV1": {
+        "additionalProperties": false,
+        "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+        "properties": {
+          "commit_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "contract": {
+            "const": "semantic-commit-event/v1"
+          },
+          "event_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "event_type": {
+            "enum": [
+              "CANONICAL_COMMITTED",
+              "SOURCE_POLICY_RELEASED",
+              "SOURCE_POLICY_ACTIVATED",
+              "SOURCE_POLICY_DEACTIVATED",
+              "SOURCE_ATTESTED",
+              "SOURCE_ATTESTATION_REVOKED",
+              "COMMIT_CONTEXT_BOUND",
+              "LIFECYCLE_RECORDED"
+            ],
+            "type": "string"
+          },
+          "knowledge_base_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "projection_ids": {
+            "additionalProperties": false,
+            "properties": {
+              "age_source_commit": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "age_source_commit"
+            ],
+            "type": "object"
+          },
+          "ref_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "version_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "contract",
+          "event_id",
+          "tenant_id",
+          "knowledge_base_id",
+          "commit_id",
+          "event_type",
+          "version_ids",
+          "ref_ids",
+          "projection_ids",
+          "occurred_at"
+        ],
+        "title": "semantic-commit-event-v1",
+        "type": "object"
+      },
+      "ContractSourceAttestationV1": {
+        "additionalProperties": false,
+        "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+        "properties": {
+          "actor_principal_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "approval_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "attestation_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "attested_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "context_key": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "contract": {
+            "const": "source-attestation/v1"
+          },
+          "document_version_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "knowledge_base_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "source_family": {
+            "enum": [
+              "AUTHENTICATED_ISSUED_PACKAGE",
+              "SUBMISSION",
+              "BROKER_CORRESPONDENCE",
+              "POLICY_ADMINISTRATION_OBSERVATION",
+              "AUTHORIZED_DECISION_RECORD"
+            ],
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract",
+          "attestation_id",
+          "tenant_id",
+          "knowledge_base_id",
+          "document_version_id",
+          "source_family",
+          "context_key",
+          "actor_principal_id",
+          "attested_at",
+          "approval_ref"
+        ],
+        "title": "source-attestation-v1",
+        "type": "object"
+      },
+      "ContractSourceAuthorityPolicyV1": {
+        "additionalProperties": false,
+        "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+        "properties": {
+          "approval": {
+            "additionalProperties": false,
+            "properties": {
+              "approval_ref": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "approved_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "principal_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "principal_id",
+              "approved_at",
+              "approval_ref"
+            ],
+            "type": "object"
+          },
+          "context_key": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "contract": {
+            "const": "source-authority-policy/v1"
+          },
+          "domain": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "effective": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "to": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "type": "object"
+          },
+          "knowledge_base_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "policy_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "predicate_key": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "AUTHORITATIVE",
+                    "ADVISORY",
+                    "REQUESTED_TERMS"
+                  ],
+                  "type": "string"
+                },
+                "rule_id": {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "source_family": {
+                  "enum": [
+                    "AUTHENTICATED_ISSUED_PACKAGE",
+                    "SUBMISSION",
+                    "BROKER_CORRESPONDENCE",
+                    "POLICY_ADMINISTRATION_OBSERVATION",
+                    "AUTHORIZED_DECISION_RECORD"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rule_id",
+                "source_family",
+                "disposition"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "contract",
+          "policy_id",
+          "tenant_id",
+          "knowledge_base_id",
+          "version",
+          "domain",
+          "predicate_key",
+          "context_key",
+          "effective",
+          "rules",
+          "approval"
+        ],
+        "title": "source-authority-policy-v1",
+        "type": "object"
+      },
       "EvidenceLocator": {
         "additionalProperties": false,
         "description": "Where an assertion is grounded in the immutable artifact. Selectors follow the W3C Web Annotation Data Model, with nebula:TableCellSelector as a declared local extension for spreadsheet cells; character offsets are Unicode code points (ADR-0058).",
@@ -10964,7 +12347,8 @@
               "EXTRACTION_CORRECTION",
               "PROVENANCE_CORRECTION",
               "ENTITY_CORRECTION",
-              "RELATIONSHIP_CORRECTION"
+              "RELATIONSHIP_CORRECTION",
+              "COMMIT_REFERRAL"
             ],
             "type": "string"
           }
@@ -11028,7 +12412,7 @@
     },
     "description": "Semantic API for Nebula Insurance Brain. This revision covers F0001: the health endpoint and the proof-scope reads, the native review decision endpoint, and the canonical commit endpoint. Every protected path verifies credentials before any storage read, hydrates resource attributes server-side, evaluates policy through the Casbin adapter, and audits the decision. Denials are reported as 404 so resource existence is never disclosed (master blueprint sections 66, 118.2). F0002 design: all protected operations use current typed scope and restriction checks with durable decision audit. Internal AuthX context is never a public request payload; role grants remain unchanged. F0002 runtime is approved in its archived feature evidence. F0004 proposes dual-version verified content reads and integrity/unavailable responses; those refinements received Phase B design approval on 2026-10-16; implementation proof remains required. F0021 adds the same-origin browser session (ADR-0082): the sign-in, sign-out and session routes and an HttpOnly session cookie (`sessionCookie`) as an alternative to the bearer token on the existing routes. A request that carries both is refused (400 ambiguous_credentials); state-changing cookie requests also need `X-CSRF-Token` and a same-origin Origin (403 csrf_rejected); an expired session is 401 session_expired; a client with too many rejected credentials gets 429 rate_limited. Route handlers, bodies and the non-disclosing 404 are unchanged.",
     "title": "Nebula Insurance Brain API",
-    "version": "0.8.0"
+    "version": "0.9.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -11592,7 +12976,7 @@
     },
     "/facts/{factSlotId}/commits": {
       "post": {
-        "description": "Executes master blueprint section 109.2 in one transaction (F0001-S0005). F0006 approved design adds source eligibility checks before any canonical effect: attributable v2 evidence and review/correction lineage retain kind, mood and verified evidence-origin restrictions. Current source READ and fact-slot COMMIT decisions share one unit of work. No new grants or required request fields; legacy pilot compatibility remains as documented in ADR-0075. Phase B design approved by operator 2026-11-01; runtime not claimed. F0007 Phase B design (ADR-0077; approved by operator 2026-11-09; runtime not claimed): for identity-v1 slots the value must be a fact-answer/v1 envelope, validated and canonicalized before any effect; absence-scope artifacts and name-evidence sources join the same-UoW source READ checks. A PRESENT member answer must retain its immutable canonical member key. Decimal input and canonical output are bounded to 64 total characters; oversized exponent expansions are rejected before allocation. Legacy pilot slots are unchanged. F0008 (ADR-0078, Accepted): identity-v1 slots require the fact-temporal/v1 block (per-bound granularity and IANA zone, end state OPEN/BOUNDED/UNKNOWN, start basis); attestation bounds are derived from F0004 document-date selections on the evidence. Split remainders keep their predecessor's payload, evidence and timestamps. Only closing an open recorded interval may update a historical version (database-enforced). Grade-C or attestation-floor starts and non-PRESENT states cannot close a PRESENT value. Legacy pilot slots keep the pilot request shape. F0008 remediation (S0002 AC7): a fact-temporal/v1 commit response adds `versions` with each written version's temporal block; a legacy pilot commit response is unchanged.",
+        "description": "Executes master blueprint section 109.2 in one transaction (F0001-S0005). F0006 approved design adds source eligibility checks before any canonical effect: attributable v2 evidence and review/correction lineage retain kind, mood and verified evidence-origin restrictions. Current source READ and fact-slot COMMIT decisions share one unit of work. No new grants or required request fields; legacy pilot compatibility remains as documented in ADR-0075. Phase B design approved by operator 2026-11-01; runtime not claimed. F0007 Phase B design (ADR-0077; approved by operator 2026-11-09; runtime not claimed): for identity-v1 slots the value must be a fact-answer/v1 envelope, validated and canonicalized before any effect; absence-scope artifacts and name-evidence sources join the same-UoW source READ checks. A PRESENT member answer must retain its immutable canonical member key. Decimal input and canonical output are bounded to 64 total characters; oversized exponent expansions are rejected before allocation. Legacy pilot slots are unchanged. F0008 (ADR-0078, Accepted): identity-v1 slots require the fact-temporal/v1 block (per-bound granularity and IANA zone, end state OPEN/BOUNDED/UNKNOWN, start basis); attestation bounds are derived from F0004 document-date selections on the evidence. Split remainders keep their predecessor's payload, evidence and timestamps. Only closing an open recorded interval may update a historical version (database-enforced). Grade-C or attestation-floor starts and SUPERSEDED non-PRESENT answers cannot close a PRESENT value. Accepted ADR-0083 permits the explicitly reviewed CORRECTED/RETRACTED missing-answer exception with exact decision/content and copied temporal metadata. Legacy pilot slots keep the pilot temporal request shape. F0008 remediation (S0002 AC7): a fact-temporal/v1 commit response adds `versions` with each written version's temporal block; a legacy pilot commit response is unchanged. F0018 proposed ADR-0086 adds exact source-policy/operator-attestation basis, durable payload-bound idempotency, safe authorized referrals, full current evidence closure and actual-role isolation. Missing basis never bypasses authority after cutover; it produces an authorized review outcome. Phase A approved 2026-12-27; Phase B design approved 2026-12-27, runtime unchanged by planning.",
         "operationId": "commitFact",
         "parameters": [
           {
@@ -11609,13 +12993,23 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ContractCanonicalCommitRequest"
+                "$ref": "#/components/schemas/ContractCanonicalCommitRequestV2"
               }
             }
           },
           "required": true
         },
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractCanonicalCommitResponse"
+                }
+              }
+            },
+            "description": "Matching idempotent replay after current authorization; no new canonical effects"
+          },
           "201": {
             "content": {
               "application/json": {
@@ -11625,6 +13019,16 @@
               }
             },
             "description": "Committed"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractCanonicalCommitOutcomeV1"
+                }
+              }
+            },
+            "description": "Authorized source-authority review referral persisted; no canonical acceptance"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -11646,7 +13050,21 @@
             "$ref": "#/components/responses/NotFound"
           },
           "409": {
-            "$ref": "#/components/responses/Conflict"
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ContractCanonicalCommitBasisProblemV1"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "No canonical effect. Shipped codes stale_version, concurrent_commit and temporal_conflict are unchanged. F0018 adds idempotency_payload_mismatch (the key was already used for a different proposal) and source_basis_stale (a supplied basis value is not current; `current_basis` carries the current one and is returned only after every submit authorization check passes). Resubmit with a new idempotency key."
           },
           "422": {
             "content": {
@@ -11656,7 +13074,7 @@
                 }
               }
             },
-            "description": "Authorized request references an ineligible or inconsistent assertion source; code ASSERTION_INELIGIBLE. No canonical mutation and no protected source excerpt. F0007 design (identity-v1 slots only) adds the lowercase answer-rejection codes listed in ADR-0077 D5 (for example state_value_mismatch, absence_scope_required, money_float_rejected, name_evidence_required, member_value_mismatch, decimal_invalid) with no detail text. F0013 adds basis_qualifier_mismatch when a present money value disagrees with its slot's declared basis qualifier; authorization precedes the check and rejection writes no version. The shared ProblemDetails shape is unchanged. F0008 (ADR-0078, Accepted) adds temporal_fields_required, granularity_invalid, time_zone_invalid, bound_not_truncated, end_state_invalid, start_unattested, attestation_mismatch, start_basis_invalid, succession_start_unanchored and state_supersession_refused. F0012 (ADR-0081 D7) adds kind_shape_mismatch (the temporal shape does not match the predicate's ETERNAL, EVENT or STATE kind) and eternal_conflict (another value for a SINGLE ETERNAL slot)."
+            "description": "Authorized request references an ineligible or inconsistent assertion source; code ASSERTION_INELIGIBLE. No canonical mutation and no protected source excerpt. F0007 design (identity-v1 slots only) adds the lowercase answer-rejection codes listed in ADR-0077 D5 (for example state_value_mismatch, absence_scope_required, money_float_rejected, name_evidence_required, member_value_mismatch, decimal_invalid) with no detail text. F0013 adds basis_qualifier_mismatch when a present money value disagrees with its slot's declared basis qualifier; authorization precedes the check and rejection writes no version. The shared ProblemDetails shape is unchanged. F0008 (ADR-0078, Accepted) adds temporal_fields_required, granularity_invalid, time_zone_invalid, bound_not_truncated, end_state_invalid, start_unattested, attestation_mismatch, start_basis_invalid, succession_start_unanchored and state_supersession_refused. F0012 (ADR-0081 D7) adds kind_shape_mismatch (the temporal shape does not match the predicate's ETERNAL, EVENT or STATE kind) and eternal_conflict (another value for a SINGLE ETERNAL slot). F0018 adds derivation_closure_refused (an input dependency is missing, foreign, cyclic or beyond the closure bound)."
           },
           "500": {
             "content": {
@@ -11669,7 +13087,14 @@
             "description": "Internal normalized-carrier or response-schema invariant failed; the operation is refused before an outer mutation commits. Public code contract_invariant_failed, with no schema pointer, payload value or protected source detail."
           },
           "503": {
-            "$ref": "#/components/responses/AuthorizationUnavailable"
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Current authority, required audit, referral or storage is unavailable; no protected operation succeeds and no success or referral durability is claimed. The commit outcome may be unknown. To settle it, the caller deliberately resends the identical request with the same idempotency key under fresh authorization; a completed commit returns 200 with its original identifiers. Clients, proxies and jobs must not resend automatically, and a new key must not be used until the outcome is known."
           }
         },
         "summary": "Propose a canonical commit for a FactSlot",
@@ -12064,7 +13489,11 @@
     "ContractAssertionAdmissionResultV1": "https://nebula.local/schemas/assertion-admission-result-v1.schema.json",
     "ContractAssertionRecordV2": "https://nebula.local/schemas/assertion-record-v2.schema.json",
     "ContractBrowserSessionV1": "https://nebula.local/schemas/browser-session-v1.schema.json",
+    "ContractCanonicalCommitBasisProblemV1": "https://nebula.local/schemas/canonical-commit-basis-problem-v1.schema.json",
+    "ContractCanonicalCommitBasisV1": "https://nebula.local/schemas/canonical-commit-basis-v1.schema.json",
+    "ContractCanonicalCommitOutcomeV1": "https://nebula.local/schemas/canonical-commit-outcome-v1.schema.json",
     "ContractCanonicalCommitRequest": "https://nebula.local/schemas/canonical-commit-request.schema.json",
+    "ContractCanonicalCommitRequestV2": "https://nebula.local/schemas/canonical-commit-request-v2.schema.json",
     "ContractCanonicalCommitResponse": "https://nebula.local/schemas/canonical-commit-response.schema.json",
     "ContractChangeHistoryResultV1": "https://nebula.local/schemas/change-history-result-v1.schema.json",
     "ContractChangeHistoryResultV2": "https://nebula.local/schemas/change-history-result-v2.schema.json",
@@ -12073,6 +13502,7 @@
     "ContractContentArtifactManifestRead": "https://nebula.local/schemas/content-artifact-manifest-read.schema.json",
     "ContractContentArtifactManifestV2": "https://nebula.local/schemas/content-artifact-manifest-v2.schema.json",
     "ContractContentRecordsV2": "https://nebula.local/schemas/content-records-v2.schema.json",
+    "ContractDerivationDependenciesV1": "https://nebula.local/schemas/derivation-dependencies-v1.schema.json",
     "ContractDocumentDateRecord": "https://nebula.local/schemas/document-date-record.schema.json",
     "ContractDocumentProfileAuthoringV1": "https://nebula.local/schemas/document-profile-authoring-v1.schema.json",
     "ContractDocumentProfileReadV1": "https://nebula.local/schemas/document-profile-read-v1.schema.json",
@@ -12087,10 +13517,12 @@
     "ContractInterpretationResultV2": "https://nebula.local/schemas/interpretation-result-v2.schema.json",
     "ContractLearningCandidateReservationV1": "https://nebula.local/schemas/learning-candidate-reservation-v1.schema.json",
     "ContractLifecycleEventV1": "https://nebula.local/schemas/lifecycle-event-v1.schema.json",
+    "ContractLifecycleRecordV1": "https://nebula.local/schemas/lifecycle-record-v1.schema.json",
     "ContractLogoutResultV1": "https://nebula.local/schemas/logout-result-v1.schema.json",
     "ContractOntologyImpactReportV1": "https://nebula.local/schemas/ontology-impact-report-v1.schema.json",
     "ContractOntologyModuleAuthoringV1": "https://nebula.local/schemas/ontology-module-authoring-v1.schema.json",
     "ContractOntologyReleaseManifestV1": "https://nebula.local/schemas/ontology-release-manifest-v1.schema.json",
+    "ContractOperatorCommandV1": "https://nebula.local/schemas/operator-command-v1.schema.json",
     "ContractPackageCompletenessV1": "https://nebula.local/schemas/package-completeness-v1.schema.json",
     "ContractProblemDetails": "https://nebula.local/schemas/problem-details.schema.json",
     "ContractProvenanceQueryV1": "https://nebula.local/schemas/provenance-query-v1.schema.json",
@@ -12098,6 +13530,9 @@
     "ContractQualifiedMoneyV1": "https://nebula.local/schemas/qualified-money-v1.schema.json",
     "ContractReviewDecision": "https://nebula.local/schemas/review-decision.schema.json",
     "ContractReviewSubmissionAttemptV1": "https://nebula.local/schemas/review-submission-attempt-v1.schema.json",
-    "ContractScopedIdentifierV1": "https://nebula.local/schemas/scoped-identifier-v1.schema.json"
+    "ContractScopedIdentifierV1": "https://nebula.local/schemas/scoped-identifier-v1.schema.json",
+    "ContractSemanticCommitEventV1": "https://nebula.local/schemas/semantic-commit-event-v1.schema.json",
+    "ContractSourceAttestationV1": "https://nebula.local/schemas/source-attestation-v1.schema.json",
+    "ContractSourceAuthorityPolicyV1": "https://nebula.local/schemas/source-authority-policy-v1.schema.json"
   }
 }

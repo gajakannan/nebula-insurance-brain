@@ -33,7 +33,6 @@ Per §19 of the feature-evidence package contract. Retired features are registry
 | F0015 | Extraction Profile compiler | Planned | v0.1A | `F0015-extraction-profile-compiler/` |
 | F0016 | Semantic interpretation runs | Planned | v0.1A | `F0016-semantic-interpretation-runs/` |
 | F0017 | Deterministic entity resolution | Planned | v0.1A | `F0017-deterministic-entity-resolution/` |
-| F0018 | Canonical commit service + action authorization and policy-version audit | Planned | v0.1B | `F0018-canonical-commit-service-and-action-authorization/` |
 | F0019 | Basic endorsement supersession | Planned | v0.1B | `F0019-basic-endorsement-supersession/` |
 | F0020 | Minimal graph/temporal query API | Planned | v0.1B | `F0020-minimal-graph-and-temporal-query-api/` |
 | F0022 | Document 360 + native evidence review panel + parent/classification and reviewer authority | Planned | v0.1B | `F0022-document-360-and-native-evidence-review/` |
@@ -90,6 +89,7 @@ Per §19 of the feature-evidence package contract. Retired features are registry
 <!-- generated:begin registry:archived -->
 | Feature ID | Name | Archived Date | Evidence Reentry Date | Folder |
 |------------|------|---------------|-----------------------|--------|
+| F0018 | Canonical commit service + action authorization and policy-version audit | 2026-12-29 |  | `archive/F0018-canonical-commit-service-and-action-authorization/` |
 | F0014 | Document Profile model | 2026-12-19 |  | `archive/F0014-document-profile-model/` |
 | F0013 | Insurance Core GL ontology | 2026-12-12 |  | `archive/F0013-insurance-core-gl-ontology/` |
 | F0010 | Change/retraction semantics | 2026-11-30 |  | `archive/F0010-change-and-retraction-semantics/` |

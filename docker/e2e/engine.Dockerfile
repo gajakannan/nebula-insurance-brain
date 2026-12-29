@@ -11,4 +11,6 @@ WORKDIR /app/brain
 COPY --chown=app:app . .
 USER app
 RUN uv sync --project engine --locked
-CMD ["sh", "-c", "cd engine/migrations && uv run --no-sync alembic upgrade head && cd /app/brain && exec uv run --no-sync --project engine uvicorn brain_api.app:app --host 0.0.0.0 --port 8100"]
+# F0018: the API never holds the migration login. scripts/e2e/run.sh migrates in a one-off
+# container of this image before it starts the API.
+CMD ["uv", "run", "--no-sync", "--project", "engine", "uvicorn", "brain_api.app:app", "--host", "0.0.0.0", "--port", "8100"]

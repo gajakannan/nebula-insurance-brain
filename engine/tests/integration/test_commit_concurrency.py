@@ -13,8 +13,8 @@ from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from brain_domain.facts import CommitProposal
-from brain_persistence.repositories import SqlAlchemyFactCommitRepository
 from brain_temporal.commit import CanonicalCommitService, StaleVersionError
+from brain_testing.commits import UnverifiedCommitRepository, acceptance
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 
@@ -45,7 +45,7 @@ async def test_two_concurrent_commits_on_the_same_slot_leave_exactly_one_winner(
     slot_id: UUID,
 ) -> None:
     async with pg_session_factory() as session:
-        repository = SqlAlchemyFactCommitRepository(session)
+        repository = UnverifiedCommitRepository(session)
         service = CanonicalCommitService(repository)
         first = await service.commit(
             CommitProposal(
@@ -62,8 +62,7 @@ async def test_two_concurrent_commits_on_the_same_slot_leave_exactly_one_winner(
                 expected_current_version_id=None,
                 idempotency_key=f"commit-{uuid4()}",
             ),
-            authorized_scope=owner,
-            authorization_decision_id=None,
+            **acceptance(slot_id, owner),
         )
         await session.commit()
     original_version_id = first.fact_version_ids[0]
@@ -71,7 +70,7 @@ async def test_two_concurrent_commits_on_the_same_slot_leave_exactly_one_winner(
     async def attempt(value: str) -> object:
         try:
             async with pg_session_factory() as session:
-                repository = SqlAlchemyFactCommitRepository(session)
+                repository = UnverifiedCommitRepository(session)
                 service = CanonicalCommitService(repository)
                 result = await service.commit(
                     _proposal(
@@ -79,8 +78,7 @@ async def test_two_concurrent_commits_on_the_same_slot_leave_exactly_one_winner(
                         value={"amount": value},
                         expected_current_version_id=original_version_id,
                     ),
-                    authorized_scope=owner,
-                    authorization_decision_id=None,
+                    **acceptance(slot_id, owner),
                 )
                 await session.commit()
                 return result
@@ -95,7 +93,7 @@ async def test_two_concurrent_commits_on_the_same_slot_leave_exactly_one_winner(
     assert len(losers) == 1
 
     async with pg_session_factory() as session:
-        repository = SqlAlchemyFactCommitRepository(session)
+        repository = UnverifiedCommitRepository(session)
         current = await repository.current_versions(slot_id)
         current_ids = {v.id for v in current}
         # The winner's commit produces two current rows: the SPLIT remainder

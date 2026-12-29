@@ -17,14 +17,15 @@ from brain_persistence.models import Assertion, AssertionEvidence, ReviewBatchRo
 from brain_persistence.repositories import (
     ReviewDecisionAuditSink,
     SqlAlchemyAuditEventRepository,
-    SqlAlchemyFactCommitRepository,
     SqlAlchemyReviewItemRepository,
 )
 from brain_review.decisions import DecisionRequest, ReviewDecisionService
 from brain_security.execution import AuthorizationExecution
 from brain_temporal.commit import CanonicalCommitService
 from brain_testing import fixtures
+from brain_testing.commits import CommitGovernance, UnverifiedCommitRepository, acceptance
 from engine.tests.fixtures.assertions import harness
+from engine.tests.fixtures.f0009_provenance import api_sessions
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
@@ -65,15 +66,13 @@ def proposal(slot_id, evidence, review=None):
 
 async def commit(world, slot_id, evidence, review=None, *, authorized=True, value=None):
     async with AsyncSession(world.engine, expire_on_commit=False) as session:
-        repository = SqlAlchemyFactCommitRepository(session)
+        repository = UnverifiedCommitRepository(session)
         service = CanonicalCommitService(repository)
         request = proposal(slot_id, evidence, review)
         if value is not None:
             request = replace(request, value=value)
         if not authorized:
-            return await service.commit(
-                request, authorized_scope=world.owner, authorization_decision_id=None
-            )
+            return await service.commit(request, **acceptance(slot_id, world.owner))
         execution = AuthorizationExecution(
             SqlAlchemyAuthorityStore(session), world.policy, world.policy.release
         )
@@ -85,8 +84,7 @@ async def commit(world, slot_id, evidence, review=None, *, authorized=True, valu
             primary = next(d for d in decisions if d.action == Action.COMMIT)
             return await service.commit(
                 request,
-                authorized_scope=world.owner,
-                authorization_decision_id=primary.decision_id,
+                **acceptance(slot_id, world.owner, primary.decision_id),
                 source_access=repository.source_access_proof(decisions),
             )
 
@@ -307,7 +305,7 @@ async def test_source_authority_cannot_be_copied_or_reused(world, database, proo
     evidence = [original.server_evidence[0].evidence_id]
     slot_id = slot(world)
     async with AsyncSession(world.engine, expire_on_commit=False) as session:
-        repository = SqlAlchemyFactCommitRepository(session)
+        repository = UnverifiedCommitRepository(session)
         service = CanonicalCommitService(repository)
         execution = AuthorizationExecution(
             SqlAlchemyAuthorityStore(session), world.policy, world.policy.release
@@ -321,8 +319,7 @@ async def test_source_authority_cannot_be_copied_or_reused(world, database, proo
             if proof_kind == "copied":
                 return await service.commit(
                     proposal(slot_id, evidence),
-                    authorized_scope=world.owner,
-                    authorization_decision_id=None,
+                    **acceptance(slot_id, world.owner),
                     source_access=replace(proof),
                 )
             return proof
@@ -349,8 +346,7 @@ async def test_source_authority_cannot_be_copied_or_reused(world, database, proo
             with pytest.raises(AssertionIneligible):
                 await service.commit(
                     proposal(slot_id, evidence),
-                    authorized_scope=world.owner,
-                    authorization_decision_id=None,
+                    **acceptance(slot_id, world.owner),
                     source_access=proof,
                 )
     assert counts(database)["canonical_commit"] == 0
@@ -365,25 +361,23 @@ async def test_http_source_denial_precedes_sanitized_eligibility_error(
     ).accepted[0]
     with Session(world.sync_engine) as session, session.begin():
         slot_id = fixtures.seed_fact_slot(session, *world.owner, classifications=("commit-only",))
-        principal = world.actor
-        if deny_source:
-            principal = fixtures.seed_principal(
-                session,
-                issuer="urn:f0006:limited",
-                subject=str(uuid4()),
-                kind=PrincipalKind.SERVICE,
-            )
-            fixtures.seed_grant(
-                session,
-                principal.id,
-                *world.owner,
-                "ServicePrincipal",
-                classifications={"commit-only"},
-            )
+        # A committer other than the extracting actor, which F0018 refuses the ceiling.
+        principal = fixtures.seed_principal(
+            session, issuer="urn:f0006:committer", subject=str(uuid4()), kind=PrincipalKind.SERVICE
+        )
+        fixtures.seed_grant(
+            session,
+            principal.id,
+            *world.owner,
+            "ServicePrincipal",
+            classifications={"commit-only"} if deny_source else "*",
+        )
+    # With the commit ceiling in place the source rule itself answers.
+    await CommitGovernance(world.engine).grant(principal.id, world.owner)
     app = create_app()
 
     async def session_override():
-        async with AsyncSession(world.engine, expire_on_commit=False) as session:
+        async with sessions() as session:
             yield session
 
     app.dependency_overrides[get_db_session] = session_override
@@ -391,9 +385,10 @@ async def test_http_source_denial_precedes_sanitized_eligibility_error(
     body = wire_value(proposal(slot_id, [original.server_evidence[0].evidence_id]))
     body.pop("slot_id")
     body["idempotency_key"] = "f0006-http-fixture"
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=app), base_url="http://test"
-    ) as client:
+    async with (
+        api_sessions(world.engine) as sessions,
+        httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client,
+    ):
         response = await client.post(f"/facts/{slot_id}/commits", json=body)
     assert response.status_code == (404 if deny_source else 422)
     assert response.json()["code"] == ("not_found" if deny_source else "ASSERTION_INELIGIBLE")

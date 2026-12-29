@@ -74,7 +74,9 @@ def database(monkeypatch):
     with psycopg.connect(admin, autocommit=True) as connection:
         connection.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
     url = admin.rsplit("/", 1)[0] + "/" + name
-    monkeypatch.setenv("BRAIN_DATABASE_URL", url.replace("postgresql://", "postgresql+psycopg://"))
+    monkeypatch.setenv(
+        "BRAIN_MIGRATION_DATABASE_URL", url.replace("postgresql://", "postgresql+psycopg://")
+    )
     try:
         with psycopg.connect(url, autocommit=True) as connection:
             connection.execute("CREATE EXTENSION IF NOT EXISTS btree_gist")

@@ -14,7 +14,7 @@ import asyncio
 import json
 import os
 import socket
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -29,13 +29,15 @@ from brain_content.validation import ArtifactKey
 from brain_domain.authx import PilotRole
 from brain_domain.principal import PrincipalKind
 from brain_persistence.content_repository import ContentArtifactRepository
+from brain_persistence.runtime_scope import AsyncRuntime
 from brain_persistence.session import make_engine, make_session_factory, session_scope
 from brain_security.identity_profile import IdentityProfile, IssuerProfile
 from brain_security.verification import VerifiedCredential, decode_verified
-from brain_testing import fixtures
+from brain_testing import fixtures, runtime_roles
+from brain_testing.commits import CommitGovernance
 from cryptography.hazmat.primitives.asymmetric import rsa
 from jwt import PyJWK
-from sqlalchemy import text
+from sqlalchemy import event, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from brain_api.app import create_app
@@ -59,9 +61,9 @@ IDENTITY_PROFILE = IdentityProfile((ISSUER_PROFILE,))
 
 
 def _database_url() -> str:
-    return os.environ.get(
-        "BRAIN_DATABASE_URL", "postgresql+asyncpg://brain:brain@localhost:5432/brain"
-    )
+    """The administrator of the disposable test database; the app has its own logins."""
+    url = os.environ.get("BRAIN_TEST_POSTGRES_URL", "postgresql://brain:brain@localhost:5432/brain")
+    return "postgresql+asyncpg://" + url.split("://", 1)[1]
 
 
 def make_token(rsa_key: rsa.RSAPrivateKey, subject: str, **claim_overrides: object) -> str:
@@ -215,15 +217,30 @@ async def pg_session_factory() -> async_sessionmaker[AsyncSession]:
 
 
 @pytest_asyncio.fixture
-async def client(rsa_key: rsa.RSAPrivateKey, pg_session_factory: async_sessionmaker[AsyncSession]):
+async def api_pools(pg_session_factory: async_sessionmaker[AsyncSession]):
+    """The routes run as production does: `brain_app` for protected data, its issuer for
+    identity. The administrator above only seeds and inspects."""
+    pools = runtime_roles.runtime(_database_url(), "brain_app")
+    await pools.verify()
+    yield pools
+    await pools.dispose()
+
+
+@pytest_asyncio.fixture
+async def client(
+    rsa_key: rsa.RSAPrivateKey,
+    pg_session_factory: async_sessionmaker[AsyncSession],
+    api_pools: AsyncRuntime,
+):
     app = create_app()
+    pools = api_pools
 
     async def override_get_db_session():
-        async with session_scope(pg_session_factory) as session:
+        async with pools.session() as session:
             yield session
 
     app.dependency_overrides[get_db_session] = override_get_db_session
-    app.dependency_overrides[get_session_factory] = lambda: pg_session_factory
+    app.dependency_overrides[get_session_factory] = lambda: pools.identities
     app.dependency_overrides[get_credential_verifier] = lambda: FakeVerifier(rsa_key)
     app.dependency_overrides[get_identity_profile] = lambda: IDENTITY_PROFILE
     content_store = FakeContentStore(pg_session_factory)
@@ -234,6 +251,7 @@ async def client(rsa_key: rsa.RSAPrivateKey, pg_session_factory: async_sessionma
         test_client.session_factory = pg_session_factory  # type: ignore[attr-defined]
         test_client.content_store = content_store  # type: ignore[attr-defined]
         test_client.app = app  # type: ignore[attr-defined]
+        test_client.pools = pools  # type: ignore[attr-defined]
         yield test_client
 
 
@@ -357,6 +375,18 @@ async def seed_fact_slot(
         )
 
 
+async def governed(client, principal_id, slot_id, body, *, key=None):  # noqa: ANN001, ANN201
+    """F0018: `body` citing an attested source under an active policy, sent by a principal
+    who holds the commit ceiling, so only the control under test can refuse it."""
+    if not hasattr(client, "governance"):
+        client.governance = CommitGovernance(client.session_factory.kw["bind"])
+    body = {**body, "evidence_refs": []}
+    if key is not None:
+        body["idempotency_key"] = key
+    principal = SimpleNamespace(id=principal_id)
+    return await client.governance.govern(principal, slot_id, body)
+
+
 def bearer(rsa_key: rsa.RSAPrivateKey, subject: str, **claims: object) -> dict[str, str]:
     return {"Authorization": f"Bearer {make_token(rsa_key, subject, **claims)}"}
 
@@ -395,8 +425,17 @@ class StatementLog:
         return [s for s in self.statements if any(f" {t}" in s for t in tables)]
 
 
-def sync_engine_of(session_factory: async_sessionmaker[AsyncSession]):  # noqa: ANN201
-    return session_factory.kw["bind"].sync_engine
+@contextmanager
+def instrumented(client, hook):  # noqa: ANN001, ANN201
+    """`hook` sees every statement of the two logins the API uses, and nothing else."""
+    engines = [client.pools.data.sync_engine, client.pools.issuer.sync_engine]
+    for engine in engines:
+        event.listen(engine, "before_cursor_execute", hook)
+    try:
+        yield
+    finally:
+        for engine in engines:
+            event.remove(engine, "before_cursor_execute", hook)
 
 
 class FailOn:

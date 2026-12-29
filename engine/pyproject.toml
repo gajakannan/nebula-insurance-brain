@@ -3,13 +3,14 @@ name = "brain-engine-workspace"
 version = "0.0.0"
 description = "uv workspace root for the engine/ runtime (F0001-S0001). No source of its own; see apps/api and packages/*."
 requires-python = ">=3.13"
-dependencies = ["brain-api", "brain-content", "brain-persistence", "brain-domain", "brain-security", "brain-review", "brain-temporal", "brain-worker", "brain-assertions", "brain-factslots", "brain-provenance", "brain-ontology", "brain-documents"]
+dependencies = ["brain-api", "brain-content", "brain-persistence", "brain-domain", "brain-security", "brain-review", "brain-temporal", "brain-worker", "brain-assertions", "brain-factslots", "brain-provenance", "brain-ontology", "brain-documents", "brain-commits"]
 
 [tool.uv]
 package = false
 exclude-newer = "7 days"
 
 [tool.uv.sources]
+brain-commits = { workspace = true }
 brain-api = { workspace = true }
 brain-content = { workspace = true }
 brain-persistence = { workspace = true }

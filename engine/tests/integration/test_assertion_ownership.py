@@ -129,7 +129,9 @@ async def test_composite_foreign_keys_reject_cross_scope_claim_links(
 def restricted_sql_role(database):
     role = "f0006_qe_sql_" + secrets.token_hex(6)
     with psycopg.connect(database, autocommit=True) as connection:
-        connection.execute(sql.SQL("CREATE ROLE {} NOLOGIN").format(sql.Identifier(role)))
+        # Row security would hide the foreign rows first (F0018); this role skips it, so the
+        # constraints themselves are what refuses.
+        connection.execute(sql.SQL("CREATE ROLE {} NOLOGIN BYPASSRLS").format(sql.Identifier(role)))
         connection.execute(
             sql.SQL("GRANT USAGE ON SCHEMA public TO {}").format(sql.Identifier(role))
         )

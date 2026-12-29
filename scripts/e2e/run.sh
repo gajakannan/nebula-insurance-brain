@@ -12,12 +12,24 @@ export AUTHENTIK_SECRET_KEY="${AUTHENTIK_SECRET_KEY:-$(openssl rand -hex 32)}"
 export AUTHENTIK_BOOTSTRAP_PASSWORD="${AUTHENTIK_BOOTSTRAP_PASSWORD:-$(openssl rand -hex 16)}"
 KEY="$(openssl rand -base64 32)"
 export BRAIN_SESSION_KEYS="${BRAIN_SESSION_KEYS:-e2e1:${KEY}}"
+export BRAIN_LOCAL_LOGIN_PASSWORD="${BRAIN_LOCAL_LOGIN_PASSWORD:-$(openssl rand -hex 16)}"
 COMPOSE=(docker compose -f docker-compose.e2e.yml)
 
 cleanup() { if [ "$KEEP" = 0 ]; then "${COMPOSE[@]}" down -v --remove-orphans >/dev/null 2>&1 || true; fi; }
 trap cleanup EXIT
 "${COMPOSE[@]}" down -v --remove-orphans >/dev/null 2>&1 || true
-"${COMPOSE[@]}" up -d --build
+"${COMPOSE[@]}" build
+"${COMPOSE[@]}" up -d --wait postgres
+# Offline administration (F0018) runs in one-off containers. The API container gets only its
+# own two logins, and it refuses to start on a database that is not migrated.
+ADMIN_URL=postgresql+psycopg://brain:brain@postgres:5432/brain
+offline() {
+  "${COMPOSE[@]}" run --rm -T -e BRAIN_MIGRATION_DATABASE_URL="$ADMIN_URL" \
+    -e BRAIN_MIGRATION_ADMIN_URL="$ADMIN_URL" -e BRAIN_LOCAL_LOGIN_PASSWORD engine "$@"
+}
+offline sh -c 'cd engine/migrations && uv run --no-sync alembic upgrade head'
+offline uv run --no-sync --project engine python scripts/dev/enable_local_logins.py
+"${COMPOSE[@]}" up -d
 
 echo "waiting for authentik (first boot applies migrations and the blueprint)..."
 for _ in $(seq 1 120); do
@@ -31,7 +43,7 @@ for _ in $(seq 1 60); do
 done
 curl -fsS http://localhost:8101/openapi.json >/dev/null
 
-"${COMPOSE[@]}" exec -T engine sh -c 'cd /app/brain && uv run --no-sync --project engine python scripts/e2e/seed.py' \
+offline uv run --no-sync --project engine python scripts/e2e/seed.py \
   | tail -n 1 > experience/e2e/.seed.json
 
 {

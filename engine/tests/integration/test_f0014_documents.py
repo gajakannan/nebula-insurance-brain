@@ -746,7 +746,6 @@ async def test_s0007_ac3_revoked_membership_is_not_found(docs_world: Any) -> Non
 async def test_s0007_ac4_unauthenticated_is_rejected(docs_world: Any) -> None:
     import httpx2 as httpx
     from brain_security.identity_profile import IdentityProfile, IssuerProfile
-    from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
     from brain_api.app import create_app
     from brain_api.deps import get_db_session, get_identity_profile, get_session_factory
@@ -756,7 +755,7 @@ async def test_s0007_ac4_unauthenticated_is_rejected(docs_world: Any) -> None:
 
     async def session_override():  # type: ignore[no-untyped-def]
         # The rejection writes its authentication event; bind it to this owned database.
-        async with AsyncSession(w.engine, expire_on_commit=False) as session:
+        async with w.unit_of_work() as session:
             yield session
 
     issuer = IssuerProfile(
@@ -765,7 +764,7 @@ async def test_s0007_ac4_unauthenticated_is_rejected(docs_world: Any) -> None:
         human_clients=frozenset({"brain"}),
     )
     app.dependency_overrides[get_db_session] = session_override
-    app.dependency_overrides[get_session_factory] = lambda: async_sessionmaker(w.engine)
+    app.dependency_overrides[get_session_factory] = lambda: w.runtime("brain_app").identities
     app.dependency_overrides[get_identity_profile] = lambda: IdentityProfile((issuer,))
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://test"
@@ -792,3 +791,24 @@ async def test_s0006_policy_identity_and_term_refusals(docs_world: Any) -> None:
     with refused(DocumentReason.PACKAGE_NOT_FOUND):
         w.add_member(uuid4(), dec)
     assert w.f0014_counts()["document_package"] == 0
+
+
+async def test_an_unreachable_package_is_refused_with_an_audited_404(docs_world: Any) -> None:
+    """F0018: finding the package needs an open knowledge base; a refusal keeps its cause."""
+    w = docs_world
+    await w.ready()
+    dec = w.artifact(w.a)
+    w.declare(dec, dx.DECLARATIONS, dx.GL)
+    package = w.package([dec]).package_id
+    for principal, target, cause in (
+        (w.reader_b, package, "not_a_member"),
+        (w.member, uuid4(), "resource_unknown"),
+    ):
+        assert (await _get(w, principal, f"/packages/{target}")).status_code == 404
+        recorded = w.scalar(
+            "SELECT payload->>'denial_cause' FROM audit_event WHERE NOT decision "
+            "AND resource_id = %s AND actor_principal_id = %s",
+            target,
+            principal.id,
+        )
+        assert recorded == cause

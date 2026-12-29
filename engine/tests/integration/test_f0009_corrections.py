@@ -208,7 +208,10 @@ async def test_competing_correction_is_retained_as_a_non_applied_attempt(world, 
         "WHERE event_type='review_submission_refused' AND resource_id=%s",
         item,
     )
-    assert audit == ({"attempt_id": str(attempt[0]), "outcome": "ALREADY_DECIDED"}, "failed")
+    payload, outcome = audit
+    scope = payload.pop("scope")  # added by the audit function (0022)
+    assert payload == {"attempt_id": str(attempt[0]), "outcome": "ALREADY_DECIDED"}
+    assert outcome == "failed" and set(scope) == {"tenant_id", "knowledge_base_id"}
     assert [
         str(r[0])
         for r in qe._rows(world.url, "SELECT id FROM review_decision WHERE review_item_id=%s", item)

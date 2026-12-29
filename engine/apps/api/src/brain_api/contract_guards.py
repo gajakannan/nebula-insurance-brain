@@ -24,3 +24,15 @@ def guard_commit_response(payload: dict[str, Any]) -> None:
     validate_contract(
         ContractRef("canonical-commit-response", "1"), payload, profile="native-compat/v1"
     )
+
+
+def guard_commit_outcome(payload: dict[str, Any]) -> None:
+    validate_contract(
+        ContractRef("canonical-commit-outcome-v1", "1"), payload, profile="portable-json/v1"
+    )
+
+
+def guard_commit_basis(payload: dict[str, Any]) -> None:
+    validate_contract(
+        ContractRef("canonical-commit-basis-v1", "1"), payload, profile="portable-json/v1"
+    )

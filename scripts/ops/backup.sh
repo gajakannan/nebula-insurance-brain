@@ -24,8 +24,15 @@ ops_python() {
 ops_python "$REPO_ROOT/scripts/ops/verify_content.py" \
   --database-url "$DATABASE_URL" --content-root "$CONTENT_ROOT" \
   --write "$DEST/content-inventory.json"
+# F0018: the dump names the runtime roles, so the backup carries their definitions, without
+# passwords. Transaction tickets and contexts are only valid in the running server.
 docker exec -e PGPASSWORD=brain "$CONTAINER" \
-  pg_dump -U brain -Fc -d "$DATABASE" > "$DEST/db.dump"
+  pg_dumpall -U brain --roles-only --no-role-passwords \
+  | { grep -E '^((CREATE|ALTER) ROLE|GRANT) brain_[a-z_]+[ ;]' || true; } > "$DEST/roles.sql"
+docker exec -e PGPASSWORD=brain "$CONTAINER" \
+  pg_dump -U brain -Fc -d "$DATABASE" \
+  --exclude-table-data='brain_guard.scope_ticket' \
+  --exclude-table-data='brain_guard.runtime_transaction_context' > "$DEST/db.dump"
 tar -czf "$DEST/content.tar.gz" -C "$CONTENT_ROOT" .
 cp "$REPO_ROOT/docker/DEPENDENCY-MATRIX.md" "$DEST/DEPENDENCY-MATRIX.md"
 cp "$REPO_ROOT/engine/uv.lock" "$DEST/engine.uv.lock"

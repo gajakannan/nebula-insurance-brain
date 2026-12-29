@@ -32,7 +32,7 @@ from brain_persistence.authx import SqlAlchemyAuthorityStore
 from brain_persistence.ontology_releases import OntologyReleaseStore
 from brain_persistence.tenancy import provision_resource_access
 from brain_security.execution import AuthorizationExecution
-from brain_testing import fixtures
+from brain_testing import fixtures, runtime_roles
 from brain_testing.factslots import test_registry
 from engine.tests.fixtures.factslots.harness import FactSlotWorld, Owner, configuration
 from fastapi import Depends
@@ -183,6 +183,7 @@ def event_module() -> dict[str, Any]:
 class OntologyWorld(FactSlotWorld):
     def __init__(self, url: str) -> None:
         super().__init__(url)
+        self._bound: set[UUID] = set()
         with Session(self.sync_engine) as session, session.begin():
             self.steward = self._principal(
                 session, "steward", PrincipalKind.USER, [self.a], roles=("OntologySteward",)
@@ -214,7 +215,14 @@ class OntologyWorld(FactSlotWorld):
 
     @asynccontextmanager
     async def ontology(self) -> AsyncIterator[OntologyReleaseService]:
-        async with AsyncSession(self.engine, expire_on_commit=False) as session:
+        """The service as the release command line composes it, with its own login. Every
+        principal of this database is bound to that login: here the service decides."""
+        if runtime_roles.isolated(self.url):
+            for (principal,) in self.rows("SELECT id FROM principal"):
+                if principal not in self._bound:
+                    runtime_roles.bind(self.url, "brain_ontology_issuer", principal)
+                    self._bound.add(principal)
+        async with self.unit_of_work("brain_ontology") as session:
             execution = AuthorizationExecution(
                 SqlAlchemyAuthorityStore(session), self.policy, self.policy.release
             )
@@ -269,7 +277,7 @@ class OntologyWorld(FactSlotWorld):
         app = create_app()
 
         async def session_override():  # type: ignore[no-untyped-def]
-            async with AsyncSession(self.engine, expire_on_commit=False) as session:
+            async with self.unit_of_work() as session:
                 yield session
 
         app.dependency_overrides[get_db_session] = session_override

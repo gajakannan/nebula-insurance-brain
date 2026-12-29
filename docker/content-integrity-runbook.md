@@ -4,9 +4,10 @@ This runbook accompanies revision 0008. Keep `content.v2_writer_enabled: false`
 until the feature's consumer compatibility, migration, restart and isolated
 restore checks pass. ADR-0073 remains Proposed during implementation.
 
-Run from a locked neuron environment with the existing ingestion ServicePrincipal,
-`BRAIN_WORKER_DATABASE_URL` and `BRAIN_WORKER_PRINCIPAL_ID` already configured.
-The database URL must use `postgresql+psycopg`. The committed local configuration
+Run from a locked neuron environment with the worker configuration of
+[runtime-roles-runbook.md](runtime-roles-runbook.md): the `brain_worker` and
+`brain_worker_issuer` URLs, the worker credential file, the identity settings and
+`BRAIN_WORKER_PRINCIPAL_ID`. Exit code 7 means the worker identity was refused. The committed local configuration
 selects the immutable filesystem content root; no storage-provider override or
 new grant is introduced. The policy directory must match the active policy release.
 
@@ -57,7 +58,9 @@ After all legacy inventory is reconciled and ready, quiesce ingestion, date and
 operator writes for the uniqueness reconciliation window. This operation affects
 the whole database and requires current ingest authority for **every artifact**,
 including artifacts outside the scope arguments. A denial, changed inventory,
-verification failure or unready row rolls back the entire operation.
+verification failure or unready row rolls back the entire operation. It takes a table
+lock across all tenants, which no runtime login may do, so it runs offline: set
+`BRAIN_MIGRATION_DATABASE_URL` for this one command, with `BRAIN_WORKER_PRINCIPAL_ID`.
 
 ```sh
 uv run --project neuron --locked brain-content-integrity-sweep \
@@ -90,14 +93,17 @@ bash scripts/ops/restore.sh /path/to/the/printed/backup-directory
 The configured content root must contain all original bundles, retained run
 outputs and publication intent receipts. The backup records revision, application
 table hashes, every object hash, both dependency locks and all five packaged
-contracts. The database role needs local dump access. Optional non-secret local
+contracts. From revision 0022 it also holds the definitions of the runtime roles in
+`roles.sql`, without passwords, and leaves out the data of the two transaction control
+tables. The database role needs local dump access and BYPASSRLS; without it the dump
+fails instead of leaving rows out. Optional non-secret local
 overrides are `BRAIN_CONTENT_ROOT`, `BRAIN_BACKUP_ROOT`,
 `BRAIN_POSTGRES_CONTAINER`, `BRAIN_POSTGRES_DATABASE` and `BRAIN_OPS_DATABASE_URL`.
 The default operator Python command is the frozen engine workspace; an already
 locked runtime can set `BRAIN_OPS_PYTHON` to its Python executable.
 
 Restore verifies required files and hashes before starting a uniquely named
-throwaway database, safely extracts into an empty temporary directory, compares
+throwaway database, creates the roles, restores every owner, safely extracts into an empty temporary directory, compares
 the exact database/object inventories and resolves citations with the v1/v2
 verifier. It checks normalized indexes, date ownership/correction/selection
 lineage, authorization-audit identity and retained run/date pins. Missing required

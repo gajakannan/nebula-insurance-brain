@@ -35,10 +35,12 @@ from brain_domain.principal import Principal, PrincipalKind, PrincipalStatus
 from brain_domain.tenancy import OwnedScope
 from brain_security.audit import decision_audit_event
 from brain_security.execution import PrincipalAuthority
-from sqlalchemy import select
+from sqlalchemy import Row, func, select
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
 
+from brain_persistence import guarded
 from brain_persistence.models import (
     AuditEventRow,
     AuthenticationEventRow,
@@ -53,6 +55,7 @@ from brain_persistence.models import (
     ResourceAccessRow,
     ReviewItemRow,
 )
+from brain_persistence.runtime_scope import ScopeRequest, scope_handle, sqlstate
 
 T = TypeVar("T")
 
@@ -62,7 +65,7 @@ POINTER_ID = 1
 # --- row <-> domain mapping ---------------------------------------------------------
 
 
-def principal_from_row(row: PrincipalRow) -> Principal:
+def principal_from_row(row: PrincipalRow | Row[Any]) -> Principal:
     return Principal(
         id=row.id,
         kind=PrincipalKind(row.kind),
@@ -131,6 +134,8 @@ def resource_key_from_json(item: dict[str, str]) -> ResourceKey:
 
 
 def current_policy_release(session: Session) -> str | None:
+    if scope_handle(session) is not None:
+        return guarded.current_policy_release(session)
     row = session.execute(
         select(PolicyReleasePointerRow.release_id)
         .where(PolicyReleasePointerRow.id == POINTER_ID)
@@ -140,11 +145,17 @@ def current_policy_release(session: Session) -> str | None:
 
 
 def peek_delegation(session: Session, delegation_id: UUID) -> Delegation | None:
-    row = session.get(DelegationRow, delegation_id, populate_existing=True)
+    if scope_handle(session) is not None:
+        row = guarded.delegation(session, delegation_id, lock=False)
+    else:
+        row = session.get(DelegationRow, delegation_id, populate_existing=True)
     return delegation_from_row(row) if row is not None else None
 
 
 def lock_delegation(session: Session, delegation_id: UUID) -> Delegation | None:
+    if scope_handle(session) is not None:
+        locked = guarded.delegation(session, delegation_id, lock=True)
+        return delegation_from_row(locked) if locked is not None else None
     row = session.execute(
         select(DelegationRow)
         .where(DelegationRow.id == delegation_id)
@@ -157,6 +168,12 @@ def lock_delegation(session: Session, delegation_id: UUID) -> Delegation | None:
 def lock_authority(
     session: Session, principal_ids: Sequence[UUID]
 ) -> dict[UUID, PrincipalAuthority]:
+    if scope_handle(session) is not None:
+        return {
+            row.id: PrincipalAuthority(principal_from_row(row), row.revision)
+            for row in guarded.lock_authority(session)
+            if row.id in principal_ids
+        }
     result: dict[UUID, PrincipalAuthority] = {}
     for principal_id in sorted(set(principal_ids), key=str):
         authority = session.execute(
@@ -175,7 +192,26 @@ def lock_authority(
     return result
 
 
+def _slice(membership: Any, workspace_id: UUID) -> ScopeSlice:
+    return ScopeSlice(
+        membership_id=membership.id,
+        scope=OwnedScope(membership.tenant_id, workspace_id, membership.knowledge_base_id),
+        role=PilotRole(membership.role),
+        valid_from=_aware(membership.valid_from),
+        expires_at=_aware(membership.expires_at) if membership.expires_at else None,
+        revoked_at=None,
+        grant_revision=membership.grant_revision,
+        selectors=selectors_from_json(membership.selectors),
+        classifications=labels(membership.classifications),
+        source_acl_ids=labels(membership.source_acl_ids),
+    )
+
+
 def scope_slices(session: Session, principal_id: UUID) -> tuple[ScopeSlice, ...]:
+    """Unrevoked grants. A runtime session sees those of its bound principal in its bound
+    knowledge base only."""
+    if scope_handle(session) is not None:
+        return tuple(_slice(row, row.workspace_id) for row in guarded.scope_slices(session))
     rows = session.execute(
         select(MembershipRow, KnowledgeBaseRow.workspace_id)
         .join(
@@ -187,23 +223,7 @@ def scope_slices(session: Session, principal_id: UUID) -> tuple[ScopeSlice, ...]
         .order_by(MembershipRow.id)
         .execution_options(populate_existing=True)
     ).all()
-    slices: list[ScopeSlice] = []
-    for membership, workspace_id in rows:
-        slices.append(
-            ScopeSlice(
-                membership_id=membership.id,
-                scope=OwnedScope(membership.tenant_id, workspace_id, membership.knowledge_base_id),
-                role=PilotRole(membership.role),
-                valid_from=_aware(membership.valid_from),
-                expires_at=_aware(membership.expires_at) if membership.expires_at else None,
-                revoked_at=None,
-                grant_revision=membership.grant_revision,
-                selectors=selectors_from_json(membership.selectors),
-                classifications=labels(membership.classifications),
-                source_acl_ids=labels(membership.source_acl_ids),
-            )
-        )
-    return tuple(slices)
+    return tuple(_slice(membership, workspace_id) for membership, workspace_id in rows)
 
 
 def _semantic_owner(session: Session, key: ResourceKey) -> tuple[tuple[UUID, UUID], int] | None:
@@ -223,25 +243,44 @@ def _semantic_owner(session: Session, key: ResourceKey) -> tuple[tuple[UUID, UUI
     return ((slot.tenant_id, slot.knowledge_base_id), 1) if slot else None
 
 
-def hydrate(
-    session: Session, key: ResourceKey, *, require_record: bool = True
-) -> ResourceEnvelope | None:
-    """Security metadata only — never content bytes, fact values, reviewer comments
-    or evidence payloads. Missing or inconsistent metadata returns None (deny).
+def tombstoned(session: Session, key: ResourceKey) -> bool:
+    """F0018 AUTHORIZED_DELETION: the record, or evidence it rests on, was deleted. A
+    withdrawn source is not an input here: its reads stay unchanged (ADR-0083 D7)."""
+    if session.get_bind().dialect.name != "postgresql":
+        return False
+    if scope_handle(session) is not None:
+        return guarded.is_tombstoned(session, key)
+    return bool(session.scalar(select(func.brain_tombstoned(key.type.value, key.id))))
 
-    `require_record=False` is used only by the worker for `ingest`/`interpret` on an
-    artifact whose trusted submitter provisioned its metadata before the record
-    exists; if the record does exist its ownership must still agree."""
-    access = session.execute(
+
+def _locked_access(
+    session: Session, key: ResourceKey, *, for_update: bool
+) -> ResourceAccessRow | None:
+    if scope_handle(session) is not None:
+        return guarded.resource_access(session, key, for_update=for_update)
+    return session.execute(
         select(ResourceAccessRow)
         .where(
             ResourceAccessRow.resource_type == key.type.value,
             ResourceAccessRow.resource_id == key.id,
         )
-        .with_for_update(read=True)
+        .with_for_update(read=not for_update)
         .execution_options(populate_existing=True)
     ).scalar_one_or_none()
-    if access is None:
+
+
+def hydrate(
+    session: Session, key: ResourceKey, *, require_record: bool = True, for_update: bool = False
+) -> ResourceEnvelope | None:
+    """Security metadata only — never content bytes, fact values, reviewer comments
+    or evidence payloads. Missing or inconsistent metadata returns None (deny), and so
+    does a tombstoned record.
+
+    `require_record=False` is used only by the worker for `ingest`/`interpret` on an
+    artifact whose trusted submitter provisioned its metadata before the record
+    exists; if the record does exist its ownership must still agree."""
+    access = _locked_access(session, key, for_update=for_update)
+    if access is None or tombstoned(session, key):
         return None
     kb = session.get(KnowledgeBaseRow, access.knowledge_base_id)
     if kb is None or kb.tenant_id != access.tenant_id:
@@ -267,7 +306,32 @@ def hydrate(
 
 
 def append_decision(session: Session, decision: AuthorizationDecision) -> None:
-    append_audit_event(session, decision_audit_event(decision))
+    event = decision_audit_event(decision)
+    append_audit_event(session, event)
+    # F0018: an attempt event references the audit row of its decision without
+    # reading the audit table back.
+    session.info.setdefault("f0002_audit_ids", {})[decision.decision_id] = event.id
+
+
+def decision_records(session: Session, decision_id: UUID) -> Sequence[Any]:
+    """The durable records of one authorization decision: actor, actor kind, action,
+    resource and outcome. A runtime session sees them only when the resource is in scope."""
+    if scope_handle(session) is not None:
+        return guarded.scoped_decision(session, decision_id)
+    return session.execute(
+        select(
+            AuditEventRow.actor_principal_id,
+            AuditEventRow.payload["actor_kind"].as_string().label("actor_kind"),
+            AuditEventRow.action,
+            AuditEventRow.resource_type,
+            AuditEventRow.resource_id,
+            AuditEventRow.decision,
+            AuditEventRow.operation_outcome,
+        ).where(
+            AuditEventRow.decision_id == decision_id,
+            AuditEventRow.event_type == "authorization_decision",
+        )
+    ).all()
 
 
 def audit_timestamp(value: datetime) -> datetime:
@@ -277,6 +341,11 @@ def audit_timestamp(value: datetime) -> datetime:
 
 
 def append_audit_event(session: Session, event: Any) -> None:
+    """The one writer of `audit_event` rows outside offline administration."""
+    if scope_handle(session) is not None:
+        session.flush()  # the record an event describes is written before the event
+        guarded.append_audit(session, event)
+        return
     session.add(
         AuditEventRow(
             id=event.id,
@@ -301,6 +370,9 @@ def append_audit_event(session: Session, event: Any) -> None:
 
 
 def append_authentication_event(session: Session, event: AuthenticationEvent) -> None:
+    if session.get_bind().dialect.name == "postgresql":
+        guarded.append_authentication_event(session, event)
+        return
     session.add(
         AuthenticationEventRow(
             event_id=event.event_id,
@@ -317,12 +389,41 @@ def append_authentication_event(session: Session, event: AuthenticationEvent) ->
 # --- adapters ------------------------------------------------------------------------------
 
 
+def in_package_scope[R](
+    session: Session, principal_id: UUID, package_id: UUID, read: Callable[[Session], R | None]
+) -> R | None:
+    """`read` inside the knowledge base that owns the package, or None when the principal
+    may not enter it or no such package exists. After None the session keeps that refusal:
+    the caller's next authorization step denies and audits it."""
+    handle = scope_handle(session)
+    if handle is not None:
+        handle.open(session, ScopeRequest(principal_id, package_id=package_id))
+    try:
+        return read(session)
+    except DBAPIError as exc:
+        if sqlstate(exc) != "BR001":
+            raise
+        session.rollback()
+        session.connection()  # the new transaction repeats the refused request
+        return None
+
+
 class SyncAuthorityStore:
     """`brain_security.execution.AuthorityReader` over a sync `Session`: the worker
     uses it directly; the async API reaches it through `SqlAlchemyAuthorityStore`."""
 
     def __init__(self, session: Session) -> None:
         self.session = session
+
+    def open(
+        self, principal_id: UUID, keys: Sequence[ResourceKey], delegation_id: UUID | None
+    ) -> None:
+        handle = scope_handle(self.session)
+        if handle is not None:
+            handle.open(
+                self.session,
+                ScopeRequest(principal_id, resource=min(keys), delegation_id=delegation_id),
+            )
 
     def current_policy_release(self) -> str | None:
         return current_policy_release(self.session)
@@ -339,8 +440,10 @@ class SyncAuthorityStore:
     def scope_slices(self, principal_id: UUID) -> tuple[ScopeSlice, ...]:
         return scope_slices(self.session, principal_id)
 
-    def hydrate(self, key: ResourceKey, *, require_record: bool = True) -> ResourceEnvelope | None:
-        return hydrate(self.session, key, require_record=require_record)
+    def hydrate(
+        self, key: ResourceKey, *, require_record: bool = True, for_update: bool = False
+    ) -> ResourceEnvelope | None:
+        return hydrate(self.session, key, require_record=require_record, for_update=for_update)
 
     def append_decision(self, decision: AuthorizationDecision) -> None:
         append_decision(self.session, decision)

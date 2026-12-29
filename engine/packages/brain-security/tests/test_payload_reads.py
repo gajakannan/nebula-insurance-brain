@@ -33,6 +33,9 @@ class ReadStore:
         self.hydrated = []
         self.revocation = None
 
+    def open(self, principal_id, keys, delegation_id):  # type: ignore[no-untyped-def]
+        self.opened = (principal_id, tuple(keys), delegation_id)
+
     def current_policy_release(self):  # type: ignore[no-untyped-def]
         return self.release_id
 
@@ -48,7 +51,7 @@ class ReadStore:
     def scope_slices(self, principal_id):  # type: ignore[no-untyped-def]
         return self.slices
 
-    def hydrate(self, key, *, require_record=True):  # type: ignore[no-untyped-def]
+    def hydrate(self, key, *, require_record=True, for_update=False):  # type: ignore[no-untyped-def]
         self.hydrated.append(key)
         return self.resources.get(key)
 
