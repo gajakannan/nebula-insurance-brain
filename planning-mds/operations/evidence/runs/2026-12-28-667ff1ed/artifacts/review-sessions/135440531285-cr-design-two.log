@@ -1,0 +1,38 @@
+ 210: ## HTTP and operator boundaries
+ 211: 
+ 212: The proposed API and request changes are in [commit-api-design.yaml](commit-api-design.yaml) and [canonical-commit-request-design.schema.json](canonical-commit-request-design.schema.json); the installed contracts stay unchanged until the feature action. Only the existing `POST /facts/{factSlotId}/commits` changes; no new public endpoint. Requests add optional `basis`. Responses: 201 accepted (existing response), 200 entitled matching replay (same response), 202 authorized source-policy referral (`canonical-commit-outcome/v1`), existing 400/401/404/409/422 ProblemDetails (409 adds `source_basis_stale` and `idempotency_payload_mismatch`; 422 adds `derivation_closure_refused`), 503 durable-audit/storage unavailable. Denied resources remain 404; 403 is not a new disclosure path. Existing GET fact responses and review submission shapes stay compatible. Native legacy records keep IDs/read shape; legacy write bodies without an attested current basis get a non-applying referral after cutover. No silent legacy bypass or backfill.
+ 213: 
+ 214: Trusted operator CLI at proposed `brain_commits.operator_cli` has the seven subcommands listed below, each requiring a local schema-validated request file, an operator OIDC token file, trace and idempotency key. It verifies the token and resolves the principal through the issuer adapter, as the shipped ontology release CLI does. JSON output contains record IDs/status only; errors use stable sanitized codes. Actor, approval attribution and owner are server-derived from VerifiedOperatorContext; file-supplied audit fields cannot impersonate the operator. Synthetic persisted-record schemas include those server-owned fields for interchange/conformance; command inputs omit them and the serializer rejects supplied attribution. Exact request envelope is `{operation, idempotency_key, payload}` (operator-command/v1; receipt uses its `$defs/receipt`) with operator-owned audit members removed from payload according to contract-inventory.yaml. No administration UI, automatic policy activation or new end-user grant.
+ 215: 
+ 216: ## Operator commands and capabilities
+ 217: 
+ 218: Every command needs exactly one capability on its exact tenant/KB. A capability may be narrowed further to one target ID.
+ 219: 
+ 220: | Command | Required capability | Record written | Event type |
+ 221: |---|---|---|---|
+ 222: | `release-policy` | `release_source_policy` | `source_authority_release` | `SOURCE_POLICY_RELEASED` |
+ 223: | `activate-policy` | `activate_source_policy` | `source_authority_selection` | `SOURCE_POLICY_ACTIVATED` |
+ 224: | `deactivate-policy` | `activate_source_policy` | `source_authority_selection` | `SOURCE_POLICY_DEACTIVATED` |
+ 225: | `attest-source` | `attest_source` | `source_attestation` | `SOURCE_ATTESTED` |
+ 226: | `revoke-attestation` | `revoke_attestation` | `source_attestation_event` | `SOURCE_ATTESTATION_REVOKED` |
+ 227: | `bind-context` | `bind_commit_context` | `commit_context` | `COMMIT_CONTEXT_BOUND` |
+ 228: | `record-lifecycle`, `SOURCE_WITHDRAWN` | `withdraw_source` | `lifecycle_record` | `LIFECYCLE_RECORDED` |
+ 229: | `record-lifecycle`, `ACCESS_REVOKED` | `revoke_access` | `lifecycle_record` | `LIFECYCLE_RECORDED` |
+ 230: | `record-lifecycle`, `AUTHORIZED_DELETION` | `record_deletion` | `lifecycle_record`, `source_tombstone` | `LIFECYCLE_RECORDED` |
+ 231: 
+ 232: `record-lifecycle` refuses `CANONICAL_RETRACTED`, which only the reviewed commit path produces. `execute_canonical_commit` is a commit ceiling, not an operator command. A replacing activation writes two selection rows and one `SOURCE_POLICY_ACTIVATED` event that references both.
+ 233: 
+ 234: **Command order:** verify the token; check and lock the capability; reserve the command key; write the record, audit, outbox event and receipt data in one transaction. A denied command writes only the failed authorization decision and never reserves a key.
+ 235: 
+ 236: **Command idempotency:** `operator_command` is unique on `(tenant, KB, actor, operation, idempotency_key)` and stores the canonical payload bytes and digest with the resulting `record_id` and `event_id`. The same key and bytes return the original receipt as `REPLAYED` after a fresh capability check. The same key with different bytes is refused with `idempotency_payload_mismatch` and changes nothing.
+ 237: 
+ 238: ## Capability provisioning
+ 239: 
+ 240: `scripts/ops/provision_capability.py` has `grant`, `revoke` and `list`. It follows the shipped `scripts/dev/provision_delegation.py` pattern: OS access plus a dedicated credential is the trusted control, and there is no web endpoint, implied role or automatic renewal.
+ 241: 
+ 242: - **Credential:** `BRAIN_PROVISIONER_DATABASE_URL` for the login role `brain_provisioner`. That role can only execute the three provisioning functions; it has no table privileges. The credential is never present in API, worker or operator CLI configuration.
+ 243: - **Grant inputs:** principal, tenant, KB, action, optional target ID, expiry, provisioning operator and approval reference. Expiry is mandatory and must be in the future. The function refuses an unknown or inactive principal, a KB outside the tenant, an unknown action, and `execute_canonical_commit` for a principal provisioned for extraction.
+ 244: - **Audit:** each change bumps the capability revision and appends an `operator_capability_event` in the same transaction. The provisioning operator is recorded as asserted by the credential holder, not as a verified identity.
+ 245: - **Revocation:** takes effect at the next capability check. Commits and commands lock the capability row until they finish, so none can succeed after the revocation commits.
+ 246: - **First use:** after 0022, DevOps grants `execute_canonical_commit` to the designated commit service principal and the operator actions to the named operator, each with Security's approval reference. Until then every commit is denied, which is the intended default.
+ 247: - **Owners:** Backend builds the functions and tool, DevOps runs it, Security approves each grant.

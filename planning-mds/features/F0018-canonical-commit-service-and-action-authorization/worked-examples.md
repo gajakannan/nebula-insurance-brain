@@ -33,6 +33,8 @@ A temporal guard refuses a proposal with its shipped machine code. The attempt's
 
 Boundary: an authentication/authorization denial cannot create a leaking evidence-bearing referral. An outbox/audit write failure cannot leave accepted fact rows. Matching successful retries return the original semantic IDs only after current access checks; a mismatched proposal under the same key is rejected. Two sessions with one expected revision yield one winner and one 409 loser. S0005.
 
+Dropped response: the commit lands but the connection fails before the 201 arrives. The caller resends the same request with the same key and gets 200 with the original IDs. The row counts do not change. Nothing resends it automatically. S0005.
+
 ## EX-COMMIT-004 — Interrupted projection delivery
 
 An accepted commit is readable from canonical storage while its outbox event is pending. Kill delivery before applying the effect, restart and converge; repeat the case with failure after applying the effect but before acknowledgement and converge without duplicate logical effects. Each consumer keeps its own durable acknowledgement. S0006.

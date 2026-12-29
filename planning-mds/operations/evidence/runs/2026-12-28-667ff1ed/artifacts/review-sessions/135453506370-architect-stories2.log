@@ -1,0 +1,410 @@
+
+--- planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0006-deliver-rebuildable-projections-from-outbox.md ---
+# F0018-S0006 — Deliver rebuildable projections from the outbox
+
+**Story ID:** F0018-S0006
+**Feature:** F0018 — Canonical commit service + action authorization and policy-version audit
+**Title:** Deliver rebuildable projections from the outbox
+**Priority:** Critical
+**Phase:** MVP
+**Status:** Not Started
+**Planning status:** Phase A approved by operator `approve-phase-a` on 2026-12-27. Phase B approved by operator `approve-phase-b` on 2026-12-27; implementation remains Not Started.
+
+## User Story
+
+**As a** Dana the Platform Engineer
+**I want** accepted changes to remain readable while interrupted projection delivery recovers
+**So that** a worker crash cannot lose truth or duplicate projected effects.
+
+## Context & Background
+
+Requirement sources: Accepted ADR-0041; master blueprint §§88, 109.3; F0034 ownership. This is an observable backend capability; F0022/F0023 own user-interface delivery. Read [PRD.md](PRD.md) for the controlling scope and recorded operator decisions.
+
+## Acceptance Criteria
+
+- [ ] **AC1:** A successful semantic commit stores a versioned outbox event correlated to its semantic commit, fact versions and tenant/KB. Projection delivery is asynchronous; a failed external projection cannot unaccept committed truth.
+
+- [ ] **AC2:** Terminate a worker after commit before delivery; restart and process the event. The canonical answer remains readable throughout and the final projection effect occurs once for that event/consumer.
+
+- [ ] **AC3:** Terminate delivery after the effect but before acknowledgement; redelivery converges without a duplicate logical effect. Acknowledgement is durable and consumer-specific, so one consumer cannot consume another consumer’s work.
+
+- [ ] **AC4:** Failure/retry state and processed watermark remain inspectable to an authorized operator. A failed consumer cannot mark an event delivered, lose it, or cause a second canonical commit.
+
+- [ ] **AC5:** Outbox events reserve stable source-commit and AGE projection identifiers sufficient for later F0034 adoption. F0018 does not deliver an AGE graph, graph query, vector index, or historical graph traversal.
+
+- [ ] **AC6:** Rebuild/replay starts from authoritative canonical history and event identity rather than treating a projection as truth. Unauthorized reads are denied under current grants even when the projection predates revocation; immediate read-your-write uses canonical storage.
+
+- [ ] **AC7:** Workers use their own bounded current service scope and the S0009 runtime-role protections. Audit and logs identify event/consumer/outcome without copying protected content or credentials.
+
+## Interaction Contract
+
+| Surface / Entry Point | User Action | Editable State | Save / Mutation Result | Reload / Persistence Evidence | Roles / Status Constraints |
+|---|---|---|---|---|---|
+| Existing outbox producer/projector and canonical fact read | Accept a commit, interrupt delivery, restart and replay | Only the explicitly authorized operation; history is read-only | Durable canonical commit plus independently acknowledged idempotent consumer delivery | Fresh authorized read plus row/event/audit assertions for the ACs | Current explicit grants; no authority inferred from persona, UI, prior approval or principal kind |
+
+Render-only behavior cannot satisfy this story. Invalid, stale, duplicate and denied cases follow the ACs and the PRD role matrix. Any applying mutation needs correlated audit/event evidence; a non-applying outcome cannot masquerade as a successful write. No new screen or browser control is introduced.
+
+## Data Requirements
+
+Event identity; source commit/version; projection target/reserved ID; consumer identity/version; watermark; attempt/failure state; rebuild generation where applicable. Required ownership, exact-reference, type and revision validation applies before accepting a write; unavailable metadata is not fabricated. Phase B supplies physical schemas and contracts.
+
+## Role-Based Visibility
+
+Use the exhaustive [PRD role matrix](PRD.md#role-based-access). TenantMember reads only explicitly entitled resources; Reviewer annotates only explicitly entitled review tasks and has no canonical grant; ServicePrincipal acts only within explicit current scope; extraction workers receive no new commit grant. Trusted operator provisioning is separate and cannot be supplied by request data. Unverified/cross-tenant/KB and external principals gain no access. Every evidence dependency remains subject to current authorization.
+
+## Non-Functional Expectations
+
+Zero unauthorized disclosures or mutations in the scoped negative cases; audit durability and atomicity as specified; at least 80% changed executable-line coverage for delivery. Measure latency in the feature action; no new unmeasured budget. Credentials and source text are excluded from audit/log payloads.
+
+## Dependencies
+
+F0008 commit/outbox; F0002 worker scope. Related: S0005, S0008. F0033/F0034 remain later projection producers.
+
+## Out of Scope
+
+New UI, business-role grants, source precedence outside the approved GL policy, parsing/model activation, automatic reasoning/learning, full graph/vector projection, production rollout and the F0026 deletion/restore/parity qualification. See PRD for per-owner boundaries.
+
+## Questions & Assumptions
+
+Architect settles event contract/version, consumer acknowledgement semantics, canonical fallback and measured lag reporting. No production latency/lag budget is invented in Phase A. The operator resolved Q1/Q2 with “yes to both” on 2026-12-27. That response confirms the two requirements; the complete requirements package subsequently received explicit G3 token `approve-phase-a`. Phase B subsequently received operator token `approve-phase-b` on 2026-12-27; runtime delivery and formal ADR acceptance remain separate. Existing accepted identity/time/change contracts remain controlling.
+
+## Definition of Done
+
+- [ ] Every numbered AC has observed evidence, including denied/error and replay cases.
+- [ ] Named entry point produces persisted state and correlated audit/events, or the specified zero-effect refusal.
+- [ ] Required regression, conformance and PostgreSQL proofs pass in the feature action.
+- [ ] Coverage and required story-level reviewer provenance are recorded in STATUS.md.
+- [ ] Documentation and generated story index match the delivered scope.
+
+## Review Provenance
+
+Planning does not supply implementation signoff. Required roles and append-only story signoffs are recorded in [STATUS.md](STATUS.md); Architect finalizes the role matrix in Phase B.
+
+
+--- planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0007-retain-exact-derivation-dependencies.md ---
+# F0018-S0007 — Retain exact derivation dependencies
+
+**Story ID:** F0018-S0007
+**Feature:** F0018 — Canonical commit service + action authorization and policy-version audit
+**Title:** Retain exact derivation dependencies
+**Priority:** Critical
+**Phase:** MVP
+**Status:** Not Started
+**Planning status:** Phase A approved by operator `approve-phase-a` on 2026-12-27. Phase B approved by operator `approve-phase-b` on 2026-12-27; implementation remains Not Started.
+
+## User Story
+
+**As a** Priya the GL Underwriter
+**I want** a derived result to retain the exact accepted inputs and rule basis
+**So that** its explanation and access restrictions survive later changes to the underlying facts.
+
+## Context & Background
+
+Requirement sources: Master blueprint §88; ADR-0042 decision 4; F0065 lineage carry-in. This is an observable backend capability; F0022/F0023 own user-interface delivery. Read [PRD.md](PRD.md) for the controlling scope and recorded operator decisions.
+
+## Acceptance Criteria
+
+- [ ] **AC1:** A supplied derivation records exact input fact-version IDs, producing result/commit and rule/release identity. A current slot ID alone cannot replace an exact version, and later changes do not rewrite stored dependency links.
+
+- [ ] **AC2:** References must exist and match the result’s structural tenant/KB ownership and declared kind. Missing, cross-owner, incompatible or cyclic dependencies are rejected before a successful result is committed.
+
+- [ ] **AC3:** Current read authority is required for every evidence/input dependency before accepting or exposing a derived result; one restricted dependency denies the complete result. No implicit declassification or aggregation exception is introduced.
+
+- [ ] **AC4:** Dependency links and their required audit/outbox records commit atomically with the result. Retry creates no second logical derivation link, and failure injection leaves no orphan accepted result or partial dependency set.
+
+- [ ] **AC5:** The commit hook preserves the versioned rule/fact/evidence reference basis needed by F0065 without implementing assessment, a guideline rule editor, or an initiation interaction.
+
+- [ ] **AC6:** No delivered derivation producer is fabricated. Legacy/direct-source results retain their explicit provenance form; unavailable dependency metadata is marked incomplete rather than backfilled with guessed current facts.
+
+- [ ] **AC7:** A synthetic fixture changes an input after a result is recorded and proves the old exact dependency remains. Automatic invalidation/recomputation, learning jobs and Golden Corpus/holdout writes remain zero.
+
+## Interaction Contract
+
+| Surface / Entry Point | User Action | Editable State | Save / Mutation Result | Reload / Persistence Evidence | Roles / Status Constraints |
+|---|---|---|---|---|---|
+| Internal canonical commit dependency hook for a derived result | Submit an authorized result with explicit derivation references | Only the explicitly authorized operation; history is read-only | Store exact input-version/rule links atomically with the accepted result | Fresh authorized read plus row/event/audit assertions for the ACs | Current explicit grants; no authority inferred from persona, UI, prior approval or principal kind |
+
+Render-only behavior cannot satisfy this story. Invalid, stale, duplicate and denied cases follow the ACs and the PRD role matrix. Any applying mutation needs correlated audit/event evidence; a non-applying outcome cannot masquerade as a successful write. No new screen or browser control is introduced.
+
+## Data Requirements
+
+Derived result identity; exact input version IDs; rule/version or reviewed release; source/evidence dependencies; tenant/KB; producing commit; explicit producer/completeness marker. Required ownership, exact-reference, type and revision validation applies before accepting a write; unavailable metadata is not fabricated. Phase B supplies physical schemas and contracts.
+
+## Role-Based Visibility
+
+Use the exhaustive [PRD role matrix](PRD.md#role-based-access). TenantMember reads only explicitly entitled resources; Reviewer annotates only explicitly entitled review tasks and has no canonical grant; ServicePrincipal acts only within explicit current scope; extraction workers receive no new commit grant. Trusted operator provisioning is separate and cannot be supplied by request data. Unverified/cross-tenant/KB and external principals gain no access. Every evidence dependency remains subject to current authorization.
+
+## Non-Functional Expectations
+
+Zero unauthorized disclosures or mutations in the scoped negative cases; audit durability and atomicity as specified; at least 80% changed executable-line coverage for delivery. Measure latency in the feature action; no new unmeasured budget. Credentials and source text are excluded from audit/log payloads.
+
+## Dependencies
+
+F0008 exact versions; F0009 lineage; F0011 schemas. Related: S0002, S0005. F0065 owns assessment evaluation and initiation.
+
+## Out of Scope
+
+New UI, business-role grants, source precedence outside the approved GL policy, parsing/model activation, automatic reasoning/learning, full graph/vector projection, production rollout and the F0026 deletion/restore/parity qualification. See PRD for per-owner boundaries.
+
+## Questions & Assumptions
+
+Architect settles the forward-compatible input/result reference contract with F0065; this run does not amend or reapprove F0065. The operator resolved Q1/Q2 with “yes to both” on 2026-12-27. That response confirms the two requirements; the complete requirements package subsequently received explicit G3 token `approve-phase-a`. Phase B subsequently received operator token `approve-phase-b` on 2026-12-27; runtime delivery and formal ADR acceptance remain separate. Existing accepted identity/time/change contracts remain controlling.
+
+## Definition of Done
+
+- [ ] Every numbered AC has observed evidence, including denied/error and replay cases.
+- [ ] Named entry point produces persisted state and correlated audit/events, or the specified zero-effect refusal.
+- [ ] Required regression, conformance and PostgreSQL proofs pass in the feature action.
+- [ ] Coverage and required story-level reviewer provenance are recorded in STATUS.md.
+- [ ] Documentation and generated story index match the delivered scope.
+
+## Review Provenance
+
+Planning does not supply implementation signoff. Required roles and append-only story signoffs are recorded in [STATUS.md](STATUS.md); Architect finalizes the role matrix in Phase B.
+
+
+--- planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0008-record-distinct-lifecycle-events-and-tombstones.md ---
+# F0018-S0008 — Record distinct lifecycle events and tombstones
+
+**Story ID:** F0018-S0008
+**Feature:** F0018 — Canonical commit service + action authorization and policy-version audit
+**Title:** Record distinct lifecycle events and tombstones
+**Priority:** Critical
+**Phase:** MVP
+**Status:** Not Started
+**Planning status:** Phase A approved by operator `approve-phase-a` on 2026-12-27. Phase B approved by operator `approve-phase-b` on 2026-12-27; implementation remains Not Started.
+
+## User Story
+
+**As a** Noor the Security Administrator
+**I want** revocation and deletion intent to stay distinct from correcting an accepted fact
+**So that** operators can enforce unavailability without erasing the meaning of temporal history.
+
+## Context & Background
+
+Requirement sources: ADR-0043 decisions 1–5; accepted ADR-0083 lifecycle vocabulary; F0018 README. This is an observable backend capability; F0022/F0023 own user-interface delivery. Read [PRD.md](PRD.md) for the controlling scope and recorded operator decisions.
+
+## Acceptance Criteria
+
+- [ ] **AC1:** Record SOURCE_WITHDRAWN, CANONICAL_RETRACTED, ACCESS_REVOKED and AUTHORIZED_DELETION according to the shipped lifecycle-event/v1 meanings and effects. Reject event substitution and unknown payloads before any successful lifecycle effect.
+
+- [ ] **AC2:** Source withdrawal records source eligibility intent without pretending the source content was deleted. Access revocation records the exact affected authority and never retracts another principal’s canonical history.
+
+- [ ] **AC3:** An authorized-deletion tombstone retains target identity, actor/authority, reason, time and dependency/audit references but contains no deleted source content. The record truthfully distinguishes requested/recorded intent from downstream purge completion.
+
+- [ ] **AC4:** Event, tombstone where required, audit and outbox are atomic and idempotent per logical request. Failure injection and retry prove no duplicate logical event or falsely completed deletion.
+
+- [ ] **AC5:** A current revocation or deletion/tombstone restriction prevents subsequent protected reads/commits from exposing the affected material, including a dependent result and an idempotent replay. Old business/recorded dates cannot revive current access.
+
+- [ ] **AC6:** Recording lifecycle intent requires verified explicit operator authority on the target; an ordinary Reviewer/TenantMember grant cannot delete, revoke or override retention. Denied/missing targets retain non-disclosing behavior and zero lifecycle effects.
+
+- [ ] **AC7:** Export the content-free record and dependency hook needed by F0026’s operator deletion and restore reapplication. Full dependency purge, backup restore drill, retention schedules/legal holds and offline-copy recall are not claimed as F0018 completion.
+
+## Interaction Contract
+
+| Surface / Entry Point | User Action | Editable State | Save / Mutation Result | Reload / Persistence Evidence | Roles / Status Constraints |
+|---|---|---|---|---|---|
+| Trusted authorized operator lifecycle recording operation; existing protected reads | Record withdrawal, revocation or authorized-deletion intent with its exact target | Only the explicitly authorized operation; history is read-only | Persist typed event, audit and applicable content-free tombstone; canonical retraction stays on its existing path | Fresh authorized read plus row/event/audit assertions for the ACs | Current explicit grants; no authority inferred from persona, UI, prior approval or principal kind |
+
+Render-only behavior cannot satisfy this story. Invalid, stale, duplicate and denied cases follow the ACs and the PRD role matrix. Any applying mutation needs correlated audit/event evidence; a non-applying outcome cannot masquerade as a successful write. No new screen or browser control is introduced.
+
+## Data Requirements
+
+Lifecycle-event/v1 type; target identity; ownership; operator/authority; reason/time; correlation; tombstone identity; dependency references and downstream completion state. Required ownership, exact-reference, type and revision validation applies before accepting a write; unavailable metadata is not fabricated. Phase B supplies physical schemas and contracts.
+
+## Role-Based Visibility
+
+Use the exhaustive [PRD role matrix](PRD.md#role-based-access). TenantMember reads only explicitly entitled resources; Reviewer annotates only explicitly entitled review tasks and has no canonical grant; ServicePrincipal acts only within explicit current scope; extraction workers receive no new commit grant. Trusted operator provisioning is separate and cannot be supplied by request data. Unverified/cross-tenant/KB and external principals gain no access. Every evidence dependency remains subject to current authorization.
+
+## Non-Functional Expectations
+
+Zero unauthorized disclosures or mutations in the scoped negative cases; audit durability and atomicity as specified; at least 80% changed executable-line coverage for delivery. Measure latency in the feature action; no new unmeasured budget. Credentials and source text are excluded from audit/log payloads.
+
+## Dependencies
+
+F0010 shipped lifecycle-event/v1; F0002 scope/audit. Related: S0004–S0007. F0026 owns delete/restore workflow qualification.
+
+## Out of Scope
+
+New UI, business-role grants, source precedence outside the approved GL policy, parsing/model activation, automatic reasoning/learning, full graph/vector projection, production rollout and the F0026 deletion/restore/parity qualification. See PRD for per-owner boundaries.
+
+## Questions & Assumptions
+
+Architect settles trusted operator permission and event/tombstone transport; no new end-user role or automatic retention schedule is implied. The operator resolved Q1/Q2 with “yes to both” on 2026-12-27. That response confirms the two requirements; the complete requirements package subsequently received explicit G3 token `approve-phase-a`. Phase B subsequently received operator token `approve-phase-b` on 2026-12-27; runtime delivery and formal ADR acceptance remain separate. Existing accepted identity/time/change contracts remain controlling.
+
+## Definition of Done
+
+- [ ] Every numbered AC has observed evidence, including denied/error and replay cases.
+- [ ] Named entry point produces persisted state and correlated audit/events, or the specified zero-effect refusal.
+- [ ] Required regression, conformance and PostgreSQL proofs pass in the feature action.
+- [ ] Coverage and required story-level reviewer provenance are recorded in STATUS.md.
+- [ ] Documentation and generated story index match the delivered scope.
+
+## Review Provenance
+
+Planning does not supply implementation signoff. Required roles and append-only story signoffs are recorded in [STATUS.md](STATUS.md); Architect finalizes the role matrix in Phase B.
+
+
+--- planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0009-enforce-database-isolation-with-runtime-roles.md ---
+# F0018-S0009 — Enforce database isolation with runtime roles
+
+**Story ID:** F0018-S0009
+**Feature:** F0018 — Canonical commit service + action authorization and policy-version audit
+**Title:** Enforce database isolation with runtime roles
+**Priority:** Critical
+**Phase:** MVP
+**Status:** Not Started
+**Planning status:** Phase A approved by operator `approve-phase-a` on 2026-12-27. Phase B approved by operator `approve-phase-b` on 2026-12-27; implementation remains Not Started.
+
+## User Story
+
+**As a** Ingrid the Persistence Engineer
+**I want** runtime connections that cannot bypass history guards or tenant row restrictions
+**So that** the application’s ordinary credentials cannot disable the protections it relies on.
+
+## Context & Background
+
+Requirement sources: SEC-F8-02; ADR-0042 decision 3; ADR-0077 D8; ADR-0078 consequences. This is an observable backend capability; F0022/F0023 own user-interface delivery. Read [PRD.md](PRD.md) for the controlling scope and recorded operator decisions.
+
+## Acceptance Criteria
+
+- [ ] **AC1:** API and worker use explicit runtime identities that are neither superuser, BYPASSRLS nor table owner. Migration/owner credentials are separate and are absent from API/worker runtime configuration in local development and CI.
+
+- [ ] **AC2:** Under each real runtime identity, normal authorized reads/writes succeed while attempts to disable immutability enforcement or rewrite/delete/truncate canonical history are rejected. The proof uses the actual connection roles, not an administrative session posing as a runtime test.
+
+- [ ] **AC3:** The tenant-owned table inventory covers the existing authoritative kernel and F0018 additions, explicitly including fact_slot, fact_slot_qualifier, canonical_fact_version and canonical_fact_change. Each row names ownership basis, policy and proof, or a justified non-tenant/control-table exception.
+
+- [ ] **AC4:** For each inventoried policy, two tenants and two KBs prove own-scope access and zero cross-scope rows/writes under API and worker identities. Link tables inherit verified parent ownership; joins and foreign keys cannot bypass the owner boundary.
+
+- [ ] **AC5:** Missing, invalid or stale transaction scope fails closed. Pool reuse and a worker switching tenants cannot inherit prior transaction authority; client tenant headers or payload fields alone never establish the trusted database context.
+
+- [ ] **AC6:** Identity resolution and current membership/grant lookup still function through a documented bounded bootstrap path without giving runtime roles unrestricted protected-data access. Application authorization remains mandatory in addition to row policies.
+
+- [ ] **AC7:** Migration and deployment preflight report incompatible existing ownership/privileges without silently repairing or fabricating provenance. Upgrade preserves history and prior IDs; unsafe downgrade or a role/policy setup failure refuses runtime startup. Correlatable audit and regression evidence prove the resulting behavior.
+
+## Interaction Contract
+
+| Surface / Entry Point | User Action | Editable State | Save / Mutation Result | Reload / Persistence Evidence | Roles / Status Constraints |
+|---|---|---|---|---|---|
+| API/worker connections in local and CI runtime configuration | Run normal operations and isolation/immutability proofs as the deployed application/worker identities | Only the explicitly authorized operation; history is read-only | Use bounded runtime privileges and tenant/KB row policies; separate migration privilege | Fresh authorized read plus row/event/audit assertions for the ACs | Current explicit grants; no authority inferred from persona, UI, prior approval or principal kind |
+
+Render-only behavior cannot satisfy this story. Invalid, stale, duplicate and denied cases follow the ACs and the PRD role matrix. Any applying mutation needs correlated audit/event evidence; a non-applying outcome cannot masquerade as a successful write. No new screen or browser control is introduced.
+
+## Data Requirements
+
+Role/privilege inventory; tenant-owned table/policy matrix; verified transaction scope; migration identity; policy coverage and negative-proof evidence. Required ownership, exact-reference, type and revision validation applies before accepting a write; unavailable metadata is not fabricated. Phase B supplies physical schemas and contracts.
+
+## Role-Based Visibility
+
+Use the exhaustive [PRD role matrix](PRD.md#role-based-access). TenantMember reads only explicitly entitled resources; Reviewer annotates only explicitly entitled review tasks and has no canonical grant; ServicePrincipal acts only within explicit current scope; extraction workers receive no new commit grant. Trusted operator provisioning is separate and cannot be supplied by request data. Unverified/cross-tenant/KB and external principals gain no access. Every evidence dependency remains subject to current authorization.
+
+## Non-Functional Expectations
+
+Zero unauthorized disclosures or mutations in the scoped negative cases; audit durability and atomicity as specified; at least 80% changed executable-line coverage for delivery. Measure latency in the feature action; no new unmeasured budget. Credentials and source text are excluded from audit/log payloads.
+
+## Dependencies
+
+F0002 ownership; F0007 fact_slot/qualifiers; F0008 canonical versions/changes; F0010 immutability; existing database deployment. Related: all commit stories.
+
+## Out of Scope
+
+New UI, business-role grants, source precedence outside the approved GL policy, parsing/model activation, automatic reasoning/learning, full graph/vector projection, production rollout and the F0026 deletion/restore/parity qualification. See PRD for per-owner boundaries.
+
+## Questions & Assumptions
+
+Architect owns the complete existing/new-table inventory, bootstrap exceptions, secure context-setting pattern and migration/rollback sequence; missing inventory entries block Phase B readiness. The operator resolved Q1/Q2 with “yes to both” on 2026-12-27. That response confirms the two requirements; the complete requirements package subsequently received explicit G3 token `approve-phase-a`. Phase B subsequently received operator token `approve-phase-b` on 2026-12-27; runtime delivery and formal ADR acceptance remain separate. Existing accepted identity/time/change contracts remain controlling.
+
+## Definition of Done
+
+- [ ] Every numbered AC has observed evidence, including denied/error and replay cases.
+- [ ] Named entry point produces persisted state and correlated audit/events, or the specified zero-effect refusal.
+- [ ] Required regression, conformance and PostgreSQL proofs pass in the feature action.
+- [ ] Coverage and required story-level reviewer provenance are recorded in STATUS.md.
+- [ ] Documentation and generated story index match the delivered scope.
+
+## Review Provenance
+
+Planning does not supply implementation signoff. Required roles and append-only story signoffs are recorded in [STATUS.md](STATUS.md); Architect finalizes the role matrix in Phase B.
+
+
+--- planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0010-prove-compatible-canonical-commit-delivery.md ---
+# F0018-S0010 — Prove compatible canonical commit delivery
+
+**Story ID:** F0018-S0010
+**Feature:** F0018 — Canonical commit service + action authorization and policy-version audit
+**Title:** Prove compatible canonical commit delivery
+**Priority:** Critical
+**Phase:** MVP
+**Status:** Not Started
+**Planning status:** Phase A approved by operator `approve-phase-a` on 2026-12-27. Phase B approved by operator `approve-phase-b` on 2026-12-27; implementation remains Not Started.
+
+## User Story
+
+**As a** Dana the Platform Engineer
+**I want** reproducible acceptance and compatibility evidence for the commit boundary
+**So that** downstream review, temporal reads and assessment work can adopt a measured contract.
+
+## Context & Background
+
+Requirement sources: BLUEPRINT §§0, 2, 3.4.1; F0011 delivery; F0010 receiving obligations. This is an observable backend capability; F0022/F0023 own user-interface delivery. Read [PRD.md](PRD.md) for the controlling scope and recorded operator decisions.
+
+## Acceptance Criteria
+
+- [ ] **AC1:** Adopt every new/changed payload through the F0011 authored-source, generated offline-bundle and shared Python/Pydantic/AJV conformance pipeline. Inventory exact producers/consumers and prove they agree on accepted/rejected boundary cases.
+
+- [ ] **AC2:** Reproduce the synthetic $5M-request/$2M-issued case through the F0018 commit path and prove both assertions remain, only the authoritative issued answer is promoted, and the exact source-policy version is audited. This is development proof; F0024 owns the real interpretation-to-display integration.
+
+- [ ] **AC3:** Run current-authorization, revoked-source, copied-attestation, review/content-binding, typed money/identifier, information-state and all temporal-kind regression cases through existing protected entry points. No unauthorized payload or mutation is allowed in the scoped negative matrix.
+
+- [ ] **AC4:** Observe atomic rollback, payload-mismatch retry, concurrent winner/loser, outbox crash/redelivery, runtime-role RLS and lifecycle/dependency hook cases on PostgreSQL with explicit before/after row counts and authorized fresh reads.
+
+- [ ] **AC5:** Legacy records keep IDs/history and their explicit incomplete provenance. Unknown authority is not backfilled from current document labels, old rows are not silently promoted, and the migration/rollback/activation procedure identifies incompatible legacy writes for operator reconciliation.
+
+- [ ] **AC6:** All story ACs have observed evidence and required independent signoff in the later feature run, with at least 80% changed executable-line coverage. Measure latency, query and delivery behavior without claiming an unapproved production service-level target.
+
+- [ ] **AC7:** Planning/example fixtures remain synthetic and outside frozen holdout; runtime code, installed schema snapshots and deployed grants change only in the feature action. Phase B may author design schemas and proposed permission contracts. F0018 feature entry requires a fresh plan-review and the F0010 hint/blast receiving checks; no implementation or formal ADR acceptance is claimed by this plan.
+
+## Interaction Contract
+
+| Surface / Entry Point | User Action | Editable State | Save / Mutation Result | Reload / Persistence Evidence | Roles / Status Constraints |
+|---|---|---|---|---|---|
+| Feature-action development/CI proof and existing API consumers | Execute the approved contract fixtures and PostgreSQL failure/isolation matrix | Only the explicitly authorized operation; history is read-only | Observed evidence for each AC with no generated-contract drift or invented delivered capability | Fresh authorized read plus row/event/audit assertions for the ACs | Current explicit grants; no authority inferred from persona, UI, prior approval or principal kind |
+
+Render-only behavior cannot satisfy this story. Invalid, stale, duplicate and denied cases follow the ACs and the PRD role matrix. Any applying mutation needs correlated audit/event evidence; a non-applying outcome cannot masquerade as a successful write. No new screen or browser control is introduced.
+
+## Data Requirements
+
+AC-to-proof map; F0011 schema/consumer inventory; synthetic examples; migration/role evidence; regression results; changed executable-line coverage. Required ownership, exact-reference, type and revision validation applies before accepting a write; unavailable metadata is not fabricated. Phase B supplies physical schemas and contracts.
+
+## Role-Based Visibility
+
+Use the exhaustive [PRD role matrix](PRD.md#role-based-access). TenantMember reads only explicitly entitled resources; Reviewer annotates only explicitly entitled review tasks and has no canonical grant; ServicePrincipal acts only within explicit current scope; extraction workers receive no new commit grant. Trusted operator provisioning is separate and cannot be supplied by request data. Unverified/cross-tenant/KB and external principals gain no access. Every evidence dependency remains subject to current authorization.
+
+## Non-Functional Expectations
+
+Zero unauthorized disclosures or mutations in the scoped negative cases; audit durability and atomicity as specified; at least 80% changed executable-line coverage for delivery. Measure latency in the feature action; no new unmeasured budget. Credentials and source text are excluded from audit/log payloads.
+
+## Dependencies
+
+F0011 offline bundle; S0001–S0009. Downstream F0019/F0020/F0022/F0065 are consumers, not delivery prerequisites.
+
+## Out of Scope
+
+New UI, business-role grants, source precedence outside the approved GL policy, parsing/model activation, automatic reasoning/learning, full graph/vector projection, production rollout and the F0026 deletion/restore/parity qualification. See PRD for per-owner boundaries.
+
+## Questions & Assumptions
+
+Phase B selects exact schema/API compatibility rules, fixture files and verification commands. Production latency budgets remain unassigned until measured. The operator resolved Q1/Q2 with “yes to both” on 2026-12-27. That response confirms the two requirements; the complete requirements package subsequently received explicit G3 token `approve-phase-a`. Phase B subsequently received operator token `approve-phase-b` on 2026-12-27; runtime delivery and formal ADR acceptance remain separate. Existing accepted identity/time/change contracts remain controlling.
+
+## Definition of Done
+
+- [ ] Every numbered AC has observed evidence, including denied/error and replay cases.
+- [ ] Named entry point produces persisted state and correlated audit/events, or the specified zero-effect refusal.
+- [ ] Required regression, conformance and PostgreSQL proofs pass in the feature action.
+- [ ] Coverage and required story-level reviewer provenance are recorded in STATUS.md.
+- [ ] Documentation and generated story index match the delivered scope.
+
+## Review Provenance
+
+Planning does not supply implementation signoff. Required roles and append-only story signoffs are recorded in [STATUS.md](STATUS.md); Architect finalizes the role matrix in Phase B.
+

@@ -1,0 +1,32 @@
+{'schema_version': 1, 'timestamp': '2026-12-28T13:59:20-05:00', 'cwd': 'nebula-agents', 'exit_code': 0, 'artifacts': [], 'redactions': []} python3 agents/product-manager/scripts/validate-stories.py /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/planning-mds/features/F0018-canonical-commit-service-and-action-authorization
+{'schema_version': 1, 'timestamp': '2026-12-28T13:59:20-05:00', 'cwd': 'nebula-agents', 'exit_code': 0, 'artifacts': [], 'redactions': []} python3 agents/product-manager/scripts/validate-trackers.py
+{'schema_version': 1, 'timestamp': '2026-12-28T13:59:26-05:00', 'cwd': '{NEBULA_PRODUCT_ROOT}', 'exit_code': 0, 'artifacts': [], 'redactions': []} python3 /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/scripts/kg/validate.py
+{'schema_version': 1, 'timestamp': '2026-12-28T13:59:32-05:00', 'cwd': '{NEBULA_PRODUCT_ROOT}', 'exit_code': 0, 'artifacts': [], 'redactions': []} python3 /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/scripts/kg/validate.py --check-drift
+{'schema_version': 1, 'timestamp': '2026-12-28T13:59:32-05:00', 'cwd': 'nebula-agents', 'exit_code': 0, 'artifacts': [], 'redactions': []} python3 agents/scripts/validate_templates.py
+{'schema_version': 1, 'timestamp': '2026-12-28T13:59:32-05:00', 'cwd': '{NEBULA_PRODUCT_ROOT}', 'exit_code': 0, 'artifacts': ['planning-mds/operations/evidence/runs/2026-12-28-667ff1ed/artifacts/project-checks/PR2-plan-readiness-0b55d483c01c4c639d9afe6ce45a4045.stdout.json', 'planning-mds/operations/evidence/runs/2026-12-28-667ff1ed/artifacts/project-checks/PR2-plan-readiness-0b55d483c01c4c639d9afe6ce45a4045.stderr.txt', 'planning-mds/operations/evidence/runs/2026-12-28-667ff1ed/artifacts/project-checks/PR2-plan-readiness-0b55d483c01c4c639d9afe6ce45a4045.result.json'], 'redactions': []} /usr/bin/python3 /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain/scripts/validation/validate_plan_readiness.py --product-root /home/gajap/uSandbox/repos/nebula/nebula-insurance-brain --plan-scope feature --target F0018
+--- runner artifact capture code ---
+74:     stdout: str | None = None
+75:     stderr: str | None = None
+93:     With ``capture=False`` stdout/stderr are inherited (console streaming).
+101:         popen_kwargs.update(stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+115:         stdout, stderr = proc.communicate(timeout=timeout)
+118:         stdout, stderr = proc.communicate()
+126:                       stdout=stdout, stderr=stderr)
+169:                   extra_artifacts: list[str] | None = None,
+171:                   stdout_path: Path | None = None,
+172:                   stderr_path: Path | None = None) -> dict[str, Any]:
+176:     logs exit status + durable artifacts through append-command-log.py.
+178:     ``stdout_path`` / ``stderr_path`` persist the captured streams before the log
+179:     entry is written, and are recorded as the entry's artifacts, so evidence that
+181:     product root. The captured text is also returned (``stdout`` / ``stderr``).
+204:     artifacts = list(extra_artifacts or [])
+205:     for stream_path, text in ((stdout_path, result.stdout), (stderr_path, result.stderr)):
+214:         if str(target) not in artifacts:
+215:             artifacts.append(str(target))
+217:         for name in body.get("expected_artifacts", []) or []:
+220:                 artifacts.append(str(candidate))
+226:             normalized_artifacts = [acl.normalize_artifact(a, product_root) for a in artifacts]
+231:                 artifacts=normalized_artifacts,
+248:         "artifacts": artifacts,
+251:         "stdout": result.stdout or "",
+252:         "stderr": result.stderr or "",

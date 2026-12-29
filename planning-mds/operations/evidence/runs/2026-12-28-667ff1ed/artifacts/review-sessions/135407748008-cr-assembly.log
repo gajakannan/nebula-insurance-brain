@@ -1,0 +1,207 @@
+   1: # F0018 — Feature assembly plan
+   2: 
+   3: **NEBULA_PRODUCT_ROOT:** `/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain`
+   4: **Plan run:** `2026-12-27-ac7e0cbd` — Phase A approved `approve-phase-a`; Phase B approved by operator `approve-phase-b` on 2026-12-27.
+   5: **Rework run:** `2026-12-28-1668e166` (Phase B) repairs plan-review `2026-12-28-6df3cc9a` (NOT READY). Re-approved by operator `approve-phase-b` on 2026-12-28; reconciliations R8–R17 list each change.
+   6: **Governing new decision:** proposed ADR-0086; accepted ADR-0041/0062/0077/0078/0083 remain controlling.
+   7: 
+   8: ## Overview and topology
+   9: 
+  10: Add an application coordinator around the shipped temporal commit service. It selects exact approved source policy/operator attestation, locks/authorizes the entire basis, durably binds retries and persists reached non-applying reasons. Separate receiver acknowledgements, exact dependency/lifecycle hooks and runtime scope tickets complete the boundary. Existing API, worker, PostgreSQL, object-store and authentik topology stays in place; no frontend, model call, public administration endpoint, AGE/vector implementation or production rollout is added.
+  11: 
+  12: This plan is implementation-ready design, not source implementation or completion evidence. Generic template C# examples do not override this product's Python/FastAPI/SQLAlchemy stack. Requirements do not change during architecture; reconciliations below specify how they bind to actual shipped seams.
+  13: 
+  14: ## Build order
+  15: 
+  16: | Step | Scope | Stories | Outcome |
+  17: |---|---|---|---|
+  18: | 1 | Governed policy and attestation | S0001 | brain-commits policy/store and explicit operator interface; immutable release/attestation and current context binding |
+  19: | 2 | Authorized commit coordinator | S0002/S0003 | same-UoW prepare/emission closure and exact reviewed source/ontology/contract basis |
+  20: | 3 | Durable refusal and idempotency | S0004/S0005 | post-rollback audit/referral sink, byte-bound attempts, preserved temporal algorithm |
+  21: | 4 | Consumer delivery and lineage/lifecycle hooks | S0006/S0007/S0008 | receiver receipts, exact version inputs, current tombstone restrictions |
+  22: | 5a | Scoped sessions in the engine | S0009 | Ticket and dispatch adapters, service credential, every engine connection owner moved to scoped sessions |
+  23: | 5b | Scoped sessions in the document worker | S0009 | **AI Engineer:** every `neuron/` connection owner moved to scoped sessions; worker regressions pass |
+  24: | 5c | Role isolation and safe cutover | S0009 | Independent Security design review passes, then 0022 ticket/bootstrap/RLS inventory, runtime configuration and actual-role proofs |
+  25: | 6 | Compatible delivery proof | S0010 | F0011 consumer inventory, all-AC matrix, regression/migration/coverage and fresh plan-review entry |
+  26: 
+  27: ## Existing code (verified paths; modify in the feature action)
+  28: 
+  29: | File | Required change |
+  30: |---|---|
+  31: | `engine/apps/api/src/brain_api/routes/facts.py` | Replace route-local CanonicalCommitService composition with coordinator; keep current source closure and response guard; 200 replay / 202 referral dispatch. |
+  32: | `engine/apps/api/src/brain_api/schemas/facts.py` | Optional typed basis parser; service requires full authority before any acceptance; existing success serializer retained. |
+  33: | `engine/apps/api/src/brain_api/deps.py` | Inject coordinator, scoped store and trusted scope issuer; no current-principal payload trust. |
+  34: | `engine/apps/api/src/brain_api/app.py` | Wire coordinator and startup privilege/schema readiness guards; same topology. |
+  35: | `engine/apps/api/src/brain_api/config.py` | Distinct role-purpose DSNs without administrative fallback; secret values not logged. |
+  36: | `engine/packages/brain-security/src/brain_security/execution.py` | Opt-in prepare_reads/emission_reads and typed refusal_sink; one final commit, no nested read facade. |
+  37: | `engine/packages/brain-persistence/src/brain_persistence/authx.py` | Scope-ticket bridge and fixed bootstrap functions; retain pure evaluator, current locks and minimal durable decisions. |
+  38: | `engine/packages/brain-persistence/src/brain_persistence/repositories.py` | Preserve slot/history/attestation closure; write coordinator acceptance linkage; consumer-specific outbox adapter; refuse a REJECT on a `COMMIT_REFERRAL` item as a retraction basis. |
+  39: | `engine/packages/brain-persistence/src/brain_persistence/session.py` | Separate role-purpose factories and transaction-local ticket binding; no scope carried across pool checkout. |
+  40: | `engine/packages/brain-temporal/src/brain_temporal/commit.py` | Require coordinator acceptance proof on persistent path; retain STATE/EVENT/ETERNAL placement, review/content guards and source timestamps. |
+  41: | `engine/packages/brain-temporal/src/brain_temporal/outbox.py` | Consumer delivery port replaces global-only processed filtering; preserve explicit legacy event adapter. |
+  42: | `engine/apps/worker/src/brain_worker/outbox_projector.py` | Use worker data scope, consumer lease and idempotent receipt; remove superuser fallback. |
+  43: | `engine/packages/brain-persistence/src/brain_persistence/models.py` | Register additive commit models; no speculative provenance backfill. |
+  44: | `engine/packages/brain-security/src/brain_security/evaluation.py` | Reuse pure conjunctive logic; honor tombstone and access-revocation restrictions hydrated by adapters, never a role bypass. Source withdrawal is not an input (ADR-0083 D7). |
+  45: | `engine/packages/brain-jobs/src/brain_jobs/queue.py` | Take a scoped-session source instead of a raw engine for every method; claim runs inside one dispatched KB; host-wide depth through `active_job_count`. |
+  46: | `engine/apps/worker/src/brain_worker/content_submissions.py` | Scoped submission lock; extraction still has no new canonical grant. |
+  47: | `engine/apps/worker/src/brain_worker/document_delivery.py` | Scoped job/result import and authorization reads; importer asks dispatch for its KB; preserve F0014 selection fencing and zero direct canonical promotion. |
+  48: | `engine/packages/brain-persistence/src/brain_persistence/content_operations.py` | Current lifecycle/tombstone restrictions enter content hydration/access; preserve immutable artifact behavior. |
+  49: | `engine/packages/brain-persistence/src/brain_persistence/provenance.py` | Preserve exact lineage under new scopes; no disclosure if any dependency is tombstoned. |
+  50: | `engine/packages/brain-review/src/brain_review/decisions.py` | Submitting a decision on a `COMMIT_REFERRAL` item appends the matching referral event in the same transaction through a new repository port; stale resubmission relinks the new item. No automatic acceptance. |
+  51: | `engine/packages/brain-domain/src/brain_domain/review.py` | Add `ReviewItemType.COMMIT_REFERRAL`. |
+  52: | `engine/apps/api/src/brain_api/routes/reviews.py` | Regression for the new item type; same grants and source checks, no new route. |
+  53: | `engine/apps/api/src/brain_api/errors.py` | Add `source_basis_stale` (with `current_basis`), `idempotency_payload_mismatch` and `derivation_closure_refused`. |
+  54: | `engine/apps/worker/src/brain_worker/content_access.py` | Scoped sessions for metadata and authorization reads. |
+  55: | `engine/apps/worker/src/brain_worker/content_publication.py` | Scoped session for the publication authorization read and fenced publish. |
+  56: | `engine/packages/brain-ontology/src/brain_ontology/runtime.py` | Issuer pool and scoped `brain_app` session; remove the administrative default DSN. |
+  57: | `engine/migrations/env.py` | Read `BRAIN_MIGRATION_DATABASE_URL`; no runtime DSN. |
+  58: | `neuron/packages/brain-ingestion/src/brain_ingestion/worker_cli.py` | **AI Engineer.** Build the worker data pool and issuer pool, verify the service credential, cross-check `BRAIN_WORKER_PRINCIPAL_ID`, dispatch before claim, import, enqueue and package commands. |
+  59: | `neuron/packages/brain-ingestion/src/brain_ingestion/submission.py` | **AI Engineer.** Replace every raw `Session(engine)`, `engine.begin()` and `engine.connect()` with a scoped session for the submitted tenant/KB; keep transaction boundaries and locks. |
+  60: | `neuron/packages/brain-ingestion/src/brain_ingestion/integrity_sweep.py` | **AI Engineer.** Scoped inventory query and per-artifact operations; verified worker identity. |
+  61: | `neuron/packages/brain-ingestion/src/brain_ingestion/document_worker.py` | **AI Engineer.** Regression only: queue methods keep their signatures; confirm heartbeat and fence under scoped sessions. |
+  62: | `scripts/dev/{provision_delegation,reconcile_authx,revoke_membership,seed_restore_drill_fixture}.py, scripts/e2e/seed.py` | DevOps. Use the offline administration DSN; remove the default administrative URL. |
+  63: | `docker-compose.e2e.yml, .env.example, docker/content-integrity-runbook.md` | DevOps. Separate role DSNs, worker credential file and migration DSN; placeholders only. |
+  64: | `docker/authentik/blueprints/nebula-brain-dev.yaml` | DevOps. Development service credential for the worker principal, if the seeded `brain-service` account cannot use a client-credentials grant. |
+  65: | `engine/pyproject.toml` | Register brain-commits application package in workspace/dependencies. |
+  66: | `engine/apps/api/pyproject.toml` | Depend on brain-commits; keep domain dependency direction. |
+  67: | `docker-compose.yml` | Inject distinct runtime roles and issuer configuration using existing secret conventions; no new container. |
+  68: | `.github/workflows/ci-gates.yml` | Actual-role migration/rollback/isolation and all affected consumer regressions before feature signoff. |
+  69: | `scripts/contracts/sources.yaml` | Adopt design schemas through F0011 at feature time; validate exact actual inventory path at G0. |
+  70: 
+  71: ## New files (proposed until implementation; never put absent paths in live KG bindings)
+  72: 
+  73: | File | Required purpose |
+  74: |---|---|
+  75: | `engine/packages/brain-domain/src/brain_domain/commits.py` | Frozen policy/attestation/basis/attempt/dependency carriers; no I/O. |
+  76: | `engine/packages/brain-commits/pyproject.toml` | Application package; depends on domain/security/temporal/contracts via ports, never persistence. |
+  77: | `engine/packages/brain-commits/src/brain_commits/coordinator.py` | CanonicalCommitCoordinator and guarded outcome flow. |
+  78: | `engine/packages/brain-commits/src/brain_commits/policy.py` | Exact source-policy evaluator and operator attestation validation. |
+  79: | `engine/packages/brain-commits/src/brain_commits/ports.py` | CommitStore, SourcePolicyStore, OperatorAuthority and ResultRef resolver protocols. |
+  80: | `engine/packages/brain-commits/src/brain_commits/lifecycle.py` | Typed recorder/tombstone hook; no physical purge. |
+  81: | `engine/packages/brain-commits/src/brain_commits/derivations.py` | Exact immutable dependency recorder and bounded closure. |
+  82: | `engine/packages/brain-commits/src/brain_commits/delivery.py` | Fenced delivery service and canonical-identifiers receiver interface. |
+  83: | `engine/packages/brain-commits/src/brain_commits/operator_cli.py` | Explicit verified operator command boundary, no browser route. |
+  84: | `engine/packages/brain-persistence/src/brain_persistence/commit_models.py` | 0021 semantic table metadata; owner/composite FK contracts. |
+  85: | `engine/packages/brain-persistence/src/brain_persistence/commits.py` | SQL coordinator store and durable post-rollback failure/referral transaction. |
+  86: | `engine/packages/brain-persistence/src/brain_persistence/runtime_scope.py` | Async and sync scoped-session factories, ticket binding, dispatch and bootstrap adapters, role startup verification. |
+  87: | `engine/packages/brain-security/src/brain_security/service_credentials.py` | Service credential file, token acquisition and in-memory renewal for the worker. |
+  88: | `engine/packages/brain-persistence/src/brain_persistence/operator_capabilities.py` | Capability check/lock and calls to the provisioning functions. |
+  89: | `scripts/ops/provision_capability.py` | `grant`/`revoke`/`list` for `operator_capability`; offline `brain_provisioner` credential. |
+  90: | `engine/migrations/versions/0021_f0018_commit_governance.py` | Additive semantic tables/checks/indexes/immutability. |
+  91: | `engine/migrations/versions/0022_f0018_runtime_isolation.py` | Preflight, guard functions, role grants and complete ENABLE/FORCE RLS inventory. |
+  92: | `engine/tests/integration/test_f0018_commits.py` | Source/review/refusal/idempotency/concurrency/remainder PostgreSQL proof. |
+  93: | `engine/tests/integration/test_f0018_delivery.py` | Crash before/after receiver effect, acknowledgement, generation and payload mismatch. |
+  94: | `engine/tests/integration/test_f0018_dependencies_lifecycle.py` | Exact inputs, typed events, tombstone and no phantom producer cases. |
+  95: | `engine/tests/security/test_f0018_runtime_roles.py` | Complete actual-role/owner/pooling/bootstrap table matrix. |
+  96: | `engine/tests/integration/test_f0018_migration.py` | 0020-to-0022 preserved history, failed preflight/startup and guarded rollback. |
+  97: | `engine/tests/integration/test_f0018_operator.py` | Seven commands, activation/replacement/rollback, capability grant/revoke/expiry, command replay and mismatch. |
+  98: | `neuron/tests/integration/test_f0018_worker_scope.py` | **AI Engineer.** Worker CLI under real `brain_worker`: claim, import, enqueue, package, sweep, two tenants, expiry and restart. |
+  99: | `engine/packages/brain-commits/tests/test_policy.py` | Pure policy applicability and negative matrix. |
+ 100: | `engine/packages/brain-commits/tests/test_coordinator.py` | Pure failure/closure/outcome orchestration cases. |
+ 101: 
+ 102: ## Detailed behavior, model and contracts
+ 103: 
+ 104: [commit-design.md](commit-design.md) specifies full application carriers/signatures, source selection, transaction/lock ordering, current evidence closure, retry/refusal flow, derivation/lifecycle semantics, HTTP statuses and the operator interface. [database-boundaries.md](database-boundaries.md) enumerates every existing table, new table/keys, role privileges, protected transaction binding, SQL policy template, bootstrap exceptions, migrations and safe cutover. These files are part of this assembly plan's implementation specification, not optional background. [contract-inventory.yaml](contract-inventory.yaml) binds all nine new schemas plus the changed commit request to exact producers and consumers; [contract-examples.json](contract-examples.json) contains structural positive/negative cases. No API/schema content is regenerated into runtime packages during plan.
+ 105: 
+ 106: ## Per-step logic and checkpoints
+ 107: 
+ 108: ### Step 1 — policy/source attestation (S0001)
+ 109: 
+ 110: Implement domain carriers, policy service/ports/operator boundary, additive 0021 tables and SQL adapters. Derive operator/owner/approval fields from VerifiedOperatorContext. Validate schema, positive approval, exact policy key/full effective interval and attestation to immutable document version; lock selection/context revisions and publish new events rather than mutate historical releases. Implement release and activation as separate commands, the command-idempotency store and the capability provisioning tool. Initial GL candidate uses real predicate keys from the installed release and the ADR-0038 source-family matrix; it has no wildcard promotion/default. Run pure applicability fixtures and PostgreSQL release/revocation/replay cases. Checkpoint: $5M requested cannot beat issued $2M, a released but not activated policy cannot match, replacement and rollback switch versions atomically, an ungranted or expired capability refuses every command, a repeated command returns its original receipt, wrong field/context/date/attestation cannot match, no rule/conflict never changes truth, unauthorized policy/attestation commands leave zero rows.
+ 111: 
+ 112: ### Step 2 — coordinator and review boundary (S0002/S0003)
+ 113: 
+ 114: Wire CanonicalCommitCoordinator at every persistent acceptance caller. Existing review submission only appends its own decision/correction/reservation. Extend the authorization facade with same-UoW prepare/emission callbacks; preserve the existing source/provenance/attestation checks and response guard. Reject stale exact assertion/ontology/bundle/policy expectations; rederive slot restrictions as a conjunction. Keep the low-level temporal algorithm as the sole placement implementation. Checkpoint: source-revoked/copied-attestation/review-content/stale-ontology negatives return no protected result and no success rows, across all temporal kinds and relationship/member slots; a reviewer grant alone cannot commit.
+ 115: 
+ 116: ### Step 3 — durable non-application and retry (S0004/S0005)
+ 117: 
+ 118: Add attempt identity unique constraints and canonical byte equality, safe 200 result replay, 409 key/payload mismatch, 202 authorized source referral, 409 stale basis with the current basis, and typed post-rollback refusal sink. Keep original temporal 422/409 semantics. Failure/referral persistence reacquires current authority, writes minimal failed decisions and one actionable referral atomically, and cannot report a referral if that transaction fails. Checkpoint: failures at each write leave zero success effects; two sessions yield one winner; duplicate key/payload returns the original IDs without duplicate events; revoked replay denies; the same refused proposal under two different keys creates one task with separate attempt attribution; each code in the refusal table produces its stated status and referral outcome; each closure row is observed.
+ 119: 
+ 120: ### Step 4 — events, dependencies and lifecycle (S0006–S0008)
+ 121: 
+ 122: Implement consumer-specific delivery/attempt/receipt rows, scoped SKIP LOCKED leasing and fenced acknowledgement. The built-in canonical-identifiers receiver and its acknowledgement share a transaction; later external receivers need durable inbox keys. Exact input versions/rules are owner/entitlement/cycle checked and committed with an existing result; ASSESSMENT producer remains unavailable. Lifecycle recording consumes F0010 vocabulary and immediately applies current grant/tombstone restrictions without claiming purge/restore. Checkpoint: crash before/after receiver effect converges, independent consumers/generations do not consume each other's work, input V1 stays V1 after V2, deletion intent returns no protected content while retraction preserves history; after withdrawal existing reads are byte-identical and a new citing proposal is referred with `source_withdrawn`.
+ 123: 
+ 124: ### Step 5 — actual-role isolation (S0009)
+ 125: 
+ 126: **5a (Backend)** delivers the scoped-session, dispatch and credential adapters and moves the engine owners. **5b (AI Engineer)** moves the `neuron/` owners onto the 5a interface; 5a must be merged first. **5c (Backend and DevOps)** starts only after Security independently reviews the issuer, guard functions, dispatch and provisioning design and records PASS (see authorization-review.md, F0018 section).
+ 127: 
+ 128: Install 0022 only after adapters are compatible; use the complete inventory and fixed bootstrap function boundary. Separate data/issuer/operator/owner credentials, require the operator-provisioned execute_canonical_commit ceiling on accepting service principals and exclude extraction principals, remove all superuser fallbacks and require startup privilege checks. Context binding must not trust caller tenant GUCs. Preflight refuses unknown tables/ownership and unsafe downgrade. Checkpoint: each inventoried table passes own-tenant/KB and negative cases under actual app/worker roles; identity/BFF/job/content/ontology/review consumers and every worker CLI command still work; with work queued in two tenants, both progress and neither can read the other; the host-wide queue limit still counts both; runtime roles cannot change trigger enforcement, own tables, create privileged functions or use an owner's role. Missing scope, pooled reuse and issuer-on-data-pool configuration all fail closed.
+ 129: 
+ 130: ### Step 6 — delivery and receiving obligations (S0010)
+ 131: 
+ 132: Adopt schemas through the F0011 source manifest and generated snapshots/offline bundles. Refresh the consumer map and shared Python JSON Schema/generated Pydantic/AJV cases; run all changed API/service fast tests plus existing compatible suites, real PostgreSQL migration/security/integration proofs and >=80% changed executable-line coverage. No runtime proof is claimed by plan. Before feature G0 require fresh plan-review and Architect hint/blast receiving checks from F0010. Feature G0 must verify actual files/migration head/role inventory and amend this plan explicitly if they changed; never silently substitute schemas/authority rules.
+ 133: 
+ 134: ## Mutation traceability
+ 135: 
+ 136: No screens: all mutations are API, internal service, operator or receiver operations. Each row requires fresh authorized persistence/zero-effect proof, not render/log-only evidence.
+ 137: 
+ 138: | Story | Entry/action | Service / carrier | Authorization | Concurrency / validation | Audit and observed proof |
+ 139: |---|---|---|---|---|---|
+ 140: | S0001 | verified operator release/activate/deactivate/attest/revoke/context command | SourceAuthorityPolicyService; release/attestation schemas | explicit operator capability on exact target; data scope ticket | immutable version/selection lock; command key with byte comparison; stale or overlapping activation refused | policy/attestation audit + outbox; fresh exact release/source read |
+ 141: | S0002 | POST existing fact commits | Coordinator.submit; basis + CommitProposal | current fact_slot:commit + explicit accepting-service ceiling + every evidence dependency | exact revision + sorted locks; missing/denied -> 404, stale -> review/409 | full policy/actor basis in atomic success; restricted source negatives |
+ 142: | S0003 | existing review submit then explicit commit | existing ReviewDecisionService; coordinator | existing annotate remains distinct from commit | shipped action/content/time binding and stale decision checks | original/child/decision and separate accepting actor |
+ 143: | S0004 | failed commit and internal entitled attempt read | typed refusal_sink; attempt/referral | reacquired root/source authority; no denial task | rollback-first and referral key equality; 503 on durable sink failure | failed decision/reason + one task; zero success counts |
+ 144: | S0005 | new commit/retry/race | attempt identity + temporal result | current disclosure on replay | unique key + bytes; one expected-revision winner | original result IDs, no second canonical/outbox effect |
+ 145: | S0006 | scoped worker delivery | OutboxDeliveryService; event/receipt | worker own current scope; no canonical grant | event/consumer/generation key + lease fence | atomic receipt/ack; kill/restart before/after effect |
+ 146: | S0007 | registered result in same UoW | DerivationRecorder; exact dependency schema | all input/evidence READ + applicable source authority | same-owner refs; cycle/depth/ref bound; no phantom producer | immutable input links with result and audit |
+ 147: | S0008 | verified operator lifecycle; canonical retraction hook | LifecycleRecorder; shipped vocabulary + record | exact explicit capability/current target; reviewed retraction unchanged | type/effect validation + request idempotency | content-free record, immediate current restriction, no purge claim |
+ 148: | S0009 | migrator then actual API, worker loop, worker CLI, sweep and ontology CLI startup/transactions | 0022 + runtime_scope and dispatch adapters | separate admin and data roles; no owner fallback | catalog preflight/context binding/pool isolation | actual-role privilege and every-table proof |
+ 149: | S0010 | feature action proof commands | F0011 pipeline + regression harness | fixtures use real scopes; no frozen holdout | deterministic schema/consumer and migration comparison | all ACs, coverage and independent story signoff |
+ 150: 
+ 151: ## All-AC implementation/proof mapping
+ 152: 
+ 153: Every range below expands to the seven separately numbered criteria in that exact story. The ordered proof list maps one-to-one to AC1 through AC7; no criterion is satisfied by an unrelated suite pass.
+ 154: 
+ 155: | Story | Step / proposed proof file | AC1 → AC7 proof cases |
+ 156: |---|---|---|
+ 157: | S0001 | 1 / brain-commits/tests/test_policy.py + test_f0018_commits.py + test_f0018_operator.py | immutable approved release that matches only after activation; $5M/$2M; wrong/no rule and deactivated rule; contradiction referral (pure two-release case and competing authoritative assertions); GL information classes; exact operator attestation positives/negatives; correlated safe policy audit |
+ 158: | S0002 | 2 / test_f0018_commits.py | conjunctive grants; complete source closure; later-evidence restriction; exact revisions/admission; mid-operation revocation; no confidence/mood/completeness authority; full audit atomicity |
+ 159: | S0003 | 2 / test_f0018_commits.py | no auto acceptance; separate actor allow; reviewed action/content binding; missing-answer temporal metadata; review replay/reservation; approved policy before referral resolution; reviewer/acceptor attribution |
+ 160: | S0004 | 3 / test_f0018_commits.py | persisted temporal code; durable no-rule/conflict task; every row of the refusal table; task dedup across keys and generations; current disclosure; sink-failure zero success; append-only losing-attempt audit |
+ 161: | S0005 | 3 / test_f0018_commits.py | failure at every write; replay and mismatched bytes; revoked replay; two-session one winner; kind/member/remainder matrix; actual-role immutability; four timestamps/read-your-write |
+ 162: | S0006 | 4 / test_f0018_delivery.py | atomic producer event; kill before effect; kill after effect; failed consumer durability; reserved AGE IDs only; rebuild/current grants; actual worker scope/log hygiene |
+ 163: | S0007 | 4 / test_f0018_dependencies_lifecycle.py | exact V1/rule links; missing/foreign/cycle; all-input current read; rollback/no duplicate; F0065 contract hook; no absent producer/backfill; V2 leaves V1 links/no learning |
+ 164: | S0008 | 4 / test_f0018_dependencies_lifecycle.py | four-type substitution; withdrawal/revocation distinction; content-free identity tombstone; event atomicity/retry; current dependent refusal; operator denial by missing, expired and wrong-command capability; F0026 hook without purge/restore claim |
+ 165: | S0009 | 5a–5c / test_f0018_runtime_roles.py + test_f0018_migration.py + neuron test_f0018_worker_scope.py | role flags for API, worker, issuer, operator and provisioner; trigger enforcement; exhaustive table inventory; every-table two tenants/two KBs; context/pool reuse and worker tenant switch; bounded bootstrap and dispatch; preflight/preserved IDs/unsafe rollback |
+ 166: | S0010 | 6 / shared contract harness + all F0018 proof files | F0011 consumers/conformance; observed GL example; all shipped semantic negatives; PostgreSQL failure matrix; legacy no-fabrication/cutover; all-AC signoff/coverage; holdout/plan-review/hint-blast receiving obligations |
+ 167: 
+ 168: ## Verification commands and owners
+ 169: 
+ 170: Commands below are feature-action deliverables using the product's uv workspace; new test paths are intentionally absent until implementation. Backend owns pure/unit and service integration tests; QE maps each numbered AC to observed output. Security reviews scope/ticket/bootstrap/referral disclosure and runtime-role proofs. DevOps owns DSN cutover, upgrade/startup/rollback/CI proofs. Architect reviews preserved invariants, dependency contract and schema/graph reconciliation. **AI Engineer implements step 5b, the `neuron/` files and its worker-scope tests**, because only that role may write `neuron/**`. The work is connection scoping and identity: no model, prompt or extraction behavior changes, and regressions verify no new business-write capability. No hand-written frontend work is assigned; the generated experience contracts are refreshed by the F0011 pipeline for the added review item type.
+ 171: 
+ 172: ```bash
+ 173: uv run --project engine pytest engine/packages/brain-commits/tests
+ 174: uv run --project engine pytest engine/tests/integration/test_f0018_commits.py engine/tests/integration/test_f0018_delivery.py engine/tests/integration/test_f0018_dependencies_lifecycle.py engine/tests/integration/test_f0018_migration.py engine/tests/integration/test_f0018_operator.py engine/tests/security/test_f0018_runtime_roles.py
+ 175: uv run --project neuron pytest neuron/tests/integration/test_f0018_worker_scope.py
+ 176: uv run --project neuron pytest neuron/tests neuron/packages/brain-ingestion/tests
+ 177: uv run --project engine pytest engine/tests engine/packages/brain-temporal/tests engine/packages/brain-security/tests engine/packages/brain-review/tests engine/packages/brain-persistence/tests
+ 178: ```
+ 179: 
+ 180: Feature G0 confirms these commands match then-current workspace markers/database fixture variables and records exact executable invocations; PostgreSQL-dependent tests must run rather than skip. Run the existing F0011 generation/conformance commands documented in its archived GETTING-STARTED, and the current product semantic/lifecycle checks. Contract snapshots and current source consumer manifests, not hand-edited generated models, are authoritative. All 70 ACs require independent observed evidence and >=80% changed executable lines before feature approval.
+ 181: 
+ 182: ## Reconciliations and scope limits
+ 183: 
+ 184: - R1: idempotency_key is present in the shipped request carrier, but no durable equality/reservation exists in the current temporal service. S0005 therefore adds a coordinator store instead of assuming it already works.
+ 185: - R2: the current worker only marks processed_at. S0006 adds the smallest functional identifier-receipt consumer and separate acknowledgements; it does not claim AGE/vector projection delivery.
+ 186: - R3: existing strict request schema says positive evidence minItems=1; the shipped reviewed retraction intentionally uses empty positive evidence. The schema now accepts an empty array structurally and delegates reason-aware nonempty/lineage enforcement to the preserved ADR-0083 path. This makes the description match the approved S0003/S0005 behavior rather than broadening authority.
+ 187: - R4: preserving legacy read/history shape does not allow unattended legacy writes without source authority. Structurally old bodies are routed to review after authorization and require an explicit refreshed basis/key to accept; no metadata is guessed.
+ 188: - R5: derived assessment creation/interaction and F0065 H1–H3 rework remain its separate plan. The exact-version ResultRef/permission hook is supplied here; absent assessment producers fail explicitly.
+ 189: - R6: no pre-existing F0018 assembly plan exists. All existing accepted temporal/review/authority ADRs remain in force; new ADR-0086 stays Proposed until its proof and separate acceptance.
+ 190: - R7: the framework's optional product API-profile/guide paths do not exist in this product; SOLUTION-PATTERNS pattern 3 and the existing OpenAPI contract govern the root paths/status/error behavior.
+ 191: - R8 (CR-001): the plan had no `neuron/` files and marked AI N/A. Steps 5a–5c, the file rows, the connection inventory and the AI Engineer assignment close this.
+ 192: - R9 (CR-001): cross-tenant claiming is replaced by `next_dispatch_scope` plus a scoped claim. Global oldest-first order becomes fair rotation across KBs. The host-wide queue limit, which row security would have silently narrowed, uses `active_job_count`.
+ 193: - R10 (ARCH-001): activation is a separate operator command with replacement, rollback and deactivation. Release never activates.
+ 194: - R11 (ARCH-002): seven commands map to capabilities, records and events; `operator_command` stores command idempotency; `provision_capability.py` grants capabilities.
+ 195: - R12 (ARCH-003): every refusal code is classified; referral item, anchor, assertions, identity and closure are defined. PRD "Architect decisions after G3" and S0004 delegate this taxonomy.
+ 196: - R13 (ARCH-004): basis fields may state "none expected"; `read_basis` and the 409 body supply the current basis without a new endpoint. A stale basis is a 409, not a referral; S0002 AC4 permits either.
+ 197: - R14 (ARCH-005): referral identity excludes the idempotency key.
+ 198: - R15 (ARCH-006): withdrawal never affects reads, as ADR-0083 D7 requires; it stops new acceptance.
+ 199: - R16 (ARCH-007): threat-model inputs are recorded in authorization-review.md, and independent Security review is a hard stop before 0022 code.
+ 200: - R17 (ARCH-008): the proposed commit API has one 503 entry and lists the new 409/422 codes. The older duplicate `BadRequest` entry, which parsers already ignored, is removed.
+ 201: - R18 (PR 96 CI, after approval): the plan had edited `brain-api.yaml` and `canonical-commit-request.schema.json` in place. Both are pinned F0011 sources, so the `contracts` gate refused the PR. They are restored, and the same approved changes now live in `commit-api-design.yaml` and `canonical-commit-request-design.schema.json`. In step 6 the feature action applies them, updates the pins in `scripts/contracts/sources.yaml` and regenerates the bundle in one change. The gate message asks for a new identity or version when a pinned schema changes; feature G0 decides between that and an in-place pin update.
+ 202: 
+ 203: ## Retrieval receipt and risks
+ 204: 
+ 205: F0018 routing was partial and returned only its reserved feature path. Scoped discovery followed exact named dependencies and the CanonicalCommitService defines/callers query, then the actual facts route, facade, persistence models and outbox worker. Raw files establish the implementation gaps above; KG is routing only. New names must be checked with defines lookup before implementation and bindings added only after paths exist. The plan run stores retrieval/escalation evidence; feature G0 captures its own pre-build graph and hint/blast receipt.
+ 206: 
+ 207: The largest integration risk is 0022's global role/bootstrap cutover. The exhaustive inventory, narrow fixed functions, credential-purpose startup checks, consumer regression matrix and fail-closed preflight mitigate it. No rollback disables RLS/immutability. Source authority is explicitly attested by the operator, not proven by extraction. Production host, retention schedules and full isolation/delete/restore qualification stay with F0026. All open technical choices for this bounded feature are settled in the referenced design; the original Phase B was approved by operator `approve-phase-b` on 2026-12-27 after green G4/G5 pre-approval validation. The run journal/manifest record final publication.

@@ -1,6 +1,6 @@
 # F0018 — Canonical commit service + action authorization and policy-version audit
 
-**Status:** Planned — Phase A approved; Phase B amended by plan run `2026-12-28-1668e166` after plan-review `2026-12-28-6df3cc9a`, re-approved by operator `approve-phase-b` on 2026-12-28
+**Status:** Planned — Phase A approved; Phase B amended by plan run `2026-12-28-1668e166` after plan-review `2026-12-28-6df3cc9a`, re-approved by operator `approve-phase-b` on 2026-12-28; amended by run `2026-12-28-75fa138e` after plan-review `2026-12-28-667ff1ed`, re-approved by operator `approve-phase-b` on 2026-12-28
 **Phase:** v0.1B
 **Roadmap:** Now (per the current roadmap; reserved-header drift reconciled 2026-12-27)
 

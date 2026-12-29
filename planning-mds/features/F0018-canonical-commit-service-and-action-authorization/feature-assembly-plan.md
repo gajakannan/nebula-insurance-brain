@@ -3,6 +3,8 @@
 **NEBULA_PRODUCT_ROOT:** `/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain`
 **Plan run:** `2026-12-27-ac7e0cbd` — Phase A approved `approve-phase-a`; Phase B approved by operator `approve-phase-b` on 2026-12-27.
 **Rework run:** `2026-12-28-1668e166` (Phase B) repairs plan-review `2026-12-28-6df3cc9a` (NOT READY). Re-approved by operator `approve-phase-b` on 2026-12-28; reconciliations R8–R17 list each change.
+
+**Second rework run:** `2026-12-28-75fa138e` (Phase B) repairs plan-review `2026-12-28-667ff1ed` (CONDITIONALLY READY; CR-001 and CR-002). See R18–R20. Re-approved by operator `approve-phase-b` on 2026-12-28.
 **Governing new decision:** proposed ADR-0086; accepted ADR-0041/0062/0077/0078/0083 remain controlling.
 
 ## Overview and topology
@@ -66,7 +68,9 @@ This plan is implementation-ready design, not source implementation or completio
 | `engine/apps/api/pyproject.toml` | Depend on brain-commits; keep domain dependency direction. |
 | `docker-compose.yml` | Inject distinct runtime roles and issuer configuration using existing secret conventions; no new container. |
 | `.github/workflows/ci-gates.yml` | Actual-role migration/rollback/isolation and all affected consumer regressions before feature signoff. |
-| `scripts/contracts/sources.yaml` | Adopt design schemas through F0011 at feature time; validate exact actual inventory path at G0. |
+| `scripts/contracts/sources.yaml` | Add rows for the ten new schemas. Keep the released `canonical-commit-request` identity, source and digest unchanged. |
+| `scripts/contracts/cases.json` | Add version 2 request cases, including every valid version 1 body; keep the version 1 cases. |
+| `engine/packages/brain-temporal/tests/test_contract_examples.py`, `engine/tests/integration/test_f0010_migration.py` | Cover both request versions. |
 
 ## New files (proposed until implementation; never put absent paths in live KG bindings)
 
@@ -101,7 +105,7 @@ This plan is implementation-ready design, not source implementation or completio
 
 ## Detailed behavior, model and contracts
 
-[commit-design.md](commit-design.md) specifies full application carriers/signatures, source selection, transaction/lock ordering, current evidence closure, retry/refusal flow, derivation/lifecycle semantics, HTTP statuses and the operator interface. [database-boundaries.md](database-boundaries.md) enumerates every existing table, new table/keys, role privileges, protected transaction binding, SQL policy template, bootstrap exceptions, migrations and safe cutover. These files are part of this assembly plan's implementation specification, not optional background. [contract-inventory.yaml](contract-inventory.yaml) binds all nine new schemas plus the changed commit request to exact producers and consumers; [contract-examples.json](contract-examples.json) contains structural positive/negative cases. No API/schema content is regenerated into runtime packages during plan.
+[commit-design.md](commit-design.md) specifies full application carriers/signatures, source selection, transaction/lock ordering, current evidence closure, retry/refusal flow, derivation/lifecycle semantics, HTTP statuses and the operator interface. [database-boundaries.md](database-boundaries.md) enumerates every existing table, new table/keys, role privileges, protected transaction binding, SQL policy template, bootstrap exceptions, migrations and safe cutover. These files are part of this assembly plan's implementation specification, not optional background. [contract-inventory.yaml](contract-inventory.yaml) binds all ten new schemas, including version 2 of the commit request, to exact producers and consumers and lists the request migration; [contract-examples.json](contract-examples.json) contains structural positive/negative cases. No API/schema content is regenerated into runtime packages during plan.
 
 ## Per-step logic and checkpoints
 
@@ -115,7 +119,7 @@ Wire CanonicalCommitCoordinator at every persistent acceptance caller. Existing 
 
 ### Step 3 — durable non-application and retry (S0004/S0005)
 
-Add attempt identity unique constraints and canonical byte equality, safe 200 result replay, 409 key/payload mismatch, 202 authorized source referral, 409 stale basis with the current basis, and typed post-rollback refusal sink. Keep original temporal 422/409 semantics. Failure/referral persistence reacquires current authority, writes minimal failed decisions and one actionable referral atomically, and cannot report a referral if that transaction fails. Checkpoint: failures at each write leave zero success effects; two sessions yield one winner; duplicate key/payload returns the original IDs without duplicate events; revoked replay denies; the same refused proposal under two different keys creates one task with separate attempt attribution; each code in the refusal table produces its stated status and referral outcome; each closure row is observed.
+Add attempt identity unique constraints and canonical byte equality, safe 200 result replay, 409 key/payload mismatch, 202 authorized source referral, 409 stale basis with the current basis, and typed post-rollback refusal sink. Keep original temporal 422/409 semantics. Failure/referral persistence reacquires current authority, writes minimal failed decisions and one actionable referral atomically, and cannot report a referral if that transaction fails. Checkpoint: failures at each write leave zero success effects; two sessions yield one winner; duplicate key/payload returns the original IDs without duplicate events; revoked replay denies; the same refused proposal under two different keys creates one task with separate attempt attribution; each code in the refusal table produces its stated status and referral outcome; each closure row is observed; when the response is dropped after the database commit, resending the same request returns the original IDs with no second effect, even though the expected revision is now stale.
 
 ### Step 4 — events, dependencies and lifecycle (S0006–S0008)
 
@@ -129,7 +133,7 @@ Install 0022 only after adapters are compatible; use the complete inventory and 
 
 ### Step 6 — delivery and receiving obligations (S0010)
 
-Adopt schemas through the F0011 source manifest and generated snapshots/offline bundles. Refresh the consumer map and shared Python JSON Schema/generated Pydantic/AJV cases; run all changed API/service fast tests plus existing compatible suites, real PostgreSQL migration/security/integration proofs and >=80% changed executable-line coverage. No runtime proof is claimed by plan. Before feature G0 require fresh plan-review and Architect hint/blast receiving checks from F0010. Feature G0 must verify actual files/migration head/role inventory and amend this plan explicitly if they changed; never silently substitute schemas/authority rules.
+Adopt schemas through the F0011 source manifest and generated snapshots/offline bundles, following `request_v2_migration` in contract-inventory.yaml as one change. Prove that the version 1 source still has its released digest. Refresh the consumer map and shared Python JSON Schema/generated Pydantic/AJV cases; run all changed API/service fast tests plus existing compatible suites, real PostgreSQL migration/security/integration proofs and >=80% changed executable-line coverage. No runtime proof is claimed by plan. Before feature G0 require fresh plan-review and Architect hint/blast receiving checks from F0010. Feature G0 must verify actual files/migration head/role inventory and amend this plan explicitly if they changed; never silently substitute schemas/authority rules.
 
 ## Mutation traceability
 
@@ -158,12 +162,12 @@ Every range below expands to the seven separately numbered criteria in that exac
 | S0002 | 2 / test_f0018_commits.py | conjunctive grants; complete source closure; later-evidence restriction; exact revisions/admission; mid-operation revocation; no confidence/mood/completeness authority; full audit atomicity |
 | S0003 | 2 / test_f0018_commits.py | no auto acceptance; separate actor allow; reviewed action/content binding; missing-answer temporal metadata; review replay/reservation; approved policy before referral resolution; reviewer/acceptor attribution |
 | S0004 | 3 / test_f0018_commits.py | persisted temporal code; durable no-rule/conflict task; every row of the refusal table; task dedup across keys and generations; current disclosure; sink-failure zero success; append-only losing-attempt audit |
-| S0005 | 3 / test_f0018_commits.py | failure at every write; replay and mismatched bytes; revoked replay; two-session one winner; kind/member/remainder matrix; actual-role immutability; four timestamps/read-your-write |
+| S0005 | 3 / test_f0018_commits.py | failure at every write; replay, dropped response after commit, and mismatched bytes; revoked replay; two-session one winner; kind/member/remainder matrix; actual-role immutability; four timestamps/read-your-write |
 | S0006 | 4 / test_f0018_delivery.py | atomic producer event; kill before effect; kill after effect; failed consumer durability; reserved AGE IDs only; rebuild/current grants; actual worker scope/log hygiene |
 | S0007 | 4 / test_f0018_dependencies_lifecycle.py | exact V1/rule links; missing/foreign/cycle; all-input current read; rollback/no duplicate; F0065 contract hook; no absent producer/backfill; V2 leaves V1 links/no learning |
 | S0008 | 4 / test_f0018_dependencies_lifecycle.py | four-type substitution; withdrawal/revocation distinction; content-free identity tombstone; event atomicity/retry; current dependent refusal; operator denial by missing, expired and wrong-command capability; F0026 hook without purge/restore claim |
 | S0009 | 5a–5c / test_f0018_runtime_roles.py + test_f0018_migration.py + neuron test_f0018_worker_scope.py | role flags for API, worker, issuer, operator and provisioner; trigger enforcement; exhaustive table inventory; every-table two tenants/two KBs; context/pool reuse and worker tenant switch; bounded bootstrap and dispatch; preflight/preserved IDs/unsafe rollback |
-| S0010 | 6 / shared contract harness + all F0018 proof files | F0011 consumers/conformance; observed GL example; all shipped semantic negatives; PostgreSQL failure matrix; legacy no-fabrication/cutover; all-AC signoff/coverage; holdout/plan-review/hint-blast receiving obligations |
+| S0010 | 6 / shared contract harness + all F0018 proof files | F0011 consumers/conformance, including both request versions and the unchanged version 1 digest; observed GL example; all shipped semantic negatives; PostgreSQL failure matrix; legacy no-fabrication/cutover; all-AC signoff/coverage; holdout/plan-review/hint-blast receiving obligations |
 
 ## Verification commands and owners
 
@@ -183,7 +187,7 @@ Feature G0 confirms these commands match then-current workspace markers/database
 
 - R1: idempotency_key is present in the shipped request carrier, but no durable equality/reservation exists in the current temporal service. S0005 therefore adds a coordinator store instead of assuming it already works.
 - R2: the current worker only marks processed_at. S0006 adds the smallest functional identifier-receipt consumer and separate acknowledgements; it does not claim AGE/vector projection delivery.
-- R3: existing strict request schema says positive evidence minItems=1; the shipped reviewed retraction intentionally uses empty positive evidence. The schema now accepts an empty array structurally and delegates reason-aware nonempty/lineage enforcement to the preserved ADR-0083 path. This makes the description match the approved S0003/S0005 behavior rather than broadening authority.
+- R3: existing strict request schema says positive evidence minItems=1; the shipped reviewed retraction intentionally uses empty positive evidence. Version 2 of the request schema accepts an empty array structurally and delegates reason-aware nonempty/lineage enforcement to the preserved ADR-0083 path. This makes the description match the approved S0003/S0005 behavior rather than broadening authority.
 - R4: preserving legacy read/history shape does not allow unattended legacy writes without source authority. Structurally old bodies are routed to review after authorization and require an explicit refreshed basis/key to accept; no metadata is guessed.
 - R5: derived assessment creation/interaction and F0065 H1–H3 rework remain its separate plan. The exact-version ResultRef/permission hook is supplied here; absent assessment producers fail explicitly.
 - R6: no pre-existing F0018 assembly plan exists. All existing accepted temporal/review/authority ADRs remain in force; new ADR-0086 stays Proposed until its proof and separate acceptance.
@@ -198,7 +202,9 @@ Feature G0 confirms these commands match then-current workspace markers/database
 - R15 (ARCH-006): withdrawal never affects reads, as ADR-0083 D7 requires; it stops new acceptance.
 - R16 (ARCH-007): threat-model inputs are recorded in authorization-review.md, and independent Security review is a hard stop before 0022 code.
 - R17 (ARCH-008): the proposed commit API has one 503 entry and lists the new 409/422 codes. The older duplicate `BadRequest` entry, which parsers already ignored, is removed.
-- R18 (PR 96 CI, after approval): the plan had edited `brain-api.yaml` and `canonical-commit-request.schema.json` in place. Both are pinned F0011 sources, so the `contracts` gate refused the PR. They are restored, and the same approved changes now live in `commit-api-design.yaml` and `canonical-commit-request-design.schema.json`. In step 6 the feature action applies them, updates the pins in `scripts/contracts/sources.yaml` and regenerates the bundle in one change. The gate message asks for a new identity or version when a pinned schema changes; feature G0 decides between that and an in-place pin update.
+- R18 (PR 96 CI): contract changes stay out of the installed sources during planning. The `brain-api.yaml` changes live in `commit-api-design.yaml`. `brain-api.yaml` is an input to the generated bundle; the request schema is pinned by digest.
+- R19 (CR-001 of plan-review `2026-12-28-667ff1ed`): the changed request is the new contract `canonical-commit-request-v2`, not an edit of the released one. Version 1 never changes. The operation selects the version. This replaces the earlier option of updating the version 1 pin, and nothing about it is left to G0.
+- R20 (CR-002 of the same review): an uncertain commit is settled by deliberately resending the identical request with the same key. The earlier text named a lookup that no HTTP caller could perform.
 
 ## Retrieval receipt and risks
 

@@ -1,0 +1,391 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/canonical-commit-basis-problem-v1.schema.json",
+  "title": "canonical-commit-basis-problem-v1",
+  "description": "F0018 Phase B design; not an installed runtime schema. RFC 9457 problem returned as 409 when a supplied basis differs from the current one. Issued only after every authorization check that commit submission requires; identifiers and versions only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "title",
+    "status",
+    "code",
+    "traceId",
+    "current_basis"
+  ],
+  "properties": {
+    "type": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "title": {
+      "type": "string"
+    },
+    "status": {
+      "const": 409
+    },
+    "detail": {
+      "type": "string"
+    },
+    "instance": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "code": {
+      "const": "source_basis_stale"
+    },
+    "traceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "current_basis": {
+      "$ref": "canonical-commit-basis-v1.schema.json"
+    }
+  }
+}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/problem-details.schema.json",
+  "title": "ProblemDetails",
+  "description": "RFC 9457 problem details with a stable machine `code` and a `traceId` extension member (camelCase to match the framework API contract validator; every other payload is snake_case). F0001-S0001.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "title",
+    "status",
+    "code",
+    "traceId"
+  ],
+  "properties": {
+    "type": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "title": {
+      "type": "string"
+    },
+    "status": {
+      "type": "integer",
+      "minimum": 400,
+      "maximum": 599
+    },
+    "detail": {
+      "type": "string"
+    },
+    "instance": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "traceId": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/source-authority-policy-v1.schema.json",
+  "title": "source-authority-policy-v1",
+  "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract": {
+      "const": "source-authority-policy/v1"
+    },
+    "policy_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "knowledge_base_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "predicate_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "context_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "effective": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "source_family": {
+            "type": "string",
+            "enum": [
+              "AUTHENTICATED_ISSUED_PACKAGE",
+              "SUBMISSION",
+              "BROKER_CORRESPONDENCE",
+              "POLICY_ADMINISTRATION_OBSERVATION",
+              "AUTHORIZED_DECISION_RECORD"
+            ]
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "AUTHORITATIVE",
+              "ADVISORY",
+              "REQUESTED_TERMS"
+            ]
+          }
+        },
+        "required": [
+          "rule_id",
+          "source_family",
+          "disposition"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "principal_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "approval_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "principal_id",
+        "approved_at",
+        "approval_ref"
+      ]
+    }
+  },
+  "required": [
+    "contract",
+    "policy_id",
+    "tenant_id",
+    "knowledge_base_id",
+    "version",
+    "domain",
+    "predicate_key",
+    "context_key",
+    "effective",
+    "rules",
+    "approval"
+  ]
+}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/source-attestation-v1.schema.json",
+  "title": "source-attestation-v1",
+  "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract": {
+      "const": "source-attestation/v1"
+    },
+    "attestation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "knowledge_base_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "document_version_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "source_family": {
+      "type": "string",
+      "enum": [
+        "AUTHENTICATED_ISSUED_PACKAGE",
+        "SUBMISSION",
+        "BROKER_CORRESPONDENCE",
+        "POLICY_ADMINISTRATION_OBSERVATION",
+        "AUTHORIZED_DECISION_RECORD"
+      ]
+    },
+    "context_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "actor_principal_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "attested_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approval_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "contract",
+    "attestation_id",
+    "tenant_id",
+    "knowledge_base_id",
+    "document_version_id",
+    "source_family",
+    "context_key",
+    "actor_principal_id",
+    "attested_at",
+    "approval_ref"
+  ]
+}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/semantic-commit-event-v1.schema.json",
+  "title": "semantic-commit-event-v1",
+  "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract": {
+      "const": "semantic-commit-event/v1"
+    },
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "knowledge_base_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "commit_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "CANONICAL_COMMITTED",
+        "SOURCE_POLICY_RELEASED",
+        "SOURCE_POLICY_ACTIVATED",
+        "SOURCE_POLICY_DEACTIVATED",
+        "SOURCE_ATTESTED",
+        "SOURCE_ATTESTATION_REVOKED",
+        "COMMIT_CONTEXT_BOUND",
+        "LIFECYCLE_RECORDED"
+      ]
+    },
+    "version_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "ref_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "projection_ids": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "age_source_commit": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "age_source_commit"
+      ]
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "contract",
+    "event_id",
+    "tenant_id",
+    "knowledge_base_id",
+    "commit_id",
+    "event_type",
+    "version_ids",
+    "ref_ids",
+    "projection_ids",
+    "occurred_at"
+  ]
+}

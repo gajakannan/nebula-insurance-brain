@@ -1,0 +1,32 @@
+## Telemetry: the Command Log
+
+`commands.log` is **JSON Lines** — one JSON object per non-empty line,
+append-only across the whole run:
+
+```json
+{"schema_version":1,"timestamp":"2026-05-19T14:20:00-04:00","cwd":"{NEBULA_PRODUCT_ROOT}","command":"pnpm test","exit_code":0,"artifacts":["…/artifacts/test-results/pnpm-test.log"],"redactions":[]}
+```
+
+| Field | Notes |
+|-------|-------|
+| `schema_version` | supported integer |
+| `timestamp` | ISO 8601 with timezone or `Z` |
+| `cwd` | repo-relative or `{NEBULA_PRODUCT_ROOT}` preferred; absolute paths warn unless justified in `artifact-trace.md` → `Run Environment` |
+| `command` | non-empty, sanitized |
+| `exit_code` | integer |
+| `artifacts` | paths produced; resolve where committed |
+| `redactions` | names of redacted fields/token classes |
+
+**Secret scanning is mandatory and self-contained.** The validator scans a
+per-record surface (`command` + `artifacts` strings) against named patterns
+in `agents/product-manager/scripts/secret_patterns.json` — bearer tokens,
+cookies, private keys, raw connection strings, access keys (single-line
+regex), and `env_dump` / `env_file_contents` (multi-line scanners). The
+pattern file is the maintained source of truth and is loaded at startup;
+products may extend it (name conflicts error). Public scanners like
+`detect-secrets`/`trufflehog` may inform the pattern set but are **not**
+invoked at runtime, so validation stays deterministic. Each class has a
+must-detect and must-not-detect (redaction-marker) acceptance set proven by
+fixtures.
+
+## Verdicts & Recommendations

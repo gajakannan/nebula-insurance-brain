@@ -1,0 +1,118 @@
+id: feature:F0018
+name: Canonical commit service + action authorization and policy-version audit
+path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization
+status: planned
+registry_section: Planned
+phase: v0.1B
+roadmap_section: Now
+roadmap_order: 4
+rationale: 'Now: Phase A approved 2026-12-27 with approve-phase-a and Phase B approved 2026-12-27 with approve-phase-b
+  (10 stories / 70 ACs). Q1 requires explicit authorized operator source attestation; Q2 requires a matching approved
+  source-authority policy before referred acceptance, without an ordinary-reviewer override. Approved design: coordinator
+  around the shipped temporal algorithm, durable byte-bound retry/refusal/referral, independent outbox receipts,
+  exact dependencies/lifecycle hooks and actual-role scope-ticket/bootstrap/RLS cutover. No runtime delivered.
+  Phase B amended by run 2026-12-28-1668e166, re-approved 2026-12-28 with approve-phase-b; fresh plan-review precedes feature action.'
+validation_gate: Phase A/B operator approvals recorded in plan run 2026-12-27-ac7e0cbd; final G5 refresh/publication
+  completed. Phase B rework run 2026-12-28-1668e166 re-approved 2026-12-28. Fresh plan-review READY (or explicitly accepted findings with owner/date) before feature G0; F0010
+  hint/blast receiving obligations remain.
+depends_on:
+- feature:F0002
+- feature:F0007
+- feature:F0008
+- feature:F0009
+- feature:F0010
+- feature:F0011
+governed_by:
+- adr:0002
+- adr:0028
+- adr:0041
+- adr:0050
+- adr:0038
+- adr:0042
+- adr:0043
+- adr:0052
+- adr:0086
+- adr:0062
+- adr:0077
+- adr:0078
+- adr:0083
+- adr:0044
+notes:
+- 'F0008 handoffs (remediation run 2026-11-18-bce4909b): SEC-F8-02 non-superuser application role so the ADR-0078
+  D5 triggers hold; durable per-refusal reason codes for temporal refusals (ADR-0078 D8 note).'
+- Requirement-ownership amendment 2026-11-08 - Own the ADR-0038 SourceAuthorityPolicy - versioned rules keyed by
+  tenant, domain, FactSlot predicate, business context and effective interval; evaluated at commit and recorded
+  in the audit. No applicable rule routes to review. The initial GL policy is operator-approved.
+- Requirement-ownership amendment 2026-11-08 - Phase B settles the ADR-0042 authorization envelope and the PostgreSQL
+  row-security pattern for tenant-owned tables, tested under the real application and worker roles (F0026 proves
+  isolation).
+- Requirement-ownership amendment 2026-11-08 - Carry master blueprint 88 hooks - outbox events reserve AGE projection
+  IDs (F0034 implements) and the commit records derivation dependencies for derived results. Record ADR-0043 deletion
+  and revocation events with tombstones.
+- 'Plan run 2026-12-27-ac7e0cbd: Phase A approved; proposed ADR-0086 coordinator around shipped temporal service,
+  0021 governance + 0022 ticket/bootstrap/RLS cutover, actual role inventory. No new UI/end-user role; F0065 rework
+  and F0026 qualification remain separately governed. Proposed runtime paths are only in the assembly plan, never
+  live bindings.'
+- 'Operator approve-phase-b on 2026-12-27 reaffirmed the Phase A yes answers: separately authorized source attestation
+  and a matching approved policy before referral acceptance, never ordinary-reviewer override. Architectural design
+  approval does not approve a deployed GL policy release or formally accept ADR-0086; those require their own recorded
+  runtime/approval conditions.'
+- 'Plan run 2026-12-28-1668e166 (Phase B rework after plan-review 2026-12-28-6df3cc9a NOT READY): separate policy activation, operator
+  capability provisioning and command idempotency, closed refusal/referral table, obtainable commit basis, fair cross-tenant
+  dispatch, and the neuron document worker cutover assigned to the AI Engineer. Requirements unchanged. Independent
+  Security design review precedes migration 0022.'
+affects:
+- capability:source-authority-policy
+- capability:canonical-commit-orchestration
+- capability:consumer-outbox-delivery
+- capability:exact-derivation-dependencies
+- capability:lifecycle-tombstone-recording
+- capability:runtime-row-isolation
+- capability:bitemporal-canonical-commit
+- capability:authorization-enforcement
+- entity:source-authority-release
+- entity:source-attestation
+- entity:commit-attempt
+- entity:derivation-dependency
+- entity:lifecycle-tombstone
+- entity:outbox-delivery
+uses_api_contract:
+- api:brain-api
+- api:brain-commit-events
+uses_schema:
+- schema:source-authority-policy-v1
+- schema:source-attestation-v1
+- schema:canonical-commit-basis-v1
+- schema:canonical-commit-outcome-v1
+- schema:canonical-commit-basis-problem-v1
+- schema:semantic-commit-event-v1
+- schema:derivation-dependencies-v1
+- schema:lifecycle-record-v1
+- schema:canonical-commit-request
+- schema:canonical-commit-response
+- schema:lifecycle-event-v1
+- schema:fact-answer-v1
+- schema:fact-temporal-v1
+- schema:operator-command-v1
+story_mappings:
+- id: story:F0018-S0001
+  path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0001-release-and-apply-source-authority-policy.md
+  affects:
+  - capability:source-authority-policy
+  governed_by:
+  - adr:0086
+  uses_schema:
+  - schema:source-authority-policy-v1
+  - schema:source-attestation-v1
+  - schema:canonical-commit-basis-v1
+  - schema:canonical-commit-outcome-v1
+  - schema:semantic-commit-event-v1
+  - schema:derivation-dependencies-v1
+  - schema:lifecycle-record-v1
+  - schema:canonical-commit-request
+  - schema:canonical-commit-response
+  - schema:lifecycle-event-v1
+  - schema:fact-answer-v1
+  - schema:fact-temporal-v1
+  - schema:operator-command-v1
+  uses_api_contract: []

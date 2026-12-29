@@ -4,6 +4,8 @@
 
 **Amendment, plan run `2026-12-28-1668e166`:** repairs plan-review `2026-12-28-6df3cc9a` findings ARCH-001 to ARCH-006 and ARCH-008. Amended design re-approved by operator `approve-phase-b` on 2026-12-28. The 70 Phase A ACs are unchanged.
 
+**Amendment, plan run `2026-12-28-75fa138e`:** repairs plan-review `2026-12-28-667ff1ed` findings CR-001 and CR-002: [request contract version](#request-contract-version) and [durability](#durability). Re-approved by operator `approve-phase-b` on 2026-12-28.
+
 ## Application interfaces and carriers
 
 `brain_domain/commits.py` contains frozen carriers with UUID IDs, UTC aware datetimes and tuple collections. No SQL or contracts import enters the domain. JSON Schemas give the complete serialized shapes; these service signatures define ownership.
@@ -103,7 +105,7 @@ Every policy activation is an operator decision. No migration, seed or release c
 3. Prepare the idempotency identity and canonical bytes before reservation. Reservation uses a database transaction advisory lock and unique constraint after the policy/context locks in step 4. Normalize the complete original request, slot and expected semantic basis into bounded canonical JSON bytes. Store and compare bytes plus the JCS/SHA-256 lookup digest. These attempt bytes include value/state/scope, time fields, evidence/decision refs, the idempotency key and semantic expectations; they exclude transport trace and server evaluation time. Referrals use the separate proposal fingerprint defined under [Referral identity](#referral-identity). Sort set-valued refs, preserve ordered data, and use the shipped exact decimal representation. Input schema size/length limits apply before canonicalization.
 4. Resolve the complete input slot/resource set. First lock all authority/resource revisions; next the policy-selection and source-attestation/context rows; then reserve the attempt identity; finally lock all slot IDs in deterministic order. Do not acquire an earlier-order slot after locking a later one: changed dependency closure yields retryable 409. Preserve the temporal service's slot lock/exclusion backstop.
 5. Extend AuthorizationExecution.mutate with optional `prepare_reads` (after primary allow, before mutation, same UoW), `emission_reads(result)` and a typed `refusal_sink` callback. `prepare_reads` loads/locks the prepared basis and returns the complete source/review/input closure. It does not call a nested facade. Existing callers keep defaults and their existing behavior.
-6. Check expected assertion revision, admitted kind/mood/evidence, ontology release, installed contract bundle digest, context, approved policy version and current source attestation. Review CORRECT/REJECT must retain ADR-0083 action/content/temporal binding. Source policy for a reviewed retraction uses the original attested source and exact decision; empty positive evidence never fabricates an explicit negative. A missing basis is a non-applying referral; a stale basis is a 409 `source_basis_stale` with no referral; malformed/ineligible domain data retains shipped 422 codes. Every code is classified under [Refusal taxonomy](#refusal-taxonomy).
+6. If the reserved identity already holds an accepted result for the same bytes, go to the replay path in step 10. Otherwise check expected assertion revision, admitted kind/mood/evidence, ontology release, installed contract bundle digest, context, approved policy version and current source attestation. Review CORRECT/REJECT must retain ADR-0083 action/content/temporal binding. Source policy for a reviewed retraction uses the original attested source and exact decision; empty positive evidence never fabricates an explicit negative. A missing basis is a non-applying referral; a stale basis is a 409 `source_basis_stale` with no referral; malformed/ineligible domain data retains shipped 422 codes. Every code is classified under [Refusal taxonomy](#refusal-taxonomy).
 7. Re-derive slot restrictions from the complete evidence/dependency closure and validate the accepting actor against the tightened envelope before writing. Preserve every existing restriction; new evidence adds conjunctive requirements. Never create a permissive grant. Remainder and attestation-source checks cover all returned versions, including predecessors' copied dates.
 8. For a new admitted proposal, invoke CanonicalCommitService with a prepared, transaction-local acceptance proof. Introduce a required internal `acceptance_proof` argument at this seam; only the coordinator creates it, and the SQL adapter verifies its attempt/authorization linkage before any insert. No public route, worker or import calls the low-level service directly. Package-private typing is a misuse guard, not a replacement for primary authorization/RLS. Update all existing tests/callers to the coordinator or an explicitly unit-only fake proof.
 9. Write temporal versions/remainders/change rows with the shipped algorithm; exact review link; canonical_commit ownership row; source-policy/attestation basis; optional derivation inputs; success attempt event/result; authorization/audit and versioned outbox event in one transaction. `emission_reads` verifies the final source closure; any newly inaccessible/changed basis rolls back the entire operation. Recheck expiry immediately before effect and response emission; revocation serialization retains ADR-0062 semantics.
@@ -186,7 +188,19 @@ A refusal after `CLOSED_ACCEPTED` opens a new generation, because circumstances 
 
 ### Durability
 
-Failure in the post-rollback audit/referral transaction yields sanitized 503 and no claim that a referral was recorded. A database commit uncertainty is resolved only by querying the idempotency identity under fresh authorization; never dispatch an automatic second mutation. Failed-write audit is distinct from successful mutation audit.
+Failure in the post-rollback audit/referral transaction yields sanitized 503 and no claim that a referral was recorded. Failed-write audit is distinct from successful mutation audit.
+
+**Uncertain commit.** After a 503, timeout or dropped connection, the caller may not know whether the commit landed. The caller settles it by deliberately resending the identical request with the same idempotency key under fresh authorization. No lookup endpoint exists or is needed; `read_attempt` stays an internal read for callers that already hold an attempt ID.
+
+| State of the first request | Result of the resend |
+|---|---|
+| Committed | 200 with the original commit and version IDs after current disclosure checks; no second effect |
+| Still running | Waits on the reservation lock, then follows one of the other rows |
+| Never recorded | Evaluated as a first submission |
+| Recorded without acceptance | Re-evaluated under current authority; the new outcome is appended to the attempt |
+| Access since revoked | The existing non-disclosing 404 |
+
+The coordinator resolves the attempt identity before it checks expected revisions or basis. Otherwise a commit that landed would make its own resend look stale. Nothing resends automatically: not the client library, a proxy, a job or a re-authentication flow. The caller uses a new key only after a definite answer that calls for a changed proposal, such as 409 `source_basis_stale`.
 
 ## Derivation and lifecycle hooks
 
@@ -209,9 +223,28 @@ Withdrawal is therefore never an input to read hydration or to the access evalua
 
 ## HTTP and operator boundaries
 
-The proposed API and request changes are in [commit-api-design.yaml](commit-api-design.yaml) and [canonical-commit-request-design.schema.json](canonical-commit-request-design.schema.json); the installed contracts stay unchanged until the feature action. Only the existing `POST /facts/{factSlotId}/commits` changes; no new public endpoint. Requests add optional `basis`. Responses: 201 accepted (existing response), 200 entitled matching replay (same response), 202 authorized source-policy referral (`canonical-commit-outcome/v1`), existing 400/401/404/409/422 ProblemDetails (409 adds `source_basis_stale` and `idempotency_payload_mismatch`; 422 adds `derivation_closure_refused`), 503 durable-audit/storage unavailable. Denied resources remain 404; 403 is not a new disclosure path. Existing GET fact responses and review submission shapes stay compatible. Native legacy records keep IDs/read shape; legacy write bodies without an attested current basis get a non-applying referral after cutover. No silent legacy bypass or backfill.
+The proposed API changes are in [commit-api-design.yaml](commit-api-design.yaml) and the new request contract is [canonical-commit-request-v2](../../schemas/canonical-commit-request-v2.schema.json); the installed contracts stay unchanged until the feature action. Only the existing `POST /facts/{factSlotId}/commits` changes; no new public endpoint. Requests add optional `basis`. Responses: 201 accepted (existing response), 200 entitled matching replay (same response), 202 authorized source-policy referral (`canonical-commit-outcome/v1`), existing 400/401/404/409/422 ProblemDetails (409 adds `source_basis_stale` and `idempotency_payload_mismatch`; 422 adds `derivation_closure_refused`), 503 durable-audit/storage unavailable. Denied resources remain 404; 403 is not a new disclosure path. Existing GET fact responses and review submission shapes stay compatible. Native legacy records keep IDs/read shape; legacy write bodies without an attested current basis get a non-applying referral after cutover. No silent legacy bypass or backfill.
 
 Trusted operator CLI at proposed `brain_commits.operator_cli` has the seven subcommands listed below, each requiring a local schema-validated request file, an operator OIDC token file, trace and idempotency key. It verifies the token and resolves the principal through the issuer adapter, as the shipped ontology release CLI does. JSON output contains record IDs/status only; errors use stable sanitized codes. Actor, approval attribution and owner are server-derived from VerifiedOperatorContext; file-supplied audit fields cannot impersonate the operator. Synthetic persisted-record schemas include those server-owned fields for interchange/conformance; command inputs omit them and the serializer rejects supplied attribution. Exact request envelope is `{operation, idempotency_key, payload}` (operator-command/v1; receipt uses its `$defs/receipt`) with operator-owned audit members removed from payload according to contract-inventory.yaml. No administration UI, automatic policy activation or new end-user grant.
+
+### Request contract version
+
+F0011 does not allow a released identity to accept different payloads: "changed acceptance needs a new identity and explicit version selector". The changed request is therefore a new contract.
+
+| | Version 1 | Version 2 |
+|---|---|---|
+| Identity | `canonical-commit-request.schema.json` | `canonical-commit-request-v2.schema.json` |
+| Status | Published; bytes, `$id` and digest never change | New in F0018 |
+| `basis` | Refused as an unknown property | Optional |
+| `evidence_refs` | At least one | May be empty; the service still enforces evidence by reason |
+
+- **Selector:** the operation selects the version. `commitFact` in brain-api 0.9.0 validates against version 2 only. There is no marker in the body, no inspection of the payload to choose a version and no fallback to version 1. Version 1 is reachable only through an explicit `ContractRef`, for conformance tests.
+- **Existing callers:** version 2 accepts every valid version 1 body, so no caller changes its request format. Behavior does change at cutover: a body without `basis` is authorized and then referred to review instead of being accepted.
+- **Keys used before cutover:** no attempt record exists for them and none is backfilled. A resend after cutover is evaluated as a new proposal, so operators settle uncertain commits before cutover.
+- **Bundle digest:** installing version 2 changes `contract_bundle_sha256`. A basis built against the old digest gets 409 `source_basis_stale` with the current value.
+- **Later changes:** a request that is not a superset of version 2 needs another identity and a selector visible to the caller.
+
+The exact files to change are in [contract-inventory.yaml](contract-inventory.yaml) under `request_v2_migration`.
 
 ## Operator commands and capabilities
 

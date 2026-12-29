@@ -1149,6 +1149,9 @@ features:
         table, obtainable commit basis, fair cross-tenant dispatch, and the neuron document worker cutover
         assigned to the AI Engineer. Requirements unchanged. Independent Security design review precedes
         migration 0022.'
+      - 'Plan run 2026-12-28-75fa138e (second Phase B rework after plan-review 2026-12-28-667ff1ed CONDITIONALLY
+        READY): the changed request becomes canonical-commit-request-v2 with version 1 retained unchanged,
+        and an uncertain commit is settled by resending the same request and key. Requirements unchanged.'
       - Requirement-ownership amendment 2026-11-08 - Carry master blueprint 88 hooks - outbox events reserve
         AGE projection IDs (F0034 implements) and the commit records derivation dependencies for derived
         results. Record ADR-0043 deletion and revocation events with tombstones.
@@ -1167,6 +1170,7 @@ features:
       - schema:canonical-commit-basis-v1
       - schema:canonical-commit-outcome-v1
       - schema:canonical-commit-request
+      - schema:canonical-commit-request-v2
       - schema:canonical-commit-response
       - schema:derivation-dependencies-v1
       - schema:fact-answer-v1
@@ -2522,6 +2526,7 @@ stories:
       - schema:canonical-commit-basis-v1
       - schema:canonical-commit-outcome-v1
       - schema:canonical-commit-request
+      - schema:canonical-commit-request-v2
       - schema:canonical-commit-response
       - schema:derivation-dependencies-v1
       - schema:fact-answer-v1
@@ -2546,6 +2551,7 @@ stories:
       - schema:canonical-commit-basis-v1
       - schema:canonical-commit-outcome-v1
       - schema:canonical-commit-request
+      - schema:canonical-commit-request-v2
       - schema:canonical-commit-response
       - schema:derivation-dependencies-v1
       - schema:fact-answer-v1
@@ -2570,6 +2576,7 @@ stories:
       - schema:canonical-commit-basis-v1
       - schema:canonical-commit-outcome-v1
       - schema:canonical-commit-request
+      - schema:canonical-commit-request-v2
       - schema:canonical-commit-response
       - schema:derivation-dependencies-v1
       - schema:fact-answer-v1
@@ -2594,6 +2601,7 @@ stories:
       - schema:canonical-commit-basis-v1
       - schema:canonical-commit-outcome-v1
       - schema:canonical-commit-request
+      - schema:canonical-commit-request-v2
       - schema:canonical-commit-response
       - schema:derivation-dependencies-v1
       - schema:fact-answer-v1
@@ -2618,6 +2626,7 @@ stories:
       - schema:canonical-commit-basis-v1
       - schema:canonical-commit-outcome-v1
       - schema:canonical-commit-request
+      - schema:canonical-commit-request-v2
       - schema:canonical-commit-response
       - schema:derivation-dependencies-v1
       - schema:fact-answer-v1
@@ -2640,6 +2649,7 @@ stories:
       - schema:canonical-commit-basis-v1
       - schema:canonical-commit-outcome-v1
       - schema:canonical-commit-request
+      - schema:canonical-commit-request-v2
       - schema:canonical-commit-response
       - schema:derivation-dependencies-v1
       - schema:fact-answer-v1
@@ -2662,6 +2672,7 @@ stories:
       - schema:canonical-commit-basis-v1
       - schema:canonical-commit-outcome-v1
       - schema:canonical-commit-request
+      - schema:canonical-commit-request-v2
       - schema:canonical-commit-response
       - schema:derivation-dependencies-v1
       - schema:fact-answer-v1
@@ -2684,6 +2695,7 @@ stories:
       - schema:canonical-commit-basis-v1
       - schema:canonical-commit-outcome-v1
       - schema:canonical-commit-request
+      - schema:canonical-commit-request-v2
       - schema:canonical-commit-response
       - schema:derivation-dependencies-v1
       - schema:fact-answer-v1
@@ -2706,6 +2718,7 @@ stories:
       - schema:canonical-commit-basis-v1
       - schema:canonical-commit-outcome-v1
       - schema:canonical-commit-request
+      - schema:canonical-commit-request-v2
       - schema:canonical-commit-response
       - schema:derivation-dependencies-v1
       - schema:fact-answer-v1
@@ -2730,6 +2743,7 @@ stories:
       - schema:canonical-commit-basis-v1
       - schema:canonical-commit-outcome-v1
       - schema:canonical-commit-request
+      - schema:canonical-commit-request-v2
       - schema:canonical-commit-response
       - schema:derivation-dependencies-v1
       - schema:fact-answer-v1

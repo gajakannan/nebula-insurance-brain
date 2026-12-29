@@ -1,0 +1,31 @@
+scripts/contracts/sources.yaml:18:  - path: engine/packages/brain-content/tests/test_versioned_content.py
+scripts/contracts/sources.yaml:37:  - path: engine/packages/brain-content/tests/test_versioned_content.py
+scripts/contracts/sources.yaml:50:  disposition: retain-versioned-boundary
+scripts/contracts/sources.yaml:56:  - path: engine/packages/brain-content/tests/test_versioned_content.py
+scripts/contracts/sources.yaml:78:  - path: engine/packages/brain-content/tests/test_versioned_content.py
+scripts/contracts/sources.yaml:313:  disposition: retain-versioned-boundary
+scripts/contracts/sources.yaml:362:  disposition: retain-versioned-boundary
+scripts/contracts/sources.yaml:374:    mappings select the native handler.
+scripts/contracts/sources.yaml:562:  disposition: retain-versioned-boundary
+scripts/contracts/sources.yaml:742:  version_selector: Retained immutable change-history-result/v1 for compatibility validation; the internal reader emits v2.
+planning-mds/architecture/decisions/ADR-0079-offline-schema-bundle-and-cross-language-conformance.md:65:7. **No new persistent registry or deployable.** Use immutable package artifacts
+planning-mds/architecture/decisions/ADR-0079-offline-schema-bundle-and-cross-language-conformance.md:66:   and an in-process immutable cache. No database table, migration, HTTP route,
+planning-mds/architecture/decisions/ADR-0079-offline-schema-bundle-and-cross-language-conformance.md:105:  coherent immutable package set; existing facts and evidence are untouched.
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:13:Publish a versioned, offline JSON Schema 2020-12 bundle, generated Pydantic models,
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:28:| 1 | Explicit source inventory, immutable offline bundle and wire profiles | S0001 | Source closure, keyword/profile checks, hash/identity corruption refusal |
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:31:| 4 | Content/assertion and FactSlot/temporal consumer adoption | S0005 | Per-resource mapping, integration/dev stored-version sweep before guard rollout, native differential and same-UoW guard regressions |
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:43:| engine/packages/brain-content/src/brain_content/contracts.py | Five packaged schemas plus parent-directory planning fallback | Delegate to common installed bundle, remove fallback; preserve error mapping and native decode/format behavior |
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:96:from typing import Any, Literal, Mapping
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:120:    def schema(self, ref: ContractRef) -> Mapping[str, Any]: ...
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:121:    def metadata(self, ref: ContractRef) -> Mapping[str, Any]: ...
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:138:3. Construct one immutable bundle and validator cache only after complete success.
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:175:from typing import Any, TypeVar
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:195:name mapping and configuration under scripts/contracts/. Omit timestamps and
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:245:Step 1; a missing mapping blocks that checkpoint.
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:249:`retain-versioned-boundary` for the native commit request and the manifest-read /
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:289:3. Count mapping/serialization failures, guard failures and legacy/temporal groups.
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:349:### HTTP mapping (existing routes only)
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:421:The only new carriers are immutable bundle/resource/metadata/check artifacts;
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:425:diagrams remain applicable. Cache immutable compiled validators in-process by
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:465:  Retain that versioned boundary; do not infer request shape from the wrong schema.
+planning-mds/features/archive/F0011-json-schema-contract-system/feature-assembly-plan.md:497:and ADR-0079 all have real F0011 source/mapping references.

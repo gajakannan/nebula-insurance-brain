@@ -1,0 +1,37 @@
+product-readiness.md present
+## Product Readiness
+
+Owner/reviewer: product-manager (`/root`). PR1 raw review and PR3 citation self-review complete.
+
+**Findings:** 0 critical, 0 high, 0 medium, 0 low in this lane. Architectural and buildability findings retain their owning lanes.
+
+The current PRD defines the insurance knowledge-worker value, nine bounded MVP capabilities and named future owners (PRD.md:10–48), six existing personas (personas.md:5–14), ten stories and 70 numbered ACs (PRD.md:129–142; each story `Acceptance Criteria`, lines 21–35). Each story is Not Started; no implementation completion or production qualification is asserted. The six rework operator decisions are recorded at `planning-mds/operations/evidence/runs/2026-12-28-1668e166/gate-decisions.md:31–38`; they clarify the delegated source-policy/referral/worker design and preserve the written ACs.
+
+architecture-readiness.md present
+## Architecture Readiness
+
+Owner: architect (`/root/architecture_review`). Scope: F0018 current raw planning package; NEBULA_PRODUCT_ROOT=/home/gajap/uSandbox/repos/nebula/nebula-insurance-brain; run 2026-12-28-667ff1ed. Independent read-only review; no plan, source, graph, approval or feature-evidence changes.
+
+**Architecture assessment:** the source-policy, current-authority, referral, lifecycle and row-isolation design is substantive and traceable to the 70 ACs. Two cross-lane High findings remain relevant: CR-001 (immutable F0011 contract identity/version and adoption choice) and CR-002 (non-mutating resolution of an uncertain commit by client-known identity). The Code Reviewer owns those findings and their severity; this lane does not duplicate their counts. Architecture contributes **0 additional critical, 0 additional high, 0 medium, 0 low** findings. This assessment does not independently grant READY or waive PR2.
+
+### Evidence and judgments
+
+buildability-challenge.md present
+## Buildability Challenge
+
+Owner: code-reviewer. Scope: current F0018 planning package, ten stories/70 ACs; no runtime delivery is asserted. Independent raw-artifact review, 2026-12-28. **Findings: 0 Critical, 1 High, 1 Medium, 0 Low.** All build-critical role owners are named; the remaining problems concern contract decisions and a recovery interface.
+
+### CR-001 — High — The request-contract migration still allows replacing a released immutable identity
+
+**Evidence:** `planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md:201` (R18) defers choosing a new identity/version versus an in-place pin update to feature G0. The proposed request retains the released `$id` at `canonical-commit-request-design.schema.json:3`, while adding `basis` at line 90 and changing the evidence minimum at line 49. `contract-inventory.yaml:117` identifies the published existing request as the target. The carry-in explicitly forbids two different contents sharing a released identity: `planning-mds/features/archive/F0011-json-schema-contract-system/F0011-S0001-resolve-versioned-offline-contracts.md:26` (AC1) and `:27` (AC2). `scripts/contracts/sources.yaml:307` binds this exact identity to version 1 and its released digest; `scripts/contracts/generate.py:315`–`:323` rejects changed source bytes and conflicting identities.
+
+### CR-002 — Medium — The HTTP uncertainty instruction names an unavailable non-mutating lookup
+
+**Evidence:** `commit-design.md:189` requires settling database commit uncertainty by querying the idempotency identity under fresh authorization and forbids automatic second mutation. `commit-api-design.yaml:112`–`:116` gives HTTP callers the same instruction for 503/storage uncertainty. However, the only read carrier is `CanonicalCommitCoordinator.read_attempt(principal, attempt_id)` at `commit-design.md:39`; it requires a server-generated attempt ID that a disconnected caller need not have. `CommitIdentity` at `:13`–`:18` is client-reconstructable, but appears only on the reservation/write port (`:69`), not a read lookup. `commit-design.md:212` explicitly limits transport to the existing commit POST and adds no public read endpoint, and the seven operator commands (`:220`–`:230`) contain no read/reconciliation command.
+
+**Consequence and limit:** After a connection loss or 503 without a receipt, an HTTP caller cannot perform the specifically documented non-mutating query. However, `commit-design.md:110` already specifies an explicit matching POST retry that returns the original identifiers after fresh disclosure checks, and S0005 AC2/AC3 expressly require safe retry/replay. This finding does **not** claim retries are unsafe or absent, and it does not block the acceptance criteria: an intentionally repeated authorized POST can settle a completed attempt. The narrower gap is that the public error instruction directs the caller to a different, unavailable operation. It is Medium because the explicit safe retry path already exists in the plan; no build-critical recovery behavior is being downgraded.
+
+**Repair owner:** Architect. Reconcile the instruction with the supported transport: document a deliberate same-key POST retry under fresh authorization, distinguishing it from prohibited automatic replay, or define the non-mutating lookup and its accessible caller/identity contract if that operation is intended. Include the dropped-response case in the planned retry proof. No new public endpoint is demanded by this finding.
+
+### Buildability assessment and AC coverage
+
