@@ -22,6 +22,7 @@ See `lifecycle-gates.log` and `gate-state.json`.
 
 - 2026-12-29: the operator accepted ADR-0086. `pm-closeout.md`, `kg-reconciliation.md` and the G7 and G8 rows were written before that and still say Proposed.
 - 2026-12-29: the operator asked for a commit and a push to a feature branch. The gate records were written on the uncommitted working tree.
+- 2026-12-29: the first CI run on the branch (`52586946386`, commit `235b7a9`) failed the `brain_domain` package coverage gate at 78.1%; the limit is 80%. The run had measured changed-line coverage over all suites, not the per-package gates of CI. Unit tests in `engine/packages/brain-domain/tests/test_commits.py` bring it to 89.0%. No product code changed.
 
 ## Open Follow-ups
 

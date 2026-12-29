@@ -1,7 +1,7 @@
 version: 0
-generated_at: '2026-12-29T18:32:53+00:00'
+generated_at: '2026-12-29T18:41:21+00:00'
 summary:
-  total_symbols: 9665
+  total_symbols: 9679
   extraction_contract_version: 1
   extraction_status: complete
   file_hashes:
@@ -92,6 +92,7 @@ summary:
     engine/packages/brain-persistence/src/brain_persistence/commits.py: a5a56f405b67e28fa3be6b8a12b75d0f5f8a2660eca34b46464e63e77c64809f
     engine/benchmarks/f0018_commit_measurements.py: ab58a8a7c388f22bdf7864bc80f119bbe73f104a8b58d2005b7bd9137574b84f
     engine/packages/brain-commits/tests/test_coordinator.py: e4ff726656ea5d0783a7d2336f19dc848ff21f276bea25111463a7405aa60628
+    engine/packages/brain-domain/tests/test_commits.py: d92d8912893bb67d75b5eb1847ca4991b38f6aea3deac2376156898c2aeb99ba
     engine/packages/brain-testing/src/brain_testing/commits.py: 5ea0684e18fdbe61ce176d4d5d7c4f3ba8eec80c610d2fc98dfcfa97fe958a93
     engine/tests/fixtures/commits/__init__.py: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
     engine/tests/fixtures/commits/harness.py: 72fbbed0f2adfd23b4948772a42221a7c70e79d1edba3b5d31088b6b08442949
@@ -492,13 +493,13 @@ summary:
     experience/playwright.config.ts: d90df713329022706d5e26a832b4c3df7fb508cb5fd484170e4620778ada4e17
   by_language:
     python:
-      files: 438
-      parsed: 0
-      cached: 438
+      files: 439
+      parsed: 439
+      cached: 0
     typescript:
       files: 47
-      parsed: 0
-      cached: 47
+      parsed: 47
+      cached: 0
   disambiguated_ids: 26
   compilation_roots_by_language:
     python:
@@ -19706,6 +19707,9 @@ symbols:
   end_line: 316
   callers:
   - symbol:capability-canonical-commit-orchestration:canonical-commit-coordinator.accept
+  - symbol:capability-canonical-commit-orchestration:test-commits.test-a-basis-matches-without-regard-to-the-order-of-its-sets
+  - symbol:capability-canonical-commit-orchestration:test-commits.test-a-submitted-derivation-does-not-change-the-comparison
+  - symbol:capability-canonical-commit-orchestration:test-commits.test-any-changed-member-makes-the-basis-stale
   callees: []
 - id: symbol:capability-canonical-commit-orchestration:commit-governance.activate
   node: capability:canonical-commit-orchestration
@@ -20987,6 +20991,7 @@ symbols:
   end_line: 274
   callers:
   - symbol:capability-canonical-commit-orchestration:sql-alchemy-commit-store.cited
+  - symbol:capability-canonical-commit-orchestration:test-commits.test-any-changed-member-makes-the-basis-stale
   - symbol:capability-canonical-commit-orchestration:test-coordinator.basis
   - symbol:capability-canonical-commit-orchestration:test-coordinator.test-the-basis-is-part-of-the-request-but-not-of-the-proposal
   callees: []
@@ -21102,6 +21107,8 @@ symbols:
   - symbol:capability-canonical-commit-orchestration:canonical-commit-coordinator.accept
   - symbol:capability-canonical-commit-orchestration:canonical-commit-coordinator.unsourced
   - symbol:capability-canonical-commit-orchestration:coordinator.bytes
+  - symbol:capability-canonical-commit-orchestration:test-commits.test-a-refusal-carries-its-code-and-class-only
+  - symbol:capability-canonical-commit-orchestration:test-commits.test-an-unclassified-code-cannot-be-raised
   callees: []
 - id: symbol:capability-canonical-commit-orchestration:commits.current-attestations
   node: capability:canonical-commit-orchestration
@@ -21130,6 +21137,7 @@ symbols:
   language: python
   end_line: 291
   callers:
+  - symbol:capability-canonical-commit-orchestration:test-commits.test-a-submitted-derivation-does-not-change-the-comparison
   - symbol:capability-canonical-commit-orchestration:test-coordinator.closure
   - symbol:capability-canonical-commit-orchestration:test-coordinator.test-the-basis-document-follows-its-contract
   callees: []
@@ -21173,6 +21181,7 @@ symbols:
   callers:
   - symbol:capability-canonical-commit-orchestration:canonical-commit-coordinator.interval
   - symbol:capability-canonical-commit-orchestration:commits.release-from-row
+  - symbol:capability-canonical-commit-orchestration:test-commits.interval
   callees: []
 - id: symbol:capability-canonical-commit-orchestration:commits.insert-lifecycle
   node: capability:canonical-commit-orchestration
@@ -21265,7 +21274,8 @@ symbols:
   visibility: public
   language: python
   end_line: 193
-  callers: []
+  callers:
+  - symbol:capability-canonical-commit-orchestration:test-commits.test-an-operator-refusal-shows-its-code-only
   callees: []
 - id: symbol:capability-canonical-commit-orchestration:commits.policy-version-ref
   node: capability:canonical-commit-orchestration
@@ -21279,6 +21289,7 @@ symbols:
   end_line: 202
   callers:
   - symbol:capability-canonical-commit-orchestration:commits.release-from-row
+  - symbol:capability-canonical-commit-orchestration:test-commits.test-any-changed-member-makes-the-basis-stale
   - symbol:capability-canonical-commit-orchestration:test-coordinator.basis
   callees: []
 - id: symbol:capability-canonical-commit-orchestration:commits.proposal
@@ -21988,7 +21999,8 @@ symbols:
   language: python
   container: EffectiveInterval
   end_line: 215
-  callers: []
+  callers:
+  - symbol:capability-canonical-commit-orchestration:test-commits.test-a-policy-covers-only-the-complete-proposed-interval
   callees: []
 - id: symbol:capability-canonical-commit-orchestration:effective-interval.overlaps
   node: capability:canonical-commit-orchestration
@@ -22001,7 +22013,8 @@ symbols:
   language: python
   container: EffectiveInterval
   end_line: 220
-  callers: []
+  callers:
+  - symbol:capability-canonical-commit-orchestration:test-commits.test-overlap-is-half-open-and-symmetric
   callees: []
 - id: symbol:capability-canonical-commit-orchestration:f0018-commit-measurements.main
   node: capability:canonical-commit-orchestration
@@ -23671,6 +23684,210 @@ symbols:
   language: python
   container: _Submission
   end_line: 240
+  callers: []
+  callees: []
+- id: symbol:capability-canonical-commit-orchestration:test-commits.day
+  node: capability:canonical-commit-orchestration
+  kind: function
+  name: day
+  file: engine/packages/brain-domain/tests/test_commits.py
+  line: 44
+  signature: 'def day(number: int)'
+  visibility: public
+  language: python
+  end_line: 45
+  is_test: true
+  callers:
+  - symbol:capability-canonical-commit-orchestration:test-commits.interval
+  callees: []
+- id: symbol:capability-canonical-commit-orchestration:test-commits.interval
+  node: capability:canonical-commit-orchestration
+  kind: function
+  name: interval
+  file: engine/packages/brain-domain/tests/test_commits.py
+  line: 48
+  signature: 'def interval(start: int | None, end: int | None)'
+  visibility: public
+  language: python
+  end_line: 51
+  is_test: true
+  callers:
+  - symbol:capability-canonical-commit-orchestration:test-commits.test-a-policy-covers-only-the-complete-proposed-interval
+  - symbol:capability-canonical-commit-orchestration:test-commits.test-overlap-is-half-open-and-symmetric
+  callees:
+  - symbol:capability-canonical-commit-orchestration:commits.effective-interval
+  - symbol:capability-canonical-commit-orchestration:test-commits.day
+- id: symbol:capability-canonical-commit-orchestration:test-commits.test-a-basis-matches-without-regard-to-the-order-of-its-sets
+  node: capability:canonical-commit-orchestration
+  kind: function
+  name: test_a_basis_matches_without_regard_to_the_order_of_its_sets
+  file: engine/packages/brain-domain/tests/test_commits.py
+  line: 173
+  signature: def test_a_basis_matches_without_regard_to_the_order_of_its_sets()
+  visibility: public
+  language: python
+  end_line: 176
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-canonical-commit-orchestration:commit-basis.matches
+- id: symbol:capability-canonical-commit-orchestration:test-commits.test-a-policy-covers-only-the-complete-proposed-interval
+  node: capability:canonical-commit-orchestration
+  kind: function
+  name: test_a_policy_covers_only_the_complete_proposed_interval
+  file: engine/packages/brain-domain/tests/test_commits.py
+  line: 136
+  signature: 'def test_a_policy_covers_only_the_complete_proposed_interval(policy:
+    tuple[int | None, int | None], proposed: tuple[int | None, int | None], covers:
+    bool)'
+  visibility: public
+  language: python
+  end_line: 140
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-canonical-commit-orchestration:effective-interval.covers
+  - symbol:capability-canonical-commit-orchestration:test-commits.interval
+- id: symbol:capability-canonical-commit-orchestration:test-commits.test-a-refusal-carries-its-code-and-class-only
+  node: capability:canonical-commit-orchestration
+  kind: function
+  name: test_a_refusal_carries_its_code_and_class_only
+  file: engine/packages/brain-domain/tests/test_commits.py
+  line: 96
+  signature: 'def test_a_refusal_carries_its_code_and_class_only(reason: CommitReason,
+    status: int)'
+  visibility: public
+  language: python
+  end_line: 103
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-canonical-commit-orchestration:commits.commit-refused
+- id: symbol:capability-canonical-commit-orchestration:test-commits.test-a-source-authority-referral-is-accepted-for-review-and-no-refusal-is-a-success
+  node: capability:canonical-commit-orchestration
+  kind: function
+  name: test_a_source_authority_referral_is_accepted_for_review_and_no_refusal_is_a_success
+  file: engine/packages/brain-domain/tests/test_commits.py
+  line: 77
+  signature: def test_a_source_authority_referral_is_accepted_for_review_and_no_refusal_is_a_success()
+  visibility: public
+  language: python
+  end_line: 81
+  is_test: true
+  callers: []
+  callees: []
+- id: symbol:capability-canonical-commit-orchestration:test-commits.test-a-submitted-derivation-does-not-change-the-comparison
+  node: capability:canonical-commit-orchestration
+  kind: function
+  name: test_a_submitted_derivation_does_not_change_the_comparison
+  file: engine/packages/brain-domain/tests/test_commits.py
+  line: 179
+  signature: def test_a_submitted_derivation_does_not_change_the_comparison()
+  visibility: public
+  language: python
+  end_line: 181
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-canonical-commit-orchestration:commit-basis.matches
+  - symbol:capability-canonical-commit-orchestration:commits.derivation-dependencies
+- id: symbol:capability-canonical-commit-orchestration:test-commits.test-an-operator-refusal-shows-its-code-only
+  node: capability:canonical-commit-orchestration
+  kind: function
+  name: test_an_operator_refusal_shows_its_code_only
+  file: engine/packages/brain-domain/tests/test_commits.py
+  line: 111
+  signature: def test_an_operator_refusal_shows_its_code_only()
+  visibility: public
+  language: python
+  end_line: 113
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-canonical-commit-orchestration:commits.operator-refused
+- id: symbol:capability-canonical-commit-orchestration:test-commits.test-an-unclassified-code-cannot-be-raised
+  node: capability:canonical-commit-orchestration
+  kind: function
+  name: test_an_unclassified_code_cannot_be_raised
+  file: engine/packages/brain-domain/tests/test_commits.py
+  line: 106
+  signature: def test_an_unclassified_code_cannot_be_raised()
+  visibility: public
+  language: python
+  end_line: 108
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-canonical-commit-orchestration:commits.commit-refused
+- id: symbol:capability-canonical-commit-orchestration:test-commits.test-any-changed-member-makes-the-basis-stale
+  node: capability:canonical-commit-orchestration
+  kind: function
+  name: test_any_changed_member_makes_the_basis_stale
+  file: engine/packages/brain-domain/tests/test_commits.py
+  line: 197
+  signature: 'def test_any_changed_member_makes_the_basis_stale(current: CommitBasis)'
+  visibility: public
+  language: python
+  end_line: 198
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-canonical-commit-orchestration:commit-basis.matches
+  - symbol:capability-canonical-commit-orchestration:commits.assertion-revision
+  - symbol:capability-canonical-commit-orchestration:commits.policy-version-ref
+- id: symbol:capability-canonical-commit-orchestration:test-commits.test-closing-events-are-the-three-closed-types
+  node: capability:canonical-commit-orchestration
+  kind: function
+  name: test_closing_events_are_the_three_closed_types
+  file: engine/packages/brain-domain/tests/test_commits.py
+  line: 116
+  signature: def test_closing_events_are_the_three_closed_types()
+  visibility: public
+  language: python
+  end_line: 119
+  is_test: true
+  callers: []
+  callees: []
+- id: symbol:capability-canonical-commit-orchestration:test-commits.test-only-source-authority-and-adjudicable-temporal-codes-refer
+  node: capability:canonical-commit-orchestration
+  kind: function
+  name: test_only_source_authority_and_adjudicable_temporal_codes_refer
+  file: engine/packages/brain-domain/tests/test_commits.py
+  line: 63
+  signature: def test_only_source_authority_and_adjudicable_temporal_codes_refer()
+  visibility: public
+  language: python
+  end_line: 74
+  is_test: true
+  callers: []
+  callees: []
+- id: symbol:capability-canonical-commit-orchestration:test-commits.test-overlap-is-half-open-and-symmetric
+  node: capability:canonical-commit-orchestration
+  kind: function
+  name: test_overlap_is_half_open_and_symmetric
+  file: engine/packages/brain-domain/tests/test_commits.py
+  line: 154
+  signature: 'def test_overlap_is_half_open_and_symmetric(left: tuple[int | None,
+    int | None], right: tuple[int | None, int | None], overlaps: bool)'
+  visibility: public
+  language: python
+  end_line: 159
+  is_test: true
+  callers: []
+  callees:
+  - symbol:capability-canonical-commit-orchestration:effective-interval.overlaps
+  - symbol:capability-canonical-commit-orchestration:test-commits.interval
+- id: symbol:capability-canonical-commit-orchestration:test-commits.test-refusal-taxonomy
+  node: capability:canonical-commit-orchestration
+  kind: function
+  name: test_refusal_taxonomy
+  file: engine/packages/brain-domain/tests/test_commits.py
+  line: 54
+  signature: def test_refusal_taxonomy()
+  visibility: public
+  language: python
+  end_line: 60
+  is_test: true
   callers: []
   callees: []
 - id: symbol:capability-canonical-commit-orchestration:test-coordinator.basis
