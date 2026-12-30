@@ -32,7 +32,7 @@ from brain_extraction.profiles import load_profile
 from brain_extraction.vllm_graph_client import VllmGraphClient
 from brain_ingestion.document_worker import DocumentTask, DocumentWorker
 from brain_interpretation.parsed_content import ParseResult
-from brain_jobs.queue import DocumentJobQueue, JobLease, jobs, metadata, outbox
+from brain_jobs.queue import DocumentJobQueue, JobLease, jobs, leases, metadata, outbox
 from brain_persistence.base import Base, sqlite_test_tables
 from brain_persistence.models import (
     Assertion,
@@ -52,7 +52,7 @@ from brain_worker.document_delivery import (
 from docling_core.types.doc import DocItemLabel, DoclingDocument
 from docling_core.types.doc.base import BoundingBox, CoordOrigin, Size
 from docling_core.types.doc.document import ProvenanceItem
-from sqlalchemy import create_engine, event, func, select
+from sqlalchemy import create_engine, event, func, select, update
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.orm import Session
 
@@ -128,7 +128,8 @@ def components(
             return result
 
     store.verified = CrashingVerifiedStore(store.objects)
-    queue = CrashingQueue(engine, lease_seconds=2)
+    # Long enough that a slow machine cannot lose the lease before the injected crash.
+    queue = CrashingQueue(engine, lease_seconds=60)
     policy = ROOT / "planning-mds/security/policies"
     authorization = DocumentJobAuthorization(engine, policy / "model.conf", policy / "policy.csv")
 
@@ -272,6 +273,10 @@ def test_process_recovery_delivers_one_reviewed_assertion(
             assert conn.scalar(select(func.count()).select_from(Assertion)) == 0
             assert conn.scalar(select(func.count()).select_from(SemanticInterpretationRun)) == 0
             assert conn.scalar(select(outbox.c.delivered_at)) is None
+    # The crashed process can no longer renew its lease: expire it instead of waiting.
+    with engine.begin() as conn:
+        conn.execute(update(jobs).values(leased_until=0))
+        conn.execute(update(leases).values(leased_until=0))
     deadline = time.monotonic() + 15
     while time.monotonic() < deadline:
         worker.run_one()

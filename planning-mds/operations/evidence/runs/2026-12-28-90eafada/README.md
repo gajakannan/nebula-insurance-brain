@@ -23,6 +23,7 @@ See `lifecycle-gates.log` and `gate-state.json`.
 - 2026-12-29: the operator accepted ADR-0086. `pm-closeout.md`, `kg-reconciliation.md` and the G7 and G8 rows were written before that and still say Proposed.
 - 2026-12-29: the operator asked for a commit and a push to a feature branch. The gate records were written on the uncommitted working tree.
 - 2026-12-29: the first CI run on the branch (`52586946386`, commit `235b7a9`) failed the `brain_domain` package coverage gate at 78.1%; the limit is 80%. The run had measured changed-line coverage over all suites, not the per-package gates of CI. Unit tests in `engine/packages/brain-domain/tests/test_commits.py` bring it to 89.0%. No product code changed.
+- 2026-12-29: the second CI run (`52592602382`, commit `ef54e8c`) failed two SQLite cases of `neuron/tests/integration/test_document_process_recovery.py` and passed when that job was run again. The test gave its worker a 2-second lease, which a slow machine can lose before the injected crash; the same test had failed in CI before F0018. The lease is now 60 seconds and the test expires the crashed worker's lease itself. All five crash points pass under the CPU load that failed the old test, and on PostgreSQL. No product code changed.
 
 ## Open Follow-ups
 
