@@ -57,3 +57,10 @@ The PRD, STATUS, GETTING-STARTED, and story files are authored by the `plan` act
 - Broker branches and offices are organizations under a parent organization; resolve them as their own identities, never by matching the parent's name.
 - Ownership and account parentage never merge identities. A joint venture remains its own organization and account.
 - An account merge keeps every policy with exactly one owning account and carries broker-of-record and contact history across.
+
+## Operator scope decision (2026-12-30)
+
+- This feature supplies the identity decision for the F0022 review-to-commit step.
+- Only an exact identifier match proceeds automatically. A missing or ambiguous match goes to a person, who also confirms any new entity.
+
+Source: [roadmap review, operator decisions](../../architecture/roadmap-review-2026-12-30.md). The feature status is unchanged.

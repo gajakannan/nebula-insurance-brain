@@ -1,0 +1,32 @@
+id: feature:F0070
+name: Role-derived access and decision rights
+path: planning-mds/features/F0070-role-derived-access
+status: planned
+registry_section: Planned
+coverage_excluded:
+  reason: Reserved by the 2026-12-30 operator decision; requirements only. No PRD, stories, approved Phase B or
+    implementation; the plan action removes this exclusion at Phase B.
+phase: v0.2A
+roadmap_section: Later
+roadmap_order: 17.5
+rationale: The tracked F0002-successor amendment that proposed ADR-0070 section 5 requires. Confirmed role assignments
+  decide what external people can reach and what carrier staff can decide. Split from F0023 on 2026-12-30, so v0.1
+  Entity 360 ships for internal users under existing grants.
+validation_gate: Phase A and Phase B approved with a Security review of the authoritative-source rule; ADR-0062 amended or
+  superseded through its own approval; EX-PC-018 and EX-PC-019 proved, including the forbidden rows. Required before any
+  external viewer is admitted. Phase placement is provisional until Phase A.
+depends_on:
+- feature:F0002
+- id: feature:F0017
+  provenance: inferred
+  confidence: 0.7
+- id: feature:F0018
+  provenance: inferred
+  confidence: 0.7
+governed_by:
+- adr:0042
+- adr:0053
+- adr:0062
+- adr:0070
+notes:
+- The CRM access steps 8 and 9 in planning-mds/architecture/account-model-cross-repo-plan.md wait for this amendment.

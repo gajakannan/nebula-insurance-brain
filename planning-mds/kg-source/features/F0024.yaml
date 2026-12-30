@@ -8,6 +8,7 @@ affects:
 - entity:assessment-record
 - entity:guideline-rule-version
 notes:
+- Operator decision 2026-12-30 - Receives the real-model reproduction criterion from F0065 S0006 when the F0065 rework is approved.
 - Planning-only bindings from the ontology prerequisite amendment; status remains planned. PRD, stories,
   assembly plan and Phase A/B approvals remain pending. Dependency evidence audit pending at formal plan.
 - The GL slice consumes F0013 and F0065. The first stored assessment needs exact release, rule, fact-version and evidence lineage; propagation tooling is separately phased.
@@ -20,7 +21,12 @@ roadmap_section: Later
 roadmap_order: 7
 rationale: The GL vertical slice proves actual model interpretation through evidence review and canonical
   acceptance to the bounded F0065 guideline assessment, with exact rule/fact/evidence lineage and explicit
-  time context (sections 86, 124). The integrated slice exercises the direct-baseline extraction pipeline.
+  time context (sections 86, 124). The integrated slice exercises the direct-baseline extraction pipeline
+  over the F0015 field-to-predicate mapping and proves it with real GL money.
+validation_gate: Phase B proves the F0015 mapping (predicate keys, limit basis, typed answers) against the ADR-0086
+  source-support contract. Actual model interpretation through review and canonical acceptance
+  must pass without weakening source-support checks; F0065 completion ownership must first be resolved by its
+  separate plan rework.
 depends_on:
 - feature:F0013
 - feature:F0065

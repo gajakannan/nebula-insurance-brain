@@ -139,7 +139,7 @@ The operator aligns both repositories separately, following the [cross-repositor
 - **Downstream features:**
   - F0012 adds these classes and properties to the foundation module;
   - F0017 resolves account and organization identity separately;
-  - F0023 roots Entity 360 on one account with a hierarchy roll-up.
+  - F0023 roots Entity 360 on one account; F0044 adds the hierarchy roll-up and ownership views (operator decision 2026-12-30).
 - **Authorization.** F0002 is archived, so the role-based reach and decision rights in section 5 need an F0002-successor scope amendment; nothing here changes delivered behavior.
 - **Data model.** The proposed records are listed in [data-model.md](../data-model.md#proposed-party-account-and-role-records-adr-0070).
 
@@ -150,7 +150,7 @@ Before acceptance:
 1. F0012 Phase B authors these classes and properties with `temporal_kind`, definitions and regression cases (ADR-0063, ADR-0064).
 2. The Cedar Bridge cases EX-PC-001, EX-PC-011 and EX-PC-015 to EX-PC-021 pass the `semantic_examples` and `semantic_rdf` gates, with exact expected rows and forbidden rows for every query, plus regression tests for missing/expired insured roles and closed-account replacement at explicit valid/known coordinates.
 3. F0017 states how account identity and organization identity resolve and merge.
-4. The role-based reach and decision rights in section 5 (cases EX-PC-018 and EX-PC-019) are accepted in an F0002-successor scope amendment, or replaced there, with security review of the authoritative-source rule. That amendment needs a tracked feature identifier and dependencies. Its acceptance criteria bind confirmation to the exact role version and cover expiry, historical reads, renewal terms, and evidence that spans accounts.
+4. The role-based reach and decision rights in section 5 (cases EX-PC-018 and EX-PC-019) are accepted in an F0002-successor scope amendment, or replaced there, with security review of the authoritative-source rule. That amendment needs a tracked feature identifier and dependencies (reserved as F0070 on 2026-12-30). Its acceptance criteria bind confirmation to the exact role version and cover expiry, historical reads, renewal terms, and evidence that spans accounts.
 
 ## F0012 evidence (feature run 2026-11-26-54387a08)
 

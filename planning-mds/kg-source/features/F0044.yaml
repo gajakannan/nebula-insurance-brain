@@ -10,7 +10,8 @@ phase: v0.2A
 roadmap_section: Later
 roadmap_order: 18
 rationale: Entity 360 grows to relationships, conflicts, decisions, learned insights, and conversation with valid-as-of
-  and known-as-of controls (section 70).
+  and known-as-of controls (section 70). Also owns the account hierarchy roll-up and ownership-interest views moved from
+  F0023 on 2026-12-30.
 depends_on:
 - feature:F0001
 - id: feature:F0023
@@ -18,3 +19,6 @@ depends_on:
   confidence: 0.7
 governed_by:
 - adr:0036
+- adr:0070
+notes:
+- Hierarchy and ownership views need a producer for parent-account and ownership facts; no v0.1 extraction supplies them. Showing them to external viewers waits for F0070.

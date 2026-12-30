@@ -194,6 +194,10 @@ coverage:
       reason: Reserved by the 2026-11-08 blueprint requirement-ownership amendment; requirements only.
         No PRD, stories, approved Phase B or implementation; the plan action removes this exclusion at
         Phase B.
+    - id: feature:F0070
+      path: planning-mds/features/F0070-role-derived-access
+      reason: Reserved by the 2026-12-30 operator decision; requirements only. No PRD, stories, approved
+        Phase B or implementation; the plan action removes this exclusion at Phase B.
 features:
   - status: archived-done
     id: feature:F0001
@@ -1078,6 +1082,8 @@ features:
       - adr:0065
       - adr:0074
     notes:
+      - Operator decision 2026-12-30 - F0015 owns the extraction-field-to-predicate mapping that F0018
+        had handed to F0024. F0016 emits it on assertions; F0024 keeps the integrated real-model proof.
       - Planning-only bindings from the ontology prerequisite amendment; status remains planned. PRD,
         stories, assembly plan and Phase A/B approvals remain pending. Dependency evidence audit pending
         at formal plan.
@@ -1251,6 +1257,8 @@ features:
       - adr:0045
       - adr:0056
     notes:
+      - Operator decision 2026-12-30 - Receives the real-model reproduction criterion from F0065 S0006
+        when the F0065 rework is approved.
       - Planning-only bindings from the ontology prerequisite amendment; status remains planned. PRD,
         stories, assembly plan and Phase A/B approvals remain pending. Dependency evidence audit pending
         at formal plan.
@@ -1380,6 +1388,8 @@ features:
         reads.
       - Ontology bound at plan run 2026-09-07-38aed4ad (G4, PHASE=A+B, FEATURE_MODE=existing). Planning
         bindings only; no runtime exists and no story has started.
+      - Operator decisions 2026-12-30 for the pending plan rework (H1-H3) are in the feature README. The
+        approved PRD, stories and assessment contract are unchanged until that rework run.
       - Plan approved (A+B) 2026-10-29 in plan run 2026-10-28-5f9c6d6f (legacy run 2026-09-07-38aed4ad
         retired). G1 (operator) - the answer basis is bound to ADR-0071; coarse valid time per ADR-0064
         yields UNKNOWN (valid_time_imprecise); the guideline stays fictional for v0.1, and real authority

@@ -9,10 +9,13 @@ coverage_excluded:
 phase: v0.1B
 roadmap_section: Next
 roadmap_order: 2
-rationale: 'Next (2026-12-29 roadmap review): waits only for F0020, and hosts the F0065 assessment panel. Minimal
-  Entity 360 exposes current and historical facts with evidence pointers for the acceptance question (section 70).'
+rationale: 'Next (2026-12-30 review): F0020 is its only open declared feature dependency; it hosts the F0065
+  assessment panel. Minimal Entity 360 exposes current and historical facts with evidence pointers for the
+  acceptance question (section 70), for internal users under
+  existing grants. Operator decision 2026-12-30: role-derived access is F0070; account hierarchy and ownership views are F0044.'
 validation_gate: 'F0020 complete (F0021 is archived); plan action Phase A and Phase B approved, then plan-review READY
-  (or High findings accepted with owner and date), before the feature action.'
+  (or High findings accepted with owner and date), before the feature action. Phase B binds the identity/name
+  contract with F0017. Access uses the existing current grants only; no external viewer is supported before F0070.'
 depends_on:
 - feature:F0020
 - feature:F0021
@@ -23,6 +26,6 @@ governed_by:
 - adr:0039
 - adr:0053
 notes:
-- Proposed ADR-0070 roots Account 360 on one account (one organization) with a hierarchy roll-up of owned policies, policies it is named on, and ownership interests outside the roll-up. External viewers see only their own accounts.
+- Operator decision 2026-12-30 - v0.1 shows one entity's facts, history and evidence to internal users under existing grants. Account hierarchy roll-up and ownership interests (proposed ADR-0070) move to F0044; role-derived access moves to F0070.
 - Requirement-ownership amendment 2026-11-08 - Display ADR-0039 information states and an incomplete-package
   notice (the missing exclusion endorsement case is ADR-0039 formal acceptance).

@@ -10,6 +10,7 @@ affects:
 - glossary_term:ontology-projection-mapping
 - capability:ontology-release-compatibility
 notes:
+- Operator decision 2026-12-30 - F0015 owns the extraction-field-to-predicate mapping that F0018 had handed to F0024. F0016 emits it on assertions; F0024 keeps the integrated real-model proof.
 - The commercial P&C example shows module composition and separate GL/property consumer completeness. It does not introduce ontology into OPEN prompts or commit additional LOB runtime delivery.
 - Planning-only bindings from the ontology prerequisite amendment; status remains planned. PRD, stories,
   assembly plan and Phase A/B approvals remain pending. Dependency evidence audit pending at formal plan.
@@ -29,7 +30,11 @@ rationale: 'Now (2026-12-29 roadmap review): all six dependencies are archived, 
   Also closes CR-F14-01 (fence or retire the harness-only `enqueue_extraction` path).'
 validation_gate: 'Dependencies met (F0014 on 2026-12-19). Plan action Phase A and Phase B approved, then plan-review
   READY (or High findings accepted with owner and date), before the feature action. Phase B settles the ADR-0045
-  release contract for compiled profiles.'
+  release contract for compiled profiles. Phase A also carries the operator decision of 2026-12-30: the
+  compiled profile owns the released mapping from extraction field to predicate key, limit basis and typed answer.
+  The v0.1 field list for GL
+  declarations, endorsements and forms schedules is decided in the README; today only gl-declarations is bound, to two
+  limit fields. Phase B settles how named insured and carrier map, because the ontology models them as roles.'
 depends_on:
 - feature:F0014
 - feature:F0005

@@ -362,6 +362,7 @@ The runtime epic inventory is the master blueprint section 95 roadmap (original 
 - [F0038 — Chat with Document](features/F0038-chat-with-document/README.md) - Planned
 - [F0039 — Chat with Entity](features/F0039-chat-with-entity/README.md) - Planned
 - [F0040 — Conversation Graph](features/F0040-conversation-graph/README.md) - Planned
+- [F0070 — Role-derived access and decision rights](features/F0070-role-derived-access/README.md) - Planned (added 2026-12-30)
 - [F0044 — Expanded Entity 360](features/F0044-expanded-entity-360/README.md) - Planned
 - [F0045 — Cytoscape Graph Explorer](features/F0045-cytoscape-graph-explorer/README.md) - Planned
 - [F0046 — Semantic API](features/F0046-semantic-api/README.md) - Planned
@@ -487,7 +488,7 @@ Fold these into the already scheduled targeted rework for plan-review H1–H3 (w
 - each insured organization has its own account, with at most one designated parent account; ownership between organizations is a separate relationship with any number of percentage owners (F0012);
 - a policy belongs to exactly one account, normally the first named insured's; other named insureds stay roles on the term, and a program's master and local policies link to the program, which belongs to the parent account (F0012, F0023);
 - brokers are organizations with hierarchy, locations and people; each account has a dated broker of record and broker contacts, and a policy term can name a different placement broker;
-- external people reach only what their authoritative roles name: an account and its own policies, or a single policy, never the parent's, a sibling's or the account behind a policy; carrier staff can see the tenant but act only where they hold the role. This needs an F0002-successor scope amendment to ADR-0062;
+- external people reach only what their authoritative roles name: an account and its own policies, or a single policy, never the parent's, a sibling's or the account behind a policy; carrier staff can see the tenant but act only where they hold the role. This needs an F0002-successor scope amendment to ADR-0062, tracked as F0070 since 2026-12-30;
 - account identity and organization identity resolve separately (F0017).
 
 ADR-0070 lists its proof gates; until it is accepted, F0012/F0013 Phase B plan against it.
@@ -723,7 +724,7 @@ Sequence per master blueprint sections 115.3 and 124; original identifiers F0001
 2. v0.1A — F0002 to F0017: typed domain contracts, durable ingestion, immutable evidence, assertion extraction
 3. v0.1B — F0018 to F0023 establish authorized commits, temporal reads, evidence review, and minimal 360 views; F0065 adds bounded on-demand GL guideline assessment; F0024/F0025 prove real interpretation-to-assessment and temporal reassessment end to end
 4. v0.1C — F0069 (constrained policy question, added 2026-11-08) then F0026: recovery, deletion and revocation minimum, audit, independent frozen evaluation, constrained policy question, and F0065 assessment/lineage/freshness/access challenge cases
-5. v0.2A — F0033 to F0040 and F0044 to F0047; v0.2B — F0027 to F0032, F0066 (open-statement alignment, ADR-0063), F0041 to F0043, and F0067 (Graph Observatory, ADR-0071/ADR-0072)
+5. v0.2A — F0033 to F0040, F0044 to F0047 and F0070 (role-derived access, provisional); v0.2B — F0027 to F0032, F0066 (open-statement alignment, ADR-0063), F0041 to F0043, and F0067 (Graph Observatory, ADR-0071/ADR-0072)
 6. v0.3 and later — F0048 to F0063: full process, generalized reasoning, automatic derivation propagation, decision replay, and advanced semantics; F0065 is already in v0.1B
 7. v0.4+ conditional — F0068 spectral graph retrieval experiments, only after the F0035/F0036 baseline is measured and its own experiment scope/scheduling/cost decision is recorded. Baseline delivery does not depend on this branch.
 
@@ -738,10 +739,12 @@ Current position (2026-12-29): F0001 to F0014, F0018, F0021 and F0064 are done a
 1. Now (2026-12-29 roadmap review): five features in four lanes, each running `plan` → `plan-review` → `feature`.
    - **F0015 → F0016** (extraction profile compiler, then interpretation runs) — the longest remaining v0.1 path, leading to F0022 and F0065. F0015 is dependency-ready and closes CR-F14-01. F0016 planning can start once F0015 Phase B is approved; its feature action waits until F0015 is complete.
    - **F0020** (minimal graph/temporal query API) — dependency-ready; the only open blocker of F0023. Its Phase B is scheduled with the F0065 plan-review H1–H3 rework, which was not done with F0018 and runs as its own plan.
-   - **F0019** (basic endorsement supersession) — pulled forward from Later; dependency-ready and blocks F0025 and F0065. No extracted value supports a fact until F0024, so Phase A states how the endorsement is supplied.
+   - **F0019** (basic endorsement supersession) — pulled forward from Later; dependency-ready and blocks F0025 and F0065. No extracted value supports a fact until the F0015 mapping is delivered and F0016 emits it, so Phase A states how the endorsement is supplied.
    - **F0017** (deterministic entity resolution) — dependency-ready and independent of the other lanes. Plan G1 confirms the Proposed ADR-0070 identity rules.
 
-   Next, by dependency readiness: F0022 (after F0016), F0023 (after F0020), F0065 (after both, the rest of Now and its plan rework).
+   Next, by dependency readiness: F0022 (after F0016 and F0017), F0023 (after F0020), F0065 (after both, the rest of Now and its plan rework).
+
+   The [2026-12-30 roadmap review](architecture/roadmap-review-2026-12-30.md) retains that prioritization and records contract gates: F0065's completion cycle, trace/interaction gaps and ADR-0086 integration need its separate plan rework; F0023 needs the shared F0017 identity contract. The operator decided on 2026-12-30 that F0015 owns the extracted-field mapping, that the first F0023 release serves internal users under existing grants, that F0070 owns ADR-0070 role-derived access, and that F0044 owns account hierarchy and ownership views. The operator also decided the F0065 H1–H3 answers for its rework, gave F0022 the review-to-commit step (now after F0017), and set the v0.1 extraction field list for F0015. Later ordering now places F0041 before F0029, F0043 before F0066 and F0056 before F0055; F0066 activation waits for F0043 queues and F0032 alignment acceptance consumes F0066. These are planning obligations, not new approvals or delivered capabilities.
 2. Carry ADR-0070 (account, party and role model, Proposed) into F0012/F0013 Phase B. The operator aligns the data contracts and CRM separately, following the [cross-repository plan](architecture/account-model-cross-repo-plan.md).
 3. F0012 is done (2026-11-26); F0013 composes its shipped GL release on the foundation release, as described in the [ontology planning handoff](architecture/ontology-planning-handoff.md) and the [commercial P&C handoff](architecture/commercial-pc-example-handoff.md).
 4. Once per clone: `git config core.hooksPath .githooks`, and `pip install -e '.[test,semantic-rdf]'` so the `semantic_rdf` gate runs instead of skipping.
@@ -753,6 +756,6 @@ F0007 remediation is complete and archived in run `2026-11-09-81798e61`, with ex
 
 ### 4.23 F0018 canonical commit architecture (implemented)
 
-**As built (feature run `2026-12-28-90eafada`, 2026-12-29):** `brain-commits` coordinates every acceptance; migration 0021 adds 21 governance tables; 0022 adds the runtime, issuer and guard roles with forced row security. Every process needs its own data and issuer login. An accepted answer must be the answer its cited sources state. Extracted field names support no fact until F0024, and no derivation is accepted until F0065 registers a rule. Neither migration has been applied to a shared database. ADR-0086 was accepted by the operator on 2026-12-29. The next paragraph is the planning record.
+**As built (feature run `2026-12-28-90eafada`, 2026-12-29):** `brain-commits` coordinates every acceptance; migration 0021 adds 21 governance tables; 0022 adds the runtime, issuer and guard roles with forced row security. Every process needs its own data and issuer login. An accepted answer must be the answer its cited sources state. Extracted field names support no fact until a released mapping exists (F0015 since the 2026-12-30 operator decision; previously F0024), and no derivation is accepted until F0065 registers a rule. Neither migration has been applied to a shared database. ADR-0086 was accepted by the operator on 2026-12-29. The next paragraph is the planning record.
 
 Plan run `2026-12-27-ac7e0cbd`: Phase A approved by operator `approve-phase-a` (ten stories/70 ACs; Q1/Q2 confirmed). The [assembly plan](features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md) and proposed [ADR-0086](architecture/decisions/ADR-0086-authorized-canonical-orchestration-and-runtime-isolation.md) add an application coordinator around the shipped temporal algorithm, separately attributed operator source attestation, exact approved source-policy selection, durable byte-bound retry/refusal/referral, consumer-specific delivery receipts, exact derivation and lifecycle/tombstone hooks, and a complete actual-role row-isolation/bootstrap inventory. Proposed migrations 0021/0022 are not executed by plan. Eight design schemas and the event contract remain uninstalled. No new UI, end-user grant, AGE/vector implementation or assessment producer; F0065 rework/F0026 qualification stay separate. G4 and all G5 pre-approval checks passed; operator approved Phase B with exact token `approve-phase-b` on 2026-12-27. Final post-approval KG refresh/publication is tracked by this run’s journal/manifest; implementation is Not Started.

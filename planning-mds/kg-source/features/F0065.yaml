@@ -11,10 +11,16 @@ rationale: 'Next (2026-12-29 roadmap review): Bounded neurosymbolic GL assessmen
   lineage. After F0018–F0023; before F0024/F0025 integration and F0026 qualification. Phase A and B approved
   2026-10-29 (plan run 2026-10-28-5f9c6d6f); runtime not started. Plan-review 2026-10-30-ff4c758d H1–H3 (completion
   depends on F0024/F0025, assessment trace operation absent from the shared schema, initiation interaction unassigned)
-  need a targeted plan rework before implementation, scheduled with F0020 Phase B (not done with F0018).'
+  need a targeted plan rework before implementation, scheduled with F0020 Phase B (not done with F0018).
+  The rework must also bind ADR-0086 as built: delivered rule registration and separate assessment ownership,
+  audit and dependency lineage.'
 validation_gate: 'Entry: F0015, F0016, F0017, F0019, F0020, F0022 and F0023 complete, and the H1–H3 plan rework
-  approved. Completion: Six stories and EX-GL-001 runtime cases pass; actual interpretation-to-assessment evidence,
-  temporal snapshots, rule versions, lineage and revocation proven; ADR-0056 reviewed.'
+  approved with the ADR-0086 carry-ins. The operator decided H1–H3
+  on 2026-12-30; implementation stays blocked until the rework writes them into the approved plan. H1: the real-model
+  reproduction criterion moves to F0024/F0025, and F0065 closes on facts committed through the F0018 service. H2: the
+  answer basis is stored in the assessment, and the full trace waits for F0036/F0038. H3: a GL underwriter starts the
+  assessment from the GL coverage in Entity 360. Approved completion criteria must retain temporal snapshots, rule versions,
+  lineage, revocation and ADR-0056 proof review.'
 depends_on:
 - feature:F0001
 - feature:F0002
@@ -54,6 +60,7 @@ affects:
 uses_schema:
 - schema:semantic-example
 notes:
+- Operator decisions 2026-12-30 for the pending plan rework (H1-H3) are in the feature README. The approved PRD, stories and assessment contract are unchanged until that rework run.
 - Plan approved (A+B) 2026-10-29 in plan run 2026-10-28-5f9c6d6f (legacy run 2026-09-07-38aed4ad retired). G1 (operator) - the answer basis is bound to ADR-0071; coarse valid time per ADR-0064 yields UNKNOWN (valid_time_imprecise); the guideline stays fictional for v0.1, and real authority is an F0026 prerequisite.
 - Ontology bound at plan run 2026-09-07-38aed4ad (G4, PHASE=A+B, FEATURE_MODE=existing). Planning bindings only;
   no runtime exists and no story has started.

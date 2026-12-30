@@ -89,5 +89,5 @@ The CRM already has a dated broker of record, a per-policy broker and one accoun
 
 1. **Data contracts first.** The CRM and the Brain both map onto them.
 2. **CRM steps 1 to 3 and 5 to 6** are the data model. They can follow as each contract lands.
-3. **CRM steps 8 and 9 wait** for the F0002-successor access amendment in this repository, so all three systems enforce one reach rule.
+3. **CRM steps 8 and 9 wait** for the F0002-successor access amendment in this repository (F0070), so all three systems enforce one reach rule.
 4. **In this repository:** F0012 Phase B authors the vocabulary, and the F0002-successor amendment takes up ADR-0070 section 5. When a contract changes, update the Cross-repository alignment section of ADR-0070.

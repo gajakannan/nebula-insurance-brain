@@ -3460,7 +3460,7 @@ Azure Blob, GCS, or other adapters are wired at the composition root. See [the r
 | [ADR-0060](decisions/ADR-0060-docling-graph-document-pipeline-orchestration.md) | Docling-Graph as the document pipeline coordinator | **Rejected** 2026-11-08 | Section 126; F0005 rejection branch |
 | [ADR-0061](decisions/ADR-0061-tenant-identity-and-structural-ownership.md) | Structural tenant → workspace → KB registries; tenant-owned entity identity with explicit KB associations; composite ownership; associations grant nothing | Accepted 2026-09-28 (F0002 scope) | Section 65; migrations 0005–0007 |
 | [ADR-0062](decisions/ADR-0062-current-authorization-and-durable-decisions.md) | Casbin plus mandatory typed checks: verified identity, current membership, parent scope, restrictions, delegation ceiling; durable audited decisions | Accepted 2026-09-28 (F0002 scope) | Sections 66, 120; migrations 0005–0007 |
-| [ADR-0070](decisions/ADR-0070-account-party-and-role-model.md) | Commercial P&C party, account and scoped-role model; roles, not party types, decide reach | Proposed (direction authorized 2026-10-10) | F0012/F0013/F0017/F0023; BLUEPRINT section 4.8 |
+| [ADR-0070](decisions/ADR-0070-account-party-and-role-model.md) | Commercial P&C party, account and scoped-role model; roles, not party types, decide reach | Proposed (direction authorized 2026-10-10) | F0012/F0013/F0017/F0023/F0044/F0070; BLUEPRINT section 4.8 |
 | [ADR-0071](decisions/ADR-0071-semantic-execution-trace-and-answer-basis-contract.md) | A semantic execution trace is ordered facts about one execution; only the answer decides "used" evidence; gaps are disclosed, never reconstructed | Proposed | F0016, F0036–F0038, F0041/F0042, F0067 |
 | [ADR-0072](decisions/ADR-0072-observatory-is-a-read-only-projection.md) | The Graph Observatory is a read-only, authorized projection over recorded traces | Proposed | F0067 |
 | [ADR-0073](decisions/ADR-0073-versioned-content-contracts-and-document-metadata.md) | Explicit content-contract version dispatch; one verifier; governed artifact versions; document dates outside immutable bundles as append-only candidates/selections | Proposed (F0004 delivered migration 0008; acceptance proof gates in the record) | Sections 5, 80–81, 108; F0004 |
@@ -4230,6 +4230,7 @@ F0046 Semantic API
 F0047 Read-only MCP + verified principal, bounded delegation, and evidence access
 F0066 Open-statement extraction + signature alignment (ADR-0063)
 F0067 Graph Observatory (read-only recorded traces; v0.2B)
+F0070 Role-derived access and decision rights (ADR-0070 section 5; v0.2A, provisional)
 ```
 
 ## v0.3
@@ -5318,7 +5319,7 @@ Preserve the existing F0001–F0063 identifiers. F0064 separately tracks reposit
 | v0.1A | Typed domain contracts, durable ingestion, immutable evidence, assertion extraction | F0002–F0017 |
 | v0.1B | Authorized canonical commits, source resolution minimum, GL limits, temporal endorsement, human review, bounded neurosymbolic guideline assessment | F0018–F0023 → F0065 → F0024/F0025 integration |
 | v0.1C | Recovery, deletion/revocation minimum, audit, independent frozen evaluation, constrained policy question, assessment challenge suite | F0069 constrained policy question → F0026 including F0065 cases |
-| v0.2A | Governed hybrid seeding, bounded typed expansion, budget-aware evidence sets, chat with document/entity/data, projection operations | F0033–F0040, F0044–F0047 |
+| v0.2A | Governed hybrid seeding, bounded typed expansion, budget-aware evidence sets, chat with document/entity/data, projection operations | F0033–F0040, F0044–F0047, F0070 (provisional) |
 | v0.2B | Broader resolution, ontology/profile release workflows, candidate learning, targeted enrichment and read-only trace replay | F0027–F0032, F0041–F0043, F0066/F0067 |
 | v0.3+ | Full process execution, decision replay product, generalized reasoning and skills | F0048–F0063; bounded assessment already ships as F0065 |
 | v0.4+ conditional | Spectral/heat retrieval experiments after measured baseline and separate scope/cost decision | F0068; independent of F0061 and not a baseline prerequisite |

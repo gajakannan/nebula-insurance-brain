@@ -11,10 +11,13 @@ roadmap_section: Later
 roadmap_order: 26.5
 rationale: 'ADR-0063 (accepted direction): extract narrative sources as open statements in their own words, then
   bind them to the ontology once per signature, with implication rules and set-exact materialization of typed
-  assertions. Placed after the F0030/F0031 workbenches and before the F0032 evolution engine, which recomputes per signature.'
+  assertions. Placed after the F0030/F0031 workbenches and before the F0032 evolution engine, which recomputes per signature.
+  F0043 is ordered first because activation waits for its governed queues and human decisions.'
 validation_gate: Open statements at or under 2% not stated on the Golden Corpus narrative slice with a calibrated
   judge over two runs; per-profile typed-assertion parity with the template route before activation; materialization
-  idempotence and human precedence proven against real PostgreSQL.
+  idempotence and human precedence proven against real PostgreSQL. Phase B settles the F0043 queue contract and
+  producer/consumer delivery order; activation waits for its SIGNATURE_ALIGNMENT and IMPLICATION_RULE queues
+  and the human approval path. Archived provenance reservations do not supply those workflows.
 depends_on:
 - feature:F0001
 - feature:F0006
