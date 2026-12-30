@@ -217,7 +217,7 @@ async def test_s0007_ac4_downgrade_refuses_while_v1_rows_exist_and_names_them(da
     w = h.TemporalWorld(database)
     try:
         v1_slot = await _f0007_v1_versions(w)
-        _upgrade("head")
+        _upgrade("0020")  # below F0018, whose own downgrade guard would answer first
         # A new v1 commit supersedes a legacy F0007 version: the remainder stays legacy
         # (D1) but carries lineage, and the new version is temporal-v1.
         slot = await w.slot()

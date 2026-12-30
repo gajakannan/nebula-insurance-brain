@@ -1,0 +1,17 @@
+# Gate Decisions — F0018-canonical-commit-service-and-action-authorization run 2026-12-28-90eafada
+
+## Gate Decisions
+
+| Gate | Decision | Decider | Timestamp | Rationale | Blocking | Follow-up |
+|------|----------|---------|-----------|-----------|----------|-----------|
+| G0 | PASS | Architect | 2026-12-28 | Approved plan reconciled with R21–R24; plan-review 2026-12-28-0a3132af READY; inventory 65/65 (`g0-assembly-plan-validation.md`) | No | Independent Security design PASS before step 5c / migration 0022 |
+| G1 | PASS | DevOps | 2026-12-28 | Validation images and an isolated PostgreSQL 18.6 at 0020 are ready; engine and neuron baselines recorded (`g1-runtime-preflight.md`) | No | Run the three docker-calling restore tests on the host at G2 |
+| G2 | PASS WITH RECOMMENDATIONS | Quality Engineer | 2026-12-29 | Repeated on the final code after the G3 fixes; the first G2 claim that all criteria were proved was wrong (`test-execution-report.md`). Engine 2820 passed (3 docker-calling restores pass on the host), neuron 317 passed and 35 skipped (6 of them pass on the host), browser 28 passed, conformance 0 mismatches, changed-line coverage 95.8%, four scan classes recorded (`g2-self-review.md`) | No | OPS-F18-01/02, DEP-F18-01/02, API-F18-01, QE-F18-01 |
+| G3 | PASS WITH RECOMMENDATIONS | Code Reviewer + Security Reviewer | 2026-12-29 | Code review APPROVED WITH RECOMMENDATIONS (critical 0, high 0, medium 0, low 1) after a rejection, two re-reviews and a confirmation; security review PASS WITH RECOMMENDATIONS (critical 0, high 0, medium 0, low 5, informational 3) after a FAIL on re-review; 0022 cleared for its exact file hashes. Both reviewers are separate agents of the same model family as the implementers | No | SEC-F18-03/04/06/07/08; SEC-F18-13; a first derivation rule (F0065) needs its own Security review |
+| G4 | APPROVED | Product Manager (operator decision) | 2026-12-29 | gate_policy standard: ACCEPTABLE (critical 0, high 0; options approve / fix issues; no justification required; `artifacts/g4-allowed-outcome.json`). Operator chose `approve` after being shown the limits listed in `g4-approval-request.md` | No | Medium DEP-F18-01 and OPS-F18-01 and the low findings remain owned follow-ups; applying 0022 to a shared database is a separate decision |
+| G5 | PASS | Product Manager | 2026-12-29 | All five required roles signed for each of the ten stories, with reviewer, ISO date and run-folder evidence (`signoff-ledger.md`) | No | PM acceptance lines at G8 |
+| G6 | PASS | Quality Engineer | 2026-12-29 | Pre-closeout candidate: G0–G5 evidence present and passing; changed_paths populated; scope booleans consistent; no closeout artifacts (`feature-action-execution.md`) | No | - |
+| G7 | PASS | Architect | 2026-12-29 | As-built bindings in kg-source/bindings/f0018.yaml and five older shards; F0018 nodes affirmed as implemented, 2 migration nodes added; compile, symbols/decisions and drift green; reconcile complete with 0 errors (planning recall 0.112) | No | ADR-0086 stays Proposed until the operator accepts it |
+| G8 | APPROVED | Product Manager | 2026-12-29 | Archive move to `features/archive/F0018-canonical-commit-service-and-action-authorization`; trackers, BLUEPRINT and story index updated; ADR-0086 left Proposed; 12 recommendation acceptance lines; closeout validators via run-gate G8 | No | Deferred follow-ups in pm-closeout.md |
+
+Decisions: `PASS`, `PASS WITH RECOMMENDATIONS`, `FAIL`, `SKIP`. Blocking values: `Yes` / `No`.

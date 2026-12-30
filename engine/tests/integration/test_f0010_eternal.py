@@ -61,6 +61,12 @@ def seed_decision(
                 "%s, %s, 1)",
                 (assertion, tenant, kb),
             )
+            # F0018: a reviewed missing answer rests on the source that was reviewed.
+            c.execute(
+                "INSERT INTO assertion_evidence (id, assertion_id, artifact_id, precision, "
+                "tenant_id, knowledge_base_id) VALUES (%s, %s, %s, 'block', %s, %s)",
+                (uuid4(), assertion, w.a.artifact_id, tenant, kb),
+            )
         corrected = None
         if corrected_value is not None:
             corrected = uuid4()
@@ -140,8 +146,8 @@ async def commit(w: Any, slot: UUID, value: dict, *, reason: str | None, decisio
         "expected_current_version_id": None,
         "idempotency_key": f"f0010-{uuid4()}",
     }
-    async with w.release_client(w.service) as client:
-        return await client.post(f"/facts/{slot}/commits", json=body)
+    actor = w.service
+    return await w.post(slot, body, principal=actor, client=w.release_client(actor))
 
 
 async def started(w: Any) -> tuple[UUID, UUID, UUID, UUID]:

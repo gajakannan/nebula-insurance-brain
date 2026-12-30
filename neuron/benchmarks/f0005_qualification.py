@@ -48,7 +48,7 @@ from brain_ingestion.worker_guard import HostInferenceGuard
 from brain_interpretation.result import InterpretationResult
 from brain_jobs.queue import events, jobs
 from brain_jobs.queue import metadata as job_metadata
-from brain_persistence.base import Base
+from brain_persistence.base import Base, sqlite_test_tables
 from brain_persistence.models import Assertion, ReviewItemRow
 from brain_testing import fixtures
 from docling_core.types.doc import DoclingDocument
@@ -180,7 +180,8 @@ def isolated(url: str, pipeline: str, *, v2_writer_enabled: bool) -> Iterator[Is
             job_metadata.create_all(engine)
             with engine.begin() as conn:
                 conn.execute(text("CREATE EXTENSION IF NOT EXISTS btree_gist SCHEMA public"))
-            Base.metadata.create_all(engine)
+            # F0018 governance tables need PostgreSQL types and are outside this benchmark.
+            Base.metadata.create_all(engine, tables=sqlite_test_tables())
             tenant, kb = uuid4(), uuid4()
             with Session(engine) as session, session.begin():
                 fixtures.activate_policy(session, POLICY / "model.conf", POLICY / "policy.csv")

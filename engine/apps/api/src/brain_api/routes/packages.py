@@ -21,6 +21,7 @@ from brain_documents import reads
 from brain_documents.authority import AuthorityDenied, require_keys
 from brain_domain.authx import Action, AuthorizationDecision, ResourceKey, ResourceType
 from brain_domain.principal import Principal
+from brain_persistence.authx import in_package_scope
 from brain_security.execution import AuthorizationExecution
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
@@ -39,6 +40,10 @@ router = APIRouter(prefix="/packages", tags=["Packages"])
 HEADERS = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
 
 
+async def _nothing(_decision: AuthorizationDecision) -> None:
+    return None
+
+
 @router.get("/{package_id}")
 async def get_package_completeness(
     package_id: UUID,
@@ -46,8 +51,24 @@ async def get_package_completeness(
     execution: AuthorizationExecution = Depends(get_authorization_execution),
     session: AsyncSession = Depends(get_db_session),
 ) -> JSONResponse:
-    snapshot = await session.run_sync(lambda s: reads.package_read_snapshot(s, package_id))
+    snapshot = await session.run_sync(
+        lambda s: in_package_scope(
+            s,
+            principal.id,
+            package_id,
+            lambda scoped: reads.package_read_snapshot(scoped, package_id),
+        )
+    )
     if snapshot is None:
+        # The same audited 404 for an unknown package and for one the caller may not reach.
+        # A package is no authorization resource, so its ID names an artifact that is none.
+        await execution.read(
+            principal,
+            ResourceKey(ResourceType.CONTENT_ARTIFACT, package_id),
+            Action.READ,
+            trace_id=new_trace_id(),
+            load=_nothing,
+        )
         raise NotFoundError()
     try:
         require_keys(list(snapshot.members))

@@ -49,10 +49,10 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from brain_persistence.assertion_models import AssertionSemantics
+from brain_persistence.authx import decision_records
 from brain_persistence.models import (
     Assertion,
     AssertionEvidence,
-    AuditEventRow,
     CanonicalCommitRow,
     CanonicalFactChangeRow,
     CanonicalFactVersionRow,
@@ -875,21 +875,9 @@ class _Loader:
         )
         if decision_id is None:
             return None
-        actors = (
-            (
-                await self._session.execute(
-                    select(AuditEventRow.actor_principal_id)
-                    .where(
-                        AuditEventRow.decision_id == decision_id,
-                        AuditEventRow.event_type == "authorization_decision",
-                    )
-                    .distinct()
-                )
-            )
-            .scalars()
-            .all()
-        )
-        return actors[0] if len(actors) == 1 else None
+        records = await self._session.run_sync(decision_records, decision_id)
+        actors = {record.actor_principal_id for record in records}
+        return actors.pop() if len(actors) == 1 else None
 
 
 def _decision_json(row: ReviewDecisionRow) -> dict[str, Any]:

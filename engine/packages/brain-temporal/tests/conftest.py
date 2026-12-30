@@ -7,7 +7,20 @@ from uuid import UUID, uuid4
 import pytest
 from brain_domain.facts import ChangeReason, FactVersion
 from brain_domain.temporal import DocumentDate, VersionTemporal
+from brain_temporal.commit import AcceptanceProof
 from brain_temporal.ranges import TimeRange
+
+
+def commit_with_proof(service, request, *, authorized_scope, **kwargs):  # type: ignore[no-untyped-def]
+    """The temporal rules alone: the fake accepts any proof that names the request."""
+    decision = uuid4()
+    return service.commit(
+        request,
+        authorized_scope=authorized_scope,
+        authorization_decision_id=decision,
+        acceptance_proof=AcceptanceProof(uuid4(), decision, *authorized_scope, request.slot_id),
+        **kwargs,
+    )
 
 
 class FakeFactCommitRepository:
@@ -28,6 +41,9 @@ class FakeFactCommitRepository:
         self.v1_slots: set[UUID] = set()
         self.document_dates: dict[UUID, DocumentDate | None] = {}
         self.split_of: dict[UUID, UUID | None] = {}
+
+    async def verify_acceptance(self, proof) -> None:  # type: ignore[no-untyped-def]
+        self.verified = proof
 
     async def require_commit_sources(self, **kwargs) -> None:
         self.source_checks.append(kwargs)

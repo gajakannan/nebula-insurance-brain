@@ -63,37 +63,6 @@ class TemporalWorld(f0007.FactSlotWorld):
 
     # --- evidence documents and F0004 date selections ----------------------
 
-    def evidence(
-        self,
-        date: tuple[str, str] | None = None,
-        *,
-        owner: f0007.Owner | None = None,
-        **restrictions: object,
-    ) -> UUID:
-        """A legacy assertion evidence row on its own document. `date` is
-        `(value, precision)` and becomes the document's current selection."""
-        owner = owner or self.a
-        artifact = self.artifact(owner, **restrictions)
-        evidence_id, assertion_id = uuid4(), uuid4()
-        with self._sql() as connection:
-            connection.execute(
-                "INSERT INTO assertion (id, origin, version, subject_type, slot_type, value, "
-                "interpretation_basis, tenant_id, knowledge_base_id, semantic_contract_version) "
-                "VALUES (%s, 'MACHINE_EXTRACTION', 1, 'Policy', 'each_occurrence_limit', "
-                "'{}'::jsonb, 'EXPLICIT', %s, %s, 1)",
-                (assertion_id, owner.tenant_id, owner.knowledge_base_id),
-            )
-            connection.execute(
-                "INSERT INTO assertion_evidence (id, assertion_id, artifact_id, precision, "
-                "tenant_id, knowledge_base_id) VALUES (%s, %s, %s, 'block', %s, %s)",
-                (evidence_id, assertion_id, artifact, owner.tenant_id, owner.knowledge_base_id),
-            )
-        self._artifacts = getattr(self, "_artifacts", {})
-        self._artifacts[evidence_id] = (artifact, owner)
-        if date is not None:
-            self.select_date(evidence_id, date)
-        return evidence_id
-
     def seed_decision(
         self,
         evidence_id: UUID,
@@ -183,9 +152,6 @@ class TemporalWorld(f0007.FactSlotWorld):
                     (uuid4(), *scope, decision, assertion, corrected, self.dater.id, decision),
                 )
         return decision
-
-    def artifact_of(self, evidence_id: UUID) -> UUID:
-        return self._artifacts[evidence_id][0]
 
     def select_date(self, evidence_id: UUID, date: tuple[str, str] | None) -> None:
         """Append a selection for the evidence's document version: a date, or a
@@ -311,10 +277,6 @@ class TemporalWorld(f0007.FactSlotWorld):
             "idempotency_key": f"f0008-{uuid4()}",
         }
 
-    async def post(self, slot_id: UUID, body: dict[str, Any], *, principal=None):  # type: ignore[no-untyped-def]
-        async with self.client(principal or self.service) as client:
-            return await client.post(f"/facts/{slot_id}/commits", json=body)
-
     async def commit_v1(self, slot_id: UUID, value: dict[str, Any], *, principal=None, **kw: Any):  # type: ignore[no-untyped-def]
         return await self.post(slot_id, self.body(value, **kw), principal=principal)
 
@@ -336,8 +298,8 @@ class TemporalWorld(f0007.FactSlotWorld):
         from brain_domain.facts import ChangeReason, CommitProposal
         from brain_factslots.answers import FactAnswerPolicy
         from brain_persistence.fact_slots import SqlAlchemyFactSlotStore
-        from brain_persistence.repositories import SqlAlchemyFactCommitRepository
         from brain_temporal.commit import CanonicalCommitService
+        from brain_testing.commits import UnverifiedCommitRepository, acceptance
         from sqlalchemy.ext.asyncio import AsyncSession
 
         proposal = CommitProposal(
@@ -362,16 +324,14 @@ class TemporalWorld(f0007.FactSlotWorld):
             temporal=body["temporal"],
         )
         async with AsyncSession(self.engine, expire_on_commit=False) as session:
-            repository = repo(session) if repo else SqlAlchemyFactCommitRepository(session)
+            repository = (repo or UnverifiedCommitRepository)(session)
             service = CanonicalCommitService(
                 repository,
                 clock=lambda: at(accepted),
                 answer_policy=FactAnswerPolicy(self.registry, SqlAlchemyFactSlotStore(session)),
             )
             try:
-                result = await service.commit(
-                    proposal, authorized_scope=self.a.scope, authorization_decision_id=None
-                )
+                result = await service.commit(proposal, **acceptance(slot_id, self.a.scope))
                 await session.commit()
             except BaseException:
                 await session.rollback()

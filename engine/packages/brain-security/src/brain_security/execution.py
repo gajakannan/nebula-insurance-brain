@@ -11,6 +11,7 @@ leaves the process:
 | denied / missing read    | append minimal denial -> commit -> `AuthorizationDenied` (404)   |
 | allowed mutation         | stage decision -> operation in same UoW -> commit together       |
 | failed mutation          | rollback -> append `failed` decision in a fresh transaction      |
+| refused with a sink      | rollback -> decide again -> `failed` decisions + refusal record  |
 | denied mutation          | rollback -> append denial in a fresh transaction                 |
 | storage/audit failure    | abort -> `AuthorizationUnavailable` (503); no payload, no success |
 
@@ -25,6 +26,7 @@ import contextlib
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
+from functools import partial
 from typing import Protocol, TypeVar
 from uuid import UUID, uuid4
 
@@ -53,6 +55,9 @@ from brain_security.evaluation import (
 
 T = TypeVar("T")
 
+type PrepareReads = Callable[[Sequence[AuthorizationDecision]], Awaitable[Sequence[ResourceKey]]]
+type RefusalSink[R] = Callable[[Exception, Sequence[AuthorizationDecision]], Awaitable[R | None]]
+
 
 class AuthorizationDenied(Exception):
     """Denied or nonexistent protected resource. Callers map this to the same
@@ -79,6 +84,15 @@ class AuthorityReader(Protocol):
     brain_persistence). Both the async API and the sync worker drive the same
     `decide` over this port, so the lock/load orchestration exists exactly once."""
 
+    def open(
+        self, principal_id: UUID, keys: Sequence[ResourceKey], delegation_id: UUID | None
+    ) -> None:
+        """Bind this unit of work to the principal and to the knowledge base that owns
+        `keys` (F0018). Called before any other read. An unknown resource, or one the
+        principal may not reach, leaves the unit of work without a scope: every later read
+        finds nothing and the operation ends in the same audited denial."""
+        ...
+
     def current_policy_release(self) -> str | None:
         """Read the current release pointer FOR SHARE."""
         ...
@@ -97,9 +111,12 @@ class AuthorityReader(Protocol):
         """Unrevoked grant slices; validity windows are judged by the evaluator."""
         ...
 
-    def hydrate(self, key: ResourceKey, *, require_record: bool = True) -> ResourceEnvelope | None:
-        """FOR SHARE the resource-access row and verify it against the semantic row's
-        ownership. `None` when missing or inconsistent (fail closed)."""
+    def hydrate(
+        self, key: ResourceKey, *, require_record: bool = True, for_update: bool = False
+    ) -> ResourceEnvelope | None:
+        """Lock the resource-access row (FOR SHARE unless `for_update`) and verify it
+        against the semantic row's ownership. `None` when missing or inconsistent
+        (fail closed)."""
         ...
 
 
@@ -173,6 +190,13 @@ def recheck(evaluated: Evaluated, policy: PolicyEvaluator, at: datetime) -> Eval
     return replace(evaluated, context=context, decision=decision)
 
 
+def _with_denial(
+    decisions: Sequence[AuthorizationDecision], denial: AuthorizationDecision
+) -> list[AuthorizationDecision]:
+    """The denial replaces the decision it narrows, or joins the set it was not in."""
+    return [d for d in decisions if d.decision_id != denial.decision_id] + [denial]
+
+
 def utc_now() -> datetime:
     return datetime.now(UTC)
 
@@ -191,6 +215,7 @@ def decide(
     clock: Callable[[], datetime],
     new_id: Callable[[], UUID],
     require_record: bool = True,
+    for_update: bool = False,
 ) -> list[Evaluated]:
     """Lock and load current trusted state, then evaluate every key (ADR-0062).
 
@@ -199,7 +224,10 @@ def decide(
     resource-access rows by key. The authorization time is read only after the
     locks are held, so a revocation committed before this call is observed.
     `require_record=False` is only for a worker step on an artifact whose trusted
-    submitter provisioned its metadata before the record exists."""
+    submitter provisioned its metadata before the record exists. `for_update=True` is
+    for a commit, which may tighten its slot's restrictions: taking the row FOR UPDATE
+    at the start avoids a share-to-update deadlock between two commits (F0018)."""
+    reader.open(authenticated_id, keys, delegation_id)
     if reader.current_policy_release() != release.release_id:
         raise AuthorizationUnavailable("policy release is not current")
 
@@ -237,7 +265,11 @@ def decide(
     )
     results: list[Evaluated] = []
     for key in sorted(set(keys)):
-        envelope = reader.hydrate(key, require_record=require_record)
+        envelope = (
+            reader.hydrate(key, require_record=require_record, for_update=True)
+            if for_update
+            else reader.hydrate(key, require_record=require_record)
+        )
         dependencies = DependencySet()
         if envelope is not None:
             hydrated: dict[ResourceKey, ResourceEnvelope | None] = {}
@@ -285,6 +317,7 @@ class AuthorizationExecution:
         requested: RequestedScope,
         trace_id: str,
         delegation_id: UUID | None,
+        for_update: bool = False,
     ) -> list[Evaluated]:
         return await self._store.run_sync(
             lambda reader: decide(
@@ -299,6 +332,7 @@ class AuthorizationExecution:
                 delegation_id=delegation_id,
                 clock=self._clock,
                 new_id=self._new_id,
+                for_update=for_update,
             )
         )
 
@@ -310,10 +344,11 @@ class AuthorizationExecution:
         requested: RequestedScope,
         trace_id: str,
         delegation_id: UUID | None,
+        for_update: bool = False,
     ) -> list[Evaluated]:
         try:
             return await self._decide(
-                authenticated, keys, action, requested, trace_id, delegation_id
+                authenticated, keys, action, requested, trace_id, delegation_id, for_update
             )
         except AuthorizationUnavailable:
             await self._safe_rollback()
@@ -392,6 +427,15 @@ class AuthorizationExecution:
             )
         try:
             payload = await load(decision)
+        except AuthorizationDenied as denied:
+            # A ceiling checked by the load itself (F0018 capability): audited as a denial.
+            await self._persist_fresh(
+                _with_denial(
+                    [e.decision.with_outcome(OperationOutcome.FAILED) for e in evaluated],
+                    denied.decision,
+                )
+            )
+            raise
         except Exception:
             await self._persist_fresh(
                 [e.decision.with_outcome(OperationOutcome.FAILED) for e in evaluated]
@@ -437,6 +481,16 @@ class AuthorizationExecution:
             raise AuthorizationUnavailable("read audit could not be persisted") from exc
         return payload
 
+    async def evaluate_now(
+        self, authenticated: Principal, key: ResourceKey, action: str, *, trace_id: str
+    ) -> AuthorizationDecision:
+        """Current decision inside the caller's unit of work. It is not audited and
+        releases nothing: the caller uses it only to narrow its own result."""
+        (evaluated,) = await self._guarded_decide(
+            authenticated, [key], action, NO_FILTER, trace_id, None
+        )
+        return evaluated.decision
+
     async def _authorize_more(
         self,
         evaluated: list[Evaluated],
@@ -470,6 +524,66 @@ class AuthorizationExecution:
             raise await self._deny(combined)
         return combined
 
+    async def _refused(
+        self,
+        failure: Exception,
+        evaluated: Sequence[Evaluated],
+        sink: RefusalSink[T] | None,
+        authenticated: Principal,
+        requested: RequestedScope,
+        trace_id: str,
+        delegation_id: UUID | None,
+    ) -> T:
+        """Roll back the business work, then record the refusal durably. With a sink
+        (F0018) the same keys are decided again in a new transaction, so a caller
+        whose access disappeared gets the generic denial and no evidence-bearing
+        record. The sink returns a replacement result, or None to keep the failure."""
+        if isinstance(failure, AuthorizationDenied):
+            await self._persist_fresh(
+                _with_denial(
+                    [e.decision.with_outcome(OperationOutcome.FAILED) for e in evaluated],
+                    failure.decision,
+                )
+            )
+            raise failure
+        if sink is None or isinstance(failure, AuthorizationUnavailable):
+            await self._persist_fresh(
+                [e.decision.with_outcome(OperationOutcome.FAILED) for e in evaluated]
+            )
+            raise failure
+        await self._safe_rollback()
+        fresh: list[Evaluated] = []
+        for action in dict.fromkeys(e.decision.action for e in evaluated):
+            fresh.extend(
+                await self._guarded_decide(
+                    authenticated,
+                    [e.key for e in evaluated if e.decision.action == action],
+                    action,
+                    requested,
+                    trace_id,
+                    delegation_id,
+                    action == Action.COMMIT,
+                )
+            )
+        fresh = self._recheck_all(fresh)
+        if not all(e.decision.allowed for e in fresh):
+            raise await self._deny(fresh)
+        decisions = [e.decision.with_outcome(OperationOutcome.FAILED) for e in fresh]
+        try:
+            for decision in decisions:
+                await self._store.append_decision(decision)
+            replacement = await sink(failure, decisions)
+            await self._store.commit()
+        except AuthorizationDenied as denied:
+            await self._persist_fresh(_with_denial(decisions, denied.decision))
+            raise
+        except Exception as exc:  # noqa: BLE001 - never claim a record that was not written
+            await self._safe_rollback()
+            raise AuthorizationUnavailable("refusal could not be recorded") from exc
+        if replacement is None:
+            raise failure
+        return replacement
+
     async def mutate(
         self,
         authenticated: Principal,
@@ -481,36 +595,64 @@ class AuthorizationExecution:
         requested: RequestedScope = NO_FILTER,
         delegation_id: UUID | None = None,
         additional_reads: Callable[[], Awaitable[Sequence[ResourceKey]]] | None = None,
+        prepare_reads: PrepareReads | None = None,
+        emission_reads: Callable[[T], Awaitable[Sequence[ResourceKey]]] | None = None,
+        refusal_sink: RefusalSink[T] | None = None,
     ) -> T:
         """Authorize every key (resolved and locked before any mutation), run the
-        operation in the same UoW, and commit its effects with the decisions."""
+        operation in the same UoW, and commit its effects with the decisions.
+
+        F0018, all opt-in: `prepare_reads` is `additional_reads` that also receives the
+        allowed primary decisions. `emission_reads` names what the result discloses;
+        each key is READ-authorized after the operation, and a denial rolls the whole
+        mutation back. `refusal_sink` records a refusal, see `_refused`."""
         if not keys:
             raise ValueError("a protected mutation names at least one resource")
         evaluated = await self._guarded_decide(
-            authenticated, keys, action, requested, trace_id, delegation_id
+            authenticated,
+            keys,
+            action,
+            requested,
+            trace_id,
+            delegation_id,
+            action == Action.COMMIT,
         )
         if not all(e.decision.allowed for e in evaluated):
             raise await self._deny(evaluated)
         evaluated = self._recheck_all(evaluated)
         if not all(e.decision.allowed for e in evaluated):
             raise await self._deny(evaluated)
-        if additional_reads is not None:
+        refused = partial(
+            self._refused,
+            sink=refusal_sink,
+            authenticated=authenticated,
+            requested=requested,
+            trace_id=trace_id,
+            delegation_id=delegation_id,
+        )
+        if additional_reads is not None or prepare_reads is not None:
             # WHY: source access joins this mutation's UoW. Calling the read
             # facade here would commit the caller's transaction prematurely.
             try:
-                source_keys = sorted(set(await additional_reads()))
+                found: set[ResourceKey] = set()
+                if prepare_reads is not None:
+                    found.update(await prepare_reads([e.decision for e in evaluated]))
+                if additional_reads is not None:
+                    found.update(await additional_reads())
                 source_evaluated = (
                     await self._guarded_decide(
-                        authenticated, source_keys, Action.READ, requested, trace_id, delegation_id
+                        authenticated,
+                        sorted(found),
+                        Action.READ,
+                        requested,
+                        trace_id,
+                        delegation_id,
                     )
-                    if source_keys
+                    if found
                     else []
                 )
-            except Exception:
-                await self._persist_fresh(
-                    [e.decision.with_outcome(OperationOutcome.FAILED) for e in evaluated]
-                )
-                raise
+            except Exception as exc:  # noqa: BLE001 - re-raised after the durable audit
+                return await refused(exc, evaluated)
             evaluated.extend(source_evaluated)
             if not all(e.decision.allowed for e in evaluated):
                 raise await self._deny(evaluated)
@@ -531,10 +673,27 @@ class AuthorizationExecution:
             raise await self._deny(evaluated)
         try:
             result = await operation(decisions)
-        except Exception:
-            await self._persist_fresh([d.with_outcome(OperationOutcome.FAILED) for d in decisions])
-            raise
+            released = (
+                sorted(set(await emission_reads(result))) if emission_reads is not None else []
+            )
+            emitted = (
+                await self._guarded_decide(
+                    authenticated, released, Action.READ, requested, trace_id, delegation_id
+                )
+                if released
+                else []
+            )
+        except Exception as exc:  # noqa: BLE001 - re-raised after the durable audit
+            return await refused(exc, evaluated)
+        if emission_reads is not None:
+            evaluated = self._recheck_all([*evaluated, *emitted])
+            if not all(e.decision.allowed for e in evaluated):
+                raise await self._deny(evaluated)
         try:
+            for item in emitted:
+                await self._store.append_decision(
+                    item.decision.with_outcome(OperationOutcome.SUCCEEDED)
+                )
             await self._store.commit()
         except Exception as exc:  # noqa: BLE001 - no unaudited successful mutation
             await self._safe_rollback()

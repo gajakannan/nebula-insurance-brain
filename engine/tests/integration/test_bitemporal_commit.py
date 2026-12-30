@@ -11,8 +11,8 @@ from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from brain_domain.facts import ChangeReason, CommitProposal
-from brain_persistence.repositories import SqlAlchemyFactCommitRepository
 from brain_temporal.commit import CanonicalCommitService
+from brain_testing.commits import UnverifiedCommitRepository, acceptance
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 
@@ -54,19 +54,18 @@ async def test_section_87_matrix_answered_after_reload_from_postgres(
     # below bracket real commit instants, while "valid as of" uses the business
     # dates the proposals declare.
     async with pg_session_factory() as session:
-        repository = SqlAlchemyFactCommitRepository(session)
+        repository = UnverifiedCommitRepository(session)
         service = CanonicalCommitService(repository)
         first = await service.commit(
             _proposal(slot_id, value={"amount": "2000000.00"}, valid_from=dt("2026-01-01")),
-            authorized_scope=owner,
-            authorization_decision_id=None,
+            **acceptance(slot_id, owner),
         )
         await session.commit()
     original_version_id = first.fact_version_ids[0]
     known_after_first_commit = datetime.now(UTC)
 
     async with pg_session_factory() as session:
-        repository = SqlAlchemyFactCommitRepository(session)
+        repository = UnverifiedCommitRepository(session)
         service = CanonicalCommitService(repository)
         second = await service.commit(
             _proposal(
@@ -76,8 +75,7 @@ async def test_section_87_matrix_answered_after_reload_from_postgres(
                 expected_current_version_id=original_version_id,
                 change_reason=ChangeReason.SUPERSEDED,
             ),
-            authorized_scope=owner,
-            authorization_decision_id=None,
+            **acceptance(slot_id, owner),
         )
         await session.commit()
     known_after_second_commit = datetime.now(UTC)
@@ -85,7 +83,7 @@ async def test_section_87_matrix_answered_after_reload_from_postgres(
     # Reload entirely from Postgres — a fresh session, fresh repository reads —
     # to prove the constraint and the stored ranges, not just in-process state.
     async with pg_session_factory() as session:
-        repository = SqlAlchemyFactCommitRepository(session)
+        repository = UnverifiedCommitRepository(session)
 
         # Known before the endorsement was ever recorded: only the original
         # $2,000,000 version exists at that recorded coordinate.

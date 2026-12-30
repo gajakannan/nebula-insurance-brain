@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Seed one realistic row of S0003/S0004/S0005 data so the backup/restore drill
 (F0001-S0006) has something real to back up and verify — a content bundle with
-citations, a review decision, and a committed bitemporal fact. Run against the
-live compose Postgres and the local content root (`config/local.yaml`).
+citations, a review decision, and a committed bitemporal fact. Offline administration
+only: BRAIN_MIGRATION_DATABASE_URL names the database, and there is no default. The bundle
+goes to the local content root (`config/local.yaml`).
 
 This does not replace S0003's actual parse-once proof (real Docling/vLLM) or
 S0004's actual Review Panel round trip — it constructs the same *shapes* those
@@ -35,27 +36,24 @@ from brain_content.manifest import (
 )
 from brain_content.object_store import LocalFilesystemObjectStore
 from brain_content.store import LocalContentArtifactStore
-from brain_domain.facts import ChangeReason, CommitProposal
-from brain_domain.principal import Membership, Principal, PrincipalKind, PrincipalStatus
+from brain_content.validation import inventory_hash
+from brain_domain.authx import ResourceKey, ResourceType
+from brain_domain.facts import CommitProposal
 from brain_persistence.models import (
     Assertion,
     AssertionEvidence,
     ContentArtifact,
     DocumentVersion,
-    FactSlotRow,
-    MembershipRow,
-    PrincipalRow,
     ReviewBatchRow,
     ReviewDecisionRow,
     ReviewItemRow,
     SourceDocument,
 )
-from brain_persistence.repositories import SqlAlchemyFactCommitRepository
 from brain_persistence.session import make_engine, make_session_factory
-from brain_security.audit import InMemoryAuditEventRepository, RepositoryAuditSink
-from brain_security.authorization import AuthorizationService
-from brain_security.casbin_adapter import CasbinAuthorizationAdapter
 from brain_temporal.commit import CanonicalCommitService
+from brain_testing import fixtures
+from brain_testing.commits import UnverifiedCommitRepository, acceptance
+from sqlalchemy.orm import Session
 
 ISSUER = "https://authentik.local/application/o/brain/"
 
@@ -66,10 +64,10 @@ def _sha256(data: bytes) -> str:
 
 async def main() -> None:
     repo_root = Path(__file__).resolve().parents[2]
-    database_url = os.environ.get(
-        "BRAIN_DATABASE_URL", "postgresql+asyncpg://brain:brain@localhost:5432/brain"
-    )
-    engine = make_engine(database_url)
+    url = os.environ.get("BRAIN_MIGRATION_DATABASE_URL")
+    if not url:
+        raise SystemExit("BRAIN_MIGRATION_DATABASE_URL is required")
+    engine = make_engine(url.replace("+psycopg", "").replace("://", "+asyncpg://", 1))
     session_factory = make_session_factory(engine)
 
     tenant_id, kb_id = uuid4(), uuid4()
@@ -100,9 +98,7 @@ async def main() -> None:
         ArtifactFile(path=path, sha256=_sha256(data), size_bytes=len(data))
         for path, data in sorted(files.items())
     ]
-    artifact_sha256 = _sha256(
-        "".join(f.sha256 for f in sorted(artifact_files, key=lambda f: f.path)).encode()
-    )
+    artifact_sha256 = inventory_hash(files, 1)
     manifest = ArtifactManifest(
         artifact_contract_version=1,
         tenant_id=tenant_id,
@@ -121,7 +117,7 @@ async def main() -> None:
         execution=ExecutionRecord(
             parser_package_version="restore-drill-fixture",
             model_artifact_digests=[],
-            configuration_hash="n/a",
+            configuration_hash=_sha256(b"restore-drill-fixture"),
             environment_digest="n/a",
         ),
         extraction_quality=ExtractionQuality(status="complete", failed_pages=[], warnings=[]),
@@ -135,196 +131,29 @@ async def main() -> None:
     )
     await content_store.put_bundle(manifest, files)
 
-    async with session_factory() as session:
-        source = SourceDocument(
-            id=document_id,
-            tenant_id=tenant_id,
-            knowledge_base_id=kb_id,
-            source_sha256=manifest.source_sha256,
-        )
-        session.add(source)
-        await session.flush()
-        version = DocumentVersion(id=version_id, source_document_id=source.id)
-        session.add(version)
-        await session.flush()
-        artifact = ContentArtifact(
-            id=artifact_id,
-            document_version_id=version.id,
-            artifact_sha256=artifact_sha256,
-            page_count=1,
-            extraction_status="complete",
-        )
-        session.add(artifact)
-        await session.flush()
-
-        assertion = Assertion(
-            id=uuid4(),
-            run_id=None,
-            origin="MACHINE_EXTRACTION",
-            subject_type="Policy",
-            slot_type="general_aggregate_limit",
-            value={"value": "$2,000,000"},
-            model_confidence=0.92,
-            interpretation_basis="EXPLICIT",
-        )
-        session.add(assertion)
-        await session.flush()
-        session.add(
-            AssertionEvidence(
-                assertion_id=assertion.id,
-                artifact_id=artifact.id,
-                block_id="text-0",
-                page=1,
-                bbox=blocks[0]["bbox"],
-                char_start=0,
-                char_end=35,
-                precision="exact-span",
-            )
-        )
-        session.add(
-            AssertionEvidence(
-                assertion_id=assertion.id,
-                artifact_id=artifact.id,
-                block_id=None,
-                page=1,
-                bbox=None,
-                char_start=None,
-                char_end=None,
-                precision="page",
-            )
-        )
-        await session.flush()
-
-        reviewer = PrincipalRow(
-            id=uuid4(),
-            kind="user",
-            issuer=ISSUER,
-            subject="restore-drill-reviewer",
-            status="active",
-        )
-        session.add(reviewer)
-        await session.flush()
-        session.add(
-            MembershipRow(
-                id=uuid4(),
-                principal_id=reviewer.id,
-                tenant_id=tenant_id,
-                knowledge_base_id=kb_id,
-                role="Reviewer",
-                grant_revision=1,
-                revoked_at=None,
-            )
-        )
-        batch = ReviewBatchRow(id=uuid4(), assembling_principal_id=reviewer.id)
-        session.add(batch)
-        await session.flush()
-        review_item = ReviewItemRow(
-            id=uuid4(),
-            type="LOW_CONFIDENCE_ASSERTION",
-            status="decided",
-            assertion_id=assertion.id,
-            assertion_version=1,
-            tenant_id=tenant_id,
-            knowledge_base_id=kb_id,
-            review_batch_id=batch.id,
-        )
-        session.add(review_item)
-        await session.flush()
-        session.add(
-            ReviewDecisionRow(
-                id=uuid4(),
-                review_item_id=review_item.id,
-                review_batch_id=batch.id,
-                action="ACCEPT",
-                reviewer_principal_id=reviewer.id,
-                assertion_version=1,
-                stale=False,
-                event_sha256=_sha256(f"restore-drill-{review_item.id}".encode()),
-            )
-        )
-        await session.commit()
-
-    service_principal_subject = "restore-drill-service"
-    async with session_factory() as session:
-        service_principal = PrincipalRow(
-            id=uuid4(),
-            kind="service",
-            issuer=ISSUER,
-            subject=service_principal_subject,
-            status="active",
-        )
-        session.add(service_principal)
-        await session.flush()
-        session.add(
-            MembershipRow(
-                id=uuid4(),
-                principal_id=service_principal.id,
-                tenant_id=tenant_id,
-                knowledge_base_id=kb_id,
-                role="ServicePrincipal",
-                grant_revision=1,
-                revoked_at=None,
-            )
-        )
-        slot_id = uuid4()
-        session.add(
-            FactSlotRow(
-                id=slot_id,
-                entity_id=uuid4(),
-                slot_type="general_aggregate_limit",
-                tenant_id=tenant_id,
-                knowledge_base_id=kb_id,
-            )
-        )
-        await session.flush()
-        service_principal_id = service_principal.id
-        await session.commit()
-
-    casbin_model = repo_root / "planning-mds" / "security" / "policies" / "model.conf"
-    casbin_policy = repo_root / "planning-mds" / "security" / "policies" / "policy.csv"
-    actor = Principal(
-        id=service_principal_id,
-        kind=PrincipalKind.SERVICE,
-        issuer=ISSUER,
-        subject=service_principal_subject,
-        status=PrincipalStatus.ACTIVE,
-    )
-    membership = Membership(
-        principal_id=service_principal_id,
-        tenant_id=tenant_id,
-        knowledge_base_id=kb_id,
-        role="ServicePrincipal",
-        grant_revision=1,
-        revoked_at=None,
-    )
-    authz = AuthorizationService(
-        CasbinAuthorizationAdapter(casbin_model, casbin_policy),
-        RepositoryAuditSink(InMemoryAuditEventRepository()),
-    )
-    async with session_factory() as session:
-        repository = SqlAlchemyFactCommitRepository(session)
-        commit_service = CanonicalCommitService(repository, authz)
-        result = await commit_service.commit(
-            actor,
-            [membership],
+    async with session_factory() as session, session.begin():
+        await session.run_sync(lambda s: seed_rows(s, manifest, blocks[0]["bbox"], artifact_sha256))
+        slot_id = await session.run_sync(lambda s: fixtures.seed_fact_slot(s, tenant_id, kb_id))
+    now = datetime.now(UTC)
+    async with session_factory() as session, session.begin():
+        # The low-level service: this fixture proves backup and restore, not governance.
+        result = await CanonicalCommitService(UnverifiedCommitRepository(session)).commit(
             CommitProposal(
                 slot_id=slot_id,
                 value={"amount": "2000000.00"},
                 valid_from=datetime(2026, 1, 1, tzinfo=UTC),
                 valid_to=None,
-                change_reason=ChangeReason.SUPERSEDED,
-                evidence_refs=(uuid4(),),
+                change_reason=None,
+                evidence_refs=(),
                 review_decision_id=None,
-                source_received_at=datetime(2026, 1, 10, tzinfo=UTC),
-                artifact_created_at=datetime(2026, 1, 10, tzinfo=UTC),
-                assertion_created_at=datetime(2026, 1, 10, tzinfo=UTC),
+                source_received_at=now,
+                artifact_created_at=now,
+                assertion_created_at=now,
                 expected_current_version_id=None,
                 idempotency_key=f"restore-drill-{uuid4()}",
             ),
-            trace_id="restore-drill-seed",
+            **acceptance(slot_id, (tenant_id, kb_id)),
         )
-        await session.commit()
-
     await engine.dispose()
 
     print("Restore-drill fixture seeded:")
@@ -334,6 +163,84 @@ async def main() -> None:
         f"  content artifact_id={artifact_id} (bundle with 1 block-level + 1 page-level citation)"
     )
     print(f"  fact slot_id={slot_id}, commit_id={result.commit_id}")
+
+
+def seed_rows(
+    session: Session, manifest: ArtifactManifest, bbox: object, artifact_sha256: str
+) -> None:
+    """The document, its two citations and one accepted review decision."""
+    tenant_id, kb_id = manifest.tenant_id, manifest.knowledge_base_id
+    owner = {"tenant_id": tenant_id, "knowledge_base_id": kb_id}
+    fixtures.seed_scope(session, tenant_id, kb_id)
+    reviewer = fixtures.seed_principal(session, issuer=ISSUER, subject=f"drill-{uuid4()}")
+    fixtures.seed_grant(session, reviewer.id, tenant_id, kb_id, "Reviewer")
+    assertion_id = uuid4()
+    batch_id, item_id = uuid4(), uuid4()
+    for row in (
+        SourceDocument(id=manifest.document_id, source_sha256=manifest.source_sha256, **owner),
+        DocumentVersion(id=manifest.version_id, source_document_id=manifest.document_id, **owner),
+        ContentArtifact(
+            id=manifest.artifact_id,
+            document_version_id=manifest.version_id,
+            artifact_sha256=artifact_sha256,
+            page_count=1,
+            extraction_status="complete",
+            **owner,
+        ),
+        Assertion(
+            id=assertion_id,
+            origin="MACHINE_EXTRACTION",
+            subject_type="Policy",
+            slot_type="general_aggregate_limit",
+            value={"value": "$2,000,000"},
+            model_confidence=0.92,
+            interpretation_basis="EXPLICIT",
+            **owner,
+        ),
+        AssertionEvidence(
+            assertion_id=assertion_id,
+            artifact_id=manifest.artifact_id,
+            block_id="text-0",
+            page=1,
+            bbox=bbox,
+            char_start=0,
+            char_end=35,
+            precision="exact-span",
+            **owner,
+        ),
+        AssertionEvidence(
+            assertion_id=assertion_id,
+            artifact_id=manifest.artifact_id,
+            page=1,
+            precision="page",
+            **owner,
+        ),
+        ReviewBatchRow(id=batch_id, assembling_principal_id=reviewer.id, **owner),
+        ReviewItemRow(
+            id=item_id,
+            type="LOW_CONFIDENCE_ASSERTION",
+            status="decided",
+            assertion_id=assertion_id,
+            assertion_version=1,
+            review_batch_id=batch_id,
+            **owner,
+        ),
+        ReviewDecisionRow(
+            id=uuid4(),
+            review_item_id=item_id,
+            review_batch_id=batch_id,
+            action="ACCEPT",
+            reviewer_principal_id=reviewer.id,
+            assertion_version=1,
+            stale=False,
+            event_sha256=_sha256(f"restore-drill-{item_id}".encode()),
+            **owner,
+        ),
+    ):
+        session.add(row)
+        session.flush()
+    artifact = ResourceKey(ResourceType.CONTENT_ARTIFACT, manifest.artifact_id)
+    fixtures.protect(session, artifact, tenant_id, kb_id)
 
 
 if __name__ == "__main__":

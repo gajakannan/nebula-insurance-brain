@@ -25,7 +25,7 @@ from brain_persistence.identity import (
 )
 from brain_security.principals import AliasConflict
 from cryptography.hazmat.primitives.asymmetric import rsa
-from sqlalchemy import event, text
+from sqlalchemy import text
 
 from brain_api.deps import get_authentication_event_sink
 
@@ -33,11 +33,11 @@ from .conftest import (
     ISSUER,
     StatementLog,
     bearer,
+    instrumented,
     make_token,
     run_sync,
     seed_content_artifact,
     seed_principal_and_membership,
-    sync_engine_of,
 )
 
 OPERATOR = uuid4()
@@ -162,22 +162,20 @@ async def test_invalid_credentials_never_touch_protected_storage(
     headers = special[label] if label in special else {"Authorization": f"Bearer {tokens[label]}"}
 
     log = StatementLog()
-    engine = sync_engine_of(client.session_factory)
-    event.listen(engine, "before_cursor_execute", log)
-    try:
+    with instrumented(client, log):
         response = await client.get(f"/content/{artifact}/files/source.pdf", headers=headers)
-    finally:
-        event.remove(engine, "before_cursor_execute", log)
 
     assert response.status_code == 401
     assert response.json()["code"] == "unauthenticated" and reason not in response.text
     assert log.touching(*PROTECTED) == []  # no principal/membership/resource lookup
     # Only the audit insert and the F0021 rejection counter (no principal or resource table).
+    calls = [s.split("(")[0].rsplit(".", 1)[-1] for s in log.statements if "brain_guard." in s]
+    assert set(calls) == {"rejection_count", "count_rejection", "append_authentication_event"}
+    others = [s for s in log.statements if "brain_guard." not in s]
     assert all(
-        s.startswith("insert into authentication_event") or "credential_rejection_window" in s
-        for s in log.statements
-    )
-    assert any(s.startswith("insert into authentication_event") for s in log.statements)
+        s.startswith(("select pg_catalog.version", "select current_schema", "show "))
+        for s in others
+    ), others
     assert client.content_store.file_reads == []
     async with client.session_factory() as session:
         row = (

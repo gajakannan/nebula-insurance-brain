@@ -30,9 +30,9 @@ from sqlalchemy import func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from brain_persistence.assertion_models import AssertionSemantics
-from brain_persistence.authx import audit_timestamp
+from brain_persistence.authx import append_audit_event
 from brain_persistence.document_models import DocumentProfileRow
-from brain_persistence.models import AuditEventRow, FactSlotRow
+from brain_persistence.models import FactSlotRow
 from brain_persistence.ontology_models import (
     OntologyChangeRecordRow,
     OntologyImpactReportRow,
@@ -733,29 +733,27 @@ class OntologyReleaseStore:
         at: datetime,
     ) -> None:
         """One `ontology_release_<command>` event linked to the decision."""
-        self._session.add(
-            AuditEventRow(
-                id=uuid4(),
-                occurred_at=audit_timestamp(at),
-                actor_principal_id=decision.actor_principal_id,
-                delegate_principal_id=decision.executor_principal_id,
-                resource_type=ResourceType.ONTOLOGY_RELEASE.value,
-                resource_id=decision.resource.id,
-                action=str(decision.action),
-                decision=decision.allowed,
-                reason_code=outcome,
-                policy_hash=decision.policy_hash,
-                grant_revision=decision.grant_revision,
-                trace_id=decision.trace_id,
-                decision_id=decision.decision_id,
-                event_type=f"ontology_release_{command.replace('-', '_')}",
-                operation_outcome="succeeded"
-                if outcome in {"installed", "already_installed", "recorded", "selected", "listed"}
-                else "failed",
-                payload=dict(payload),
-            )
+        event = AuditEvent(
+            id=uuid4(),
+            occurred_at=at,
+            actor_principal_id=decision.actor_principal_id,
+            delegate_principal_id=decision.executor_principal_id,
+            resource_type=ResourceType.ONTOLOGY_RELEASE.value,
+            resource_id=decision.resource.id,
+            action=str(decision.action),
+            decision=decision.allowed,
+            reason_code=outcome,
+            policy_hash=decision.policy_hash,
+            grant_revision=decision.grant_revision,
+            trace_id=decision.trace_id,
+            decision_id=decision.decision_id,
+            event_type=f"ontology_release_{command.replace('-', '_')}",
+            operation_outcome="succeeded"
+            if outcome in {"installed", "already_installed", "recorded", "selected", "listed"}
+            else "failed",
+            payload=dict(payload),
         )
-        await self._session.flush()
+        await self._session.run_sync(append_audit_event, event)
 
 
 __all__ = [

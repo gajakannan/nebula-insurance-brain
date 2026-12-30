@@ -32,6 +32,45 @@
       "description": "ID-token name, then preferred_username, else null; never the subject."
     }
   },
+  "https://nebula.local/schemas/canonical-commit-basis-problem-v1.schema.json": {
+    "": {
+      "description": "F0018 Phase B design; not an installed runtime schema. RFC 9457 problem returned as 409 when a supplied basis differs from the current one. Issued only after every authorization check that commit submission requires; identifiers and versions only.",
+      "title": "canonical-commit-basis-problem-v1"
+    }
+  },
+  "https://nebula.local/schemas/canonical-commit-basis-v1.schema.json": {
+    "": {
+      "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+      "title": "canonical-commit-basis-v1"
+    },
+    "/properties/context_key": {
+      "description": "Null: the caller expects no context binding for the slot."
+    },
+    "/properties/expected_source_policy": {
+      "description": "Null: the caller expects no active source policy."
+    }
+  },
+  "https://nebula.local/schemas/canonical-commit-outcome-v1.schema.json": {
+    "": {
+      "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+      "title": "canonical-commit-outcome-v1"
+    },
+    "/properties/referral_id": {
+      "description": "Present only when the caller may read the review task."
+    }
+  },
+  "https://nebula.local/schemas/canonical-commit-request-v2.schema.json": {
+    "": {
+      "description": "F0018 design: version 2 of the commit proposal. Accepts every valid version 1 body, plus an optional basis and an empty evidence_refs array. Exactly one of valid_from (legacy pilot slots) or temporal (identity-v1 slots) is present. Service validation still requires positive source evidence except on the shipped reviewed-retraction path or an admitted derivation; empty references confer no authority. The commitFact operation selects this version; version 1 stays published unchanged. Not installed by planning.",
+      "title": "CanonicalCommitRequestV2"
+    },
+    "/properties/basis": {
+      "description": "Optional structural extension; after the F0018 cutover, absence is a non-applying authorized review referral, never an authority bypass."
+    },
+    "/properties/temporal": {
+      "description": "F0008 (ADR-0078, Accepted): required for identity-v1 slots (rejected as temporal_fields_required when absent); omitted for legacy pilot slots, which keep valid_from/valid_to semantics. When present, valid_from/valid_to above must be omitted and are derived from this block."
+    }
+  },
   "https://nebula.local/schemas/canonical-commit-request.schema.json": {
     "": {
       "description": "Proposal for one canonical fact commit (master blueprint section 109.2; F0001-S0005). F0008 design: exactly one of valid_from (legacy pilot slots) or temporal (identity-v1 slots) is present.",
@@ -102,6 +141,12 @@
     "": {
       "description": "One JSONL record. Relational uniqueness, bounds, native references and geometry consistency are service checks. Positions refer to exact block.text in Unicode code points; identity normalization never rewrites source text.",
       "title": "ContentRecordsV2"
+    }
+  },
+  "https://nebula.local/schemas/derivation-dependencies-v1.schema.json": {
+    "": {
+      "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+      "title": "derivation-dependencies-v1"
     }
   },
   "https://nebula.local/schemas/document-date-record.schema.json": {
@@ -261,6 +306,12 @@
       "title": "Lifecycle event vocabulary v1 (ADR-0083 D7)"
     }
   },
+  "https://nebula.local/schemas/lifecycle-record-v1.schema.json": {
+    "": {
+      "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+      "title": "lifecycle-record-v1"
+    }
+  },
   "https://nebula.local/schemas/logout-result-v1.schema.json": {
     "": {
       "description": "POST /auth/logout response (ADR-0082 D7, F0021-S0005). Reports the upstream revocation outcome truthfully; a failed revocation is never reported as success. end_session reports how the IdP end-session started: `pending` with the URL (client_id only; no id_token_hint, state or post_logout_redirect_uri, which authentik 2026.2 does not implement) and the __Host-nebula_logout cookie set on the same response, or `failed` when no end-session endpoint is available. The final outcome (completed, failed or unconfirmed) is recorded server-side by GET /auth/end-session/return (bound by that cookie) or the 2-minute sweep and shown on the signed-out page.",
@@ -295,6 +346,15 @@
     },
     "/properties/profiles_digest": {
       "description": "F0014 (ADR-0085 D1): JCS sha256 of the profiles.json profile rows; present only when the release carries profiles."
+    }
+  },
+  "https://nebula.local/schemas/operator-command-v1.schema.json": {
+    "": {
+      "description": "Request file only; authenticated actor, authority and audit attribution are server-owned. The command schema grants no privilege.",
+      "title": "F0018 verified operator command"
+    },
+    "/oneOf/1/properties/payload/properties/expected_active": {
+      "description": "The version this activation replaces; null when none is expected to be active."
     }
   },
   "https://nebula.local/schemas/package-completeness-v1.schema.json": {
@@ -419,6 +479,24 @@
       "title": "ScopedIdentifierV1",
       "x-nebula-concept": "scoped-identifier",
       "x-nebula-display-name": "ScopedIdentifierV1"
+    }
+  },
+  "https://nebula.local/schemas/semantic-commit-event-v1.schema.json": {
+    "": {
+      "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+      "title": "semantic-commit-event-v1"
+    }
+  },
+  "https://nebula.local/schemas/source-attestation-v1.schema.json": {
+    "": {
+      "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+      "title": "source-attestation-v1"
+    }
+  },
+  "https://nebula.local/schemas/source-authority-policy-v1.schema.json": {
+    "": {
+      "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+      "title": "source-authority-policy-v1"
     }
   }
 }

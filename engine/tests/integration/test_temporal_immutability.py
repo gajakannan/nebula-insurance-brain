@@ -9,7 +9,7 @@ from uuid import uuid4
 
 import psycopg
 import pytest
-from brain_persistence.repositories import SqlAlchemyFactCommitRepository
+from brain_testing.commits import UnverifiedCommitRepository
 from engine.tests.fixtures.temporal import harness as h
 from engine.tests.fixtures.temporal.harness import bound, money
 
@@ -126,8 +126,8 @@ async def test_s0003_ac7_fault_before_the_outbox_leaves_no_row_of_the_commit(wor
     class Fault(Exception):
         pass
 
-    class FaultingRepository(SqlAlchemyFactCommitRepository):
-        async def write_outbox(self, commit_id, payload):  # type: ignore[no-untyped-def]
+    class FaultingRepository(UnverifiedCommitRepository):
+        async def write_outbox(self, *args, **kwargs):  # type: ignore[no-untyped-def]
             await self._session.flush()  # the fact and change rows are in the transaction
             raise Fault()
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
@@ -10,6 +11,7 @@ import pytest_asyncio
 from brain_domain.authx import PilotRole
 from brain_domain.principal import PrincipalKind
 from brain_persistence.base import Base, sqlite_test_tables
+from brain_persistence.credential_throttle import CredentialThrottle, ThrottleDecision
 from brain_persistence.session import make_engine, make_session_factory, session_scope
 from brain_security.identity_profile import IdentityProfile, IssuerProfile
 from brain_security.verification import VerifiedCredential, decode_verified
@@ -79,7 +81,7 @@ class _FakeVerifier:
 
 
 @pytest_asyncio.fixture
-async def client(rsa_key: rsa.RSAPrivateKey):
+async def client(rsa_key: rsa.RSAPrivateKey, monkeypatch):
     engine = make_engine("sqlite+aiosqlite:///:memory:")
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all, tables=sqlite_test_tables())
@@ -100,6 +102,13 @@ async def client(rsa_key: rsa.RSAPrivateKey):
     app.dependency_overrides[get_identity_profile] = lambda: IDENTITY_PROFILE
     app.dependency_overrides[get_session_factory] = lambda: session_factory
 
+    async def counted(*_args, **_kwargs):
+        return ThrottleDecision("rejected", 1, 60)
+
+    # The rejection counter is a PostgreSQL function; test_credential_throttle_store.py
+    # proves it. The in-memory database has no runtime logins to verify at startup.
+    monkeypatch.setattr(CredentialThrottle, "record_rejection", counted)
+    monkeypatch.setattr("brain_api.deps.verify_startup", lambda _app: nullcontext())
     with TestClient(app) as test_client:
         test_client.session_factory = session_factory  # type: ignore[attr-defined]
         yield test_client

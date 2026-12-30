@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/semantic-commit-event-v1.schema.json",
+  "title": "semantic-commit-event-v1",
+  "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract": {
+      "const": "semantic-commit-event/v1"
+    },
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "knowledge_base_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "commit_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "CANONICAL_COMMITTED",
+        "SOURCE_POLICY_RELEASED",
+        "SOURCE_POLICY_ACTIVATED",
+        "SOURCE_POLICY_DEACTIVATED",
+        "SOURCE_ATTESTED",
+        "SOURCE_ATTESTATION_REVOKED",
+        "COMMIT_CONTEXT_BOUND",
+        "LIFECYCLE_RECORDED"
+      ]
+    },
+    "version_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "ref_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "projection_ids": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "age_source_commit": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "age_source_commit"
+      ]
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "contract",
+    "event_id",
+    "tenant_id",
+    "knowledge_base_id",
+    "commit_id",
+    "event_type",
+    "version_ids",
+    "ref_ids",
+    "projection_ids",
+    "occurred_at"
+  ]
+}

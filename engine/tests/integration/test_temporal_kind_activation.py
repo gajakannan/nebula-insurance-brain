@@ -71,8 +71,8 @@ async def commit(w: Any, slot_id: UUID, value: dict, temporal: dict, principal: 
         "expected_current_version_id": None,
         "idempotency_key": f"f0012-{uuid4()}",
     }
-    async with w.release_client(principal or w.service) as client:
-        return await client.post(f"/facts/{slot_id}/commits", json=body)
+    actor = principal or w.service
+    return await w.post(slot_id, body, principal=actor, client=w.release_client(actor))
 
 
 ETERNAL = {"contract": "fact-temporal/v1", "valid_to_state": "OPEN"}

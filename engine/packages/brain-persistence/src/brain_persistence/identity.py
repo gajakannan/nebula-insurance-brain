@@ -22,6 +22,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import Session
 
+from brain_persistence import guarded
 from brain_persistence.authx import append_authentication_event, principal_from_row
 from brain_persistence.models import ExternalIdentityRow, PrincipalAuthorityRow, PrincipalRow
 from brain_persistence.tenancy import record_operational_event
@@ -234,8 +235,35 @@ def set_principal_status(
     return authority.revision
 
 
+def _postgresql(session: Session) -> bool:
+    return session.get_bind().dialect.name == "postgresql"
+
+
+def find_verified(session: Session, issuer: str, subject: str) -> Principal | None:
+    """Runtime lookup as an issuer login (F0018). SQLite unit tests have no functions."""
+    if not _postgresql(session):
+        return find_by_alias(session, issuer, subject)
+    row = session.execute(*guarded.call("find_identity", issuer=issuer, subject=subject))
+    found = row.one_or_none()
+    return principal_from_row(found) if found is not None else None
+
+
+def resolve_verified(
+    session: Session, issuer: str, subject: str, kind: PrincipalKind, *, at: datetime
+) -> Principal:
+    if not _postgresql(session):
+        return resolve_or_create(session, issuer, subject, kind, at=at)
+    return principal_from_row(
+        session.execute(
+            *guarded.call(
+                "resolve_identity", issuer=issuer, subject=subject, kind=kind.value, at=at
+            )
+        ).one()
+    )
+
+
 class SqlAlchemyIdentityRepository:
-    """`brain_security.principals.IdentityRepository` over the request's AsyncSession."""
+    """`brain_security.principals.IdentityRepository` over a session of the issuer login."""
 
     def __init__(
         self, session: AsyncSession, *, clock: Callable[[], datetime] | None = None
@@ -247,10 +275,10 @@ class SqlAlchemyIdentityRepository:
         return await self._session.run_sync(lambda s: fn(s, *args, **kwargs))
 
     async def find_by_alias(self, issuer: str, subject: str) -> Principal | None:
-        return await self._run(find_by_alias, issuer, subject)
+        return await self._run(find_verified, issuer, subject)
 
     async def resolve_or_create(self, issuer: str, subject: str, kind: PrincipalKind) -> Principal:
-        return await self._run(resolve_or_create, issuer, subject, kind, at=self._clock())
+        return await self._run(resolve_verified, issuer, subject, kind, at=self._clock())
 
     async def link_identity(
         self, principal_id: UUID, issuer: str, subject: str, approval_ref: str, operator_id: UUID

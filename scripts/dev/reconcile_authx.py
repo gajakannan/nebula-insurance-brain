@@ -149,9 +149,10 @@ def _sql(statement: str, *identifiers: str) -> TextClause:
 
 
 def _database_url() -> str:
-    url = os.environ.get(
-        "BRAIN_DATABASE_URL", "postgresql+psycopg://brain:brain@localhost:5432/brain"
-    )
+    """The offline migration login. No default: administration names its database."""
+    url = os.environ.get("BRAIN_MIGRATION_DATABASE_URL")
+    if not url:
+        raise SystemExit("BRAIN_MIGRATION_DATABASE_URL is required")
     return url.replace("postgresql+asyncpg://", "postgresql+psycopg://")
 
 

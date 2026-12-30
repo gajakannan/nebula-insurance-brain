@@ -1,0 +1,96 @@
+=== shard ns_i0
+tests/integration/test_f0014_cases.py: 16 warnings
+tests/integration/test_graph_pipeline_contract.py: 2 warnings
+  /opt/venvs/neuron/lib/python3.14/site-packages/docling/models/stages/ocr/rapid_ocr_model.py:658: DeprecationWarning: deprecated
+    if self.options.rec_font_path is not None:
+
+tests/integration/test_f0014_cases.py::test_ac1_selection_cases
+  /opt/venvs/neuron/lib/python3.14/site-packages/rapidocr/inference_engine/pytorch/networks/heads/multiheadAttention.py:14: SyntaxWarning: "\d" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\d"? A raw string is also an option.
+    \text{MultiHead}(Q, K, V) = \text{Concat}(head_1,\dots,head_h)W^O
+
+tests/integration/test_graph_pipeline_contract.py::test_native_and_scanned_conversion_then_saved_json_reuse[True]
+  /opt/venvs/neuron/lib/python3.14/site-packages/torch/nn/modules/conv.py:560: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1104.)
+    return F.conv2d(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+20 passed, 1 skipped, 108 warnings in 121.38s (0:02:01)
+=== shard ns_i1
+  /opt/venvs/neuron/lib/python3.14/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+
+tests/integration/test_content_worker_v2.py: 5 warnings
+tests/integration/test_interpretation_rejections.py: 5 warnings
+tests/integration/test_synthetic_comparison.py: 6 warnings
+  /opt/venvs/neuron/lib/python3.14/site-packages/docling_graph/core/utils/alias_reconciler.py:95: PydanticDeprecatedSince211: Accessing the 'model_fields' attribute on the instance is deprecated. Instead, you should access this attribute from the model class. Deprecated in Pydantic V2.11 to be removed in V3.0.
+    if id(instance) in seen or not hasattr(instance, "model_fields"):
+
+tests/integration/test_interpretation_rejections.py::test_relationship_output_fails_closed_with_no_assertions[graph-direct]
+  /opt/venvs/neuron/lib/python3.14/site-packages/docling_graph/core/utils/alias_reconciler.py:102: PydanticDeprecatedSince211: Accessing the 'model_fields' attribute on the instance is deprecated. Instead, you should access this attribute from the model class. Deprecated in Pydantic V2.11 to be removed in V3.0.
+    if hasattr(value, "model_fields"):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+20 passed, 67 warnings in 89.87s (0:01:29)
+=== shard ns_i2
+
+tests/integration/test_f0018_worker_scope.py::test_the_worker_loop_ends_a_job_whose_access_was_revoked
+  /opt/venvs/neuron/lib/python3.14/site-packages/docling/pipeline/standard_pdf_pipeline.py:638: DeprecationWarning: This field is deprecated. Use `generate_page_images=True` and call `TableItem.get_image()` to extract table images from page images.
+    or self.pipeline_options.generate_table_images
+
+tests/integration/test_f0018_worker_scope.py::test_the_worker_loop_ends_a_job_whose_access_was_revoked
+  /opt/venvs/neuron/lib/python3.14/site-packages/docling/models/stages/ocr/rapid_ocr_model.py:658: DeprecationWarning: deprecated
+    if self.options.rec_font_path is not None:
+
+tests/integration/test_f0018_worker_scope.py::test_the_worker_loop_ends_a_job_whose_access_was_revoked
+  /opt/venvs/neuron/lib/python3.14/site-packages/rapidocr/inference_engine/pytorch/networks/heads/multiheadAttention.py:14: SyntaxWarning: "\d" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\d"? A raw string is also an option.
+    \text{MultiHead}(Q, K, V) = \text{Concat}(head_1,\dots,head_h)W^O
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+60 passed, 3 skipped, 48 warnings in 82.35s (0:01:22)
+=== shard ns_i3
+
+tests/integration/test_document_process_recovery.py::test_process_recovery_delivers_one_reviewed_assertion[postgresql-completion]
+  /usr/local/lib/python3.14/weakref.py:326: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7a116f10c220>
+    return self.data[ref(key)]
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/integration/test_document_process_recovery.py::test_process_recovery_delivers_one_reviewed_assertion[postgresql-completion]
+  /usr/local/lib/python3.14/weakref.py:326: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7a116f10e4d0>
+    return self.data[ref(key)]
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+12 passed, 22 skipped, 45 warnings in 225.54s (0:03:45)
+=== shard ns_i4
+
+../../opt/venvs/neuron/lib/python3.14/site-packages/docling/datamodel/service/options.py:1111
+../../opt/venvs/neuron/lib/python3.14/site-packages/docling/datamodel/service/options.py:1111
+../../opt/venvs/neuron/lib/python3.14/site-packages/docling/datamodel/service/options.py:1111
+  /opt/venvs/neuron/lib/python3.14/site-packages/docling/datamodel/service/options.py:1111: DeprecationWarning: deprecated
+    self.picture_description_local is not None
+
+../../opt/venvs/neuron/lib/python3.14/site-packages/docling/datamodel/service/options.py:1112
+../../opt/venvs/neuron/lib/python3.14/site-packages/docling/datamodel/service/options.py:1112
+../../opt/venvs/neuron/lib/python3.14/site-packages/docling/datamodel/service/options.py:1112
+  /opt/venvs/neuron/lib/python3.14/site-packages/docling/datamodel/service/options.py:1112: DeprecationWarning: deprecated
+    or self.picture_description_api is not None
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 3 skipped, 27 warnings in 30.72s
+=== shard ns_pkg
+packages/brain-ingestion/tests/test_ocr_asset_provenance.py: 6 warnings
+packages/brain-ingestion/tests/test_ocr_quality.py: 5 warnings
+  /opt/venvs/neuron/lib/python3.14/site-packages/docling/models/stages/ocr/rapid_ocr_model.py:658: DeprecationWarning: deprecated
+    if self.options.rec_font_path is not None:
+
+packages/brain-ingestion/tests/spikes/test_item_provenance.py::test_pinned_converter_item_provenance
+  /opt/venvs/neuron/lib/python3.14/site-packages/rapidocr/inference_engine/pytorch/networks/heads/multiheadAttention.py:14: SyntaxWarning: "\d" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\d"? A raw string is also an option.
+    \text{MultiHead}(Q, K, V) = \text{Concat}(head_1,\dots,head_h)W^O
+
+packages/brain-ingestion/tests/spikes/test_item_provenance.py::test_pinned_converter_item_provenance
+  /opt/venvs/neuron/lib/python3.14/site-packages/torch/nn/modules/conv.py:560: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1104.)
+    return F.conv2d(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+197 passed, 6 skipped, 183 warnings in 219.53s (0:03:39)

@@ -21,6 +21,8 @@ class ReviewItemType(StrEnum):
     PROVENANCE_CORRECTION = "PROVENANCE_CORRECTION"
     ENTITY_CORRECTION = "ENTITY_CORRECTION"
     RELATIONSHIP_CORRECTION = "RELATIONSHIP_CORRECTION"
+    # F0018: a refused canonical proposal a person can settle (ADR-0086).
+    COMMIT_REFERRAL = "COMMIT_REFERRAL"
 
 
 class ReviewItemStatus(StrEnum):

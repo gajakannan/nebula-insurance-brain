@@ -21,6 +21,8 @@ from brain_domain.temporal import (
 from brain_temporal.commit import CanonicalCommitService, LegacyTemporalUnsupported
 from brain_temporal.reader import NotProcessed, Resolved, TemporalFactReader, ValidityUnknown
 
+from .conftest import commit_with_proof  # noqa: TID252
+
 CHI = "America/Chicago"
 
 
@@ -111,10 +113,10 @@ def current(repository, slot) -> list[FactVersion]:  # type: ignore[no-untyped-d
 
 async def commit(service, repository, slot, value, temporal, clock, at, **kw):  # type: ignore[no-untyped-def]
     clock[0] = utc(at)
-    return await service.commit(
+    return await commit_with_proof(
+        service,
         proposal(slot, value, temporal, **kw),
         authorized_scope=repository.scope,
-        authorization_decision_id=None,
     )
 
 
@@ -467,10 +469,10 @@ async def test_sec_f8_new_01_disclosure_check_sees_dated_predecessors_before_any
     clock[0] = utc("2026-06-14T00:00:00Z")
     before = dict(repository.versions)
     with pytest.raises(Refused):
-        await service.commit(
+        await commit_with_proof(
+            service,
             proposal(v1_slot, money("5"), block("2026-06-01T05:00:00Z")),
             authorized_scope=repository.scope,
-            authorization_decision_id=None,
             disclosure_check=check,
         )
     assert [v.evidence_refs for v in seen[0]] == [(dated,)]
@@ -487,10 +489,10 @@ async def test_sec_f8_new_01_disclosure_check_skips_undated_predecessors(
 
     await commit(service, repository, v1_slot, money("2"), block(), clock, "2026-01-10T00:00:00Z")
     clock[0] = utc("2026-06-14T00:00:00Z")
-    await service.commit(
+    await commit_with_proof(
+        service,
         proposal(v1_slot, money("5"), block("2026-06-01T05:00:00Z")),
         authorized_scope=repository.scope,
-        authorization_decision_id=None,
         disclosure_check=check,
     )
     assert calls == []  # the predecessor carried no attestation date

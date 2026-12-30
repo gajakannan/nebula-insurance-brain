@@ -1,10 +1,10 @@
 """Runtime composition for the release CLI commands (ADR-0081 D5).
 
 The token is verified by the existing F0002 credential verification and the
-principal resolved exactly as the API does. The database, issuer, Casbin model
-and policy, and identity profile come from the API's own environment variables,
-so the CLI and the API authorize identically. Tokens are read from a file and are
-never printed or logged.
+principal resolved exactly as the API does. The issuer, Casbin model and policy, and
+identity profile come from the API's own environment variables, so the CLI and the API
+authorize identically. The two database logins are its own (F0018). Tokens are read
+from a file and are never printed or logged.
 """
 
 from __future__ import annotations
@@ -20,15 +20,14 @@ from typing import Any
 from uuid import uuid4
 
 from brain_domain.ontology import OntologyRefused
-from brain_domain.principal import Principal
+from brain_domain.principal import Principal, PrincipalStatus
 from brain_persistence.authx import SqlAlchemyAuthorityStore
 from brain_persistence.identity import SqlAlchemyIdentityRepository
 from brain_persistence.ontology_releases import OntologyReleaseStore
-from brain_persistence.session import make_engine, make_session_factory
+from brain_persistence.runtime_scope import AsyncRuntime, RuntimeScopeError
 from brain_security.casbin_adapter import CasbinAuthorizationAdapter
 from brain_security.execution import AuthorizationDenied, AuthorizationExecution
 from brain_security.identity_profile import load_identity_profile
-from brain_security.principals import PrincipalResolver
 from brain_security.verification import CredentialError, OidcJwksVerifier
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -55,12 +54,15 @@ ComposeFn = Callable[[argparse.Namespace], Any]
 @asynccontextmanager
 async def compose(args: argparse.Namespace) -> AsyncIterator[Runtime]:
     """Production composition from the environment. Tests replace `COMPOSE`."""
-    engine = make_engine(
-        os.environ.get(
-            "BRAIN_DATABASE_URL", "postgresql+asyncpg://brain:brain@localhost:5432/brain"
+    try:
+        # No default: the release CLI has its own login and its own issuer (F0018).
+        runtime = AsyncRuntime(
+            "brain_ontology",
+            os.environ["BRAIN_ONTOLOGY_DATABASE_URL"],
+            os.environ["BRAIN_ONTOLOGY_ISSUER_DATABASE_URL"],
         )
-    )
-    factory = make_session_factory(engine)
+    except KeyError as exc:
+        raise RuntimeScopeError(f"{exc.args[0]} is required") from None
     profile = load_identity_profile(
         os.environ.get("BRAIN_IDENTITY_PROFILE_PATH")
         or _find_upward("config/authx-identity-profile.yaml")
@@ -79,11 +81,15 @@ async def compose(args: argparse.Namespace) -> AsyncIterator[Runtime]:
     token = Path(args.token_file).read_text(encoding="utf-8").strip()
     credential = await OidcJwksVerifier(profile=issuer).verify(token)
     try:
-        async with factory() as session:
-            principal = await PrincipalResolver(
-                SqlAlchemyIdentityRepository(session), profile
-            ).resolve(credential)
-            await session.commit()
+        await runtime.verify()
+        async with runtime.identities() as identities:
+            # The issuer returns only the principals bound to this command line.
+            principal = await SqlAlchemyIdentityRepository(identities).find_by_alias(
+                credential.issuer, credential.subject
+            )
+        if principal is None or principal.status is not PrincipalStatus.ACTIVE:
+            raise CredentialError("disabled_principal")
+        async with runtime.session() as session:
             execution = AuthorizationExecution(
                 SqlAlchemyAuthorityStore(session), casbin, casbin.release
             )
@@ -92,7 +98,7 @@ async def compose(args: argparse.Namespace) -> AsyncIterator[Runtime]:
             )
             yield Runtime(session, principal, service)
     finally:
-        await engine.dispose()
+        await runtime.dispose()
 
 
 COMPOSE: ComposeFn = compose
@@ -113,6 +119,9 @@ async def run_command(args: argparse.Namespace, emit: Callable[[dict[str, Any]],
     try:
         async with COMPOSE(args) as rt:
             result = await _dispatch(rt, args, scope, trace_id)
+    except RuntimeScopeError:
+        emit({**base, "status": "refused", "reason": "CONFIGURATION"})
+        return 1
     except CredentialError as exc:
         emit({**base, "status": "refused", "reason": "UNAUTHENTICATED", "detail": exc.code})
         return 1

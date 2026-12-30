@@ -13,9 +13,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 
 def _database_url() -> str:
-    return os.environ.get(
-        "BRAIN_DATABASE_URL", "postgresql+asyncpg://brain:brain@localhost:5432/brain"
-    )
+    """The administrator of the disposable test database; the app has its own logins."""
+    url = os.environ.get("BRAIN_TEST_POSTGRES_URL", "postgresql://brain:brain@localhost:5432/brain")
+    return "postgresql+asyncpg://" + url.split("://", 1)[1]
 
 
 def _display_url() -> str:

@@ -31,6 +31,7 @@ from brain_domain.review import EvidenceLocator
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from brain_persistence import guarded
 from brain_persistence.assertion_models import (
     AssertionDocumentReference,
     AssertionNameClaim,
@@ -47,6 +48,7 @@ from brain_persistence.models import (
     ReviewItemRow,
     SemanticInterpretationRun,
 )
+from brain_persistence.runtime_scope import scope_handle
 from brain_persistence.tenancy import inherit_resource_access
 
 NORMALIZATION_VERSION = "f0006-grounding-v1"
@@ -119,17 +121,27 @@ async def _current_audits(
         return []
     if session.get_bind().dialect.name != "postgresql":
         raise PermissionError("current source authorization required")
-    query = select(AuditEventRow).where(
-        AuditEventRow.event_type == "authorization_decision",
-        AuditEventRow.action == str(action),
-        AuditEventRow.actor_principal_id == actor_id,
-        AuditEventRow.decision.is_(True),
-        AuditEventRow.operation_outcome == "succeeded",
-        text("audit_event.xmin::text = pg_current_xact_id()::text"),
-    )
-    if decision_ids is not None:
-        query = query.where(AuditEventRow.decision_id.in_(decision_ids))
-    rows = list((await session.execute(query)).scalars())
+    written: Sequence[AuditEventRow]
+    if await session.run_sync(scope_handle) is not None:
+        written = await session.run_sync(guarded.transaction_decisions)
+    else:
+        written = (
+            await session.scalars(
+                select(AuditEventRow).where(
+                    AuditEventRow.event_type == "authorization_decision",
+                    text("audit_event.xmin::text = pg_current_xact_id()::text"),
+                )
+            )
+        ).all()
+    rows = [
+        row
+        for row in written
+        if row.action == str(action)
+        and row.actor_principal_id == actor_id
+        and row.decision
+        and row.operation_outcome == "succeeded"
+        and (decision_ids is None or row.decision_id in decision_ids)
+    ]
     valid = {}
     for row in rows:
         scope = (row.payload or {}).get("scope", {})

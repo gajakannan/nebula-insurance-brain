@@ -2,16 +2,18 @@
 
 ## Status
 
-- [x] Proposed
-- [ ] Accepted
+- [ ] Proposed
+- [x] Accepted (2026-12-29)
 - [ ] Superseded
 - [ ] Rejected
 
 **Date:** 2026-12-27
 **Owner:** Architect; Security Reviewer co-reviews the runtime boundary during feature delivery.
-**Planning run:** 2026-12-27-ac7e0cbd. Phase A approved with `approve-phase-a`; Phase B design approved with `approve-phase-b` on 2026-12-27. The ADR remains Proposed until its runtime proofs and separate formal acceptance.
+**Planning run:** 2026-12-27-ac7e0cbd. Phase A approved with `approve-phase-a`; Phase B design approved with `approve-phase-b` on 2026-12-27. The runtime proofs and independent reviews passed in feature run `2026-12-28-90eafada` (2026-12-29). The operator accepted the ADR on 2026-12-29. Acceptance does not apply 0021 or 0022 to a shared database.
 
 **Amendment:** plan run 2026-12-28-1668e166 adds decisions 9–12 after plan-review 2026-12-28-6df3cc9a; Phase B design re-approved by operator `approve-phase-b` on 2026-12-28. The ADR itself remains Proposed.
+
+**Security amendment, feature run 2026-12-28-90eafada:** decisions 6 and 7 changed after the independent design review (SD-01). They postdate the operator approval above.
 
 ## Context
 
@@ -24,8 +26,8 @@ F0018 completes ADR-0038/0042/0043 commit obligations without replacing accepted
 3. Bind `(tenant, KB, accepting principal, slot, idempotency_key)` to canonical normalized proposal bytes and their SHA-256/JCS lookup digest. Compare bytes as well as digest. Preserve accepted result IDs; each replay performs current disclosure checks. Store reached failure reason and eligible referral in the facade's post-rollback audit transaction, never in a failed canonical transaction.
 4. Separate immutable outbox producer events from consumer-specific delivery rows and idempotent receiver receipts. F0018 delivers a local identifier-receipt consumer; AGE/vector business projections remain later. A receipt and delivery acknowledgement share the receiver transaction; any later external receiver must honor the same event/generation key before its adapter is enabled.
 5. Persist exact derivation input-version links and four-event lifecycle records/content-free tombstones. No speculative assessment, scheduled learning, physical purge or backup-restore completion is claimed.
-6. Separate runtime roles (`brain_app`, `brain_worker`), the authority adapter (`brain_scope_issuer`), explicit operator functions (`brain_operator`) and schema owner/migrator. None of the runtime/issuer/operator roles is superuser, BYPASSRLS or table owner. NOLOGIN guard owners expose only fixed, parameterized functions with a fixed search_path and revoked PUBLIC execution. No application identity can SET ROLE to an owner. brain_worker cannot write canonical tables, and extraction principals have no operator-provisioned execute_canonical_commit ceiling. The designated accepting principal needs that explicit ceiling in addition to its existing scoped commit grant; no new end-user role is created.
-7. RLS uses an opaque, short-lived, single-use scope ticket issued only by the trusted authority adapter after credential verification/current-scope resolution. `bind_scope(ticket)` consumes it on the intended backend/transaction/role and holds the authority revision lock until commit. Policies call a protected transaction-context function, not client-settable GUCs. App/worker cannot mint tickets or write context rows. Connection-pool reuse has no valid context after transaction end. This separates runtime SQL credentials from the authority issuer; compromise of the whole verified-identity adapter remains inside the trusted computing base.
+6. Separate data roles (`brain_app`, `brain_worker`, `brain_operator`, `brain_ontology`), one issuer login per data role, offline provisioning (`brain_provisioner`) and schema owner/migrator. None of the runtime/issuer/operator roles is superuser, BYPASSRLS or table owner. NOLOGIN guard owners expose only fixed, parameterized functions with a fixed search_path and revoked PUBLIC execution. No application identity can SET ROLE to an owner. brain_worker cannot write canonical tables, and extraction principals have no operator-provisioned execute_canonical_commit ceiling. The designated accepting principal needs that explicit ceiling in addition to its existing scoped commit grant; no new end-user role is created.
+7. RLS uses an opaque, short-lived, single-use scope ticket issued only by the trusted authority adapter after credential verification/current-scope resolution. `bind_scope(ticket)` consumes it on the intended backend/transaction/role and holds the authority revision lock until commit. Policies call a protected transaction-context function, not client-settable GUCs. App/worker cannot mint tickets or write context rows. Connection-pool reuse has no valid context after transaction end. The database cannot check an identity token, so an issuer login can act as every principal it is allowed to name. The **API** issuer may name any principal and stays fully trusted. The worker and ontology issuers may name only principals bound to them offline, and the operator issuer obtains a scope only for a principal with a current operator capability in that KB. The data role follows from the issuer login and is never an argument.
 8. Existing global identity/session/throttle/audit/control tables are function-only bootstrap surfaces, never unrestricted runtime tables. Tenant-owned data uses ENABLE + FORCE RLS with both USING and WITH CHECK; parent-owned tables use exact owner joins. The exhaustive inventory and cutover are in F0018/database-boundaries.md.
 
 9. Releasing and activating a source policy are separate operator decisions with separate capabilities. Activation is an append-only event under an exclusive lock on the applicability key; replacement and rollback name the version they replace.
@@ -55,8 +57,8 @@ proposal -> authorization facade -> commit coordinator -> temporal algorithm
 
 ## Acceptance proofs
 
-Remain Proposed until all F0018 ACs, actual-role PostgreSQL proofs, rollback/replay/race and delivery crash proofs, F0011 conformance and independent signoffs pass and the operator separately accepts this ADR. ADR-0038 still needs F0024's integrated requested-versus-issued proof; ADR-0042/0043 retain F0026 isolation/delete/restore gates. Planning approval does not accept any of these ADRs.
+Met on 2026-12-29 in feature run `2026-12-28-90eafada`. The condition was: remain Proposed until all F0018 ACs, actual-role PostgreSQL proofs, rollback/replay/race and delivery crash proofs, F0011 conformance and independent signoffs pass and the operator separately accepts this ADR. ADR-0038 still needs F0024's integrated requested-versus-issued proof; ADR-0042/0043 retain F0026 isolation/delete/restore gates. Planning approval does not accept any of these ADRs.
 
 ## References
 
-[Assembly plan](../../features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md), [database boundaries](../../features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md), [commit design](../../features/F0018-canonical-commit-service-and-action-authorization/commit-design.md).
+[Assembly plan](../../features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md), [database boundaries](../../features/archive/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md), [commit design](../../features/archive/F0018-canonical-commit-service-and-action-authorization/commit-design.md).

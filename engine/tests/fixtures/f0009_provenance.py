@@ -23,7 +23,7 @@ from brain_persistence.authx import SqlAlchemyAuthorityStore
 from brain_persistence.provenance import SqlAlchemyProvenanceRepository
 from brain_provenance import ProvenanceReader
 from brain_security.execution import AuthorizationExecution
-from sqlalchemy.ext.asyncio import AsyncSession
+from brain_testing import runtime_roles
 
 from brain_api.app import create_app
 from brain_api.deps import current_principal, get_content_store, get_db_session
@@ -289,10 +289,20 @@ def count(url: str, sql: str, *params: Any) -> int:
 
 
 @asynccontextmanager
+async def api_sessions(engine: Any):  # type: ignore[no-untyped-def]
+    """Sessions as the API opens them: `brain_app`, with no scope yet (F0018)."""
+    pools = runtime_roles.runtime(engine.url.render_as_string(hide_password=False), "brain_app")
+    try:
+        yield pools.session
+    finally:
+        await pools.dispose()
+
+
+@asynccontextmanager
 async def provenance(engine: Any, policy: Any):  # type: ignore[no-untyped-def]
     """The exported reader over one unit of work, exactly as `get_provenance_reader`
     composes it (no route registers it yet)."""
-    async with AsyncSession(engine, expire_on_commit=False) as session:
+    async with api_sessions(engine) as sessions, sessions() as session:
         execution = AuthorizationExecution(
             SqlAlchemyAuthorityStore(session), policy, policy.release
         )
@@ -313,14 +323,19 @@ async def read_lineage(
         return await reader.read(principal, query, trace_id=trace_id or f"f0009-{uuid4()}")
 
 
-def review_client(engine: Any, principal: Principal, content_store: Any):  # type: ignore[no-untyped-def]
+@asynccontextmanager
+async def review_client(engine: Any, principal: Principal, content_store: Any):  # type: ignore[no-untyped-def]
     app = create_app()
 
     async def session_override():  # type: ignore[no-untyped-def]
-        async with AsyncSession(engine, expire_on_commit=False) as session:
+        async with sessions() as session:
             yield session
 
     app.dependency_overrides[get_db_session] = session_override
     app.dependency_overrides[current_principal] = lambda: principal
     app.dependency_overrides[get_content_store] = lambda: content_store
-    return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test")
+    async with (
+        api_sessions(engine) as sessions,
+        httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client,
+    ):
+        yield client

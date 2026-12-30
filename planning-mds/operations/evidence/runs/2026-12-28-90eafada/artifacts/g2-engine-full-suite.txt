@@ -1,0 +1,196 @@
+=== shard s_api
+........................................................................ [ 97%]
+..                                                                       [100%]
+=============================== warnings summary ===============================
+../../opt/venvs/engine/lib/python3.14/site-packages/starlette/testclient.py:53
+  /opt/venvs/engine/lib/python3.14/site-packages/starlette/testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+74 passed, 1 warning in 28.63s
+=== shard s_big1
+.............................................................            [100%]
+=============================== warnings summary ===============================
+tests/integration/test_temporal_immutability.py: 36 warnings
+tests/integration/test_f0010_retraction.py: 25 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+61 passed, 61 warnings in 162.72s (0:02:42)
+=== shard s_big2
+........................................................................ [ 94%]
+....                                                                     [100%]
+=============================== warnings summary ===============================
+tests/integration/test_temporal_v1_commit.py: 51 warnings
+tests/integration/test_assertion_admission.py: 25 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+76 passed, 76 warnings in 212.67s (0:03:32)
+=== shard s_big3
+.....................................................................    [100%]
+=============================== warnings summary ===============================
+tests/integration/test_factslot_answers.py: 39 warnings
+tests/integration/test_f0014_documents.py: 30 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+69 passed, 69 warnings in 220.26s (0:03:40)
+=== shard s_con
+................                                                         [100%]
+16 passed in 0.52s
+=== shard s_i0
+........................................................................ [ 88%]
+.........                                                                [100%]
+=============================== warnings summary ===============================
+tests/integration/test_assertion_authority_projection.py: 9 warnings
+tests/integration/test_browser_session_store.py: 17 warnings
+tests/integration/test_f0009_provenance.py: 9 warnings
+tests/integration/test_f0013_gl_release.py: 23 warnings
+tests/integration/test_f0018_operator.py: 1 warning
+tests/integration/test_factslot_ownership.py: 5 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+81 passed, 64 warnings in 192.37s (0:03:12)
+=== shard s_i1
+.............................................................            [100%]
+=============================== warnings summary ===============================
+tests/integration/test_assertion_consumers.py: 16 warnings
+tests/integration/test_f0009_temporal_lineage.py: 7 warnings
+tests/integration/test_f0014_contracts.py: 1 warning
+tests/integration/test_f0018_process_configuration.py: 1 warning
+tests/integration/test_factslot_resolution.py: 19 warnings
+tests/integration/test_temporal_concurrency.py: 6 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+61 passed, 50 warnings in 155.56s (0:02:35)
+=== shard s_i2
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, content and interpretation
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, principals audit and review
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, fact slots and commits
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Fenced document jobs and a completion outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, F0002 tenancy and AuthX substrate — expand (ADR-0061/0062).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, F0002 tenancy and AuthX — validate and constrain (ADR-0061).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, F0002 database safeguards (BLUEPRINT §4.11; operator scope amendment at G4, 2026-09-28).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, F0004 additive content contracts, indexes and append-only date history.
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, F0005 expand-only failure reason on document job events.
+=============================== warnings summary ===============================
+tests/integration/test_assertion_migration.py: 21 warnings
+tests/integration/test_content_migration_states.py: 37 warnings
+tests/integration/test_f0010_change_history.py: 8 warnings
+tests/integration/test_f0014_delivery.py: 2 warnings
+tests/integration/test_f0018_source_statements.py: 5 warnings
+tests/integration/test_job_event_reason_migration.py: 22 warnings
+tests/integration/test_temporal_kind_activation.py: 8 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED engine/tests/integration/test_job_event_reason_migration.py::test_backup_and_isolated_restore_preserve_reason_column_and_rows
+1 failed, 81 passed, 103 warnings in 177.24s (0:02:57)
+=== shard s_i3
+INFO  [alembic.runtime.migration] 0017 F0012 ontology release tables installed; no existing row touched
+INFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, F0021 browser sessions: login attempts, sessions, session events and the rejection throttle.
+INFO  [alembic.runtime.migration] Running upgrade 0018 -> 0019, F0010 change reasons: a CHECK guards the stored vocabulary (Proposed ADR-0083 D6).
+INFO  [alembic.runtime.migration] 0019 change-reason CHECK installed; existing rows preserved
+INFO  [alembic.runtime.migration] Running upgrade 0019 -> 0020, F0014 document profiles, declared classification, selection and package completeness.
+INFO  [alembic.runtime.migration] 0020 F0014 document profile tables installed; no existing row touched
+INFO  [alembic.runtime.migration] Running upgrade 0020 -> 0021, F0018 commit governance: source policy, attempts, referrals, delivery, lifecycle.
+INFO  [alembic.runtime.migration] 0021 F0018 governance tables installed; no existing row touched
+INFO  [alembic.runtime.migration] Running upgrade 0021 -> 0022, F0018 runtime isolation: roles, guard functions, row security and exact grants.
+INFO  [alembic.runtime.migration] 0022 F0018 runtime isolation installed; no existing row touched
+=============================== warnings summary ===============================
+tests/integration/test_assertion_ownership.py: 15 warnings
+tests/integration/test_content_restore_v2.py: 3 warnings
+tests/integration/test_f0010_eternal.py: 3 warnings
+tests/integration/test_f0018_commits.py: 1 warning
+tests/integration/test_factslot_authorized_reads.py: 2 warnings
+tests/integration/test_ontology_activation.py: 10 warnings
+tests/integration/test_temporal_migration.py: 19 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED engine/tests/integration/test_content_restore_v2.py::test_dump_and_isolated_restore_preserve_bytes_indexes_and_date_lineage[1]
+FAILED engine/tests/integration/test_content_restore_v2.py::test_dump_and_isolated_restore_preserve_bytes_indexes_and_date_lineage[2]
+2 failed, 95 passed, 53 warnings in 240.34s (0:04:00)
+=== shard s_i4
+.......................................................                  [100%]
+=============================== warnings summary ===============================
+tests/integration/test_authx_migration.py: 13 warnings
+tests/integration/test_credential_throttle_store.py: 4 warnings
+tests/integration/test_f0010_migration.py: 6 warnings
+tests/integration/test_f0018_delivery.py: 1 warning
+tests/integration/test_factslot_identity_guard_migration.py: 24 warnings
+tests/integration/test_ontology_migration.py: 4 warnings
+tests/integration/test_temporal_reads.py: 14 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+55 passed, 66 warnings in 111.89s (0:01:51)
+=== shard s_i5
+.....................................................................    [100%]
+=============================== warnings summary ===============================
+tests/integration/test_f0009_corrections.py: 14 warnings
+tests/integration/test_f0010_review_linkage.py: 1 warning
+tests/integration/test_f0018_dependencies_lifecycle.py: 1 warning
+tests/integration/test_factslot_migration.py: 8 warnings
+tests/integration/test_ontology_release_install.py: 27 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+69 passed, 51 warnings in 183.59s (0:03:03)
+=== shard s_i6
+................................................                         [100%]
+=============================== warnings summary ===============================
+tests/integration/test_browser_session_migration.py: 10 warnings
+tests/integration/test_f0009_migration.py: 23 warnings
+tests/integration/test_f0011_consumer_contracts.py: 11 warnings
+tests/integration/test_f0018_migration.py: 15 warnings
+tests/integration/test_factslot_names.py: 7 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+48 passed, 66 warnings in 98.58s (0:01:38)
+=== shard s_pkg
+........................................................................ [ 31%]
+........................................................................ [ 35%]
+........................................................................ [ 39%]
+........................................................................ [ 43%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 67%]
+........................................................................ [ 71%]
+........................................................................ [ 75%]
+........................................................................ [ 79%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 90%]
+........................................................................ [ 94%]
+........................................................................ [ 98%]
+.....................                                                    [100%]
+=============================== warnings summary ===============================
+packages/brain-security/tests/test_verification.py::test_symmetric_algorithm_confusion_is_rejected
+  /opt/venvs/engine/lib/python3.14/site-packages/jwt/api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 19 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+    return self._jws.encode(
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1821 passed, 1 warning in 167.55s (0:02:47)
+=== shard s_sec
+........................................................................ [ 33%]
+........................................................................ [ 67%]
+.....................................................................    [100%]
+=============================== warnings summary ===============================
+tests/security/test_bff_login_callback.py: 28 warnings
+  /opt/venvs/engine/lib/python3.14/site-packages/httpx2/_client.py:1951: DeprecationWarning: Setting per-request cookies=<...> is being deprecated, because the expected behaviour on cookie persistence is ambiguous. Set cookies directly on the client instance instead.
+    return await self.request(
+tests/security/test_f0018_runtime_roles.py::test_functions_match_the_contract_table
+  /opt/venvs/engine/lib/python3.14/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+213 passed, 29 warnings in 148.96s (0:02:28)

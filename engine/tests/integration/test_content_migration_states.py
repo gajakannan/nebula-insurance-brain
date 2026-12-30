@@ -38,7 +38,7 @@ from brain_content.store import LocalContentArtifactStore
 from brain_content.validation import ArtifactIntegrityError, sha256, verify_bundle
 from brain_content.verified_store import VerifiedBundleStore
 from brain_domain.authx import NO_FILTER, OperationOutcome, ResourceKey, ResourceType
-from brain_domain.principal import PrincipalKind
+from brain_domain.principal import Principal, PrincipalKind, PrincipalStatus
 from brain_jobs.queue import DocumentJobQueue, LeaseLost
 from brain_persistence import content_models
 from brain_persistence.authx import SqlAlchemyAuthorityStore, SyncAuthorityStore, principal_from_row
@@ -54,7 +54,8 @@ from brain_persistence.models import (
 )
 from brain_security.casbin_adapter import CasbinAuthorizationAdapter
 from brain_security.execution import AuthorizationDenied, AuthorizationExecution, decide
-from brain_testing import fixtures
+from brain_testing import fixtures, runtime_roles
+from engine.tests.fixtures.factslots.harness import stand_in_tombstones
 from psycopg import sql
 from sqlalchemy import create_engine, event, inspect, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
@@ -62,6 +63,7 @@ from sqlalchemy.orm import Session
 
 from brain_worker.content_publication import AuthorizedContentPublisher
 from brain_worker.document_delivery import _register_artifact
+from brain_worker.identity import WorkerIdentity
 
 PRODUCT = Path(__file__).resolve().parents[3]
 
@@ -84,7 +86,9 @@ def database(monkeypatch):
     url = admin_url.rsplit("/", 1)[0] + "/" + name
     with psycopg.connect(url, autocommit=True) as connection:
         connection.execute("CREATE EXTENSION IF NOT EXISTS btree_gist")
-    monkeypatch.setenv("BRAIN_DATABASE_URL", url.replace("postgresql://", "postgresql+psycopg://"))
+    monkeypatch.setenv(
+        "BRAIN_MIGRATION_DATABASE_URL", url.replace("postgresql://", "postgresql+psycopg://")
+    )
     try:
         yield url
     finally:
@@ -229,6 +233,7 @@ def test_reader_metadata_adapter_supports_legacy_schema_before_expansion(databas
 
 def test_ready_registration_indexes_and_audit_commit_once_and_detect_incomplete_restore(database):
     command.upgrade(configuration(), "0008")
+    stand_in_tombstones()
     helpers = runpy.run_path(
         str(PRODUCT / "engine/packages/brain-content/tests/test_versioned_content.py")
     )
@@ -1092,10 +1097,18 @@ async def test_content_date_quote_and_source_metadata_without_trusted_adapter_fa
                 )
 
 
-def operator_service(publication):
+def operator_service(publication, *, offline=False):
+    """The operator jobs as shipped: with the real worker login. Only the global
+    reconciliation runs offline, as the migration login."""
     publisher, lease, bundle, _, clock = publication
+    engine, actor = publisher.queue.engine, UUID(lease.payload["actor_id"])
+    if not offline:
+        url = engine.url.render_as_string(hide_password=False)
+        runtime_roles.bind(url, "brain_worker_issuer", actor)
+        scope = (bundle.key.tenant_id, bundle.key.knowledge_base_id)
+        engine = runtime_roles.worker(url).scoped(actor, scope)
     return ContentIntegrityOperations(
-        publisher.queue.engine,
+        engine,
         publisher.store,
         publisher.policy,
         actor_id=UUID(lease.payload["actor_id"]),
@@ -1243,11 +1256,17 @@ def test_operator_cli_runs_scoped_inventory_and_sweep_in_owned_database(
     main = cli["main"]
     config = LocalObjectStoreConfig("filesystem", publisher.store.objects._root, True)
     monkeypatch.setitem(main.__globals__, "load_local_object_store_config", lambda: config)
+    url = publisher.queue.engine.url.render_as_string(hide_password=False)
+    actor = UUID(lease.payload["actor_id"])
+    monkeypatch.setenv("BRAIN_WORKER_DATABASE_URL", runtime_roles.login(url, "brain_worker"))
     monkeypatch.setenv(
-        "BRAIN_WORKER_DATABASE_URL",
-        publisher.queue.engine.url.render_as_string(hide_password=False),
+        "BRAIN_WORKER_ISSUER_DATABASE_URL", runtime_roles.login(url, "brain_worker_issuer")
     )
-    monkeypatch.setenv("BRAIN_WORKER_PRINCIPAL_ID", lease.payload["actor_id"])
+    runtime_roles.bind(url, "brain_worker_issuer", actor)
+    identity = runtime_roles.SyntheticIdentity(
+        Principal(actor, PrincipalKind.SERVICE, "local", "sweep", PrincipalStatus.ACTIVE)
+    )
+    monkeypatch.setattr(WorkerIdentity, "from_environment", lambda _environment: identity)
     monkeypatch.setattr(
         sys,
         "argv",
@@ -1271,7 +1290,7 @@ def test_operator_cli_runs_scoped_inventory_and_sweep_in_owned_database(
 def test_uniqueness_reconciliation_discovers_only_single_version_constraint(publication):
     publisher, lease, bundle, _, _ = publication
     publisher.publish(lease, bundle.key, bundle.manifest_bytes, bundle.files)
-    service = operator_service(publication)
+    service = operator_service(publication, offline=True)
     with pytest.raises(ValueError, match="quiesced"):
         service.reconcile_uniqueness(writers_quiesced=False)
     with Session(publisher.queue.engine) as session:
@@ -1300,7 +1319,7 @@ def test_uniqueness_reconciliation_refuses_unverified_legacy_inventory(publicati
     with Session(publisher.queue.engine) as session, session.begin():
         _register_artifact(session, bundle.manifest)
     with pytest.raises(ValueError, match="reconciled and ready"):
-        operator_service(publication).reconcile_uniqueness(writers_quiesced=True)
+        operator_service(publication, offline=True).reconcile_uniqueness(writers_quiesced=True)
     with Session(publisher.queue.engine) as session:
         constraints = inspect(session.connection()).get_unique_constraints(
             "content_artifact", schema="public"

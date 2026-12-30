@@ -291,7 +291,7 @@ async def test_renewal_lock_serializes_and_keeps_the_csrf_token(world: World) ->
             order.append(f"{label}-in")
             record = locked.record
             assert record and record.is_live
-            locked.store_tokens(b'{"access_token":"b"}', T0 + timedelta(minutes=10), now=T0)
+            await locked.store_tokens(b'{"access_token":"b"}', T0 + timedelta(minutes=10), now=T0)
             await asyncio.sleep(hold)
             order.append(f"{label}-out")
 

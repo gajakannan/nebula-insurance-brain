@@ -24,7 +24,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.engine import Connection, Dialect, Engine
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.types import TypeDecorator, TypeEngine
 
 
@@ -151,6 +151,11 @@ ACTIVE_STATES = ("queued", "retry", "running")
 _DEPTH_LOCK_KEY = 0x0F0005
 
 
+def _scoped(conn: Connection) -> bool:
+    """Whether row security limits this connection to one knowledge base (F0018)."""
+    return conn.get_execution_options().get("brain_scope") is not None
+
+
 @dataclass(frozen=True)
 class JobLease:
     job_id: UUID
@@ -190,12 +195,15 @@ class DocumentJobQueue:
     def depth(self) -> int:
         """Unfinished jobs: queued, waiting to retry, or running."""
         with self.engine.connect() as conn:
-            return int(
-                conn.scalar(
-                    select(func.count()).select_from(jobs).where(jobs.c.state.in_(ACTIVE_STATES))
-                )
-                or 0
-            )
+            return self._active(conn)
+
+    def _active(self, conn: Connection) -> int:
+        """The bound protects one host, so it counts every knowledge base. A scoped session
+        sees only its own jobs and gets the total, and nothing else, from the database."""
+        count = select(func.count()).select_from(jobs).where(jobs.c.state.in_(ACTIVE_STATES))
+        if _scoped(conn):
+            count = select(func.brain_guard.active_job_count())
+        return int(conn.scalar(count) or 0)
 
     def _admit(self, conn: Connection, scope: dict[str, str], request_key: str) -> None:
         """Reject a new job when the bound is reached; duplicates stay idempotent."""
@@ -212,10 +220,7 @@ class DocumentJobQueue:
         )
         if existing is not None:
             return
-        active = conn.scalar(
-            select(func.count()).select_from(jobs).where(jobs.c.state.in_(ACTIVE_STATES))
-        )
-        if (active or 0) >= self.max_depth:
+        if self._active(conn) >= self.max_depth:
             raise QueueFull()
 
     def _now(self, connection: Connection) -> float:
@@ -525,6 +530,14 @@ class DocumentJobQueue:
     ) -> None:
         if reason not in FAILURE_REASONS:
             raise ValueError("unknown job failure reason")
+        try:
+            self._fail_owned(lease, reason, delay_seconds=delay_seconds, terminal=terminal)
+        except PermissionError:
+            self._close_inaccessible(lease)
+
+    def _fail_owned(
+        self, lease: JobLease, reason: FailureReason, *, delay_seconds: float, terminal: bool
+    ) -> None:
         with self.engine.begin() as conn:
             self._fence(conn, lease)
             row = conn.execute(select(jobs).where(jobs.c.id == str(lease.job_id))).mappings().one()
@@ -540,6 +553,26 @@ class DocumentJobQueue:
                 .values(leased_until=0)
             )
             self._event(conn, str(lease.job_id), lease.generation, state, reason)
+
+    def _close_inaccessible(self, lease: JobLease) -> None:
+        """End a job whose knowledge base the worker may no longer open. The database checks
+        the lease and that the job is the worker's own; it accepts one reason only."""
+        try:
+            with self.engine.begin() as conn:
+                conn.execute(
+                    select(
+                        func.brain_guard.close_inaccessible_job(
+                            lease.job_id,
+                            lease.artifact_id,
+                            lease.generation,
+                            "authorization_denied",
+                        )
+                    )
+                )
+        except DBAPIError as exc:
+            if getattr(exc.orig, "sqlstate", None) == "BR003":
+                raise LeaseLost("job cancelled, expired, or superseded") from None
+            raise
 
     def conversion_started(self, lease: JobLease) -> None:
         """Durably record a physical conversion launch before it starts (F0005 M2).

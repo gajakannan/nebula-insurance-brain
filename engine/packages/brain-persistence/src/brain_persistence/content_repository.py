@@ -16,11 +16,15 @@ from brain_content.validation import (
     VerifiedBundle,
     sha256,
 )
+from brain_domain.audit import AuditEvent
 from sqlalchemy import inspect, select, text
 from sqlalchemy.orm import Session
 
 from brain_persistence import content_models as tables
+from brain_persistence import guarded
+from brain_persistence.authx import append_audit_event
 from brain_persistence.models import AuditEventRow, ContentArtifact, DocumentVersion, SourceDocument
+from brain_persistence.runtime_scope import scope_handle
 
 
 def lock_content_identity(
@@ -170,12 +174,16 @@ class ContentArtifactRepository:
     def authorization_audit(
         self, decision_id: UUID, actor_id: UUID, key: ArtifactKey
     ) -> AuditEventRow:
-        row = self.session.execute(
-            select(AuditEventRow).where(
-                AuditEventRow.decision_id == decision_id,
-                AuditEventRow.event_type == "authorization_decision",
-            )
-        ).scalar_one_or_none()
+        if scope_handle(self.session) is not None:
+            written = guarded.transaction_decisions(self.session)
+            row = next((r for r in written if r.decision_id == decision_id), None)
+        else:
+            row = self.session.execute(
+                select(AuditEventRow).where(
+                    AuditEventRow.decision_id == decision_id,
+                    AuditEventRow.event_type == "authorization_decision",
+                )
+            ).scalar_one_or_none()
         scope = (row.payload or {}).get("scope", {}) if row else {}
         if (
             row is None
@@ -201,10 +209,11 @@ class ContentArtifactRepository:
         event_id: UUID | None = None,
     ) -> UUID:
         event_id = event_id or uuid4()
-        self.session.add(
-            AuditEventRow(
+        append_audit_event(
+            self.session,
+            AuditEvent(
                 id=event_id,
-                occurred_at=datetime.now(UTC).replace(tzinfo=None),
+                occurred_at=datetime.now(UTC),
                 actor_principal_id=authorization.actor_principal_id,
                 delegate_principal_id=authorization.delegate_principal_id,
                 resource_type=authorization.resource_type,
@@ -219,9 +228,8 @@ class ContentArtifactRepository:
                 event_type=event_type,
                 operation_outcome="succeeded",
                 payload=payload,
-            )
+            ),
         )
-        self.session.flush()
         return event_id
 
     def register_ready(

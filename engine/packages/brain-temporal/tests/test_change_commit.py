@@ -17,6 +17,7 @@ from brain_domain.temporal import (
 )
 from brain_temporal.commit import CanonicalCommitService
 
+from .conftest import commit_with_proof  # noqa: TID252
 from .test_temporal_service import block, current, money, proposal, utc  # noqa: TID252
 
 ETERNAL = {"contract": "fact-temporal/v1", "valid_to_state": "OPEN"}
@@ -64,10 +65,10 @@ def eternal(repository, clock):  # type: ignore[no-untyped-def]
 
 async def run(service, repository, slot, value, temporal, clock, at, **kw):  # type: ignore[no-untyped-def]
     clock[0] = utc(at)
-    return await service.commit(
+    return await commit_with_proof(
+        service,
         proposal(slot, value, temporal, **kw),
         authorized_scope=repository.scope,
-        authorization_decision_id=None,
     )
 
 
@@ -344,7 +345,8 @@ async def test_legacy_slot_cannot_be_retracted(repository, clock):  # type: igno
     repository.seed_slot(slot)
     service = CanonicalCommitService(repository, clock=lambda: clock[0])
     await refused(
-        service.commit(
+        commit_with_proof(
+            service,
             proposal(
                 slot,
                 {"amount": 1},
@@ -353,7 +355,6 @@ async def test_legacy_slot_cannot_be_retracted(repository, clock):  # type: igno
                 reason=ChangeReason.RETRACTED,
             ),
             authorized_scope=repository.scope,
-            authorization_decision_id=None,
         ),
         TemporalReason.RETRACTION_LEGACY_SLOT,
     )

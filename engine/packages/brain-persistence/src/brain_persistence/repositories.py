@@ -7,7 +7,8 @@ from uuid import UUID, uuid4
 from brain_content.store import ContentArtifactStore
 from brain_domain.assertions import SourceAccessProof
 from brain_domain.audit import AuditEvent
-from brain_domain.authx import AuthorizationDecision, ResourceKey, ResourceType
+from brain_domain.authx import Action, AuthorizationDecision, ResourceKey, ResourceType
+from brain_domain.commits import SemanticEventType
 from brain_domain.facts import ChangeReason, FactVersion, ReviewDecisionFacts
 from brain_domain.provenance import LearningCandidateReservation, ReviewSubmissionAttempt
 from brain_domain.review import (
@@ -31,14 +32,16 @@ from brain_domain.temporal import (
     VersionTemporal,
 )
 from brain_security.audit import AuditEventRepository
-from brain_temporal.outbox import OutboxEvent
+from brain_temporal.commit import AcceptanceProof, AcceptanceRefused
 from brain_temporal.ranges import TimeRange
 from sqlalchemy import String, cast, func, or_, select
 from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import Session
 
+from brain_persistence import commit_models, guarded
 from brain_persistence import content_models as content_tables
-from brain_persistence.authx import audit_timestamp
+from brain_persistence.authx import append_audit_event, audit_timestamp, decision_records
 from brain_persistence.lineage_contracts import ATTEMPT as ATTEMPT_CONTRACT
 from brain_persistence.lineage_contracts import RESERVATION as RESERVATION_CONTRACT
 from brain_persistence.lineage_contracts import validate_lineage
@@ -52,6 +55,7 @@ from brain_persistence.models import (
     ContentArtifact,
     FactSlotRow,
     OutboxEventRow,
+    ReviewBatchRow,
     ReviewDecisionRow,
     ReviewItemRow,
 )
@@ -59,7 +63,25 @@ from brain_persistence.provenance_models import (
     LearningCandidateReservationRow,
     ReviewSubmissionAttemptRow,
 )
+from brain_persistence.runtime_scope import scope_handle
 from brain_persistence.tenancy import inherit_resource_access
+
+
+def _review_recorded(session: Session, decision: ReviewDecision) -> bool:
+    if scope_handle(session) is not None:
+        return guarded.review_decision_recorded(session, decision.id)
+    return bool(
+        session.scalar(
+            select(func.count())
+            .select_from(AuditEventRow)
+            .where(
+                AuditEventRow.event_type == "review_decision_recorded",
+                AuditEventRow.actor_principal_id == decision.reviewer_principal_id,
+                AuditEventRow.decision.is_(True),
+                AuditEventRow.payload["review_decision_id"].as_string() == str(decision.id),
+            )
+        )
+    )
 
 
 class ReviewDecisionAuditSink:
@@ -147,27 +169,7 @@ class SqlAlchemyAuditEventRepository:
         self._session = session
 
     async def append(self, event: AuditEvent) -> None:
-        self._session.add(
-            AuditEventRow(
-                id=event.id,
-                occurred_at=audit_timestamp(event.occurred_at),
-                actor_principal_id=event.actor_principal_id,
-                delegate_principal_id=event.delegate_principal_id,
-                resource_type=event.resource_type,
-                resource_id=event.resource_id,
-                action=event.action,
-                decision=event.decision,
-                reason_code=event.reason_code,
-                policy_hash=event.policy_hash,
-                grant_revision=event.grant_revision,
-                trace_id=event.trace_id,
-                decision_id=event.decision_id,
-                event_type=event.event_type,
-                operation_outcome=event.operation_outcome,
-                payload=event.payload,
-            )
-        )
-        await self._session.flush()
+        await self._session.run_sync(append_audit_event, event)
 
 
 def _evidence_from_json(data: dict | None) -> EvidenceLocator | None:
@@ -468,6 +470,10 @@ class SqlAlchemyReviewItemRepository:
             )
         )
         await self._session.flush()
+        if item.type == ReviewItemType.COMMIT_REFERRAL.value and not decision.stale:
+            from brain_persistence.commits import append_review_event
+
+            await append_review_event(self._session, item, decision)
 
     async def create_corrected_assertion(
         self, *, original_assertion_id: UUID, value: dict, evidence: EvidenceLocator | None
@@ -516,6 +522,20 @@ class SqlAlchemyReviewItemRepository:
         self, original_item: ReviewItem, new_version: int
     ) -> None:
         new_item_id = uuid4()
+        batch_id: UUID | None = None
+        if original_item.type is ReviewItemType.COMMIT_REFERRAL:
+            # A referral is its own batch, as when it was opened. No reviewer could decide
+            # an item without one.
+            batch_id = uuid4()
+            self._session.add(
+                ReviewBatchRow(
+                    id=batch_id,
+                    assembling_principal_id=self._actor_id,
+                    tenant_id=original_item.tenant_id,
+                    knowledge_base_id=original_item.knowledge_base_id,
+                )
+            )
+            await self._session.flush()
         self._session.add(
             ReviewItemRow(
                 id=new_item_id,
@@ -526,6 +546,7 @@ class SqlAlchemyReviewItemRepository:
                 tenant_id=original_item.tenant_id,
                 knowledge_base_id=original_item.knowledge_base_id,
                 evidence=_evidence_to_json(original_item.evidence),
+                review_batch_id=batch_id,
             )
         )
         await self._session.flush()
@@ -542,6 +563,10 @@ class SqlAlchemyReviewItemRepository:
                 at=datetime.now(UTC),
             )
         )
+        if original_item.type is ReviewItemType.COMMIT_REFERRAL:
+            from brain_persistence.commits import replace_review_item
+
+            await replace_review_item(self._session, original_item.id, new_item_id)
 
 
 def _to_pg_range(span: TimeRange) -> Range:
@@ -642,6 +667,35 @@ class AttestationClosureRefused(Exception):
     API turns it into the non-disclosing not found; it carries no detail."""
 
 
+def semantic_event_row(
+    commit: CanonicalCommitRow,
+    event_type: SemanticEventType,
+    *,
+    version_ids: Sequence[str] = (),
+    ref_ids: Sequence[str] = (),
+    event_id: UUID | None = None,
+) -> OutboxEventRow:
+    """One outbox row whose payload is its own envelope. The AGE source-commit ID is
+    reserved here, so a later graph projection never invents one (F0034)."""
+    event_id = event_id or uuid4()
+    return OutboxEventRow(
+        id=event_id,
+        commit_id=commit.id,
+        payload={
+            "contract": "semantic-commit-event/v1",
+            "event_id": str(event_id),
+            "tenant_id": str(commit.tenant_id),
+            "knowledge_base_id": str(commit.knowledge_base_id),
+            "commit_id": str(commit.id),
+            "event_type": event_type.value,
+            "version_ids": list(version_ids),
+            "ref_ids": list(ref_ids),
+            "projection_ids": {"age_source_commit": str(uuid4())},
+            "occurred_at": commit.created_at.astimezone(UTC).isoformat(),
+        },
+    )
+
+
 class SqlAlchemyFactCommitRepository:
     """`brain_temporal.commit.FactCommitRepository` over SQLAlchemy/Postgres
     (F0001-S0005). The `EEXCLUDE USING gist` constraint on `canonical_fact_version`
@@ -703,7 +757,7 @@ class SqlAlchemyFactCommitRepository:
         immutable value of the decision's corrected assertion."""
         row = (
             await self._session.execute(
-                select(ReviewDecisionRow, ReviewItemRow.assertion_id)
+                select(ReviewDecisionRow, ReviewItemRow.assertion_id, ReviewItemRow.type)
                 .join(ReviewItemRow, ReviewItemRow.id == ReviewDecisionRow.review_item_id)
                 .where(
                     ReviewDecisionRow.id == decision_id,
@@ -714,22 +768,18 @@ class SqlAlchemyFactCommitRepository:
         ).first()
         if row is None:
             return None
-        decision, item_assertion = row
+        decision, item_assertion, item_type = row
         if decision.stale or decision.reviewer_principal_id is None:
+            return None
+        if (
+            item_type == ReviewItemType.COMMIT_REFERRAL.value
+            and decision.action == ReviewDecisionAction.REJECT.value
+        ):
+            # F0018: it judges a refused proposal, not the evidence behind the fact.
             return None
         # D2 step 1: the reviewer's authority was decided when the review route recorded
         # the decision; that route's durable audit event is the proof it ran under it.
-        recorded = await self._session.scalar(
-            select(func.count())
-            .select_from(AuditEventRow)
-            .where(
-                AuditEventRow.event_type == "review_decision_recorded",
-                AuditEventRow.actor_principal_id == decision.reviewer_principal_id,
-                AuditEventRow.decision.is_(True),
-                AuditEventRow.payload["review_decision_id"].as_string() == str(decision.id),
-            )
-        )
-        if not recorded:
+        if not await self._session.run_sync(_review_recorded, decision):
             return None
         # WHY: decision binding is existential. Keep the complete history eligible,
         # but let PostgreSQL find one match instead of loading every version and
@@ -1149,42 +1199,44 @@ class SqlAlchemyFactCommitRepository:
         await self._session.flush()
 
     async def write_outbox(self, commit_id: UUID, payload: dict) -> None:
-        self._session.add(OutboxEventRow(id=uuid4(), commit_id=commit_id, payload=payload))
+        """The versioned `semantic-commit-event/v1` envelope (F0018-S0006 AC1/AC5)."""
+        commit = await self._session.get(CanonicalCommitRow, commit_id)
+        assert commit is not None  # registered in this unit of work
+        event = semantic_event_row(
+            commit,
+            SemanticEventType.CANONICAL_COMMITTED,
+            version_ids=payload["fact_version_ids"],
+            ref_ids=[payload["slot_id"]],
+        )
+        self._session.add(event)
         await self._session.flush()
 
-
-class SqlAlchemyOutboxReader:
-    """`brain_temporal.outbox.OutboxReader` over SQLAlchemy (F0001-S0005)."""
-
-    def __init__(self, session: AsyncSession) -> None:
-        self._session = session
-
-    async def unprocessed(self, limit: int = 100) -> tuple[OutboxEvent, ...]:
-        rows = (
-            (
-                await self._session.execute(
-                    select(OutboxEventRow)
-                    .where(OutboxEventRow.processed_at.is_(None))
-                    .order_by(OutboxEventRow.created_at)
-                    .limit(limit)
+    async def verify_acceptance(self, proof: AcceptanceProof) -> None:
+        """F0018: the attempt belongs to this slot and owner, and its allowed commit
+        decision is staged as succeeded for the same slot."""
+        attempts = commit_models.commit_attempt.c
+        principal_id = await self._session.scalar(
+            select(attempts.principal_id).where(
+                attempts.id == proof.attempt_id,
+                attempts.slot_id == proof.slot_id,
+                attempts.tenant_id == proof.tenant_id,
+                attempts.knowledge_base_id == proof.knowledge_base_id,
+                # Single use: a decision that already accepted a commit accepts no other.
+                ~select(CanonicalCommitRow.id)
+                .where(
+                    CanonicalCommitRow.authorization_decision_id == proof.authorization_decision_id
                 )
+                .exists(),
             )
-            .scalars()
-            .all()
         )
-        return tuple(
-            OutboxEvent(
-                id=row.id,
-                commit_id=row.commit_id,
-                payload=row.payload,
-                created_at=row.created_at,
-                processed_at=row.processed_at,
-            )
-            for row in rows
-        )
-
-    async def mark_processed(self, event_id: UUID, *, processed_at: datetime) -> None:
-        row = await self._session.get(OutboxEventRow, event_id)
-        if row is not None:
-            row.processed_at = processed_at
-            await self._session.flush()
+        decisions = await self._session.run_sync(decision_records, proof.authorization_decision_id)
+        if principal_id is None or not any(
+            d.actor_principal_id == principal_id
+            and d.resource_type == ResourceType.FACT_SLOT.value
+            and d.resource_id == proof.slot_id
+            and d.action == Action.COMMIT.value
+            and d.decision
+            and d.operation_outcome == "succeeded"
+            for d in decisions
+        ):
+            raise AcceptanceRefused("no recorded acceptance")

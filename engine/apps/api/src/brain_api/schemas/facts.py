@@ -1,15 +1,24 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
+from brain_domain.commits import (
+    AssertionRevision,
+    CommitBasis,
+    DerivationDependencies,
+    DerivationInput,
+    PolicyVersionRef,
+)
 from brain_domain.facts import CommitResult, FactVersion
 from brain_temporal.reader import ValidityUnknown
 from pydantic import (
     BaseModel,
     ConfigDict,
+    Field,
     SerializerFunctionWrapHandler,
+    StringConstraints,
     model_serializer,
     model_validator,
 )
@@ -19,9 +28,97 @@ ChangeReasonLiteral = Literal[
 ]
 
 
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+Reference = Annotated[str, StringConstraints(min_length=1, max_length=256)]
+
+
+class AssertionRevisionIn(_Strict):
+    assertion_id: UUID
+    revision: int = Field(ge=1)
+
+
+class PolicyVersionIn(_Strict):
+    policy_id: UUID
+    version: int = Field(ge=1)
+
+
+class DerivationInputIn(_Strict):
+    version_id: UUID
+    slot_id: UUID
+
+
+class DerivationIn(_Strict):
+    contract: Literal["derivation-dependencies/v1"]
+    tenant_id: UUID
+    knowledge_base_id: UUID
+    rule_ref: Reference
+    rule_version: Reference
+    decision_record_id: UUID
+    inputs: list[DerivationInputIn] = Field(min_length=1)
+    evidence_refs: list[UUID]
+
+
+class CommitBasisIn(_Strict):
+    """`canonical-commit-basis/v1`: what the caller expects. It grants nothing."""
+
+    contract: Literal["canonical-commit-basis/v1"]
+    context_key: Reference | None
+    assertions: list[AssertionRevisionIn]
+    ontology_release_ref: Reference
+    contract_bundle_sha256: Annotated[str, StringConstraints(pattern="^[0-9a-f]{64}$")]
+    source_attestation_ids: list[UUID]
+    expected_source_policy: PolicyVersionIn | None
+    derivation: DerivationIn | None = None
+
+    def to_domain(self) -> CommitBasis:
+        policy, d = self.expected_source_policy, self.derivation
+        return CommitBasis(
+            context_key=self.context_key,
+            assertions=tuple(
+                AssertionRevision(a.assertion_id, a.revision) for a in self.assertions
+            ),
+            ontology_release_ref=self.ontology_release_ref,
+            contract_bundle_sha256=self.contract_bundle_sha256,
+            source_attestation_ids=tuple(self.source_attestation_ids),
+            expected_source_policy=PolicyVersionRef(policy.policy_id, policy.version)
+            if policy
+            else None,
+            derivation=DerivationDependencies(
+                d.tenant_id,
+                d.knowledge_base_id,
+                d.rule_ref,
+                d.rule_version,
+                d.decision_record_id,
+                tuple(DerivationInput(i.slot_id, i.version_id) for i in d.inputs),
+                tuple(d.evidence_refs),
+            )
+            if d
+            else None,
+        )
+
+
+class CommitOutcomeOut(_Strict):
+    """`canonical-commit-outcome/v1`: referred to review, not accepted."""
+
+    contract: Literal["canonical-commit-outcome/v1"] = "canonical-commit-outcome/v1"
+    outcome: Literal["REVIEW_REQUIRED"] = "REVIEW_REQUIRED"
+    attempt_id: UUID
+    code: str
+    referral_id: UUID | None = None
+
+    @model_serializer(mode="wrap")
+    def _serialize(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        # Present only when the caller may read the review task.
+        return _omit_absent(handler(self), "referral_id")
+
+
 class CommitProposalIn(BaseModel):
-    """Request body for `POST /facts/{factSlotId}/commits` — matches
-    `planning-mds/schemas/canonical-commit-request.schema.json` (F0001-S0005)."""
+    """Request body for `POST /facts/{factSlotId}/commits`: version 2 of the contract
+    (`canonical-commit-request-v2`). brain-api 0.9.0 selects it for the operation; no
+    member of the body and no fallback chooses another version."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -39,6 +136,8 @@ class CommitProposalIn(BaseModel):
     # F0008: the raw fact-temporal/v1 block. The commit service parses it so that
     # each structural fault has its own reason code (ADR-0078).
     temporal: dict[str, Any] | None = None
+    # F0018: absent never bypasses authority; the proposal is then referred to review.
+    basis: CommitBasisIn | None = None
 
     @model_validator(mode="after")
     def _one_time_shape(self) -> CommitProposalIn:

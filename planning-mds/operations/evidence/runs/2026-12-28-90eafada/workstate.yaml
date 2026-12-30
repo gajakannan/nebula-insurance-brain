@@ -1,0 +1,210 @@
+session:
+  started: '2026-12-29T03:15:49+00:00'
+  role: architect
+  scope: F0018
+  run_id: null
+  mode: null
+  scope_label: F0018
+  scope_id: feature:F0018
+decisions:
+- decision_id: 0
+  timestamp: '2026-12-29T03:15:52+00:00'
+  summary: F0018 R25 extraction provisioning is derived in brain_capability_is_extraction
+  topic: f0018-commit-ceiling
+  supersedes: []
+  files_affected:
+  - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+  rationale: Recorded in the plan G0 section
+- decision_id: 1
+  timestamp: '2026-12-29T03:15:52+00:00'
+  summary: F0018 R26 policy domain is a server constant commercial-pc
+  topic: f0018-policy-domain
+  supersedes: []
+  files_affected:
+  - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+  rationale: Recorded in the plan G0 section
+- decision_id: 2
+  timestamp: '2026-12-29T03:15:52+00:00'
+  summary: F0018 R27 predicate key falls back to the exact legacy slot_type
+  topic: f0018-policy-predicate
+  supersedes: []
+  files_affected:
+  - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+  rationale: Recorded in the plan G0 section
+- decision_id: 3
+  timestamp: '2026-12-29T03:15:52+00:00'
+  summary: F0018 R28 source evaluation covers supporting and ending evidence
+  topic: f0018-commit-basis
+  supersedes: []
+  files_affected:
+  - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+  rationale: Recorded in the plan G0 section
+- decision_id: 4
+  timestamp: '2026-12-29T03:15:52+00:00'
+  summary: F0018 R29 read_basis omits the F0006 eligibility check and submission runs it
+  topic: f0018-commit-basis-read
+  supersedes: []
+  files_affected:
+  - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+  rationale: Recorded in the plan G0 section
+- decision_id: 5
+  timestamp: '2026-12-29T03:15:52+00:00'
+  summary: F0018 R30 a commit locks slot access FOR UPDATE and waits for open reads
+  topic: f0018-commit-locking
+  supersedes: []
+  files_affected:
+  - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+  rationale: Recorded in the plan G0 section
+- decision_id: 6
+  timestamp: '2026-12-29T03:15:52+00:00'
+  summary: F0018 R31 the acceptance proof is single-use
+  topic: f0018-acceptance-proof
+  supersedes: []
+  files_affected:
+  - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+  rationale: Recorded in the plan G0 section
+- decision_id: 7
+  timestamp: '2026-12-29T03:15:52+00:00'
+  summary: F0018 R32 pre-F0018 test history uses a test-only repository
+  topic: f0018-test-harness
+  supersedes: []
+  files_affected:
+  - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+  rationale: Recorded in the plan G0 section
+- decision_id: 8
+  timestamp: '2026-12-29T03:54:55+00:00'
+  summary: F0018 R33 derived fact slots depend on their input slots
+  topic: f0018-derived-access
+  supersedes: []
+  files_affected:
+  - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+  - engine/migrations/versions/0021_f0018_commit_governance.py
+  rationale: A test showed a derived result readable without access to its restricted input
+- decision_id: 9
+  timestamp: '2026-12-29T03:54:55+00:00'
+  summary: F0018 R34-R35 deletion capability target, one active grant, 90-day limit, database-known audit fields
+  topic: f0018-capabilities
+  supersedes: []
+  files_affected:
+  - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+  - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/commit-design.md
+  rationale: Security design review SD-05, SD-10, SD-13, SD-14; Security confirms the lifetime
+- decision_id: 10
+  timestamp: '2026-12-29T03:54:55+00:00'
+  summary: F0018 R36-R37 amended role, ticket, function and privilege design
+  topic: f0018-runtime-isolation
+  supersedes: []
+  files_affected:
+  - planning-mds/features/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
+  - planning-mds/architecture/decisions/ADR-0086-authorized-canonical-orchestration-and-runtime-isolation.md
+  - planning-mds/security/authorization-review.md
+  rationale: Security design review verdict FAIL; SD-01 to SD-04 and SD-06 to SD-09 must be fixed before 0022
+- decision_id: 11
+  timestamp: '2026-12-29T06:33:11+00:00'
+  summary: F0018 R38 read_attempt takes the slot
+  topic: f0018-commit-reads
+  supersedes: []
+  files_affected:
+  - engine/packages/brain-commits/src/brain_commits/coordinator.py
+  rationale: No attempt is visible under row security before its knowledge base is open
+- decision_id: 12
+  timestamp: '2026-12-29T06:33:11+00:00'
+  summary: F0018 R39-R40 one knowledge base per request; no delegation in a worker scope
+  topic: f0018-runtime-isolation
+  supersedes: []
+  files_affected:
+  - engine/packages/brain-persistence/src/brain_persistence/runtime_scope.py
+  rationale: Limits of the approved scope design, recorded for later features
+- decision_id: 13
+  timestamp: '2026-12-29T06:33:11+00:00'
+  summary: F0018 R41-R42 restore starts from an empty database; the e2e API no longer migrates
+  topic: f0018-operations
+  supersedes: []
+  files_affected:
+  - scripts/ops/restore.sh
+  - scripts/e2e/run.sh
+  rationale: The old restore failed on Compose dumps; the API must hold only its own logins
+- decision_id: 14
+  timestamp: '2026-12-29T06:33:11+00:00'
+  summary: F0018 R43 issue_scope resolves a document package
+  topic: f0018-runtime-isolation
+  supersedes: []
+  files_affected:
+  - engine/migrations/versions/0022_f0018_guard_functions.sql
+  - engine/apps/api/src/brain_api/routes/packages.py
+  rationale: The package read failed for the real API login
+- decision_id: 15
+  timestamp: '2026-12-29T06:33:11+00:00'
+  summary: F0018 R44 a replaced referral gets its own review batch
+  topic: f0018-referrals
+  supersedes: []
+  files_affected:
+  - engine/packages/brain-persistence/src/brain_persistence/repositories.py
+  rationale: Without a batch no reviewer can decide the replacement
+- decision_id: 16
+  timestamp: '2026-12-29T06:33:11+00:00'
+  summary: F0018 R45 the F0009 attempt guard runs as brain_bootstrap_guard
+  topic: f0018-runtime-isolation
+  supersedes: []
+  files_affected:
+  - engine/migrations/versions/0022_f0018_runtime_isolation.py
+  rationale: The trigger reads audit_event, which brain_app may not read
+- decision_id: 17
+  timestamp: '2026-12-29T06:33:11+00:00'
+  summary: F0018 R46 ontology audit list gains the refused extension event
+  topic: f0018-runtime-isolation
+  supersedes: []
+  files_affected:
+  - engine/migrations/versions/0022_f0018_runtime_isolation.py
+  rationale: The refusal itself failed on an unknown audit event
+- decision_id: 18
+  timestamp: '2026-12-29T07:49:13+00:00'
+  summary: 'R47/R54: an answer needs a cited assertion with the exact predicate that states it, and no contradicting one'
+  topic: source-support
+  supersedes: []
+  files_affected:
+  - engine/packages/brain-commits/src/brain_commits/policy.py
+  rationale: G3 review finding; full text in feature-assembly-plan.md
+- decision_id: 19
+  timestamp: '2026-12-29T07:49:13+00:00'
+  summary: 'R50/R55: only registered derivation rules are accepted, and F0018 registers none'
+  topic: derivation-rules
+  supersedes: []
+  files_affected:
+  - engine/packages/brain-commits/src/brain_commits/derivations.py
+  rationale: G3 review finding; full text in feature-assembly-plan.md
+- decision_id: 20
+  timestamp: '2026-12-29T07:49:13+00:00'
+  summary: 'R49/R56: commits lock what they rest on and are refused when any of it is deleted'
+  topic: deletion-race
+  supersedes: []
+  files_affected:
+  - engine/packages/brain-commits/src/brain_commits/coordinator.py
+  rationale: G3 review finding; full text in feature-assembly-plan.md
+- decision_id: 21
+  timestamp: '2026-12-29T07:49:13+00:00'
+  summary: 'R48: a failing resend of an accepted attempt records nothing'
+  topic: refusal-after-acceptance
+  supersedes: []
+  files_affected:
+  - engine/packages/brain-commits/src/brain_commits/coordinator.py
+  rationale: G3 review finding; full text in feature-assembly-plan.md
+- decision_id: 22
+  timestamp: '2026-12-29T07:49:13+00:00'
+  summary: 'R51/R53/R57: denied reads are audited as denied; audit rows carry the bound scope and database_time when far off'
+  topic: audit-integrity
+  supersedes: []
+  files_affected:
+  - engine/migrations/versions/0022_f0018_guard_functions.sql
+  rationale: G3 review finding; full text in feature-assembly-plan.md
+- decision_id: 23
+  timestamp: '2026-12-29T07:49:13+00:00'
+  summary: 'R52: other integrity errors stay 409 concurrent_commit without detail'
+  topic: integrity-errors
+  supersedes: []
+  files_affected:
+  - engine/packages/brain-persistence/src/brain_persistence/commits.py
+  rationale: G3 review finding; full text in feature-assembly-plan.md
+files_touched: []
+open_questions: []
+escalations: []

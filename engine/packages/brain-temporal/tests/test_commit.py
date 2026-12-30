@@ -8,6 +8,8 @@ from brain_domain.facts import ChangeReason, CommitProposal
 from brain_temporal.commit import CanonicalCommitService, FactSlotNotFound, StaleVersionError
 from brain_temporal.ranges import InvalidRangeError
 
+from .conftest import commit_with_proof  # noqa: TID252
+
 
 def dt(s: str) -> datetime:
     return datetime.fromisoformat(s).replace(tzinfo=UTC)
@@ -45,10 +47,10 @@ async def test_first_commit_on_an_empty_slot_creates_one_open_version(repository
     service = CanonicalCommitService(repository)
     proposal = _proposal(slot_id, value={"amount": "2000000.00"}, valid_from=dt("2026-01-01"))
 
-    result = await service.commit(
+    result = await commit_with_proof(
+        service,
         proposal,
         authorized_scope=repository.scope,
-        authorization_decision_id=None,
     )
 
     assert len(result.fact_version_ids) == 1
@@ -66,14 +68,15 @@ async def test_endorsement_answers_the_section_87_matrix(repository) -> None:
     repository.seed_slot(slot_id)
     service = CanonicalCommitService(repository)
 
-    first = await service.commit(
+    first = await commit_with_proof(
+        service,
         _proposal(slot_id, value={"amount": "2000000.00"}, valid_from=dt("2026-01-01")),
         authorized_scope=repository.scope,
-        authorization_decision_id=None,
     )
     original_version_id = first.fact_version_ids[0]
 
-    second = await service.commit(
+    second = await commit_with_proof(
+        service,
         _proposal(
             slot_id,
             value={"amount": "5000000.00"},
@@ -82,7 +85,6 @@ async def test_endorsement_answers_the_section_87_matrix(repository) -> None:
             expected_current_version_id=original_version_id,
         ),
         authorized_scope=repository.scope,
-        authorization_decision_id=None,
     )
 
     # Bitemporal semantics: the ORIGINAL row's own `valid` range is never rewritten —
@@ -129,12 +131,13 @@ async def test_retroactive_correction_splits_the_endorsement_into_two_pieces(rep
     repository.seed_slot(slot_id)
     service = CanonicalCommitService(repository)
 
-    first = await service.commit(
+    first = await commit_with_proof(
+        service,
         _proposal(slot_id, value={"amount": "2000000.00"}, valid_from=dt("2026-01-01")),
         authorized_scope=repository.scope,
-        authorization_decision_id=None,
     )
-    endorsement = await service.commit(
+    endorsement = await commit_with_proof(
+        service,
         _proposal(
             slot_id,
             value={"amount": "5000000.00"},
@@ -142,7 +145,6 @@ async def test_retroactive_correction_splits_the_endorsement_into_two_pieces(rep
             expected_current_version_id=first.fact_version_ids[0],
         ),
         authorized_scope=repository.scope,
-        authorization_decision_id=None,
     )
     endorsement_version_id = endorsement.fact_version_ids[-1]
 
@@ -152,7 +154,8 @@ async def test_retroactive_correction_splits_the_endorsement_into_two_pieces(rep
     # part of this commit), and [2026-06-01, 2026-06-03) becomes a SPLIT remainder
     # still carrying the endorsement's $5,000,000 value while [2026-06-03, None)
     # carries the corrected value.
-    correction = await service.commit(
+    correction = await commit_with_proof(
+        service,
         _proposal(
             slot_id,
             value={"amount": "5000000.00"},
@@ -161,7 +164,6 @@ async def test_retroactive_correction_splits_the_endorsement_into_two_pieces(rep
             expected_current_version_id=endorsement_version_id,
         ),
         authorized_scope=repository.scope,
-        authorization_decision_id=None,
     )
 
     endorsement_after = repository.versions[endorsement_version_id]
@@ -190,14 +192,15 @@ async def test_stale_expected_version_is_rejected(repository) -> None:
     slot_id = uuid4()
     repository.seed_slot(slot_id)
     service = CanonicalCommitService(repository)
-    await service.commit(
+    await commit_with_proof(
+        service,
         _proposal(slot_id, value={"amount": "1"}, valid_from=dt("2026-01-01")),
         authorized_scope=repository.scope,
-        authorization_decision_id=None,
     )
 
     with pytest.raises(StaleVersionError):
-        await service.commit(
+        await commit_with_proof(
+            service,
             _proposal(
                 slot_id,
                 value={"amount": "2"},
@@ -205,7 +208,6 @@ async def test_stale_expected_version_is_rejected(repository) -> None:
                 expected_current_version_id=uuid4(),
             ),
             authorized_scope=repository.scope,
-            authorization_decision_id=None,
         )
 
 
@@ -215,7 +217,8 @@ async def test_empty_range_is_rejected_before_any_write(repository) -> None:
     service = CanonicalCommitService(repository)
 
     with pytest.raises(InvalidRangeError):
-        await service.commit(
+        await commit_with_proof(
+            service,
             _proposal(
                 slot_id,
                 value={"amount": "1"},
@@ -223,7 +226,6 @@ async def test_empty_range_is_rejected_before_any_write(repository) -> None:
                 valid_to=dt("2026-06-01"),
             ),
             authorized_scope=repository.scope,
-            authorization_decision_id=None,
         )
     assert repository.versions == {}
     assert repository.outbox == []
@@ -233,10 +235,10 @@ async def test_missing_slot_raises_not_found(repository) -> None:
     service = CanonicalCommitService(repository)
 
     with pytest.raises(FactSlotNotFound):
-        await service.commit(
+        await commit_with_proof(
+            service,
             _proposal(uuid4(), value={"amount": "1"}, valid_from=dt("2026-01-01")),
             authorized_scope=repository.scope,
-            authorization_decision_id=None,
         )
 
 
@@ -248,9 +250,9 @@ async def test_slot_outside_the_authorized_scope_is_not_found(repository) -> Non
     service = CanonicalCommitService(repository)
 
     with pytest.raises(FactSlotNotFound):
-        await service.commit(
+        await commit_with_proof(
+            service,
             _proposal(slot_id, value={"amount": "1"}, valid_from=dt("2026-01-01")),
             authorized_scope=(uuid4(), uuid4()),
-            authorization_decision_id=None,
         )
     assert repository.versions == {}

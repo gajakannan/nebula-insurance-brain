@@ -1,20 +1,18 @@
 id: feature:F0018
 name: Canonical commit service + action authorization and policy-version audit
-path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization
-status: planned
-registry_section: Planned
+path: planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization
+status: archived-done
+registry_section: Archived
 phase: v0.1B
-roadmap_section: Now
-roadmap_order: 4
-rationale: 'Now: Phase A approved 2026-12-27 with approve-phase-a and Phase B approved 2026-12-27 with approve-phase-b
-  (10 stories / 70 ACs). Q1 requires explicit authorized operator source attestation; Q2 requires a matching approved
-  source-authority policy before referred acceptance, without an ordinary-reviewer override. Approved design: coordinator
-  around the shipped temporal algorithm, durable byte-bound retry/refusal/referral, independent outbox receipts,
-  exact dependencies/lifecycle hooks and actual-role scope-ticket/bootstrap/RLS cutover. No runtime delivered.
-  Phase B amended by run 2026-12-28-1668e166, re-approved 2026-12-28 with approve-phase-b; amended by run 2026-12-28-75fa138e, re-approved 2026-12-28 with approve-phase-b; follow-up plan-review precedes feature action.'
-validation_gate: Phase A/B operator approvals recorded in plan run 2026-12-27-ac7e0cbd; final G5 refresh/publication
-  completed. Phase B rework run 2026-12-28-1668e166 re-approved 2026-12-28; second rework run 2026-12-28-75fa138e re-approved 2026-12-28 with approve-phase-b. Fresh plan-review READY (or explicitly accepted findings with owner/date) before feature G0; F0010
-  hint/blast receiving obligations remain.
+roadmap_section: Completed
+roadmap_order: 16
+rationale: 'Completed and archived 2026-12-29 in feature run 2026-12-28-90eafada. Governed commit coordinator with source-authority policy
+  and attestation, durable refusals and referrals, atomic retry, consumer-specific outbox delivery, derivation and lifecycle
+  records, and runtime database roles with row security (migrations 0021 and 0022). All ten stories and 70 ACs pass, 50 role
+  signoffs. Extracted values cannot support a fact until F0024 maps field names, and no derivation is accepted until F0065
+  registers a rule. ADR-0086 Accepted 2026-12-29.'
+validation_gate: 'Met in feature run 2026-12-28-90eafada (clean): G0–G8, operator G4 approve, 50 signoffs. 0021 and 0022 were
+  not applied to a shared database.'
 depends_on:
 - feature:F0002
 - feature:F0007
@@ -100,7 +98,7 @@ uses_schema:
 - schema:operator-command-v1
 story_mappings:
 - id: story:F0018-S0001
-  path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0001-release-and-apply-source-authority-policy.md
+  path: planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/F0018-S0001-release-and-apply-source-authority-policy.md
   affects:
   - capability:source-authority-policy
   governed_by:
@@ -122,7 +120,7 @@ story_mappings:
   - schema:operator-command-v1
   uses_api_contract: []
 - id: story:F0018-S0002
-  path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0002-enforce-current-authority-at-canonical-commit.md
+  path: planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/F0018-S0002-enforce-current-authority-at-canonical-commit.md
   affects:
   - capability:canonical-commit-orchestration
   governed_by:
@@ -146,7 +144,7 @@ story_mappings:
   uses_api_contract:
   - api:brain-api
 - id: story:F0018-S0003
-  path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0003-revalidate-reviewed-proposals-before-acceptance.md
+  path: planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/F0018-S0003-revalidate-reviewed-proposals-before-acceptance.md
   affects:
   - capability:canonical-commit-orchestration
   governed_by:
@@ -170,7 +168,7 @@ story_mappings:
   uses_api_contract:
   - api:brain-api
 - id: story:F0018-S0004
-  path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0004-persist-refusal-reasons-and-review-referrals.md
+  path: planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/F0018-S0004-persist-refusal-reasons-and-review-referrals.md
   affects:
   - capability:canonical-commit-orchestration
   governed_by:
@@ -194,7 +192,7 @@ story_mappings:
   uses_api_contract:
   - api:brain-api
 - id: story:F0018-S0005
-  path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0005-commit-atomically-under-retry-and-concurrency.md
+  path: planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/F0018-S0005-commit-atomically-under-retry-and-concurrency.md
   affects:
   - capability:canonical-commit-orchestration
   governed_by:
@@ -218,7 +216,7 @@ story_mappings:
   uses_api_contract:
   - api:brain-api
 - id: story:F0018-S0006
-  path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0006-deliver-rebuildable-projections-from-outbox.md
+  path: planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/F0018-S0006-deliver-rebuildable-projections-from-outbox.md
   affects:
   - capability:consumer-outbox-delivery
   governed_by:
@@ -240,7 +238,7 @@ story_mappings:
   - schema:operator-command-v1
   uses_api_contract: []
 - id: story:F0018-S0007
-  path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0007-retain-exact-derivation-dependencies.md
+  path: planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/F0018-S0007-retain-exact-derivation-dependencies.md
   affects:
   - capability:exact-derivation-dependencies
   governed_by:
@@ -262,7 +260,7 @@ story_mappings:
   - schema:operator-command-v1
   uses_api_contract: []
 - id: story:F0018-S0008
-  path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0008-record-distinct-lifecycle-events-and-tombstones.md
+  path: planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/F0018-S0008-record-distinct-lifecycle-events-and-tombstones.md
   affects:
   - capability:lifecycle-tombstone-recording
   governed_by:
@@ -284,7 +282,7 @@ story_mappings:
   - schema:operator-command-v1
   uses_api_contract: []
 - id: story:F0018-S0009
-  path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0009-enforce-database-isolation-with-runtime-roles.md
+  path: planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/F0018-S0009-enforce-database-isolation-with-runtime-roles.md
   affects:
   - capability:runtime-row-isolation
   governed_by:
@@ -306,7 +304,7 @@ story_mappings:
   - schema:operator-command-v1
   uses_api_contract: []
 - id: story:F0018-S0010
-  path: planning-mds/features/F0018-canonical-commit-service-and-action-authorization/F0018-S0010-prove-compatible-canonical-commit-delivery.md
+  path: planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/F0018-S0010-prove-compatible-canonical-commit-delivery.md
   affects:
   - capability:canonical-commit-orchestration
   governed_by:
@@ -329,3 +327,5 @@ story_mappings:
   - schema:operator-command-v1
   uses_api_contract:
   - api:brain-api
+archived_date: '2026-12-29'
+completion_state: Done / Archived in feature run 2026-12-28-90eafada; 70/70 ACs; ADR-0086 Accepted 2026-12-29; follow-ups DEP-F18-01 (pypdf), OPS-F18-01 (delegated jobs), SEC-F18-03 (F0026).

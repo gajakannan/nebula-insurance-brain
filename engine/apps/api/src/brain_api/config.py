@@ -85,7 +85,10 @@ def _optional_upward(start: Path, relative: str) -> str | None:
 
 @dataclass(frozen=True, slots=True)
 class Settings:
-    database_url: str
+    # The `brain_app` and `brain_app_issuer` logins (F0018). Neither has a default: a process
+    # that lacks one must not start with another login.
+    database_url: str | None = field(repr=False)
+    issuer_database_url: str | None = field(repr=False)
     oidc_issuer: str
     oidc_audience: str
     casbin_model_path: str
@@ -140,9 +143,8 @@ class Settings:
             throttle_window_seconds=throttle_window,
             experience_flags_path=os.environ.get("BRAIN_EXPERIENCE_FLAGS_PATH") or flags,
             experience_routes_path=os.environ.get("BRAIN_EXPERIENCE_ROUTES_PATH") or routes,
-            database_url=os.environ.get(
-                "BRAIN_DATABASE_URL", "postgresql+asyncpg://brain:brain@localhost:5432/brain"
-            ),
+            database_url=os.environ.get("BRAIN_DATABASE_URL") or None,
+            issuer_database_url=os.environ.get("BRAIN_ISSUER_DATABASE_URL") or None,
             oidc_issuer=os.environ.get(
                 "BRAIN_OIDC_ISSUER", "http://localhost:9010/application/o/brain/"
             ),

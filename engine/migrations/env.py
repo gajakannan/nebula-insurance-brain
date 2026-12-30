@@ -32,10 +32,12 @@ def include_object(object, name, type_, reflected, compare_to):  # noqa: ANN001,
 
 
 def get_url() -> str:
-    return os.environ.get(
-        "BRAIN_DATABASE_URL",
-        "postgresql+psycopg://brain:brain@localhost:5432/brain",
-    )
+    """The migration login (`brain_migrator` after 0022). No default: a migration never runs
+    against a database the operator did not name."""
+    url = os.environ.get("BRAIN_MIGRATION_DATABASE_URL")
+    if not url:
+        raise RuntimeError("BRAIN_MIGRATION_DATABASE_URL is required")
+    return url
 
 
 def run_migrations_offline() -> None:

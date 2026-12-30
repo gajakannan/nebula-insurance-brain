@@ -7,9 +7,9 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
 
+from brain_domain.audit import AuditEvent
 from brain_domain.authx import AuthorizationDecision
-from brain_persistence.authx import audit_timestamp
-from brain_persistence.models import AuditEventRow
+from brain_persistence.authx import append_audit_event
 from sqlalchemy.orm import Session
 
 
@@ -26,10 +26,11 @@ def record(
 ) -> UUID:
     """One `document_*` event. The payload carries identities and codes, never content."""
     event_id = uuid4()
-    session.add(
-        AuditEventRow(
+    append_audit_event(
+        session,
+        AuditEvent(
             id=event_id,
-            occurred_at=audit_timestamp(at),
+            occurred_at=at,
             actor_principal_id=decision.actor_principal_id,
             delegate_principal_id=decision.executor_principal_id,
             resource_type=resource_type,
@@ -44,9 +45,8 @@ def record(
             event_type=event_type,
             operation_outcome="succeeded",
             payload=dict(payload),
-        )
+        ),
     )
-    session.flush()
     return event_id
 
 

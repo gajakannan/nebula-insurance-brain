@@ -87,10 +87,8 @@ def main() -> int:
     parser.add_argument("--knowledge-base-id", required=True)
     parser.add_argument(
         "--database-url",
-        default=os.environ.get(
-            "BRAIN_DATABASE_URL",
-            "postgresql+psycopg://brain:brain@localhost:5432/brain",
-        ).replace("postgresql+asyncpg://", "postgresql+psycopg://"),
+        default=os.environ.get("BRAIN_MIGRATION_DATABASE_URL"),
+        help="the offline migration login; default: BRAIN_MIGRATION_DATABASE_URL",
     )
     parser.add_argument(
         "--operator-id",

@@ -1,0 +1,8 @@
+id: migration:f0018-runtime-isolation
+label: F0018 runtime isolation (revision 0022)
+path: engine/migrations/versions/0022_f0018_runtime_isolation.py
+notes: 'Creates the runtime, issuer, provisioning, migration and guard roles, the brain_guard functions (0022_f0018_guard_functions.sql), forced row security and exact grants. The first run needs a superuser. Roles belong to the cluster and stay after a downgrade. Security clearance holds only for the reviewed file hashes. Implemented in feature run 2026-12-28-90eafada.'
+related_nodes:
+- capability:runtime-row-isolation
+- capability:authorization-enforcement
+- adr:0086

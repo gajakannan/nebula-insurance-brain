@@ -220,7 +220,7 @@ def test_content_only_job_retains_content_without_a_run(env: Env) -> None:
         raise AssertionError("a content-only job must not create a model client")
 
     def load_selection(selection_id: UUID) -> Any:
-        with Session(env.engine) as session:
+        with Session(env.data) as session:
             return documents.selection_binding(session, selection_id)
 
     worker = DocumentWorker(
@@ -262,7 +262,7 @@ def test_package_declaration_from_fresh_submissions(env: Env) -> None:
     )
     with pytest.raises(DocumentRefused, match=DocumentReason.PACKAGE_MEMBERS_REQUIRED.value):
         declare_package(
-            env.engine,
+            env.data,
             env.authorization,
             tenant_id=env.tenant,
             knowledge_base_id=env.kb,
@@ -275,7 +275,7 @@ def test_package_declaration_from_fresh_submissions(env: Env) -> None:
         )
     with pytest.raises(AuthorityDenied):
         declare_package(
-            env.engine,
+            env.data,
             env.authorization,
             tenant_id=env.tenant,
             knowledge_base_id=env.kb,
@@ -287,7 +287,7 @@ def test_package_declaration_from_fresh_submissions(env: Env) -> None:
             members=[dec.artifact_id, uuid4()],
         )
     recorded = declare_package(
-        env.engine,
+        env.data,
         env.authorization,
         tenant_id=env.tenant,
         knowledge_base_id=env.kb,

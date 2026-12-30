@@ -31,6 +31,7 @@ from sqlalchemy.exc import DBAPIError
 from .conftest import (
     bearer,
     decisions_for,
+    governed,
     run_sync,
     seed_content_artifact,
     seed_fact_slot,
@@ -345,15 +346,20 @@ async def test_reviewer_annotation_is_rechecked_at_submission_and_never_commits(
     commit = await client.post(
         f"/facts/{slot}/commits",
         headers=headers,
-        json={
-            "value": {"amount": "1"},
-            "valid_from": "2026-01-01T00:00:00Z",
-            "evidence_refs": [str(uuid4())],
-            "source_received_at": "2026-01-10T00:00:00Z",
-            "artifact_created_at": "2026-01-10T00:00:00Z",
-            "assertion_created_at": "2026-01-10T00:00:00Z",
-            "idempotency_key": "rev-commit-1",
-        },
+        json=await governed(
+            client,
+            reviewer,
+            slot,
+            {
+                "value": {"amount": "1"},
+                "valid_from": "2026-01-01T00:00:00Z",
+                "evidence_refs": [str(uuid4())],
+                "source_received_at": "2026-01-10T00:00:00Z",
+                "artifact_created_at": "2026-01-10T00:00:00Z",
+                "assertion_created_at": "2026-01-10T00:00:00Z",
+                "idempotency_key": "rev-commit-1",
+            },
+        ),
     )
     assert commit.status_code == 404
     assert (

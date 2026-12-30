@@ -45,7 +45,7 @@ from brain_security.casbin_adapter import CasbinAuthorizationAdapter
 from brain_security.execution import AuthorizationDenied, AuthorizationExecution
 from brain_testing import fixtures
 from cryptography.hazmat.primitives.asymmetric import rsa
-from sqlalchemy import event, func, select, text
+from sqlalchemy import func, select, text
 
 from .conftest import (
     ISSUER,
@@ -53,13 +53,13 @@ from .conftest import (
     FailOn,
     bearer,
     decisions_for,
+    instrumented,
     run_sync,
     seed_content_artifact,
     seed_fact_slot,
     seed_grant,
     seed_principal,
     seed_review_item_in_batch,
-    sync_engine_of,
 )
 
 OPERATOR = fixtures.SYNTHETIC_OPERATOR
@@ -298,9 +298,10 @@ async def test_revocation_and_expiry_deny_the_next_operation(
     past = {"validAsOf": "2026-01-01T00:00:00Z", "knownAsOf": "2026-01-01T00:00:00Z"}
     assert (await client.get(f"/facts/{slot}", headers=headers, params=past)).status_code == 404
     last = (await decisions_for(client.session_factory, artifact))[-1]
-    assert (last["allowed"], last["reason_code"], last["grant_revision"]) == (
+    # The database opened no knowledge base for the revoked principal, and says why.
+    assert (last["allowed"], last["denial_cause"], last["grant_revision"]) == (
         False,
-        "no_membership",
+        "membership_expired",
         new_revision,
     )
     async with client.session_factory() as session:
@@ -332,7 +333,7 @@ async def test_revocation_and_expiry_deny_the_next_operation(
     assert (
         await client.get(f"/content/{artifact}", headers=bearer(rsa_key, "expiring"))
     ).status_code == 404
-    assert (await decisions_for(client.session_factory, artifact))[-1]["reason_code"] == (
+    assert (await decisions_for(client.session_factory, artifact))[-1]["denial_cause"] == (
         "membership_expired"
     )
 
@@ -395,14 +396,10 @@ async def test_unavailable_grant_state_fails_closed_with_503(
     artifact = await seed_content_artifact(
         client.session_factory, tenant_id=tenant, knowledge_base_id=kb
     )
-    hook = FailOn("select membership")
-    engine = sync_engine_of(client.session_factory)
-    event.listen(engine, "before_cursor_execute", hook)
-    try:
+    hook = FailOn("select * from brain_guard.scope_slices")
+    with instrumented(client, hook):
         response = await client.get(
             f"/content/{artifact}/files/source.pdf", headers=bearer(rsa_key, "grant-outage")
         )
-    finally:
-        event.remove(engine, "before_cursor_execute", hook)
     assert response.status_code == 503 and response.json()["code"] == "unavailable"
     assert client.content_store.file_reads == []

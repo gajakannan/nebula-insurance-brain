@@ -12,7 +12,7 @@ Definitions: [requirement-ownership glossary](../domain/glossary.md#requirement-
 
 **Boundary:** Remove the issued package from the fixture. No authoritative source exists, so the commit routes to review instead of promoting the request; the slot's information state stays `NOT_PROCESSED` for the issued limit.
 
-**Owners:** [F0018](../features/F0018-canonical-commit-service-and-action-authorization/README.md), [F0024](../features/F0024-gl-vertical-slice/README.md); ADR-0038.
+**Owners:** [F0018](../features/archive/F0018-canonical-commit-service-and-action-authorization/README.md), [F0024](../features/F0024-gl-vertical-slice/README.md); ADR-0038.
 
 ## EX-OWN-002 — Listed endorsement not supplied
 
@@ -41,7 +41,7 @@ Each state is versioned in recorded time, so a query as of an earlier recorded t
 
 **Boundary:** A canonical retraction of a wrong limit is not a deletion: the retracted fact version stays in history. A revocation removes a user's access but keeps the content for others.
 
-**Owners:** [F0010](../features/archive/F0010-change-and-retraction-semantics/README.md), [F0018](../features/F0018-canonical-commit-service-and-action-authorization/README.md), [F0026](../features/F0026-v0-1-hardening-golden-corpus-and-authx-tests/README.md); ADR-0043.
+**Owners:** [F0010](../features/archive/F0010-change-and-retraction-semantics/README.md), [F0018](../features/archive/F0018-canonical-commit-service-and-action-authorization/README.md), [F0026](../features/F0026-v0-1-hardening-golden-corpus-and-authx-tests/README.md); ADR-0043.
 
 ## EX-OWN-005 — Constrained policy question and mid-conversation revocation
 

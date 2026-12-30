@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebula.local/schemas/canonical-commit-outcome-v1.schema.json",
+  "title": "canonical-commit-outcome-v1",
+  "description": "F0018 Phase B design; not an installed runtime schema. ADR-0086 and the assembly plan specify authorization and semantic checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract": {
+      "const": "canonical-commit-outcome/v1"
+    },
+    "outcome": {
+      "const": "REVIEW_REQUIRED"
+    },
+    "attempt_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "code": {
+      "type": "string",
+      "enum": [
+        "source_authority_required",
+        "source_authority_no_rule",
+        "source_attestation_required",
+        "source_withdrawn",
+        "source_authority_conflict",
+        "source_not_authoritative"
+      ]
+    },
+    "referral_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Present only when the caller may read the review task."
+    }
+  },
+  "required": [
+    "contract",
+    "outcome",
+    "attempt_id",
+    "code"
+  ]
+}

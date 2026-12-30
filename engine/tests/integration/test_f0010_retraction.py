@@ -197,8 +197,8 @@ async def test_source_closure_denies_copied_attestation_without_the_original_sou
 
 
 async def test_http_route_retraction_and_replay(world):
-    """S0003 AC8 through the unchanged route: the retraction commits once; the same
-    request replayed is refused as stale and writes nothing."""
+    """S0003 AC8 through the unchanged route: the retraction commits once. Since F0018
+    the same request replayed returns the original result and still writes nothing."""
     w = world
     slot, evidence, original = await seeded(w)
     decision = w.seed_decision(evidence, "REJECT")
@@ -209,7 +209,8 @@ async def test_http_route_retraction_and_replay(world):
     after = (w.versions(slot), w.changes(slot))
     assert [c[0] for c in after[1]].count("retracted") == 1
     replay = await w.post(slot, body)
-    assert replay.status_code == 409, replay.text
+    assert replay.status_code == 200, replay.text
+    assert replay.json()["fact_version_ids"] == first.json()["fact_version_ids"]
     assert (w.versions(slot), w.changes(slot)) == after
     # The wire refusals keep the problem `code` only.
     unreviewed = retraction(w, slot, None)
@@ -223,10 +224,10 @@ async def test_http_route_retraction_and_replay(world):
 async def test_rollback_injection_leaves_no_partial_retraction(world):
     """S0003 AC8: a failure after the version and change rows are written rolls back the
     whole commit; the predecessor is still the one current version."""
-    from brain_persistence.repositories import SqlAlchemyFactCommitRepository
+    from brain_testing.commits import UnverifiedCommitRepository
 
-    class FailsAtOutbox(SqlAlchemyFactCommitRepository):
-        async def write_outbox(self, commit_id, payload):  # type: ignore[no-untyped-def]
+    class FailsAtOutbox(UnverifiedCommitRepository):
+        async def write_outbox(self, *args, **kwargs):  # type: ignore[no-untyped-def]
             raise RuntimeError("injected")
 
     w = world
@@ -444,8 +445,10 @@ async def test_refusal_is_audited_as_failed_and_writes_no_fact_row(world):
         return [w.scalar(f"SELECT count(*) FROM {t}") for t in tables]
 
     failed_before = w.scalar("SELECT count(*) FROM audit_event WHERE operation_outcome = 'failed'")
+    body = await w.prepared(
+        slot, w.body(money("3"), start=bound("2026-06-01T05:00:00Z"), change_reason="split")
+    )
     before = counts()
-    body = w.body(money("3"), start=bound("2026-06-01T05:00:00Z"), change_reason="split")
     refused = await w.post(slot, body)
     assert refused.status_code == 422 and refused.json()["code"] == "change_reason_reserved"
     assert counts() == before

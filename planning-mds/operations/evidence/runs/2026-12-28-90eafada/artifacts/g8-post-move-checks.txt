@@ -1,0 +1,42 @@
+Checks after the archive move, 2026-12-29
+build engine 0
+build semantic 0
+build node 0
+build neuron 0
+node 0
+neuron 0 8 passed in 2.48s
+smoke 0
+semantic 0 99 passed, 616 warnings in 10.97s
+ajv 0
+foundation 0
+insurance-gl 0
+insurance-documents 0
+probe 0
+generate 0
+join 0
+unit 0 775 passed in 37.76s
+-- generate
+{"status": "pass", "artifacts": 170, "bundle_digest": "feb1fd49a4d8fe60b09f3ce9ccd4039124c56cd2c585e9c6ac79967d5f1d4fe9"}
+-- join
+{"status": "pass", "bundle_digest": "feb1fd49a4d8fe60b09f3ce9ccd4039124c56cd2c585e9c6ac79967d5f1d4fe9", "total_cases": 663, "total_results": 1989, "mismatches": [], "versions": {"python": {"python": "3.14.4", "jsonschema": "4.26.0", "pydantic": "2.13.5"}, "javascript": {"node": "22.23.1", "ajv": "8.
+-- ajv
+$ node scripts/contracts/check.mjs --cases ../scripts/contracts/cases.json --output ../artifacts/contracts/ajv-results.json
+{"consumer":"ajv","total":663,"failed":0,"bundle_digest":"feb1fd49a4d8fe60b09f3ce9ccd4039124c56cd2c585e9c6ac79967d5f1d4fe9"}
+-- unit
+........................................................................ [ 92%]
+.......................................................                  [100%]
+775 passed in 37.76s
+-- smoke
+{"status": "pass", "bundle_digest": "feb1fd49a4d8fe60b09f3ce9ccd4039124c56cd2c585e9c6ac79967d5f1d4fe9", "packages": ["brain-domain", "brain-contracts", "brain-content"], "locked_wheel_count": 16}
+-- probe
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.4
+{"status": "pass", "installations": {"wheel": {"status": "pass", "bundle_digest": "feb1fd49a4d8fe60b09f3ce9ccd4039124c56cd2c585e9c6ac79967d5f1d4fe9", "fixture_ids": ["F0011-C1000", "F0011-C1008", "F0011-C0128", "F0011-C0127", "F0011-C0001"], "native_readers": ["content-v1", "content-v2", "assertion-
+-- neuron
+........                                                                 [100%]
+8 passed in 2.48s
+[p1] exit=0 33 passed, 1 warning in 24.45s
+[p2] exit=0 11 passed, 15 warnings in 14.88s
+BROKEN planning-mds/features/ROADMAP.md ./F0018-canonical-commit-service-and-action-authorization/README.md
+links checked 697
+The broken ROADMAP link is in a generated table and is rewritten by compile.py at G8.

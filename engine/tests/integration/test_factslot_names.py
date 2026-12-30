@@ -13,6 +13,7 @@ from uuid import UUID, uuid4
 import pytest
 from brain_domain.fact_slots import SlotReason, SlotRejected
 from brain_domain.fact_values import ValueType
+from brain_domain.principal import PrincipalKind
 from brain_factslots.answers import FactAnswerReader
 from brain_factslots.names import NameFactReader
 from brain_factslots.predicates import SYSTEM_PREDICATES, StaticPredicateRegistry
@@ -22,6 +23,7 @@ from brain_persistence.authx import SqlAlchemyAuthorityStore
 from brain_persistence.fact_slots import SqlAlchemyFactSlotStore
 from brain_security.execution import AuthorizationExecution
 from brain_testing import fixtures
+from brain_testing.commits import CommitGovernance
 from brain_testing.factslots import seed_subject, slot_key, test_registry
 from engine.tests.fixtures.assertions import harness
 from engine.tests.fixtures.factslots.harness import FactSlotWorld
@@ -53,11 +55,19 @@ class Names:
                 session, self.service_b.id, self.tenant, self.kb_b, "ServicePrincipal"
             )
             fixtures.seed_grant(session, self.service_b.id, self.tenant, self.kb_b, "TenantMember")
+            # F0018: the extracting principal can never hold the commit ceiling.
+            self.committer = fixtures.seed_principal(
+                session, issuer="urn:f0018", subject="committer", kind=PrincipalKind.SERVICE
+            )
+            for role in ("ServicePrincipal", "TenantMember"):
+                fixtures.seed_grant(session, self.committer.id, self.tenant, self.kb_a, role)
         self.version = world.bundle.manifest.version_id
         # Reuse FactSlotWorld's HTTP and SQL helpers over the same database.
         self.http = FactSlotWorld.__new__(FactSlotWorld)
         self.http.url, self.http.engine = world.url, world.engine
         self.http.registry = test_registry()
+        self.http._runtimes = {}
+        self.http.governance = CommitGovernance(world.engine)
 
     async def admitted(self) -> UUID:
         record = self.world.candidate()
@@ -189,7 +199,7 @@ async def test_s0005_ac2_ex_sem_008_rename_is_a_new_version_in_the_same_slot(nam
             "state": "PRESENT",
             "value": names.name("Acme Roofing Inc.", evidence),
         },
-        principal=names.world.actor,
+        principal=names.committer,
         valid_from=start,
     )
     assert old.status_code == 201, old.text
@@ -200,7 +210,7 @@ async def test_s0005_ac2_ex_sem_008_rename_is_a_new_version_in_the_same_slot(nam
             "state": "PRESENT",
             "value": names.name("Acme Roofing & Restoration Inc.", evidence, name_kind="legal"),
         },
-        principal=names.world.actor,
+        principal=names.committer,
         valid_from=start + timedelta(days=30),
     )
     assert renamed.status_code == 201, renamed.text
@@ -228,7 +238,7 @@ async def test_s0005_ac3_name_without_admitted_evidence_is_rejected(names):
         response = await names.http.commit(
             legal.slot_id,
             {"answer_contract": ENVELOPE, "state": "PRESENT", "value": value},
-            principal=names.world.actor,
+            principal=names.committer,
         )
         assert response.status_code == 422, response.text
         assert response.json()["code"] == "name_evidence_required"
@@ -249,7 +259,7 @@ async def test_trade_name_member_commit_keeps_its_normalized_identity(names):
             "state": "PRESENT",
             "value": names.name("Zed Services", evidence),
         },
-        principal=names.world.actor,
+        principal=names.committer,
     )
     assert rejected.status_code == 422 and rejected.json()["code"] == "member_value_mismatch"
     assert rejected.json()["detail"] is None
@@ -261,7 +271,7 @@ async def test_trade_name_member_commit_keeps_its_normalized_identity(names):
             "state": "PRESENT",
             "value": names.name("  ACME   restoration ", evidence),
         },
-        principal=names.world.actor,
+        principal=names.committer,
     )
     assert accepted.status_code == 201, accepted.text
     shown = await names.http.get(member.member_slot_id, principal=names.world.actor)
@@ -280,7 +290,7 @@ async def test_s0005_ac4_kb_a_trade_name_is_invisible_in_kb_b(names):
             "state": "PRESENT",
             "value": names.name("Acme Restoration", evidence),
         },
-        principal=names.world.actor,
+        principal=names.committer,
     )
     assert committed.status_code == 201, committed.text
     seen_a = await names.names(names.world.actor, names.kb_a)
@@ -326,7 +336,7 @@ async def test_s0005_ac5_display_hook_is_precedence_free_and_creates_no_alias(na
                 "state": "PRESENT",
                 "value": names.name(verbatim, evidence),
             },
-            principal=names.world.actor,
+            principal=names.committer,
         )
         assert response.status_code == 201, response.text
     facts = await names.names(names.world.actor, names.kb_a)

@@ -12,11 +12,9 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
-from sqlalchemy import delete, select
-from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from brain_persistence.browser_session_models import CredentialRejectionWindowRow
+from brain_persistence import guarded
 
 Verdict = Literal["rejected", "limit_crossed", "throttled"]
 
@@ -63,14 +61,9 @@ class CredentialThrottle:
         moment = now or datetime.now(UTC)
         start = window_start(moment, self.window_seconds)
         async with self._factory() as session:
-            count = (
-                await session.execute(
-                    select(CredentialRejectionWindowRow.rejected_count).where(
-                        CredentialRejectionWindowRow.client_key == client_key,
-                        CredentialRejectionWindowRow.window_start == start,
-                    )
-                )
-            ).scalar_one_or_none()
+            count = await session.scalar(
+                *guarded.call("rejection_count", client=client_key, window=start)
+            )
         return count is not None and count > self.limit
 
     async def record_rejection(
@@ -80,34 +73,21 @@ class CredentialThrottle:
         start = window_start(moment, self.window_seconds)
         retry = self._retry_after(start, moment)
         async with self._factory() as session:
-            current = (
-                await session.execute(
-                    select(CredentialRejectionWindowRow.rejected_count).where(
-                        CredentialRejectionWindowRow.client_key == client_key,
-                        CredentialRejectionWindowRow.window_start == start,
-                    )
-                )
-            ).scalar_one_or_none()
+            current = await session.scalar(
+                *guarded.call("rejection_count", client=client_key, window=start)
+            )
             if current is not None and current > self.limit:
                 return ThrottleDecision("throttled", current, retry)  # steady path: no write
-            statement = pg_insert(CredentialRejectionWindowRow).values(
-                client_key=client_key, window_start=start, rejected_count=1
+            horizon = max(timedelta(minutes=10), timedelta(seconds=10 * self.window_seconds))
+            returned = await session.scalar(
+                *guarded.call(
+                    "count_rejection",
+                    client=client_key,
+                    window=start,
+                    purge_before=moment - horizon,
+                )
             )
-            returned = (
-                await session.execute(
-                    statement.on_conflict_do_update(
-                        index_elements=["client_key", "window_start"],
-                        set_={"rejected_count": CredentialRejectionWindowRow.rejected_count + 1},
-                    ).returning(CredentialRejectionWindowRow.rejected_count)
-                )
-            ).scalar_one()
-            if returned == 1:  # once per new window per client
-                horizon = max(timedelta(minutes=10), timedelta(seconds=10 * self.window_seconds))
-                await session.execute(
-                    delete(CredentialRejectionWindowRow).where(
-                        CredentialRejectionWindowRow.window_start < moment - horizon
-                    )
-                )
+            assert returned is not None  # an upsert always counts
             await session.commit()
         if returned <= self.limit:
             return ThrottleDecision("rejected", returned, retry)

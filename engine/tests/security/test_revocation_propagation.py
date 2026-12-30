@@ -18,6 +18,7 @@ from sqlalchemy import text
 
 from .conftest import (
     ISSUER,
+    governed,
     make_token,
     seed_content_artifact,
     seed_fact_slot,
@@ -100,7 +101,7 @@ async def test_a_historical_valid_as_of_date_cannot_reinstate_a_revoked_grant(
     revocation is a fact about *authorization now*, not a bitemporal business
     fact, so it cannot be queried around."""
     tenant_id, kb_id = uuid4(), uuid4()
-    await seed_principal_and_membership(
+    principal_id = await seed_principal_and_membership(
         client.session_factory,
         subject="revoked-cannot-time-travel",
         tenant_id=tenant_id,
@@ -112,18 +113,19 @@ async def test_a_historical_valid_as_of_date_cannot_reinstate_a_revoked_grant(
     )
     headers = {"Authorization": f"Bearer {make_token(rsa_key, 'revoked-cannot-time-travel')}"}
 
+    proposal = {
+        "value": {"amount": "1"},
+        "valid_from": "2020-01-01T00:00:00Z",
+        "evidence_refs": [str(uuid4())],
+        "source_received_at": "2020-01-10T00:00:00Z",
+        "artifact_created_at": "2020-01-10T00:00:00Z",
+        "assertion_created_at": "2020-01-10T00:00:00Z",
+        "idempotency_key": f"revocation-time-travel-{uuid4()}",
+    }
     commit_before_revoke = await client.post(
         f"/facts/{fact_slot_id}/commits",
         headers=headers,
-        json={
-            "value": {"amount": "1"},
-            "valid_from": "2020-01-01T00:00:00Z",
-            "evidence_refs": [str(uuid4())],
-            "source_received_at": "2020-01-10T00:00:00Z",
-            "artifact_created_at": "2020-01-10T00:00:00Z",
-            "assertion_created_at": "2020-01-10T00:00:00Z",
-            "idempotency_key": f"revocation-time-travel-{uuid4()}",
-        },
+        json=await governed(client, principal_id, fact_slot_id, proposal),
     )
     assert commit_before_revoke.status_code == 201
 

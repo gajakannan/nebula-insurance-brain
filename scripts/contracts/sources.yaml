@@ -312,8 +312,8 @@ resources:
   owner: facts
   disposition: retain-versioned-boundary
   consumer_entry_points:
-  - entry_point: brain_api.schemas.facts.CommitProposalIn / brain_api.routes.facts.commit_fact
-    path: engine/apps/api/src/brain_api/schemas/facts.py
+  - entry_point: 'retained: explicit ContractRef for conformance tests'
+    path: engine/packages/brain-temporal/tests/test_contract_examples.py
     state: existing
   compatibility_tests:
   - path: engine/apps/api/tests/test_facts.py
@@ -322,11 +322,11 @@ resources:
     state: existing
   - path: engine/tests/integration/test_f0011_consumer_contracts.py
     state: existing
-  version_selector: Existing native CommitProposalIn; slot identity_version selects
-    pilot valid_from/valid_to versus identity-v1 temporal shape.
+  version_selector: Explicit ContractRef only; no route selects version 1 after F0018 (commitFact selects
+    canonical-commit-request-v2).
   wire_profile: native-compat/v1
-  integration_notes: Source remains published/documented; retain the HTTP DTO and
-    domain validation/reason precedence. No new raw-request schema gate before authorization.
+  integration_notes: Released identity, bytes and digest never change; retained for conformance. Every valid
+    version 1 body is valid under version 2.
 - name: canonical-commit-response
   version: '1'
   id: https://nebula.local/schemas/canonical-commit-response.schema.json
@@ -726,8 +726,8 @@ resources:
     state: existing
   version_selector: contract is the constant lifecycle-event/v1; event_type selects the variant.
   wire_profile: portable-json/v1
-  integration_notes: Definition only in F0010. F0018 is the future recording consumer and is not inventoried
-    until it exists.
+  integration_notes: F0010 defined the vocabulary; F0018 records it through LifecycleRecorder and the reviewed
+    retraction commit.
 - name: change-history-result-v1
   version: '1'
   id: https://nebula.local/schemas/change-history-result-v1.schema.json
@@ -839,6 +839,184 @@ resources:
   version_selector: contract is the constant package-completeness/v1.
   wire_profile: portable-json/v1
   integration_notes: F0014 (ADR-0085 D5/D6). Observed route responses are validated against this resource.
+- name: source-authority-policy-v1
+  version: '1'
+  id: https://nebula.local/schemas/source-authority-policy-v1.schema.json
+  source: planning-mds/schemas/source-authority-policy-v1.schema.json
+  source_sha256_at_design: 0066b24c27fa4cabe088e0e86a2a2c5ee20cfeab5ce255a22efe879e9a086430
+  owner: facts
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: "brain_commits.policy.SourceAuthorityPolicyService.release"
+    path: engine/packages/brain-commits/src/brain_commits/policy.py
+    state: existing
+  compatibility_tests:
+  - path: engine/packages/brain-commits/tests/test_policy.py
+    state: existing
+  - path: engine/tests/integration/test_f0018_operator.py
+    state: existing
+  version_selector: "contract is the constant source-authority-policy/v1."
+  wire_profile: portable-json/v1
+  integration_notes: "F0018 (ADR-0086). Persisted release shape; server-owned approval is derived from the verified operator, never supplied."
+- name: source-attestation-v1
+  version: '1'
+  id: https://nebula.local/schemas/source-attestation-v1.schema.json
+  source: planning-mds/schemas/source-attestation-v1.schema.json
+  source_sha256_at_design: b2a224c5e58af012b37a7267522873bab6244be7163cd6eeb06187e30c66c481
+  owner: facts
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: "brain_commits.policy.SourceAuthorityPolicyService.attest"
+    path: engine/packages/brain-commits/src/brain_commits/policy.py
+    state: existing
+  compatibility_tests:
+  - path: engine/tests/integration/test_f0018_operator.py
+    state: existing
+  version_selector: "contract is the constant source-attestation/v1."
+  wire_profile: portable-json/v1
+  integration_notes: "F0018 (ADR-0086). Persisted attestation of one exact document version; actor and time are server-owned."
+- name: derivation-dependencies-v1
+  version: '1'
+  id: https://nebula.local/schemas/derivation-dependencies-v1.schema.json
+  source: planning-mds/schemas/derivation-dependencies-v1.schema.json
+  source_sha256_at_design: 96e0c1cb01f96f9068e86f8f792dcfcd54f773b2faa3429968296d370b158d1a
+  owner: facts
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: "brain_commits.derivations.DerivationRecorder.record"
+    path: engine/packages/brain-commits/src/brain_commits/derivations.py
+    state: existing
+  compatibility_tests:
+  - path: engine/tests/integration/test_f0018_dependencies_lifecycle.py
+    state: existing
+  version_selector: "contract is the constant derivation-dependencies/v1."
+  wire_profile: portable-json/v1
+  integration_notes: "F0018 (ADR-0086). Exact input versions only. No producer ships in F0018."
+- name: canonical-commit-basis-v1
+  version: '1'
+  id: https://nebula.local/schemas/canonical-commit-basis-v1.schema.json
+  source: planning-mds/schemas/canonical-commit-basis-v1.schema.json
+  source_sha256_at_design: 10b14d6691f45330d8f6028cccffd202708f5d4bbf3f2900fbcfd81940500dc2
+  owner: facts
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: "brain_commits.coordinator.CanonicalCommitCoordinator.submit"
+    path: engine/packages/brain-commits/src/brain_commits/coordinator.py
+    state: existing
+  compatibility_tests:
+  - path: engine/packages/brain-commits/tests/test_coordinator.py
+    state: existing
+  - path: engine/tests/integration/test_f0018_commits.py
+    state: existing
+  version_selector: "contract is the constant canonical-commit-basis/v1."
+  wire_profile: portable-json/v1
+  integration_notes: "F0018 (ADR-0086). Caller expectation compared with server state; it never grants authority."
+- name: canonical-commit-basis-problem-v1
+  version: '1'
+  id: https://nebula.local/schemas/canonical-commit-basis-problem-v1.schema.json
+  source: planning-mds/schemas/canonical-commit-basis-problem-v1.schema.json
+  source_sha256_at_design: 7e458ded14bc7c44bb46d29c610f33a1ffab714eedbd056e095bc184b4b28438
+  owner: facts
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: "brain_api.errors.SourceBasisStaleApiError"
+    path: engine/apps/api/src/brain_api/errors.py
+    state: existing
+  compatibility_tests:
+  - path: engine/tests/integration/test_f0018_commits.py
+    state: existing
+  version_selector: "code is the constant source_basis_stale."
+  wire_profile: portable-json/v1
+  integration_notes: "F0018 (ADR-0086). Identifiers and versions only; returned after every submit authorization check."
+- name: canonical-commit-outcome-v1
+  version: '1'
+  id: https://nebula.local/schemas/canonical-commit-outcome-v1.schema.json
+  source: planning-mds/schemas/canonical-commit-outcome-v1.schema.json
+  source_sha256_at_design: a0444924805803ba1f24ab0f42a29acd54d9365cddb085fc9bf2b0b592e6e293
+  owner: facts
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: "brain_api.routes.facts.commit_fact (202)"
+    path: engine/apps/api/src/brain_api/routes/facts.py
+    state: existing
+  compatibility_tests:
+  - path: engine/tests/integration/test_f0018_commits.py
+    state: existing
+  version_selector: "contract is the constant canonical-commit-outcome/v1."
+  wire_profile: portable-json/v1
+  integration_notes: "F0018 (ADR-0086). 202 source-authority referral; referral_id only for a caller who may read the review task."
+- name: canonical-commit-request-v2
+  version: '2'
+  id: https://nebula.local/schemas/canonical-commit-request-v2.schema.json
+  source: planning-mds/schemas/canonical-commit-request-v2.schema.json
+  source_sha256_at_design: dbe55c4e2c0c2a668b7fc06dbec53099de38dfca87aa1ba48d8ede4fc0cf1c3f
+  owner: facts
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: "brain_api.schemas.facts.CommitProposalIn / brain_api.routes.facts.commit_fact"
+    path: engine/apps/api/src/brain_api/schemas/facts.py
+    state: existing
+  compatibility_tests:
+  - path: engine/apps/api/tests/test_facts.py
+    state: existing
+  - path: engine/packages/brain-temporal/tests/test_contract_examples.py
+    state: existing
+  - path: engine/tests/integration/test_f0018_commits.py
+    state: existing
+  version_selector: "commitFact in brain-api 0.9.0 selects version 2; no body marker, payload inspection or fallback."
+  wire_profile: native-compat/v1
+  integration_notes: "F0018 (ADR-0086). Accepts every valid version 1 body; adds optional basis and structurally empty evidence_refs."
+- name: semantic-commit-event-v1
+  version: '1'
+  id: https://nebula.local/schemas/semantic-commit-event-v1.schema.json
+  source: planning-mds/schemas/semantic-commit-event-v1.schema.json
+  source_sha256_at_design: 268c1e5ba0b31408fbfd3d1d44d1c9b5528f7fe258256175d32d6e95706b0815
+  owner: facts
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: "brain_commits.delivery.OutboxDeliveryService.run_once"
+    path: engine/packages/brain-commits/src/brain_commits/delivery.py
+    state: existing
+  compatibility_tests:
+  - path: engine/tests/integration/test_f0018_delivery.py
+    state: existing
+  version_selector: "contract is the constant semantic-commit-event/v1; rows without it take the explicit legacy reader."
+  wire_profile: portable-json/v1
+  integration_notes: "F0018 (ADR-0086). PostgreSQL transactional outbox envelope; AsyncAPI design in planning-mds/api/brain-commit-events.yaml."
+- name: lifecycle-record-v1
+  version: '1'
+  id: https://nebula.local/schemas/lifecycle-record-v1.schema.json
+  source: planning-mds/schemas/lifecycle-record-v1.schema.json
+  source_sha256_at_design: d2983e41d33659039d57abfdafecbebe80e22238208b9afca98f0f178b7d1b7c
+  owner: facts
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: "brain_commits.lifecycle.LifecycleRecorder.record"
+    path: engine/packages/brain-commits/src/brain_commits/lifecycle.py
+    state: existing
+  compatibility_tests:
+  - path: engine/tests/integration/test_f0018_dependencies_lifecycle.py
+    state: existing
+  version_selector: "contract is the constant lifecycle-record/v1; the nested event selects its variant."
+  wire_profile: portable-json/v1
+  integration_notes: "F0018 (ADR-0086). Actor, time and stage are server-owned; a stage never claims a purge."
+- name: operator-command-v1
+  version: '1'
+  id: https://nebula.local/schemas/operator-command-v1.schema.json
+  source: planning-mds/schemas/operator-command-v1.schema.json
+  source_sha256_at_design: 25489816c1624ca7537674a00c586e4281d06d0d088eed9841ff6e07055cd87b
+  owner: facts
+  disposition: adopt
+  consumer_entry_points:
+  - entry_point: "brain_commits.operator_cli"
+    path: engine/packages/brain-commits/src/brain_commits/operator_cli.py
+    state: existing
+  compatibility_tests:
+  - path: engine/tests/integration/test_f0018_operator.py
+    state: existing
+  version_selector: "operation selects the payload variant; $defs/receipt is the output."
+  wire_profile: portable-json/v1
+  integration_notes: "F0018 (ADR-0086). Request file only; supplied audit attribution is refused."
 retained_boundaries:
 - name: authx-kernel
   reason: Internal F0002 server-derived identity/policy carrier, not public validation

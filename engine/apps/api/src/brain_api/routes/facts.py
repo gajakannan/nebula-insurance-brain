@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from brain_assertions.eligibility import AssertionIneligible
+from brain_commits.coordinator import CanonicalCommitCoordinator, basis_document
 from brain_contracts.schema_runtime import ContractError
 from brain_domain.authx import (
     Action,
@@ -13,12 +14,13 @@ from brain_domain.authx import (
     ResourceKey,
     ResourceType,
 )
+from brain_domain.commits import CommitReason, CommitRefused
 from brain_domain.fact_answers import FactAnswerRejected
-from brain_domain.facts import ChangeReason, CommitProposal, FactVersion
+from brain_domain.facts import ChangeReason, CommitProposal, CommitResult
 from brain_domain.principal import Principal
 from brain_domain.temporal import TemporalRejected
-from brain_factslots.answers import FactAnswerPolicy, FactAnswerReader
-from brain_factslots.ports import PredicateContractRegistry
+from brain_factslots.answers import FactAnswerReader
+from brain_persistence.commits import SqlAlchemyCommitStore
 from brain_persistence.fact_slots import SqlAlchemyFactSlotStore
 from brain_persistence.repositories import (
     AttestationClosureRefused,
@@ -26,61 +28,59 @@ from brain_persistence.repositories import (
 )
 from brain_security.execution import AuthorizationExecution
 from brain_temporal.commit import (
-    CanonicalCommitService,
     FactSlotNotFound,
     LegacyTemporalUnsupported,
     StaleVersionError,
 )
 from brain_temporal.ranges import InvalidRangeError
 from brain_temporal.reader import Resolved, TemporalFactReader, ValidityUnknown
-from fastapi import APIRouter, Depends, Query
-from sqlalchemy.exc import DBAPIError, IntegrityError
+from fastapi import APIRouter, Depends, Query, Response
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from brain_api.contract_guards import guard_commit_response, guard_fact_response
+from brain_api.contract_guards import (
+    guard_commit_basis,
+    guard_commit_outcome,
+    guard_commit_response,
+    guard_fact_response,
+)
 from brain_api.deps import (
     current_principal,
     get_authorization_execution,
+    get_commit_coordinator,
     get_db_session,
-    get_predicate_registry,
     new_trace_id,
 )
 from brain_api.errors import (
     AssertionIneligibleApiError,
+    BrainError,
+    CommitRefusedApiError,
     ConcurrentCommitApiError,
     FactAnswerRejectedApiError,
+    IdempotencyMismatchApiError,
     InvalidRangeApiError,
     NotFoundError,
+    ServiceUnavailableError,
+    SourceBasisStaleApiError,
     StaleVersionApiError,
     TemporalBlockUnsupportedApiError,
     TemporalConflictApiError,
     TemporalRejectedApiError,
 )
 from brain_api.schemas.facts import (
+    CommitOutcomeOut,
     CommitProposalIn,
     CommitResponseOut,
     FactValidityUnknownOut,
     FactVersionOut,
 )
 
-EXCLUSION_VIOLATION = "23P01"
-
 router = APIRouter(prefix="/facts", tags=["Facts"])
 
 
 def _slot(fact_slot_id: UUID) -> ResourceKey:
     return ResourceKey(ResourceType.FACT_SLOT, fact_slot_id)
-
-
-def _sqlstate(exc: DBAPIError) -> str | None:
-    original = getattr(exc, "orig", None)
-    for name in ("sqlstate", "pgcode"):
-        code = getattr(original, name, None)
-        if isinstance(code, str):
-            return code
-    cause = getattr(original, "__cause__", None)
-    code = getattr(cause, "sqlstate", None)
-    return code if isinstance(code, str) else None
 
 
 @router.get("/{fact_slot_id}", response_model=FactVersionOut | FactValidityUnknownOut)
@@ -172,24 +172,23 @@ async def get_fact(
     return response
 
 
-@router.post("/{fact_slot_id}/commits", response_model=CommitResponseOut, status_code=201)
+@router.post(
+    "/{fact_slot_id}/commits",
+    response_model=CommitResponseOut,
+    status_code=201,
+    responses={200: {"model": CommitResponseOut}, 202: {"model": CommitOutcomeOut}},
+)
 async def commit_fact(
     fact_slot_id: UUID,
     proposal_in: CommitProposalIn,
+    response: Response,
     principal: Principal = Depends(current_principal),
-    execution: AuthorizationExecution = Depends(get_authorization_execution),
-    session: AsyncSession = Depends(get_db_session),
-    registry: PredicateContractRegistry = Depends(get_predicate_registry),
-) -> CommitResponseOut:
-    """The commit independently re-checks current `fact_slot:commit` authority inside
-    its own unit of work; a review annotation never implies it (S0006 AC5).
-
-    F0007: an identity-v1 slot validates the `fact-answer/v1` carrier after the
-    slot lock. The answer's scope artifact and name-evidence artifacts join the
-    READ checks, so an unreadable scope is denied before any reason (T-08)."""
-    repository = SqlAlchemyFactCommitRepository(session)
-    answer_policy = FactAnswerPolicy(registry, SqlAlchemyFactSlotStore(session))
-    service = CanonicalCommitService(repository, answer_policy=answer_policy)
+    coordinator: CanonicalCommitCoordinator = Depends(get_commit_coordinator),
+) -> CommitResponseOut | JSONResponse:
+    """Every acceptance goes through the governed coordinator (F0018, ADR-0086): current
+    `fact_slot:commit` and the separate commit ceiling, READ on every source, an
+    active source policy with a current attestation, then the shipped temporal rules.
+    201 is accepted, 200 the entitled replay of an earlier acceptance, 202 a referral."""
     proposal = CommitProposal(
         slot_id=fact_slot_id,
         value=proposal_in.value,
@@ -207,97 +206,15 @@ async def commit_fact(
         idempotency_key=proposal_in.idempotency_key,
         temporal=proposal_in.temporal,
     )
-
-    evidence_keys: set[ResourceKey] = set()
-
-    async def operation(decisions: Sequence[AuthorizationDecision]) -> CommitResponseOut:
-        decision = next(
-            d for d in decisions if d.resource == _slot(fact_slot_id) and d.action == Action.COMMIT
-        )
-        assert decision.scope is not None
-        # The F0006 source proof covers exactly the evidence-derived reads; reads
-        # added for the answer's scope or name evidence are authorized but excluded.
-        evidence_reads = [
-            d
-            for d in decisions
-            if d.resource in evidence_keys
-            or not (d.action == Action.READ and d.resource.type == ResourceType.CONTENT_ARTIFACT)
-        ]
-        readable = {d.resource for d in decisions if d.action == Action.READ and d.allowed}
-        scope = (decision.scope.tenant_id, decision.scope.knowledge_base_id)
-
-        async def disclosure_check(predecessors: tuple[FactVersion, ...]) -> None:
-            # SEC-F8-NEW-01: remainders repeat their predecessors' attestation dates
-            # in the response. Their documents were READ-checked up front (an
-            # unreadable one already refused the commit with the non-disclosing 404).
-            # A document missing here belongs to a version committed concurrently
-            # after that check, so the commit is a retryable 409 and returns nothing.
-            refs = tuple(
-                ref for v in predecessors for ref in (*v.evidence_refs, *v.ending_evidence_refs)
-            )
-            needed = set(await repository.evidence_artifact_keys(refs, scope=scope))
-            if not needed <= readable:
-                raise StaleVersionError("attesting documents changed concurrently")
-
-        committed = await service.commit(
-            proposal,
-            authorized_scope=scope,
-            authorization_decision_id=decision.decision_id,
-            source_access=repository.source_access_proof(evidence_reads),
-            disclosure_check=disclosure_check,
-        )
-        try:
-            response = CommitResponseOut.from_domain(committed)
-            payload = response.model_dump(mode="json")
-        except (ValueError, TypeError):
-            raise ContractError("CONTRACT_MODEL_MISMATCH") from None
-        # Validate before returning to the existing outer mutation facade, so
-        # response invariant failures roll back versions, changes and outbox.
-        guard_commit_response(payload)
-        return response
-
-    async def source_keys() -> Sequence[ResourceKey]:
-        # F0008: ending evidence joins the same-UoW source READ checks (D4).
-        evidence_keys.update(
-            await repository.commit_source_keys(
-                (*proposal.evidence_refs, *_ending_refs(proposal_in.temporal)),
-                proposal.review_decision_id,
-            )
-        )
-        answer_keys = set(await answer_policy.source_keys(fact_slot_id, proposal.value))
-        if proposal_in.temporal is not None:
-            # F0008 (ADR-0078 D4, S0002): every document whose date can attest this
-            # version must be readable by the committer, so no refusal code can
-            # reveal the date of a document the caller cannot read (T-08).
-            slot = await repository.get_slot(fact_slot_id)
-            if slot is not None:
-                answer_keys.update(
-                    await repository.evidence_artifact_keys(
-                        (*proposal.evidence_refs, *_ending_refs(proposal_in.temporal)),
-                        scope=slot,
-                    )
-                )
-                # SEC-F8-NEW-01: documents behind the dates of any current version
-                # the proposal could split. The window is a superset of the real
-                # overlap (an unknown start or end is treated as unbounded).
-                window_from, window_to = _conservative_window(proposal_in.temporal)
-                answer_keys.update(
-                    await repository.current_attesting_artifact_keys(
-                        fact_slot_id, scope=slot, valid_from=window_from, valid_to=window_to
-                    )
-                )
-        return sorted(evidence_keys | answer_keys)
-
     try:
-        result = await execution.mutate(
+        outcome = await coordinator.submit(
             principal,
-            [_slot(fact_slot_id)],
-            Action.COMMIT,
+            proposal,
+            proposal_in.basis.to_domain() if proposal_in.basis else None,
             trace_id=new_trace_id(),
-            operation=operation,
-            additional_reads=source_keys,
+            guard=_accepted,
         )
-    except AttestationClosureRefused:
+    except (AttestationClosureRefused, FactSlotNotFound):
         raise NotFoundError() from None
     except AssertionIneligible as exc:
         raise AssertionIneligibleApiError() from exc
@@ -311,56 +228,54 @@ async def commit_fact(
         raise InvalidRangeApiError(str(exc)) from exc
     except StaleVersionError as exc:
         raise StaleVersionApiError(str(exc)) from exc
-    except FactSlotNotFound as exc:
-        raise NotFoundError() from exc
-    except IntegrityError as exc:
+    except CommitRefused as exc:
+        raise _refusal(exc) from exc
+    except DBAPIError as exc:
         # The GiST exclusion constraint is the backstop if the row lock somehow
         # didn't serialize a concurrent commit on this slot (F0001-S0005 AC).
         # F0008 (ADR-0078 D6): `23P01` is the retryable temporal_conflict.
-        if _sqlstate(exc) == EXCLUSION_VIOLATION:
-            raise TemporalConflictApiError() from exc
         # No database text crosses to the client: constraint messages can quote the
         # failing row (F0008 G3 security review).
-        raise ConcurrentCommitApiError(None) from exc
-    return result
+        match SqlAlchemyCommitStore.classify(exc):
+            case CommitReason.TEMPORAL_CONFLICT.value:
+                raise TemporalConflictApiError() from exc
+            case CommitReason.CONCURRENT_COMMIT.value:
+                raise ConcurrentCommitApiError(None) from exc
+        raise ServiceUnavailableError() from exc
+    if outcome.outcome == "REVIEW_REQUIRED":
+        assert outcome.reason_code is not None
+        referred = CommitOutcomeOut(
+            attempt_id=outcome.attempt_id,
+            code=outcome.reason_code,
+            referral_id=outcome.referral_id,
+        ).model_dump(mode="json")
+        guard_commit_outcome(referred)
+        return JSONResponse(referred, status_code=202)
+    assert outcome.commit_result is not None
+    if outcome.outcome == "REPLAYED":
+        response.status_code = 200
+    return _accepted(outcome.commit_result)
 
 
-def _ending_refs(temporal: object) -> tuple[UUID, ...]:
-    """Well-formed ending refs for the source READ check. A malformed block is
-    refused with its reason code inside the operation, after authorization."""
-    if not isinstance(temporal, dict):
-        return ()
-    refs = temporal.get("ending_evidence_refs")
-    if not isinstance(refs, list):
-        return ()
-    parsed: list[UUID] = []
-    for ref in refs:
-        try:
-            parsed.append(UUID(str(ref)))
-        except ValueError:
-            return ()
-    return tuple(parsed)
-
-
-def _instant_of(bound: object) -> datetime | None:
-    if not isinstance(bound, dict) or not isinstance(bound.get("instant"), str):
-        return None
+def _accepted(result: CommitResult) -> CommitResponseOut:
+    """Build and validate the response. The coordinator runs this inside the mutation, so
+    a response invariant failure rolls back versions, changes and outbox."""
     try:
-        value = datetime.fromisoformat(bound["instant"].replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    return value if value.tzinfo is not None else None
+        response = CommitResponseOut.from_domain(result)
+        payload = response.model_dump(mode="json")
+    except (ValueError, TypeError):
+        raise ContractError("CONTRACT_MODEL_MISMATCH") from None
+    guard_commit_response(payload)
+    return response
 
 
-def _conservative_window(temporal: object) -> tuple[datetime | None, datetime | None]:
-    """A valid-time window that contains every range the commit can place. An
-    unknown or malformed start or end widens it (None is unbounded)."""
-    if not isinstance(temporal, dict):
-        return None, None
-    start = _instant_of(temporal.get("valid_from"))
-    end = (
-        _instant_of(temporal.get("valid_to"))
-        if temporal.get("valid_to_state") == "BOUNDED"
-        else None
-    )
-    return start, end
+def _refusal(refused: CommitRefused) -> BrainError:
+    if refused.current_basis is not None:
+        basis = basis_document(refused.current_basis)
+        guard_commit_basis(basis)
+        return SourceBasisStaleApiError(basis)
+    if refused.code == CommitReason.ASSERTION_INELIGIBLE.value:
+        return AssertionIneligibleApiError()
+    if refused.code == CommitReason.IDEMPOTENCY_PAYLOAD_MISMATCH.value:
+        return IdempotencyMismatchApiError()
+    return CommitRefusedApiError(refused.code, refused.classification.status)

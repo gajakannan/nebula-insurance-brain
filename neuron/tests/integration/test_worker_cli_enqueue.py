@@ -1,6 +1,7 @@
 """F0002-S0004 trusted submission: `worker_cli --enqueue` declares the artifact's
 restrictions (no default label) and provisions its security metadata before the
-shared evaluator authorizes ingest/interpret. Real PostgreSQL, isolated schema."""
+shared evaluator authorizes ingest/interpret. Real PostgreSQL and the real
+worker logins."""
 
 from __future__ import annotations
 
@@ -12,14 +13,14 @@ from uuid import UUID, uuid4
 
 import pytest
 from brain_content.config import LocalObjectStoreConfig
-from brain_domain.principal import PrincipalKind
+from brain_domain.principal import Principal, PrincipalKind, PrincipalStatus
 from brain_ingestion import worker_cli
-from brain_jobs.queue import jobs, metadata
-from brain_persistence.base import Base
+from brain_jobs.queue import jobs
 from brain_persistence.models import AuditEventRow, ResourceAccessRow
-from brain_testing import fixtures
+from brain_testing import fixtures, runtime_roles
 from brain_testing.documents import DECLARATIONS, GL, seed_documents_release
-from sqlalchemy import create_engine, select, text
+from brain_worker.identity import WorkerIdentity
+from sqlalchemy import create_engine, select
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
@@ -32,23 +33,10 @@ def database() -> Iterator[tuple[Engine, str]]:
     url = os.environ.get("BRAIN_TEST_POSTGRES_URL")
     if not url:
         pytest.skip("set BRAIN_TEST_POSTGRES_URL for the PostgreSQL enqueue proof")
-    schema = f"enqueue_proof_{uuid4().hex}"
-    admin = create_engine(url)
-    with admin.begin() as conn:
-        conn.execute(text(f'CREATE SCHEMA "{schema}"'))
-    scoped_url = f"{url}?options=-csearch_path%3D{schema}"
-    engine = create_engine(scoped_url)
-    try:
-        metadata.create_all(engine)
-        with engine.begin() as conn:
-            conn.execute(text("CREATE EXTENSION IF NOT EXISTS btree_gist SCHEMA public"))
-        Base.metadata.create_all(engine)
-        yield engine, scoped_url
-    finally:
+    with runtime_roles.migrated_database(url, ROOT / "engine/migrations/alembic.ini") as plain:
+        engine = create_engine(plain.replace("postgresql://", "postgresql+psycopg://"))
+        yield engine, plain
         engine.dispose()
-        with admin.begin() as conn:
-            conn.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
-        admin.dispose()
 
 
 def _seed(engine: Engine) -> tuple[UUID, UUID, UUID]:
@@ -61,6 +49,8 @@ def _seed(engine: Engine) -> tuple[UUID, UUID, UUID]:
         fixtures.seed_grant(session, service.id, tenant, kb, "ServicePrincipal")
         # F0014: submissions select a profile of the KB's active release.
         seed_documents_release(session, tenant, kb, service.id)
+    url = engine.url.render_as_string(hide_password=False)
+    runtime_roles.bind(url, "brain_worker_issuer", service.id)
     return tenant, kb, service.id
 
 
@@ -72,8 +62,16 @@ def _run(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, url: str, actor: UUID, argv: list[str]
 ) -> int:
     monkeypatch.setenv("BRAIN_ENABLE_GRAPH_CANDIDATE", "1")
-    monkeypatch.setenv("BRAIN_WORKER_DATABASE_URL", url)
-    monkeypatch.setenv("BRAIN_WORKER_PRINCIPAL_ID", str(actor))
+    # The real logins; only the token exchange is synthetic.
+    for name, role in (
+        ("BRAIN_WORKER", "brain_worker"),
+        ("BRAIN_WORKER_ISSUER", "brain_worker_issuer"),
+    ):
+        monkeypatch.setenv(f"{name}_DATABASE_URL", runtime_roles.login(url, role))
+    identity = runtime_roles.SyntheticIdentity(
+        Principal(actor, PrincipalKind.SERVICE, "local", "ingest-submitter", PrincipalStatus.ACTIVE)
+    )
+    monkeypatch.setattr(WorkerIdentity, "from_environment", lambda _environment: identity)
     monkeypatch.setattr(
         worker_cli,
         "load_local_object_store_config",

@@ -27,6 +27,7 @@ from sqlalchemy import text
 from .conftest import (
     bearer,
     decisions_for,
+    governed,
     run_sync,
     seed_content_artifact,
     seed_fact_slot,
@@ -93,14 +94,14 @@ async def test_annotation_and_commit_are_independent_authorizations(
         await client.post(
             f"/facts/{slot}/commits",
             headers=bearer(rsa_key, "indep-reviewer"),
-            json={**PROPOSAL, "idempotency_key": "rev-1"},
+            json=await governed(client, reviewer, slot, PROPOSAL, key="rev-1"),
         )
     ).status_code == 404
 
     committed = await client.post(
         f"/facts/{slot}/commits",
         headers=bearer(rsa_key, "indep-service"),
-        json={**PROPOSAL, "idempotency_key": "svc-1"},
+        json=await governed(client, service, slot, PROPOSAL, key="svc-1"),
     )
     assert committed.status_code == 201
     commit_id = committed.json()["commit_id"]
@@ -163,7 +164,11 @@ async def test_batch_with_an_inaccessible_item_writes_nothing(
         for rid in (mine, foreign)
         for d in await decisions_for(client.session_factory, rid)
     }
-    assert outcomes == {(str(mine), "failed"), (str(foreign), "denied")}
+    # F0018: one transaction reaches one knowledge base, that of the item with the lowest ID.
+    # So the reviewer's own item is either rolled back with the batch or not reachable.
+    assert (str(foreign), "denied") in outcomes
+    assert outcomes - {(str(foreign), "denied")} <= {(str(mine), "denied"), (str(mine), "failed")}
+    assert len(outcomes) == 2
 
 
 async def test_failed_item_rolls_back_the_whole_batch_and_is_audited(
@@ -229,11 +234,13 @@ async def test_revocation_linearizes_against_concurrent_commits(
         for _ in range(6)
     ]
     headers = bearer(rsa_key, "race-service")
+    bodies = {
+        slot: await governed(client, service, slot, PROPOSAL, key=f"race-{i}")
+        for i, slot in enumerate(slots)
+    }
 
-    async def commit(slot, key):
-        return await client.post(
-            f"/facts/{slot}/commits", headers=headers, json={**PROPOSAL, "idempotency_key": key}
-        )
+    async def commit(slot):
+        return await client.post(f"/facts/{slot}/commits", headers=headers, json=bodies[slot])
 
     async def revoke():
         await asyncio.sleep(0.01)
@@ -248,9 +255,7 @@ async def test_revocation_linearizes_against_concurrent_commits(
             ),
         )
 
-    *responses, revoked_revision = await asyncio.gather(
-        *(commit(slot, f"race-{i}") for i, slot in enumerate(slots)), revoke()
-    )
+    *responses, revoked_revision = await asyncio.gather(*(commit(slot) for slot in slots), revoke())
     for slot, response in zip(slots, responses, strict=True):
         decision = (await decisions_for(client.session_factory, slot))[-1]
         versions = await _count(
@@ -263,7 +268,8 @@ async def test_revocation_linearizes_against_concurrent_commits(
             assert response.status_code == 404
             assert not decision["allowed"] and decision["grant_revision"] == revoked_revision
             assert versions == 0
-    after = await commit(slots[0], "race-after")
+    bodies[slots[0]] = await governed(client, service, slots[0], PROPOSAL, key="race-after")
+    after = await commit(slots[0])
     assert after.status_code == 404
 
 
