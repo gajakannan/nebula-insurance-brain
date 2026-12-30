@@ -20,12 +20,16 @@ notes:
   profiles for the direct-baseline pipeline behind a pipeline-neutral port so a future pipeline ADR can
   add a backend without changing source, content or interpretation identity.
 phase: v0.1A
-roadmap_section: Next
-roadmap_order: 2
-rationale: Composable extraction profiles compile a shared base with line-of-business extensions; reinterpretation
-  without reparse depends on them (section 8). Profiles compile behind a pipeline-neutral extraction port;
-  the direct-baseline pipeline is the v0.1 backend.
-validation_gate: F0011 to F0014 complete; plan action Phase A and Phase B approved for this feature.
+roadmap_section: Now
+roadmap_order: 1
+rationale: 'Now (2026-12-29 roadmap review): all six dependencies are archived, and it heads the longest remaining
+  v0.1 path, F0015 → F0016 → F0022 → F0065, with seven v0.1 features downstream. Composable extraction profiles
+  compile a shared base with line-of-business extensions; reinterpretation without reparse depends on them (section
+  8). Profiles compile behind a pipeline-neutral extraction port; the direct-baseline pipeline is the v0.1 backend.
+  Also closes CR-F14-01 (fence or retire the harness-only `enqueue_extraction` path).'
+validation_gate: 'Dependencies met (F0014 on 2026-12-19). Plan action Phase A and Phase B approved, then plan-review
+  READY (or High findings accepted with owner and date), before the feature action. Phase B settles the ADR-0045
+  release contract for compiled profiles.'
 depends_on:
 - feature:F0014
 - feature:F0005

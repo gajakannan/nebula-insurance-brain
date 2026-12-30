@@ -2,7 +2,7 @@
 
 **Status:** Planned — PRD, six stories, and draft assembly/contract authored 2026-09-07; runtime not started, formal review pending.
 **Phase:** v0.1B
-**Roadmap:** Later (after canonical commits/temporal reads; before F0024/F0025 integration acceptance)
+**Roadmap:** Next (after canonical commits/temporal reads; before F0024/F0025 integration acceptance)
 
 A bounded neurosymbolic workflow interprets a policy into evidence-backed assertions, accepts qualified canonical facts, and evaluates a versioned minimum-limit guideline. The result is traceable to exact facts, rules, and evidence and supports current/historical contexts.
 
