@@ -20,3 +20,15 @@ The PRD, STATUS, GETTING-STARTED, and story files are authored by the `plan` act
 |----|-------|--------|
 
 **Total Stories:** 0
+
+## Operator scope decision (2026-12-30)
+
+Moved here from F0023, under proposed [ADR-0070](../../architecture/decisions/ADR-0070-account-party-and-role-model.md):
+
+- The account hierarchy view rolls owned policies up, so each appears once. A master program shows its linked local policies.
+- Parent and child accounts are shown as recorded. The designated parent may be a minority owner's account; never infer a parent from ownership.
+- Ownership interests appear with percentages in their own section, outside the roll-up.
+
+Phase A must name the producer of parent-account and ownership facts, because no v0.1 extraction supplies them. Showing these views to external viewers waits for [F0070](../F0070-role-derived-access/README.md).
+
+Source: [roadmap review, second review](../../architecture/roadmap-review-2026-12-30.md). The feature status is unchanged.

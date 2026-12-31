@@ -33,3 +33,20 @@ F0007 and F0008 shipped [ADR-0077](../../architecture/decisions/ADR-0077-factslo
 
 - Assessment records add a `basis_hash` over their exact inputs, rule version, ontology release, and evaluator version. This refines existing lineage and does not change the approved outcomes (ADR-0068).
 - **v0.1 scope guard (validate finding P-2):** this feature's Phase A admits only the storage fields, contract checks, and review/display hooks listed here. Alignment, automated deciders, fingerprint-driven scheduling, and time-mention resolution that replaces template fields stay in v0.2+ unless the operator amends the scope (BLUEPRINT §4.11).
+
+## Operator scope decision (2026-12-30)
+
+Inputs for the pending plan rework. The approved PRD, stories and assessment contract are unchanged until that run amends them, and implementation stays blocked until then.
+
+**H1, completion.** Move the real-model reproduction criterion out of S0006, and the matching PRD bullet, to F0024 and F0025. F0065 closes when assessments are correct on facts committed through the real F0018 service from test data. The end-to-end proof is still required before release.
+
+**H2, trace.** Store the ADR-0071 answer-basis record inside each assessment. Defer the full execution trace to F0036/F0038, because the draft trace schema requires a graph projection that v0.1 does not have.
+
+**H3, initiation.**
+
+- A GL underwriter selects "Assess against guideline" on a policy's GL coverage in Entity 360. An assessment never runs automatically.
+- The underwriter picks an approved guideline version. Valid and known times default to now and can be changed.
+- Running an assessment needs its own permission. Permission to view the policy is not enough.
+- The result is saved and is still there on reload. A retry creates no duplicate. A failed save is never shown as a result.
+
+Source: [roadmap review, operator decisions](../../architecture/roadmap-review-2026-12-30.md). The feature status is unchanged.

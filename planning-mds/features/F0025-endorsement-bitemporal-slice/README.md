@@ -50,3 +50,10 @@ Reference: [EX-GL-001](../../examples/neurosymbolic-gl/README.md), [cases](../..
 - F0016 still stores the time mentions and document time context for every run, so v0.1 captures the data ADR-0064 needs. Resolving a date from a time mention replaces the template field only after ADR-0064 passes its proof gates.
 - The grade-C "as of inception" case and the unknown-end case are ADR-0064 proof-gate cases, qualified by F0026. They are not F0025 acceptance criteria.
 - **v0.1 scope guard (validate finding P-2):** this feature's Phase A admits only the storage fields, contract checks, and review/display hooks listed here. Alignment, automated deciders, fingerprint-driven scheduling, and time-mention resolution that replaces template fields stay in v0.2+ unless the operator amends the scope (BLUEPRINT §4.11).
+
+## Operator scope decision (2026-12-30)
+
+- This feature receives the temporal part of F0065's real-model reproduction criterion (S0006) when the F0065 rework is approved.
+- The endorsement effective date comes from the F0015 GL endorsement extraction profile.
+
+Source: [roadmap review, operator decisions](../../architecture/roadmap-review-2026-12-30.md). The feature status is unchanged.

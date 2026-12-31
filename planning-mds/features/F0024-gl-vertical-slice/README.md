@@ -47,3 +47,13 @@ Reference: [EX-GL-001](../../examples/neurosymbolic-gl/README.md), [cases](../..
 
 - Run the real F0005/F0015/F0016 pipeline from source conversion through reviewed/accepted facts and the F0065 assessment. A direct-vLLM baseline run or mocked graph adapter does not establish migration acceptance.
 - Keep the parse artifact and run outputs traceable through evidence, canonical facts, and the assessment. Report extraction failures separately from deterministic rule failures.
+
+## Operator scope decision (2026-12-30)
+
+- F0015 now owns the extraction-field-to-predicate mapping. This feature keeps the integrated real-model proof through review, canonical acceptance and assessment.
+
+Source: [roadmap review, second review](../../architecture/roadmap-review-2026-12-30.md). The feature status is unchanged.
+
+- F0065's real-model reproduction criterion (S0006) moves here with its rework: actual interpretation through review and acceptance into the assessment, compared with independently authored expected results.
+
+(Operator decision 2026-12-30, F0065 H1.)

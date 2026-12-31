@@ -74,3 +74,9 @@ The PRD, STATUS, GETTING-STARTED, and story files are authored by the `plan` act
 ## Document-date candidate producer (2026-10-23)
 
 Operator decision at the F0005 plan G1 (run `2026-10-23-9a04b327`), closing the BLUEPRINT §4.8 open decision: F0016 owns producing CONTENT and SOURCE_METADATA document-date candidates through the F0004 append-only date service. F0005 produces none. Carry this into the PRD and stories when the feature is planned; selection stays a verified human decision (F0022).
+
+## Operator scope decision (2026-12-30)
+
+- Runs emit assertions with the predicate keys, limit basis and typed answers of the F0015 compiled mapping, not raw template field names.
+
+Source: [roadmap review, second review](../../architecture/roadmap-review-2026-12-30.md). The feature status is unchanged.

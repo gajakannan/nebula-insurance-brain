@@ -56,3 +56,21 @@ The PRD, STATUS, GETTING-STARTED, and story files are authored by the `plan` act
 - Template fields remain typed assertions on the template route. Every field that claims span precision passes the admission checks; a field that cannot be located declares coarser precision or `unresolved` (ADR-0065).
 - Never place the ontology in an open-extraction prompt. The compiler serves only the template route (ADR-0063).
 - **v0.1 scope guard (validate finding P-2):** this feature's Phase A admits only the storage fields, contract checks, and review/display hooks listed here. Alignment, automated deciders, fingerprint-driven scheduling, and time-mention resolution that replaces template fields stay in v0.2+ unless the operator amends the scope (BLUEPRINT §4.11).
+
+## Operator scope decision (2026-12-30)
+
+- This feature owns the released mapping from extraction field to predicate key, limit basis and typed answer. F0018 had handed it to F0024, after the features that need it.
+- Without the mapping, F0018 refuses every extracted value, including one a reviewer corrected. Do not weaken that check.
+- The v0.1 field list is:
+
+| Document | Fields |
+|---|---|
+| Declarations | Named insured, issuing carrier, policy number, effective and expiration dates, coverage form and edition, coverage trigger, retroactive date if claims-made, each-occurrence limit, general aggregate, products-completed operations aggregate, deductible or retention |
+| Endorsement | Policy number, carrier, form number and edition, effective date, type of change, affected coverage, new limit and its basis |
+| Forms schedule | Form number and edition for each listed form |
+
+- The endorsement effective date serves F0019 and F0025. The forms schedule lets F0023 show an incomplete policy package.
+- Phase B settles how named insured and carrier map, because the ontology models them as roles, and checks every other field against a released predicate.
+- Out of v0.1: locations, class codes, premium, additional insureds, exclusion wording and loss runs.
+
+Source: [roadmap review, second review](../../architecture/roadmap-review-2026-12-30.md). The feature status is unchanged.

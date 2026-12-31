@@ -18,7 +18,7 @@ A working prototype of the panel — real PDF, DOCX, XLSX, and CSV byte streams 
 
 The 2026-11-08 review of the master blueprint against the feature portfolio assigned these requirements to this feature (master blueprint section 106.3). Carry them into the PRD and stories when the feature is planned; the feature status is unchanged.
 
-- **Dependencies:** F0009, F0016, F0018, F0021 (previously F0001).
+- **Dependencies:** F0009, F0016, F0017, F0018, F0021 (previously F0001; F0017 added 2026-12-30).
 - ADR-0052 decision recorded 2026-11-08 - the reviewer is the session principal, review is adjudication not approval, grants are checked at batch assembly and submission, and a stale task fails closed. Show reviewers which ADR-0038 source-authority rule applied.
 
 ## Shipped contract carry-in: ADR-0077/ADR-0078 (2026-11-21)
@@ -57,3 +57,14 @@ The PRD, STATUS, GETTING-STARTED, and story files are authored by the `plan` act
 - Capture an optional free-text `why` beside reason codes on every decision; it becomes precedent for automation (ADR-0067).
 - **v0.1 scope guard (validate finding P-2):** this feature's Phase A admits only the storage fields, contract checks, and review/display hooks listed here. Alignment, automated deciders, fingerprint-driven scheduling, and time-mention resolution that replaces template fields stay in v0.2+ unless the operator amends the scope (BLUEPRINT §4.11).
 - **Schema versioning (validate finding A-5):** the optional free-text `why`, the `DESCRIBED_EVIDENCE` reason, and reviewer-set document dates need a versioned addition to `schemas/review-decision.schema.json` with compatible readers.
+
+## Operator scope decision (2026-12-30)
+
+This feature owns the step from an accepted review decision to a committed fact. F0017 supplies the identity decision.
+
+- The reviewer's accept does not commit the fact. A background service, acting as a service principal, picks up accepted decisions, finds the entity and slot, and submits to F0018. This matches the current policy, where reviewers annotate and only `ServicePrincipal` commits.
+- Only an exact identifier match proceeds automatically. A missing or ambiguous match goes back to a person, who also confirms any new entity.
+- The reviewer sees whether the value was committed, is waiting or was refused, with the reason.
+- F0018's source attestation, source policy and support checks still apply.
+
+Source: [roadmap review, operator decisions](../../architecture/roadmap-review-2026-12-30.md). The feature status is unchanged.
