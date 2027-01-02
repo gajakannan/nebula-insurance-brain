@@ -4,6 +4,15 @@ path: planning-mds/features/F0015-extraction-profile-compiler
 status: planned
 registry_section: Planned
 affects:
+- capability:extraction-profile-release
+- capability:released-field-mapping
+- capability:planned-split-extraction
+- entity:extraction-profile
+- entity:content-artifact
+- capability:document-profile-release
+- entity:document-profile
+- capability:semantic-interpretation-run
+- capability:parse-once-content-artifact
 - schema:commercial-pc-example
 - entity:ontology-release
 - glossary_term:constraint-execution-context
@@ -12,8 +21,11 @@ affects:
 notes:
 - Operator decision 2026-12-30 - F0015 owns the extraction-field-to-predicate mapping that F0018 had handed to F0024. F0016 emits it on assertions; F0024 keeps the integrated real-model proof.
 - The commercial P&C example shows module composition and separate GL/property consumer completeness. It does not introduce ontology into OPEN prompts or commit additional LOB runtime delivery.
-- Planning-only bindings from the ontology prerequisite amendment; status remains planned. PRD, stories,
-  assembly plan and Phase A/B approvals remain pending. Dependency evidence audit pending at formal plan.
+- Plan run 2027-01-01-ddbed5f3 (A+B) approved Phase A - seven stories, 53 ACs, operator decisions D1-D4.
+  Phase B drafted ADR-0087 (Proposed), insurance-documents@2, migration 0023 and story amendments R1-R7; approved by operator token approve-phase-b. Plan-review precedes the feature action.
+- The direct-baseline prompt reads Docling text items only. Table cells never reach the model, so the F0015 planner must add table rows.
+- F0018 reads a cited assertion value as a fact-answer/v1 envelope and refuses any qualifier; the limit basis must stay inside the money value.
+- S0007 converts new documents, so F0015 carries the F0018 follow-up DEP-F18-01 (pypdf).
 - TEMPLATE compilation consumes F0011 contracts and F0012/F0013 vocabulary releases. Preserve constraint context and evidence requirements; OPEN prompts exclude ontology under F0066.
 - Preserve the release reference to projection mappings in packaged artifacts; graph writing remains the projection consumer's responsibility.
 - Read planning-mds/architecture/ontology-planning-handoff.md for scope, deferred work and retrieval verification.
@@ -50,3 +62,93 @@ governed_by:
 - adr:0065
 - adr:0055
 - adr:0074
+- adr:0084
+- adr:0085
+- adr:0086
+- adr:0087
+uses_schema:
+- schema:document-profile-authoring-v1
+- schema:ontology-release-manifest-v1
+- schema:ontology-impact-report-v1
+- schema:fact-answer-v1
+- schema:qualified-money-v1
+- schema:scoped-identifier-v1
+story_mappings:
+- id: story:F0015-S0001
+  path: planning-mds/features/F0015-extraction-profile-compiler/F0015-S0001-author-and-validate-extraction-profiles.md
+  affects:
+  - capability:extraction-profile-release
+  - capability:released-field-mapping
+  - entity:extraction-profile
+  governed_by:
+  - adr:0087
+  - adr:0015
+  - adr:0063
+- id: story:F0015-S0002
+  path: planning-mds/features/F0015-extraction-profile-compiler/F0015-S0002-compile-profiles-into-reproducible-artifacts.md
+  affects:
+  - capability:extraction-profile-release
+  - entity:extraction-profile
+  - glossary_term:ontology-projection-mapping
+  - glossary_term:constraint-execution-context
+  governed_by:
+  - adr:0087
+  - adr:0015
+  - adr:0045
+- id: story:F0015-S0003
+  path: planning-mds/features/F0015-extraction-profile-compiler/F0015-S0003-release-gl-extraction-profiles.md
+  affects:
+  - capability:extraction-profile-release
+  - capability:document-profile-release
+  - capability:ontology-release-compatibility
+  - entity:ontology-release
+  - entity:document-profile
+  governed_by:
+  - adr:0087
+  - adr:0045
+  - adr:0085
+  uses_schema:
+  - schema:document-profile-authoring-v1
+  - schema:ontology-release-manifest-v1
+  - schema:ontology-impact-report-v1
+- id: story:F0015-S0004
+  path: planning-mds/features/F0015-extraction-profile-compiler/F0015-S0004-map-extracted-values-to-typed-answers.md
+  affects:
+  - capability:released-field-mapping
+  governed_by:
+  - adr:0087
+  - adr:0084
+  - adr:0086
+  uses_schema:
+  - schema:fact-answer-v1
+  - schema:qualified-money-v1
+  - schema:scoped-identifier-v1
+- id: story:F0015-S0005
+  path: planning-mds/features/F0015-extraction-profile-compiler/F0015-S0005-budget-and-split-long-documents.md
+  affects:
+  - capability:planned-split-extraction
+  - entity:content-artifact
+  governed_by:
+  - adr:0087
+  - adr:0074
+  - adr:0055
+- id: story:F0015-S0006
+  path: planning-mds/features/F0015-extraction-profile-compiler/F0015-S0006-run-compiled-profiles-through-one-port.md
+  affects:
+  - capability:planned-split-extraction
+  - entity:extraction-profile
+  - capability:semantic-interpretation-run
+  - capability:parse-once-content-artifact
+  governed_by:
+  - adr:0087
+  - adr:0016
+  - adr:0065
+  - adr:0074
+- id: story:F0015-S0007
+  path: planning-mds/features/F0015-extraction-profile-compiler/F0015-S0007-measure-profiles-and-hand-off-to-f0016.md
+  affects:
+  - capability:extraction-profile-release
+  - capability:released-field-mapping
+  - capability:planned-split-extraction
+  governed_by:
+  - adr:0087

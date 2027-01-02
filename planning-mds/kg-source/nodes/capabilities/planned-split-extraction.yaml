@@ -1,0 +1,21 @@
+id: capability:planned-split-extraction
+label: Planned split reading through the extraction port
+notes: Designed in F0015 Phase B (plan run 2027-01-01-ddbed5f3; ADR-0087 Proposed), not implemented. Text items and table rows are read in parts within the ADR-0074 limits; parts that disagree give no answer.
+source_docs:
+- F0015/feature-assembly-plan.md
+- F0015/PRD.md
+- planning-mds/architecture/decisions/ADR-0087-compiled-extraction-profiles-and-released-field-mapping.md
+- F0015/extraction-profile-design.yaml
+rationale:
+- adr: adr:0087
+  section: D4
+  summary: The full call plan is computed before the first model call.
+related_nodes:
+- adr:0087
+- adr:0074
+- adr:0016
+- capability:semantic-interpretation-run
+- capability:parse-once-content-artifact
+related_entities:
+- entity:extraction-profile
+- entity:content-artifact

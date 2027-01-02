@@ -1,6 +1,6 @@
 # F0015 — Extraction Profile compiler
 
-**Status:** Planned
+**Status:** Planned — Phase A and Phase B approved; plan-review precedes the feature action (plan run `2027-01-01-ddbed5f3`)
 **Phase:** v0.1A
 **Roadmap:** Now
 
@@ -18,20 +18,36 @@ The 2026-11-08 review of the master blueprint against the feature portfolio assi
 
 ## Documents
 
+- [PRD](PRD.md) — scope, v0.1 field list, operator decisions D1–D4 and PM assumptions A1–A15
+- [Personas](personas.md)
+- [Acceptance criteria checklist](acceptance-criteria-checklist.md) — 53 ACs
+- [STATUS](STATUS.md)
+- [GETTING-STARTED](GETTING-STARTED.md)
+- [Feature assembly plan](feature-assembly-plan.md) and [extraction-profile design](extraction-profile-design.yaml) — Phase B; governing [ADR-0087](../../architecture/decisions/ADR-0087-compiled-extraction-profiles-and-released-field-mapping.md) (Proposed)
+
+The dated amendments on this page are kept as history; the PRD carries their requirements.
+
 The [commercial P&C teaching package](../../examples/commercial-pc-account/README.md) illustrates shared/core/GL/property module composition and different GL/property consumer requirements. It supplies planning examples only, not a selected compiler schema or support for additional runtime LOBs. Preserve the source route, package obligations, exact release context and the existing OPEN/TEMPLATE boundary.
 
 Planning prerequisites include F0011's JSON Schema contracts, F0012's foundation ontology, and F0013's GL ontology, alongside the existing F0014, F0005, and F0001 dependencies. The compiler must consume exact releases and preserve constraint execution context, profile requirements, and evidence obligations. Settle the [proposed release contract](../../architecture/decisions/ADR-0045-ontology-release-compatibility.md) before implementation; compilation applies to the TEMPLATE route, with ontology excluded from OPEN prompts under F0066.
 
 Packaged artifacts must preserve the release reference to the versioned predicate-to-projection mapping, including its digest and declared omissions. Graph writing remains the projection consumer's responsibility. The [synthetic interchange examples](../../examples/ontology-interchange/README.md) illustrate that boundary; they are not a compiler schema.
 
-The PRD, STATUS, GETTING-STARTED, and story files are authored by the `plan` action (Phase A and Phase B). Until then this folder is a reserved identifier; the feature shard is `planning-mds/kg-source/features/F0015.yaml`.
+The feature shard is `planning-mds/kg-source/features/F0015.yaml`.
 
 ## Stories
 
 | ID | Title | Status |
 |----|-------|--------|
+| [F0015-S0001](F0015-S0001-author-and-validate-extraction-profiles.md) | Author and validate extraction profiles | Not Started |
+| [F0015-S0002](F0015-S0002-compile-profiles-into-reproducible-artifacts.md) | Compile profiles into reproducible artifacts | Not Started |
+| [F0015-S0003](F0015-S0003-release-gl-extraction-profiles.md) | Release the GL extraction profiles | Not Started |
+| [F0015-S0004](F0015-S0004-map-extracted-values-to-typed-answers.md) | Map extracted values to typed answers | Not Started |
+| [F0015-S0005](F0015-S0005-budget-and-split-long-documents.md) | Budget and split long documents | Not Started |
+| [F0015-S0006](F0015-S0006-run-compiled-profiles-through-one-port.md) | Run compiled profiles through one extraction port | Not Started |
+| [F0015-S0007](F0015-S0007-measure-profiles-and-hand-off-to-f0016.md) | Measure the profiles and hand off to F0016 | Not Started |
 
-**Total Stories:** 0
+**Total Stories:** 7
 
 ## Docling-Graph scope amendment (2026-09-15) — withdrawn 2026-11-08
 

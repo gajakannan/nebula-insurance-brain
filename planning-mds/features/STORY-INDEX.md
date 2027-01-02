@@ -2,7 +2,7 @@
 
 Auto-generated index of all user stories across feature folders.
 
-**Total Stories:** 113
+**Total Stories:** 120
 
 ---
 
@@ -188,6 +188,20 @@ Auto-generated index of all user stories across feature folders.
 
 ---
 
+## F0015 — Extraction Profile compiler
+
+| Story ID | Title | Priority | Phase | Persona |
+|----------|-------|----------|-------|---------|
+| [F0015-S0001](./F0015-extraction-profile-compiler/F0015-S0001-author-and-validate-extraction-profiles.md) | Author and validate extraction profiles | Critical | MVP — v0.1A | domain steward (Sameer) |
+| [F0015-S0002](./F0015-extraction-profile-compiler/F0015-S0002-compile-profiles-into-reproducible-artifacts.md) | Compile profiles into reproducible artifacts | Critical | MVP — v0.1A | domain steward (Sameer) |
+| [F0015-S0003](./F0015-extraction-profile-compiler/F0015-S0003-release-gl-extraction-profiles.md) | Release the GL extraction profiles | Critical | MVP — v0.1A | domain steward (Sameer) |
+| [F0015-S0004](./F0015-extraction-profile-compiler/F0015-S0004-map-extracted-values-to-typed-answers.md) | Map extracted values to typed answers | Critical | MVP — v0.1A | document intelligence engineer (Mateo) |
+| [F0015-S0005](./F0015-extraction-profile-compiler/F0015-S0005-budget-and-split-long-documents.md) | Budget and split long documents | Critical | MVP — v0.1A | document intelligence engineer (Mateo) |
+| [F0015-S0006](./F0015-extraction-profile-compiler/F0015-S0006-run-compiled-profiles-through-one-port.md) | Run compiled profiles through one extraction port | Critical | MVP — v0.1A | document intelligence engineer (Mateo) |
+| [F0015-S0007](./F0015-extraction-profile-compiler/F0015-S0007-measure-profiles-and-hand-off-to-f0016.md) | Measure the profiles and hand off to F0016 | Critical | MVP — v0.1A | document intelligence engineer (Mateo) |
+
+---
+
 ## F0018 — Canonical commit service + action authorization and policy-version audit
 
 | Story ID | Title | Priority | Phase | Persona |
@@ -251,7 +265,7 @@ Auto-generated index of all user stories across feature folders.
 |-------|-------|
 | Infrastructure | 11 |
 | MVP | 40 |
-| MVP — v0.1A | 43 |
+| MVP — v0.1A | 50 |
 | MVP — v0.1B | 9 |
 | v0.1A | 4 |
 | v0.1B | 6 |
@@ -262,7 +276,7 @@ Auto-generated index of all user stories across feature folders.
 
 | Priority | Count |
 |----------|-------|
-| Critical | 75 |
+| Critical | 82 |
 | High | 34 |
 | Medium | 4 |
 
