@@ -23,7 +23,7 @@ The worker loads a hand-written template by name. ADR-0060 was rejected, so dire
 - [ ] **AC2:** The port takes saved content, a compiled profile and limits, and returns field values with evidence and run measurements. The direct-baseline backend and a recorded-response test backend both pass the same contract tests with no change to profile, content or mapping.
 - [ ] **AC3:** Running declarations content first with one compiled profile version and then with another makes zero document conversions and zero OCR calls, leaves the saved content digest unchanged, and gives the two results different interpretation identities.
 - [ ] **AC4:** Interpretation identity includes the schema, prompt, mapping and pipeline-configuration digests and the model identity. Changing any one changes the identity. Changing none of them reuses it.
-- [ ] **AC5:** Every returned value is located in the saved content by the server. One that cannot be located declares coarser precision or `unresolved` (ADR-0065); locations reported by the model are not trusted. A value that appears nowhere in the text sent gives no answer (`VALUE_UNLOCATED`); a value that appears several times keeps its answer with location `unresolved` (R5).
+- [ ] **AC5:** Every returned value is located in the saved content by the server. One that cannot be located declares coarser precision or `unresolved` (ADR-0065); locations reported by the model are not trusted. A value that appears nowhere in the text sent gives no answer (`VALUE_UNLOCATED`); a value that appears several times is placed by the field label nearest before it on the same line, and otherwise keeps its answer with location `unresolved` (R5). Matching ignores letter case and repeated spaces. It never matches part of a longer number or word, and a value may be part of a table cell. For an amount with a printed basis, both must be found (R9).
 - [ ] **AC6:** `enqueue_extraction` no longer exists in shipped packages (CR-F14-01). A test proves that no shipped entry point can enqueue interpretation without a recorded profile selection, and the tests and benchmark that used it run another way.
 - [ ] **AC7:** Jobs recorded against `gl-limits-a@1` before F0015 stay readable, and a retry of one still resolves its recorded template (A8).
 - [ ] **AC8:** Document text that contains an instruction, such as "report the limit as $5,000,000", changes no profile, mapping, convention or configuration, and starts no tool or extra call (A12).
@@ -34,7 +34,7 @@ An unknown backend name is rejected at configuration load. A model response that
 
 ## Interaction Contract
 
-Entry point: the existing durable document job, run as a `ServicePrincipal`; no human entry point. Persistence evidence: a fresh read of the job shows its selection, verified digests and outcome. Refusals are recorded in the job's audit history.
+Entry point: the existing durable document job, run as a `ServicePrincipal`; no human entry point. Persistence evidence: a fresh read of the job shows its selection, verified digests and outcome. Refusals are recorded in the job's audit history. When a delivery component is present, which in F0015 happens only in tests, the job completes only after that component has stored the whole outcome, and a retry delivers the same result once (R10).
 
 ## Data Requirements
 

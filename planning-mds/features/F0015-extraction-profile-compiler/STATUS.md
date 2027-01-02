@@ -1,10 +1,11 @@
 # F0015 — Extraction Profile compiler — Status
 
-**Overall Status:** Planned — Phase A and Phase B approved; plan-review precedes the feature action
+**Overall Status:** Planned — plan rework approved (Phase A and Phase B); a fresh plan-review precedes the feature action
 **Last Updated:** 2027-01-01
-**Plan Run:** `2027-01-01-ddbed5f3` (A+B, new)
-**Phase A:** Approved — operator token `approve-phase-a`
-**Phase B:** Approved — operator token `approve-phase-b` (ADR-0087 Proposed; story amendments R1–R7 confirmed)
+**Plan Run:** `2027-01-01-7e900ab2` (A+B rework); previous `2027-01-01-ddbed5f3` (A+B, new)
+**Plan Review:** `2027-01-01-54fae024` — CONDITIONALLY READY (2 high, 5 medium, 2 low)
+**Phase A:** Re-approved — operator token `approve-phase-a` (R8–R11, A16–A17)
+**Phase B:** Re-approved — operator token `approve-phase-b` (ADR-0087 Proposed; R1–R11 confirmed)
 
 ## Story Checklist
 
@@ -20,7 +21,7 @@
 
 ## Planning Deliverables
 
-Phase A: PRD, personas, seven story files (53 ACs) and the acceptance checklist. Phase B: [feature assembly plan](feature-assembly-plan.md), [extraction-profile design](extraction-profile-design.yaml), proposed [ADR-0087](../../architecture/decisions/ADR-0087-compiled-extraction-profiles-and-released-field-mapping.md), story amendments R1–R7, [worked examples](../../examples/extraction-profiles.md) and kg-source bindings. Schemas are specified in the plan and authored in the feature action.
+Phase A: PRD, personas, seven story files (53 ACs) and the acceptance checklist. Phase B: [feature assembly plan](feature-assembly-plan.md), [extraction-profile design](extraction-profile-design.yaml), proposed [ADR-0087](../../architecture/decisions/ADR-0087-compiled-extraction-profiles-and-released-field-mapping.md), story amendments R1–R11, [worked examples](../../examples/extraction-profiles.md) and kg-source bindings. Schemas are specified in the plan and authored in the feature action.
 
 ## Story × Role Progress
 

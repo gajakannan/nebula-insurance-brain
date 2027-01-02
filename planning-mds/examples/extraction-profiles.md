@@ -38,7 +38,7 @@ Synthetic planning examples for F0015 (v0.1A; [ADR-0087](../architecture/decisio
 
 **Worked:** A 30-form schedule is read in several parts, and all 30 pairs come back in document order.
 
-**Boundary:** One part says the general aggregate is $2,000,000 and another says $3,000,000. The result is `PARTS_DISAGREE` with both candidates and no answer.
+**Boundary:** One part says the general aggregate is $2,000,000 and another says $3,000,000. The result is `PARTS_DISAGREE` with both candidates and no answer. CG 20 10 printed on two rows comes back as two rows; if the model returns a third, that one is `VALUE_UNLOCATED`.
 
 **Owner:** [F0015-S0005](../features/F0015-extraction-profile-compiler/F0015-S0005-budget-and-split-long-documents.md).
 
