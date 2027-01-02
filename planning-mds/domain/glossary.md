@@ -63,6 +63,18 @@ This glossary keeps the semantic kernel vocabulary and the insurance vocabulary 
 **Type:** Entity
 **Definition:** A composable specification of what to extract for a document profile, built from a shared base plus line-of-business or product extensions (8, ADR-0015)
 
+### Compiled Extraction Profile
+**Type:** Entity
+**Definition:** An extraction profile built with one ontology release into a JSON Schema, prompt, field mapping and pipeline configuration, each with a digest ([EX-EXTPROF-003](../examples/extraction-profiles.md#ex-extprof-003--composed-profile); F0015; ADR-0087 D1, Proposed)
+
+### Released Field Mapping
+**Type:** Concept
+**Definition:** The reviewed rule that turns one printed field into a predicate key and typed answer with its basis, or a named refusal; it never changes the F0018 source check ([EX-EXTPROF-001](../examples/extraction-profiles.md#ex-extprof-001--released-field-mapping); F0015-S0004; ADR-0087 D3, Proposed)
+
+### Reading Convention
+**Type:** Concept
+**Definition:** A versioned profile rule for what a page leaves unstated, such as the currency of "$", numeric date order or a form number's issuer ([EX-EXTPROF-002](../examples/extraction-profiles.md#ex-extprof-002--reading-convention); F0015-S0001; ADR-0087 D3, Proposed)
+
 ### Semantic Interpretation Run
 **Type:** Entity
 **Definition:** A versioned execution of interpretation over persisted content that produces assertions; many runs may target one content artifact (28, 29, ADR-0016)

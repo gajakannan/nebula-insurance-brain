@@ -1,0 +1,260 @@
+# F0015 Phase B extraction-profile design (ADR-0087).
+# Part 1: the extraction-profile-authoring/v1 contract; the implementer turns it into
+#   planning-mds/schemas/extraction-profile-authoring-v1.schema.json.
+# Part 2: runtime rules. Part 3: the authored sources of the three v0.1 profiles; each becomes
+#   profiles/extraction/<id>.v<version>.yaml.
+# Predicates and codes resolve against the modules of insurance-documents@1, which @2 keeps unchanged.
+
+contract:
+  authoring_schema: extraction-profile-authoring/v1
+  top_level:
+    profile: {id: '^[a-z][a-z0-9-]{0,47}$', version: 'integer >= 1', role: [base, extension, standalone], label: string}
+    extends: '<id>@<version> of one base; required for an extension, forbidden otherwise'
+    conventions: 'optional; see part 3. Required keys depend on field kinds'
+    groups: 'map of group id -> {repeated: true, max_rows_per_call}; no nesting'
+    fields: 'non-empty list'
+    links: 'relations between document-local subjects, reported as unresolved references'
+    sources: 'non-empty list of repository paths'
+  field:
+    id: '^[a-z][a-z0-9_]{0,47}$'
+    instruction: 'plain language, 1-300 characters'
+    kind: [money, date, code, identifier, text, reference]
+    group: 'optional group id'
+    labels: 'words printed beside the value; used only to pick one of several identical occurrences'
+    components: 'money only: {amount: instruction, basis: instruction}; basis only when the page states it'
+    map: 'exactly one of answer, role, reference, omitted'
+  map:
+    answer: {predicate: 'released key', subject: 'document-local subject', basis: 'fixed code (money)',
+      basis_from: 'component (money)', codes: 'printed form -> released code', identifier_type: string,
+      scheme_from: '[field:<id>, convention:form_number_schemes]'}
+    role: {role_kind: code, scope_subject: subject}
+    reference: {predicate: 'released key', subject: subject, target: 'released class'}
+    omitted: {reason: string}
+  forbidden_keys: [import, module_path, class, callable, endpoint, base_url, model, prompt, template]
+  compiled:
+    file: extraction-profiles.json (contract extraction-profiles-lock/v1), written beside profiles.json
+    row: [ref, id, version, digest, normalized, sources, json_schema, prompt, mapping, pipeline_config, release_context, digests]
+    digests: {schema_sha256: json_schema, prompt_sha256: prompt, mapping_sha256: mapping, pipeline_sha256: pipeline_config}
+    digest: sha256_jcs over the row without digest
+    release_context: [terms_digest, modules, constraint execution entries of mapped predicates, projection_mapping version and digest, projection omissions of mapped predicates]
+    static_limit_bytes: 8192  # prompt plus schema; the exact token check runs in the call plan
+  reason_codes:
+    compile: [EXTRACTION_SCHEMA_INVALID, EXTRACTION_FORBIDDEN_KEY, EXTRACTION_PREDICATE_UNKNOWN, EXTRACTION_TYPE_MISMATCH,
+      EXTRACTION_BASIS_INVALID, EXTRACTION_CODE_UNKNOWN, EXTRACTION_SUBJECT_MISMATCH, EXTRACTION_FIELD_DUPLICATE,
+      EXTRACTION_BASE_INVALID, EXTRACTION_CONVENTION_REQUIRED, EXTRACTION_GROUP_UNSUPPORTED, EXTRACTION_FIELD_UNMAPPED,
+      EXTRACTION_STATIC_LIMIT_EXCEEDED, EXTRACTION_ROUTE_UNSUPPORTED, EXTRACTION_VERSION_CONFLICT,
+      EXTRACTION_BINDING_UNKNOWN, EXTRACTION_BINDING_DIGEST_MISMATCH, EXTRACTION_RELEASE_MISMATCH]
+    plan: [NO_READABLE_CONTENT, STATIC_PROMPT_EXCEEDS_BUDGET, BLOCK_EXCEEDS_BUDGET, PLAN_EXCEEDS_LIMITS]
+    field: [AMOUNT_UNREADABLE, CURRENCY_NOT_DECLARED, DATE_UNREADABLE, BASIS_NOT_STATED, VALUE_NOT_RECOGNIZED,
+      REFERENCE_UNRESOLVED, IDENTIFIER_SCHEME_UNRESOLVED, VALUE_UNLOCATED, PARTS_DISAGREE]
+    job_terminal: [extraction_profile_mismatch, compiled_output_unsupported]
+
+runtime_rules:
+  outcome_states: [ANSWER, NOT_STATED, REFUSED, NOT_PROCESSED]
+  answer_envelope: 'fact-answer/v1 with state PRESENT; the F0018 check canonicalizes an assertion value in this form'
+  qualifiers: 'never emitted; the basis is inside the money value (F0018 refuses a cited assertion with qualifiers)'
+  money:
+    accepted: '^(?:(\$|[A-Z]{3}) ?)?([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(\.[0-9]{2})?$ on trimmed text, or the same with a trailing ISO code'
+    currency: 'printed ISO code wins; "$" uses conventions.currency_symbols; neither -> CURRENCY_NOT_DECLARED'
+  date:
+    accepted: ['YYYY-MM-DD', 'Month D, YYYY', 'numeric parts in conventions.numeric_date_order with a four-digit year']
+  code: 'NFC, casefold, collapse whitespace, then exact lookup in codes; no fuzzy match'
+  identifier: 'scheme from a resolved source or convention; otherwise IDENTIFIER_SCHEME_UNRESOLVED with the printed text'
+  evidence:
+    searched: 'text items and table cells sent in the same call'
+    none: 'VALUE_UNLOCATED; no answer'
+    one: 'span in a text item; table_cell in a table'
+    several: 'the only occurrence on a line or table row that also has a declared label; otherwise answer kept with precision unresolved'
+  plan:
+    units: 'every non-empty text item outside a table, and every table row; reading order; pictures without text are listed as skipped'
+    context: 'a part starting inside a table repeats its header row; a part starting inside a section repeats its heading'
+    limits: 'ADR-0074 InferenceLimits unchanged: context 4096, output 512, 16 calls, 32768 reserved tokens, 300 s per run'
+  combine:
+    order: [drop NOT_STATED, set aside VALUE_UNLOCATED when another candidate exists, compare canonical outcomes]
+    equal: 'one outcome, all evidence kept'
+    different: 'PARTS_DISAGREE; every candidate and its evidence kept'
+    rows: 'document order; rows with the same evidence location are one row'
+    partial: 'any part not complete -> partial; fields without an outcome are NOT_PROCESSED'
+
+profiles:
+- profile: {id: policy-document-base, version: 1, role: base, label: Policy document base}
+  conventions:
+    currency_symbols: {'$': USD}
+    numeric_date_order: month-day-year
+    form_number_schemes:
+    - {pattern: '^CG ?([0-9]{2}) ?([0-9]{2})$', scheme: iso, normalized: 'CG \1 \2'}
+  fields:
+  - id: policy_number
+    instruction: The policy number exactly as printed.
+    kind: identifier
+    labels: [Policy Number, Policy No.]
+    map: {answer: {predicate: 'ins:policyNumber@v1', subject: policy-term, identifier_type: policy-number, scheme_from: 'field:issuing_carrier'}}
+  - id: issuing_carrier
+    instruction: The name of the insurance company that issues the policy.
+    kind: reference
+    labels: [Company, Insurer, Carrier]
+    map: {role: {role_kind: insurance.role-kind.issuing-carrier, scope_subject: policy-term}}
+  sources: [planning-mds/features/F0015-extraction-profile-compiler/PRD.md]
+
+- profile: {id: gl-declarations-fields, version: 1, role: extension, label: GL declarations fields}
+  extends: policy-document-base@1
+  fields:
+  - id: named_insured
+    instruction: The first named insured exactly as printed.
+    kind: reference
+    labels: [Named Insured]
+    map: {role: {role_kind: foundation.role-kind.first-named-insured, scope_subject: policy-term}}
+  - id: effective_date
+    instruction: The date the policy period starts.
+    kind: date
+    labels: [Policy Period, Effective, From]
+    map: {answer: {predicate: 'ins:termEffectiveDate@v1', subject: policy-term}}
+  - id: expiration_date
+    instruction: The date the policy period ends.
+    kind: date
+    labels: [Policy Period, Expiration, To]
+    map: {answer: {predicate: 'ins:termExpirationDate@v1', subject: policy-term}}
+  - id: coverage_form_number
+    instruction: The form number of the general liability coverage form, without its edition date.
+    kind: identifier
+    labels: [Coverage Form]
+    map: {answer: {predicate: 'ins:formIdentifier@v1', subject: coverage-form, identifier_type: form-number, scheme_from: 'convention:form_number_schemes'}}
+  - id: coverage_form_edition
+    instruction: The edition date of the general liability coverage form exactly as printed.
+    kind: text
+    map: {answer: {predicate: 'ins:formEdition@v1', subject: coverage-form}}
+  - id: coverage_trigger
+    instruction: The words stating whether coverage is occurrence or claims-made.
+    kind: code
+    map:
+      answer:
+        predicate: ins:coverageTrigger@v1
+        subject: gl-coverage
+        codes: {occurrence: insurance.coverage-trigger.occurrence, occurrence basis: insurance.coverage-trigger.occurrence,
+          claims-made: insurance.coverage-trigger.claims-made, claims made: insurance.coverage-trigger.claims-made,
+          claims-made basis: insurance.coverage-trigger.claims-made}
+  - id: retroactive_date
+    instruction: The retroactive date, if one is printed.
+    kind: date
+    labels: [Retroactive Date]
+    map: {answer: {predicate: 'gl:retroactiveDate@v1', subject: gl-coverage}}
+  - id: each_occurrence_limit
+    instruction: The Each Occurrence limit amount.
+    kind: money
+    labels: [Each Occurrence]
+    map: {answer: {predicate: 'gl:limit@v1', subject: gl-coverage, basis: insurance.limit-basis.each-occurrence}}
+  - id: general_aggregate_limit
+    instruction: The General Aggregate limit amount, not the products-completed operations aggregate.
+    kind: money
+    labels: [General Aggregate]
+    map: {answer: {predicate: 'gl:limit@v1', subject: gl-coverage, basis: insurance.limit-basis.general-aggregate}}
+  - id: products_completed_operations_aggregate_limit
+    instruction: The Products-Completed Operations Aggregate limit amount.
+    kind: money
+    labels: [Products-Completed Operations, Products/Completed Operations]
+    map: {answer: {predicate: 'gl:limit@v1', subject: gl-coverage, basis: insurance.limit-basis.products-completed-operations-aggregate}}
+  - &deductible
+    id: deductible
+    instruction: The deductible, only if the page calls it a deductible.
+    kind: money
+    labels: [Deductible]
+    components: {amount: The deductible amount., basis: 'The words saying what the deductible applies to, such as per claim.'}
+    map:
+      answer: {predicate: 'gl:deductible@v1', subject: gl-coverage, basis_from: basis, codes: &borne_basis {
+          per claim: insurance.limit-basis.per-claim, each claim: insurance.limit-basis.per-claim,
+          per occurrence: insurance.limit-basis.each-occurrence, each occurrence: insurance.limit-basis.each-occurrence}}
+  - id: retention
+    instruction: The self-insured retention, only if the page calls it a retention.
+    kind: money
+    labels: [Retention]
+    components: {amount: The retention amount., basis: 'The words saying what the retention applies to, such as per claim.'}
+    map: {answer: {predicate: 'gl:retention@v1', subject: gl-coverage, basis_from: basis, codes: *borne_basis}}
+  links:
+  - {predicate: 'ins:coverageForm@v1', subject: gl-coverage, object: coverage-form}
+  - {predicate: 'ins:coveragePolicyTerm@v1', subject: gl-coverage, object: policy-term}
+  sources: [planning-mds/features/F0015-extraction-profile-compiler/PRD.md]
+
+- profile: {id: gl-endorsement-fields, version: 1, role: extension, label: GL endorsement fields}
+  extends: policy-document-base@1
+  fields:
+  - id: form_number
+    instruction: The form number of this endorsement, without its edition date.
+    kind: identifier
+    map: {answer: {predicate: 'ins:formIdentifier@v1', subject: coverage-form, identifier_type: form-number, scheme_from: 'convention:form_number_schemes'}}
+  - id: form_edition
+    instruction: The edition date of this endorsement form exactly as printed.
+    kind: text
+    map: {answer: {predicate: 'ins:formEdition@v1', subject: coverage-form}}
+  - id: endorsement_effective_date
+    instruction: The date this endorsement takes effect.
+    kind: date
+    labels: [Effective]
+    map: {answer: {predicate: 'ins:endorsementEffectiveDate@v1', subject: endorsement}}
+  - id: change_type
+    instruction: The word stating whether the endorsement adds, replaces, deletes or amends a provision.
+    kind: code
+    map:
+      answer:
+        predicate: ins:endorsementOperation@v1
+        subject: endorsement
+        codes: {adds: insurance.endorsement-operation.add, added: insurance.endorsement-operation.add,
+          replaces: insurance.endorsement-operation.replace, replaced: insurance.endorsement-operation.replace,
+          deletes: insurance.endorsement-operation.delete, deleted: insurance.endorsement-operation.delete,
+          amends: insurance.endorsement-operation.amend, amended: insurance.endorsement-operation.amend}
+  - id: affected_coverage
+    instruction: The name of the coverage this endorsement changes.
+    kind: reference
+    map: {reference: {predicate: 'ins:endorsementAffectedCoverage@v1', subject: endorsement, target: insurance.coverage}}
+  - id: new_limit
+    instruction: The new limit this endorsement states, not the limit it replaces.
+    kind: money
+    components: {amount: The new limit amount., basis: 'The name of the limit that changes, such as Each Occurrence.'}
+    map:
+      answer:
+        predicate: gl:limit@v1
+        subject: gl-coverage
+        basis_from: basis
+        codes: {each occurrence: insurance.limit-basis.each-occurrence, each occurrence limit: insurance.limit-basis.each-occurrence,
+          general aggregate: insurance.limit-basis.general-aggregate, general aggregate limit: insurance.limit-basis.general-aggregate,
+          products-completed operations aggregate: insurance.limit-basis.products-completed-operations-aggregate,
+          products-completed operations aggregate limit: insurance.limit-basis.products-completed-operations-aggregate}
+  links:
+  - {predicate: 'ins:endorsementAmends@v1', subject: endorsement, object: policy-term}
+  omissions:
+  - {relation: endorsement to its own form, reason: insurance-core@1 has no released predicate between an endorsement and a coverage form}
+  sources: [planning-mds/features/F0015-extraction-profile-compiler/PRD.md]
+
+- profile: {id: gl-forms-schedule-fields, version: 1, role: standalone, label: GL forms schedule fields}
+  conventions:
+    form_number_schemes:
+    - {pattern: '^CG ?([0-9]{2}) ?([0-9]{2})$', scheme: iso, normalized: 'CG \1 \2'}
+  groups:
+    listed_form: {repeated: true, max_rows_per_call: 12}
+  fields:
+  - id: form_number
+    group: listed_form
+    instruction: The form number of one listed form, without its edition date.
+    kind: identifier
+    map: {answer: {predicate: 'ins:formIdentifier@v1', subject: coverage-form, identifier_type: form-number, scheme_from: 'convention:form_number_schemes'}}
+  - id: form_edition
+    group: listed_form
+    instruction: The edition date of the same listed form exactly as printed.
+    kind: text
+    map: {answer: {predicate: 'ins:formEdition@v1', subject: coverage-form}}
+  sources: [planning-mds/features/F0015-extraction-profile-compiler/PRD.md]
+
+subjects:  # document-local; F0016 and F0017 turn them into entities
+  policy-term: insurance.policy-term
+  gl-coverage: insurance.gl.coverage
+  coverage-form: insurance.coverage-form   # one per repeated row
+  endorsement: insurance.endorsement
+
+release:
+  name: insurance-documents
+  sequence: 2
+  predecessor: ../1
+  modules: unchanged from insurance-documents@1
+  extraction_profiles: [gl-declarations-fields@1, gl-endorsement-fields@1, gl-forms-schedule-fields@1]
+  document_profiles:
+    new: {gl-declarations@2: gl-declarations-fields@1, gl-endorsement@2: gl-endorsement-fields@1, gl-forms-schedule@2: gl-forms-schedule-fields@1}
+    unchanged: [gl-coverage-form@1, gl-policy-package@1, loss-run-property@1, loss-run-casualty@1]

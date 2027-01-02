@@ -528,6 +528,23 @@ adrs:
       - adr:0077
       - adr:0078
       - adr:0083
+  - id: adr:0087
+    label: Compiled extraction profiles and the released field mapping
+    path: planning-mds/architecture/decisions/ADR-0087-compiled-extraction-profiles-and-released-field-mapping.md
+    notes: Proposed in F0015 plan run 2027-01-01-ddbed5f3. Extraction profiles as release artifacts of
+      insurance-documents@2; pure field mapping with the basis inside the money value (F0018 unchanged);
+      planned split reading within ADR-0074 limits; migration 0023; delivery closed until F0016.
+    related_nodes:
+      - adr:0015
+      - adr:0016
+      - adr:0045
+      - adr:0055
+      - adr:0063
+      - adr:0065
+      - adr:0074
+      - adr:0084
+      - adr:0085
+      - adr:0086
 api_contracts:
   - id: api:brain-api
     label: Nebula Insurance Brain API
@@ -984,6 +1001,30 @@ capabilities:
       - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/commit-design.md
       - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/database-boundaries.md
       - planning-mds/features/archive/F0018-canonical-commit-service-and-action-authorization/feature-assembly-plan.md
+  - id: capability:extraction-profile-release
+    label: Extraction profiles compiled and released with an ontology release
+    notes: Designed in F0015 Phase B (plan run 2027-01-01-ddbed5f3; ADR-0087 Proposed), not implemented.
+      Authored base and extension profiles compile into extraction-profiles.json and the templates and
+      compiler manifest slots of insurance-documents@2.
+    rationale:
+      - adr: adr:0087
+        section: D1
+        summary: Compiled extraction profiles are digest-pinned release artifacts.
+    related_entities:
+      - entity:extraction-profile
+      - entity:ontology-release
+    related_nodes:
+      - adr:0015
+      - adr:0045
+      - adr:0087
+      - capability:document-profile-release
+      - capability:ontology-release-compatibility
+      - schema:ontology-release-manifest-v1
+    source_docs:
+      - planning-mds/architecture/decisions/ADR-0087-compiled-extraction-profiles-and-released-field-mapping.md
+      - planning-mds/features/F0015-extraction-profile-compiler/PRD.md
+      - planning-mds/features/F0015-extraction-profile-compiler/extraction-profile-design.yaml
+      - planning-mds/features/F0015-extraction-profile-compiler/feature-assembly-plan.md
   - id: capability:factslot-identity-resolution
     label: FactSlot identity resolution
     notes: Implemented (F0007 run 2026-11-09-b94cfa12) deterministic resolve-or-create of KB-owned FactSlots
@@ -1318,6 +1359,29 @@ capabilities:
     source_docs:
       - planning-mds/features/archive/F0064-repository-instructions-and-planning-check-adoption/F0064-S0003-validate-plan-readiness-structure.md
       - planning-mds/features/archive/F0064-repository-instructions-and-planning-check-adoption/PRD.md
+  - id: capability:planned-split-extraction
+    label: Planned split reading through the extraction port
+    notes: Designed in F0015 Phase B (plan run 2027-01-01-ddbed5f3; ADR-0087 Proposed), not implemented.
+      Text items and table rows are read in parts within the ADR-0074 limits; parts that disagree give
+      no answer.
+    rationale:
+      - adr: adr:0087
+        section: D4
+        summary: The full call plan is computed before the first model call.
+    related_entities:
+      - entity:content-artifact
+      - entity:extraction-profile
+    related_nodes:
+      - adr:0016
+      - adr:0074
+      - adr:0087
+      - capability:parse-once-content-artifact
+      - capability:semantic-interpretation-run
+    source_docs:
+      - planning-mds/architecture/decisions/ADR-0087-compiled-extraction-profiles-and-released-field-mapping.md
+      - planning-mds/features/F0015-extraction-profile-compiler/PRD.md
+      - planning-mds/features/F0015-extraction-profile-compiler/extraction-profile-design.yaml
+      - planning-mds/features/F0015-extraction-profile-compiler/feature-assembly-plan.md
   - id: capability:postgresql-persistence-contract
     label: PostgreSQL persistence contract and migration boundary
     notes: Shared PostgreSQL 18 persistence boundary. Preserves existing migration and identifier history,
@@ -1422,6 +1486,27 @@ capabilities:
       - planning-mds/architecture/decisions/ADR-0081-foundation-ontology-authoring-and-release-runtime.md
       - planning-mds/features/archive/F0012-foundation-ontology/F0012-S0005-register-predicates-and-activate-temporal-kinds.md
       - planning-mds/features/archive/F0012-foundation-ontology/feature-assembly-plan.md
+  - id: capability:released-field-mapping
+    label: Released mapping from printed field to typed answer
+    notes: Designed in F0015 Phase B (plan run 2027-01-01-ddbed5f3; ADR-0087 Proposed), not implemented.
+      Pure function; the limit basis stays inside the money value because the F0018 check refuses assertions
+      with qualifiers.
+    rationale:
+      - adr: adr:0087
+        section: D3
+        summary: Each field maps to one typed answer or one named refusal.
+    related_entities:
+      - entity:extraction-profile
+    related_nodes:
+      - adr:0084
+      - adr:0086
+      - adr:0087
+      - capability:extraction-profile-release
+    source_docs:
+      - planning-mds/architecture/decisions/ADR-0087-compiled-extraction-profiles-and-released-field-mapping.md
+      - planning-mds/features/F0015-extraction-profile-compiler/PRD.md
+      - planning-mds/features/F0015-extraction-profile-compiler/extraction-profile-design.yaml
+      - planning-mds/features/F0015-extraction-profile-compiler/feature-assembly-plan.md
   - id: capability:review-submission-attribution
     label: Durable non-applied review attribution
     notes: Implemented in F0009 feature run 2026-11-24-08701e37 (G4 operator approval 2026-11-25); as-built
@@ -2244,6 +2329,24 @@ entities:
       - planning-mds/architecture/decisions/ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md
       - planning-mds/features/archive/F0014-document-profile-model/PRD.md
       - planning-mds/features/archive/F0014-document-profile-model/feature-assembly-plan.md
+  - id: entity:extraction-profile
+    label: Compiled extraction profile
+    notes: Designed in F0015 Phase B (plan run 2027-01-01-ddbed5f3; ADR-0087 Proposed), not implemented.
+      Installed immutable row per tenant, knowledge base and release (migration 0023 design).
+    rationale:
+      - adr: adr:0087
+        section: D1
+        summary: Installed artifacts are verified and tenant-scoped.
+    related_entities:
+      - entity:document-profile
+      - entity:ontology-release
+    related_nodes:
+      - adr:0087
+    source_docs:
+      - planning-mds/architecture/decisions/ADR-0087-compiled-extraction-profiles-and-released-field-mapping.md
+      - planning-mds/features/F0015-extraction-profile-compiler/PRD.md
+      - planning-mds/features/F0015-extraction-profile-compiler/extraction-profile-design.yaml
+      - planning-mds/features/F0015-extraction-profile-compiler/feature-assembly-plan.md
   - id: entity:fact-slot
     label: Fact slot
     notes: 'Canonical semantic identity of one fact about an entity (for example the EachOccurrence limit
