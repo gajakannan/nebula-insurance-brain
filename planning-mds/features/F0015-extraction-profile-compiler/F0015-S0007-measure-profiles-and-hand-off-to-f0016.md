@@ -27,7 +27,7 @@ The F0005 corpus holds thirteen synthetic declarations documents with expected v
 - [ ] **AC6:** The report records profile, schema, prompt, mapping, configuration and model identities, token counts, call counts and time per document, so the run can be repeated. Predicted values are kept.
 - [ ] **AC7:** Worked examples with stable IDs cover the field mapping, US conventions, composition, splitting with disagreement and unresolved references. Each has a definition, a worked case and a boundary case, and runs from one documented command.
 - [ ] **AC8:** A handoff note lists for F0016 every outcome type, refusal reason and field mapping it must store, and for F0017 each reference that needs resolution.
-- [ ] **AC9:** Before any corpus document is converted, the converter environment uses pypdf 7.2.0 or later (F0018 follow-up DEP-F18-01), the existing conversion tests pass on it, and the dependency scan result is recorded (A15).
+- [ ] **AC9:** Before any corpus document is converted, the converter environment uses pypdf 7.2.0 or later (F0018 follow-up DEP-F18-01), the existing conversion tests pass on it, and the dependency scan result is recorded (A15). The upgrade waits until no queued document still needs its first conversion. The step also lists documents whose earlier jobs ended without content, because they cannot be resubmitted after the upgrade (R11).
 
 ## Edge Cases & Error Scenarios
 

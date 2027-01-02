@@ -4,7 +4,7 @@
 **Feature Name:** Extraction Profile compiler
 **Priority:** Critical
 **Phase:** MVP — v0.1A
-**Status:** Phase A approved by operator token `approve-phase-a` (plan run `2027-01-01-ddbed5f3`); Phase B approved by operator token `approve-phase-b` ([assembly plan](feature-assembly-plan.md), proposed [ADR-0087](../../architecture/decisions/ADR-0087-compiled-extraction-profiles-and-released-field-mapping.md); story amendments R1–R7)
+**Status:** Plan rework `2027-01-01-7e900ab2` approved after plan review `2027-01-01-54fae024`: Phase A amendments R8–R11 re-approved by operator token `approve-phase-a`, Phase B by `approve-phase-b`. Earlier approvals: Phase A approved by operator token `approve-phase-a` (plan run `2027-01-01-ddbed5f3`); Phase B approved by operator token `approve-phase-b` ([assembly plan](feature-assembly-plan.md), proposed [ADR-0087](../../architecture/decisions/ADR-0087-compiled-extraction-profiles-and-released-field-mapping.md); story amendments R1–R7)
 **Plan Run:** `2027-01-01-ddbed5f3` (A+B, new)
 
 ## Feature Statement
@@ -152,6 +152,8 @@ No new role, route or business-write permission.
 | A13 | If someone activates the release early, compiled jobs stop with a named refusal before any model call, and the converted content is kept. |
 | A14 | New test documents are synthetic development data, kept outside the frozen holdout. |
 | A15 | F0015 converts new test documents, so it carries the pypdf upgrade that F0018 left for the next conversion feature (DEP-F18-01). |
+| A16 | Letter case and spacing differences between the model's answer and the page do not matter; digits must match exactly and completely (R9). |
+| A17 | A form number and edition that are both printed, but never on the same line, keep their answers with location `unresolved`, so a person reviews the pair (R8). |
 
 ### Risks
 
@@ -165,7 +167,7 @@ No new role, route or business-write permission.
 
 ### Phase B answers
 
-The [assembly plan](feature-assembly-plan.md#story-amendments-phase-b) settles these questions in ADR-0087 and amendments R1–R7. The questions are kept as asked:
+The [assembly plan](feature-assembly-plan.md#story-amendments-phase-b) settles these questions in ADR-0087 and amendments R1–R11. The questions are kept as asked:
 
 - How named insured and carrier map to roles and names, and which scheme a policy number uses before the carrier is resolved.
 - Where a limit, date or form belongs when its coverage, endorsement or form entity is not yet resolved.

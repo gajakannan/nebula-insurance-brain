@@ -23,7 +23,7 @@ The local model has a 4,096-token context. Today an oversized document is reject
 - [ ] **AC2:** A document that fits is read in one call. A longer document of any v0.1 type is split at block boundaries into parts that each fit, and a part of a table repeats the table's header row. Table rows are read as well as text (R4).
 - [ ] **AC3:** The full plan is computed before the first call and recorded. Every input block is in at least one part, and the record shows which. If one block or table row cannot fit alone, the document is rejected with zero model calls and the reason `BLOCK_EXCEEDS_BUDGET` (A5). If the plan needs more than the accepted worker limits allow for one run (16 calls, 32,768 reserved tokens), it is rejected with zero model calls and the reason `PLAN_EXCEEDS_LIMITS` (R4).
 - [ ] **AC4:** For a field with one answer, equal typed answers from several parts become one answer that keeps every evidence reference. Different answers become no answer, with the reason `PARTS_DISAGREE` and every candidate and its evidence kept (A3). No part wins by position, count or confidence.
-- [ ] **AC5:** Forms-schedule rows from all parts are combined in document order. A row repeated only because parts share a block appears once; a form printed twice in the document stays twice.
+- [ ] **AC5:** Forms-schedule rows from all parts are combined in document order. A form printed twice in the document stays twice, and rows are never merged because their location is unknown. Each returned row is matched, in order, to a printed line or table row that holds all its values. A row returned more often than it is printed gets no answer (`VALUE_UNLOCATED`). Text repeated only as context, such as a table header, never adds a row (R8).
 - [ ] **AC6:** If any part fails, times out or is cut off by the output limit, the result is partial. Answers from completed parts are kept, and a field with no answer is reported as not processed, never as not stated (A4).
 - [ ] **AC7:** The ADR-0040 dense-limit document is measured with the compiled declarations profile. The report states the returned value, its evidence precision and whether the aggregate was located; an unlocated value stays unresolved.
 
@@ -33,7 +33,7 @@ A document with no text blocks is rejected with a named reason and zero calls. T
 
 ## Interaction Contract
 
-Entry point: the extraction step of a document job. The plan, calls made and token counts are recorded with the interpretation result; a retry of the same job computes the same plan. N/A separate audit event: the existing job history records the attempt.
+Entry point: the extraction step of a document job. The plan, calls made and token counts are part of the extraction outcome that the port returns (R10). F0015 keeps them only in test and measurement evidence, and F0016 stores them; a retry of the same job computes the same plan. N/A separate audit event: the existing job history records the attempt.
 
 ## Data Requirements
 

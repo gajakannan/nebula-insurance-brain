@@ -9,7 +9,7 @@
 
 **Date:** 2027-01-01
 **Deciders:** Architect (F0015 plan run `2027-01-01-ddbed5f3`); operator decisions D1–D4 and Phase A approval `approve-phase-a`
-**Plan approval:** Phase B approved by operator token `approve-phase-b`. This approves the plan, not formal ADR acceptance.
+**Plan approval:** first version approved in run `2027-01-01-ddbed5f3`; rework approved by operator token `approve-phase-b` in run `2027-01-01-7e900ab2`. Plan approval is not formal ADR acceptance.
 **Builds on:** [ADR-0015](ADR-0015-extraction-profiles-are-composable.md), [ADR-0016](ADR-0016-semantic-reinterpretation-is-incremental.md), [ADR-0055](ADR-0055-local-inference-profile-phi-4-mini-on-vllm.md), [ADR-0074](ADR-0074-local-document-job-execution-controls.md), [ADR-0084](ADR-0084-insurance-core-and-gl-modules-and-qualified-money-predicates.md), [ADR-0085](ADR-0085-released-document-profiles-declared-classification-and-package-completeness.md), [ADR-0086](ADR-0086-authorized-canonical-orchestration-and-runtime-isolation.md); [ADR-0045](ADR-0045-ontology-release-compatibility.md), [ADR-0063](ADR-0063-open-statements-and-signature-alignment.md) and [ADR-0065](ADR-0065-assertion-admission-text-origin-and-mood.md) (Proposed).
 **Feature:** [F0015](../../features/F0015-extraction-profile-compiler/README.md); [assembly plan](../../features/F0015-extraction-profile-compiler/feature-assembly-plan.md).
 
@@ -47,11 +47,13 @@ A planner turns content into units: text items and table rows, in reading order.
 
 ### D5. Evidence is located by the server
 
-Values are searched only in the text sent in that call. A value with no occurrence has no answer (`VALUE_UNLOCATED`). When there are several occurrences, a declared label on the same line or row may select one; otherwise the answer is kept with precision `unresolved`, which existing rules already send to review.
+Values are searched only in the text sent in that call. A value with no occurrence has no answer (`VALUE_UNLOCATED`). Matching ignores case and spacing but never matches part of a longer number or word. When there are several occurrences, the nearest preceding label on the line may select one; otherwise the answer is kept with precision `unresolved`, which existing rules already send to review. A repeated group is located as a row: returned rows take printed rows in order, and rows are never merged because their location is unknown.
 
 ### D6. One port; delivery is closed until F0016
 
 `ExtractionBackend` takes content units, a compiled profile and limits. `direct-baseline` is the only production backend. Interpretation identity covers the artifact digests, model identity, limits and backend identity. The worker refuses a compiled job with `compiled_output_unsupported`, after content is published and before any model call, until F0016 supplies a delivery component. This is not a configuration switch.
+
+A compiled run produces one `extraction-outcome/v1` document holding its identity, call plan, calls, field outcomes and evidence. `InterpretationResult` is unchanged. The run ID depends only on the job and the interpretation identity. The delivery component stores an outcome whole and once, and the job completes after that, so a retry never repeats a delivered run.
 
 ## ADR-0045 share settled here
 
@@ -59,7 +61,7 @@ For compiled profiles: identity and version lock, template and compiler slots, r
 
 ## Consequences
 
-- Migration 0023 adds the append-only `extraction_profile` table with forced row security, and two terminal job reasons.
+- Migration 0023 adds the append-only `extraction_profile` table with forced row security, and two terminal job reasons. Only the installer and worker logins can read it. Code and database must move to 0023 together, because startup checks the revision.
 - F0016 must store outcomes, partial results and refusal reasons, and then activate the release. F0017 must resolve parties, forms, coverages and the policy-number scheme.
 - A carrier form numbered like an ISO form (`CG nn nn`) would be given the ISO scheme. The convention is versioned in the profile and recorded with each answer.
 - Values printed several times may need review because their location is ambiguous.

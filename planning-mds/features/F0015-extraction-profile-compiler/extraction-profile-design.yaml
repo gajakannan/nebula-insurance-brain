@@ -20,7 +20,7 @@ contract:
     instruction: 'plain language, 1-300 characters'
     kind: [money, date, code, identifier, text, reference]
     group: 'optional group id'
-    labels: 'words printed beside the value; used only to pick one of several identical occurrences'
+    labels: 'words printed beside the value; used only to pick one of several identical occurrences. Nearest preceding label on the line wins; text in parentheses is ignored'
     components: 'money only: {amount: instruction, basis: instruction}; basis only when the page states it'
     map: 'exactly one of answer, role, reference, omitted'
   map:
@@ -61,10 +61,13 @@ runtime_rules:
   code: 'NFC, casefold, collapse whitespace, then exact lookup in codes; no fuzzy match'
   identifier: 'scheme from a resolved source or convention; otherwise IDENTIFIER_SCHEME_UNRESOLVED with the printed text'
   evidence:
-    searched: 'text items and table cells sent in the same call'
+    searched: 'text items and table rows that belong to the same part; repeated context is not searched'
+    match: 'NFC, collapsed whitespace, casefold; never inside a longer word or number; may be part of a cell'
     none: 'VALUE_UNLOCATED; no answer'
     one: 'span in a text item; table_cell in a table'
-    several: 'the only occurrence on a line or table row that also has a declared label; otherwise answer kept with precision unresolved'
+    several: 'the only occurrence whose nearest preceding label belongs to the field; otherwise answer kept with precision unresolved'
+    printed_basis: 'amount and basis text must both be found'
+    group_row: 'first unused unit holding all values of the row, in order; all such units used -> VALUE_UNLOCATED; values never in one unit -> precision unresolved'
   plan:
     units: 'every non-empty text item outside a table, and every table row; reading order; pictures without text are listed as skipped'
     context: 'a part starting inside a table repeats its header row; a part starting inside a section repeats its heading'
@@ -73,7 +76,7 @@ runtime_rules:
     order: [drop NOT_STATED, set aside VALUE_UNLOCATED when another candidate exists, compare canonical outcomes]
     equal: 'one outcome, all evidence kept'
     different: 'PARTS_DISAGREE; every candidate and its evidence kept'
-    rows: 'document order; rows with the same evidence location are one row'
+    rows: 'appended in document order; never merged (parts do not share units)'
     partial: 'any part not complete -> partial; fields without an outcome are NOT_PROCESSED'
 
 profiles:

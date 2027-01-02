@@ -1,6 +1,6 @@
 # F0015 — Extraction Profile compiler
 
-**Status:** Planned — Phase A and Phase B approved; plan-review precedes the feature action (plan run `2027-01-01-ddbed5f3`)
+**Status:** Planned — Plan rework approved (Phase A and Phase B) after plan review `2027-01-01-54fae024`; a fresh plan-review precedes the feature action (plan run `2027-01-01-ddbed5f3`)
 **Phase:** v0.1A
 **Roadmap:** Now
 
